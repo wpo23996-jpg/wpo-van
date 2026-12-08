@@ -723,18 +723,31 @@ func _arena_ring_3d(arena_w: float, arena_d: float) -> void:
 		_kb("trim", 0.12, 0.12, arena_d + 3.6, sx * (hw + 1.36), 2.50, 0.3, Transform3D.IDENTITY, 0.03)
 	prop_cast = false
 	var row: Array = ["counter_sink.glb", "counter_stove.glb", "counter_fridge.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_fridge.glb", "counter_stove.glb"]
-	for i in row.size():
+	for i in (0 if mode == "cheese" else row.size()):
 		var fx: float = -hw + 1.4 + float(i) * ((arena_w - 2.8) / float(row.size() - 1))
 		_prop3(String(row[i]), Vector3(fx, 0.0, -hd - 0.80), 3.0 if String(row[i]) == "counter_fridge.glb" else 1.75, 0.0, 0.0)
 	if mode == "cheese":
-		# 奶酪争霸：两侧也用现有的料理台 / 水槽模型，朝向场内；不再用代码生成的橱柜和灌木
-		var side: Array = ["counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb"]
+		# 奶酪争霸：现有柜台模型按自身宽度首尾相接，排成一条连续的厨房边缘（水槽 / 灶台统一缩放到同一高度，台面对齐）
+		for old in get_children():
+			if old.has_meta("zt_back_row"):
+				old.queue_free()
+		var seq: Array = ["counter_fridge.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_fridge.glb"]
+		var cur: float = -hw - 0.05
+		for f in seq:
+			var tall: bool = String(f) == "counter_fridge.glb"
+			var wd: float = 1.95 if tall else 2.0
+			_prop3(String(f), Vector3(cur + wd * 0.5, 0.0, -hd - 0.85), 3.2 if tall else 2.0, 0.0, 0.0)
+			cur += wd
 		for sx in [-1.0, 1.0]:
-			for i in side.size():
-				var fz: float = -hd + 1.6 + float(i) * ((arena_d - 3.2) / float(side.size() - 1))
-				_prop3(String(side[(i + (0 if sx < 0.0 else 1)) % side.size()]), Vector3(sx * (hw + 0.85), 0.0, fz), 1.75, 90.0 * (1.0 if sx < 0.0 else -1.0), 0.0)
-			_prop3("block_crate.glb", Vector3(sx * 8.6, 0.0, hd + 1.2), 1.3, 14.0 * sx, 2.4)
-			_prop3("barrel.glb", Vector3(sx * 6.9, 0.0, hd + 1.3), 1.4, 0.0, 2.0)
+			var yaw: float = 90.0 if sx < 0.0 else -90.0
+			_prop3("counter_stove.glb" if sx < 0.0 else "counter_sink.glb", Vector3(sx * (hw + 0.95), 0.0, -hd + 1.1), 2.0, yaw, 0.0)
+			_prop3("counter_sink.glb" if sx < 0.0 else "counter_stove.glb", Vector3(sx * (hw + 0.95), 0.0, -hd + 3.1), 2.0, yaw, 0.0)
+			# 两侧前半段和前景：木箱、油桶错落摆放（都在可走范围之外，不参与碰撞）
+			_prop3("block_crate.glb", Vector3(sx * (hw + 0.9), 0.0, 1.2 if sx < 0.0 else 2.6), 1.5, 12.0 * sx, 2.6)
+			_prop3("barrel.glb", Vector3(sx * (hw + 0.8), 0.0, 3.0 if sx < 0.0 else 0.9), 1.5, 0.0, 2.0)
+			_prop3("block_crate.glb", Vector3(sx * (hw + 1.0), 0.0, 5.2 if sx < 0.0 else 4.6), 1.2, -20.0 * sx, 2.2)
+			_prop3("barrel.glb", Vector3(sx * 7.6, 0.0, hd + 1.3), 1.4, 0.0, 2.0)
+			_prop3("block_crate.glb", Vector3(sx * 9.4, 0.0, hd + 1.2), 1.3, 14.0 * sx, 2.4)
 		prop_cast = true
 		_kit_commit()
 		return
@@ -1352,7 +1365,8 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 	if ps != null:
 		var inst: Node3D = ps.instantiate()
 		holder.add_child(inst)
-		_fit(inst, 0.58)
+		# 3D 奶酪争霸里把汤锅放大到和木箱、岛台相称（它本来就占一整格碰撞）
+		_fit(inst, 0.80 if (_use_3d() and mode == "cheese") else 0.58)
 		_polish_pbr(inst, 1.02, 0.22, 0.38)
 		return holder
 	return holder
