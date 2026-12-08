@@ -1,0 +1,106 @@
+shader_type spatial;
+render_mode diffuse_lambert, specular_schlick_ggx;
+// 奶酪争霸 3D 地面（第二轮）。一块砖正好对应玩法里的一格（2×2），场地内外用不同的砖，边界一眼能看出来。
+// 细节都在着色器里算，不加贴图：砖缝（带深浅和抗锯齿）、砖边倒角的受光面和背光面、每块砖轻微的深浅差、
+// 细小斑点和大块的旧痕、墙脚和柜脚下的接触暗角。主光来自左前上方，倒角的亮边和暗边按这个方向安排。
+
+uniform vec4 color_cream : source_color = vec4(0.97, 0.85, 0.61, 1.0);
+uniform vec4 color_cream2 : source_color = vec4(0.94, 0.80, 0.56, 1.0);
+uniform vec4 color_sky : source_color = vec4(0.38, 0.66, 0.93, 1.0);
+uniform vec4 color_outer : source_color = vec4(0.86, 0.74, 0.58, 1.0);
+uniform vec4 color_grout : source_color = vec4(0.55, 0.50, 0.47, 1.0);
+uniform float tile_size = 2.0;
+uniform float grout_width = 0.018;
+uniform vec2 arena_half = vec2(12.0, 7.0);
+uniform vec2 pot_cell = vec2(6.0, 3.0);
+uniform float counter_front = -7.15;   // 后排柜台正面
+uniform float wall_x = 13.38;          // 侧墙护墙板表面
+uniform float side_counter_x = 12.25;  // 两侧柜台正面
+uniform vec2 side_counter_z = vec2(-6.95, -2.9);
+
+varying vec3 wp;
+
+float hash(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	// 砖格与玩法格对齐：列边界在偶数 x，行边界在奇数 z
+	vec2 g = vec2((wp.x + arena_half.x) / tile_size, (wp.z + arena_half.y) / tile_size);
+	vec2 cell = floor(g);
+	vec2 f = fract(g);
+	bool inside = abs(wp.x) < arena_half.x && abs(wp.z) < arena_half.y;
+	float h = hash(cell + 17.0);
+	float checker = mod(cell.x + cell.y, 2.0);
+
+	vec3 base = mix(color_cream.rgb, color_cream2.rgb, checker);
+	vec2 dp = abs(cell - pot_cell);
+	if (inside && dp.x <= 1.0 && dp.y <= 1.0) {
+		// 汤锅周围 3×3 的蓝砖，和锅下的光晕呼应
+		base = color_sky.rgb * (dp.x + dp.y == 0.0 ? 1.06 : 1.0);
+	}
+	if (!inside) {
+		base = color_outer.rgb * mix(0.96, 1.0, checker);
+	}
+	// 每块砖的深浅、冷暖差一点点，大面积不再是两种平色
+	base *= 0.965 + 0.07 * h;
+	base = mix(base, base * vec3(1.03, 1.0, 0.95), hash(cell + 3.1) * 0.5);
+	// 细小斑点（釉面上的杂点）和大块旧痕
+	float speck = vnoise(wp.xz * 11.0);
+	float wear = vnoise(wp.xz * 0.45 + 7.0);
+	base *= 0.975 + 0.05 * speck;
+	base *= 0.95 + 0.07 * wear;
+
+	// 砖缝：用屏幕导数做抗锯齿，远处不闪
+	vec2 aa = fwidth(g) * 0.8;
+	vec2 e2 = min(f, 1.0 - f);
+	float gw = grout_width;
+	vec2 gm = 1.0 - smoothstep(vec2(gw) - aa, vec2(gw) + aa, e2);
+	float grout = max(gm.x, gm.y);
+	// 倒角：左边和前边（+z）迎光、提亮；右边和后边背光、压暗
+	float bw = 0.07;
+	float lit = (1.0 - smoothstep(gw, gw + bw, f.x)) + (1.0 - smoothstep(gw, gw + bw, 1.0 - f.y));
+	float shade = (1.0 - smoothstep(gw, gw + bw, 1.0 - f.x)) + (1.0 - smoothstep(gw, gw + bw, f.y));
+	vec3 col = base * (1.0 + 0.07 * clamp(lit, 0.0, 1.0) - 0.08 * clamp(shade, 0.0, 1.0));
+	// 砖缝本身：凹下去的灰泥，靠背光一侧更暗一点
+	vec3 gcol = color_grout.rgb * (0.92 + 0.08 * wear);
+	col = mix(col, gcol, grout);
+	// 场地边界：最外一圈砖缝加宽加深，看得出能走到哪里
+	vec2 bd = abs(abs(wp.xz) - arena_half);
+	float edge_line = 1.0 - smoothstep(0.05, 0.09, min(abs(wp.x) <= arena_half.x + 0.1 ? bd.y : 9.0, abs(wp.z) <= arena_half.y + 0.1 ? bd.x : 9.0));
+	col = mix(col, color_grout.rgb * 0.82, edge_line * 0.85);
+
+	// 接触暗角：后排柜脚、两侧柜脚、侧墙墙脚。只压暗地面颜色，不是一块浮着的黑影
+	float ao = 1.0;
+	float dz = wp.z - counter_front;
+	if (dz > -0.05) {
+		ao *= 1.0 - 0.30 * exp(-max(dz, 0.0) / 0.32);
+	}
+	float ax = abs(wp.x);
+	bool by_counter = wp.z > side_counter_z.x && wp.z < side_counter_z.y;
+	float face = by_counter ? side_counter_x : wall_x;
+	float dx = face - ax;
+	if (dx > -0.05) {
+		ao *= 1.0 - 0.28 * exp(-max(dx, 0.0) / 0.32);
+	}
+	col *= ao;
+
+	ALBEDO = col;
+	ROUGHNESS = mix(0.68, 0.95, grout);
+	SPECULAR = mix(0.16, 0.04, grout);
+	METALLIC = 0.0;
+	AO = ao;
+}
