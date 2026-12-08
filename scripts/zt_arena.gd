@@ -600,17 +600,29 @@ func _build_world() -> void:
 	if _use_3d():
 		# 真实的地砖地面：能接收方向光阴影
 		pm.size = Vector2(arena_w + 12.0, arena_d + 10.0)
-		fm.shader = load("res://shaders/kitchen_floor3d.gdshader")
-		floor_mat3d = fm
+		if mode == "guard":
+			fm.shader = load("res://shaders/kitchen_floor3d.gdshader")
+			floor_mat3d = fm
+		else:
+			# 奶酪争霸、奶酪足球：沿用项目原有的棋盘地砖着色器（图案 1 / 2）
+			fm.shader = load("res://shaders/kitchen_floor.gdshader")
+			fm.set_shader_parameter("pattern_mode", 1 if mode == "cheese" else 2)
+			fm.set_shader_parameter("color_cream", Color(0.97, 0.84, 0.58))
+			fm.set_shader_parameter("color_sky", Color(0.34, 0.64, 0.93))
+			fm.set_shader_parameter("color_grout", Color(0.30, 0.44, 0.66))
 	floor_mesh.material_override = fm
 	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(floor_mesh)
 	if _use_3d():
-		_kitchen_3d(arena_w, arena_d)
+		if mode == "guard":
+			_kitchen_3d(arena_w, arena_d)
+		else:
+			_arena_ring_3d(arena_w, arena_d)
 
 
 func _use_3d() -> bool:
-	return map3d and not art_legacy and mode == "guard" and stage == 1
+	# 三个模式都用 3D 场景（守卫战 6 关共用同一条路线）；--map=2d 或 --art=legacy 回到原来的 2D 背景图
+	return map3d and not art_legacy
 
 
 func _contact_shadow(parent: Node3D, width: float) -> void:
@@ -678,6 +690,70 @@ func _prop3(file: String, pos: Vector3, want_h: float, yaw: float = 0.0, shadow:
 	if shadow > 0.0:
 		_contact_shadow(holder, shadow)
 	return holder
+
+
+func _prop_fit(parent: Node3D, file: String, want_h: float) -> void:
+	var ps: PackedScene = _scene(file)
+	if ps == null:
+		return
+	var m: Node3D = ps.instantiate()
+	parent.add_child(m)
+	var acc: Array = [AABB(), false]
+	_tree_box(m, Transform3D.IDENTITY, acc)
+	var box: AABB = acc[0]
+	if bool(acc[1]) and box.size.y > 0.001:
+		var k: float = minf(want_h / box.size.y, (CELL - 0.06) / maxf(box.size.x, box.size.z))
+		var c: Vector3 = box.get_center()
+		m.scale = Vector3.ONE * k
+		m.position = Vector3(-c.x * k, -box.position.y * k, -c.z * k)
+	_polish_pbr(m, 1.08, 0.08, 0.50)
+
+
+func _arena_ring_3d(arena_w: float, arena_d: float) -> void:
+	# 奶酪争霸 / 奶酪足球的立体外圈。墙体和两侧橱柜由代码生成；后排料理台、冰箱和前景木箱、油桶用现有 GLB 模型。
+	# 全部在可走范围之外，不改变碰撞、出生点和玩法
+	var hw: float = arena_w * 0.5
+	var hd: float = arena_d * 0.5
+	_kb("wall", arena_w + 3.4, 5.0, 0.4, 0.0, 0.0, -hd - 1.7, Transform3D.IDENTITY, 0.05)
+	_kb("tile", arena_w + 3.0, 0.95, 0.08, 0.0, 1.60, -hd - 1.47, Transform3D.IDENTITY, 0.02)
+	_kb("trim", arena_w + 3.0, 0.12, 0.12, 0.0, 2.50, -hd - 1.46, Transform3D.IDENTITY, 0.03)
+	for sx in [-1.0, 1.0]:
+		_kb("wall", 0.4, 5.0, arena_d + 4.0, sx * (hw + 1.6), 0.0, 0.3, Transform3D.IDENTITY, 0.05)
+		_kb("tile", 0.08, 0.95, arena_d + 3.6, sx * (hw + 1.37), 1.60, 0.3, Transform3D.IDENTITY, 0.02)
+		_kb("trim", 0.12, 0.12, arena_d + 3.6, sx * (hw + 1.36), 2.50, 0.3, Transform3D.IDENTITY, 0.03)
+	prop_cast = false
+	var row: Array = ["counter_sink.glb", "counter_stove.glb", "counter_fridge.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_fridge.glb", "counter_stove.glb"]
+	for i in row.size():
+		var fx: float = -hw + 1.4 + float(i) * ((arena_w - 2.8) / float(row.size() - 1))
+		_prop3(String(row[i]), Vector3(fx, 0.0, -hd - 0.80), 3.0 if String(row[i]) == "counter_fridge.glb" else 1.75, 0.0, 0.0)
+	var gap: float = 3.4 if mode == "soccer" else 0.0
+	var spans: Array = [[-hd, -gap], [gap, hd]] if gap > 0.0 else [[-hd, hd]]
+	for sp in spans:
+		var z0: float = float(sp[0])
+		var z1: float = float(sp[1])
+		var kinds: Array = []
+		for i in maxi(1, int(round((z1 - z0) / 1.55))):
+			kinds.append("drawer" if i % 3 == 1 else "door2")
+		_cab_run(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-hw - 0.65, 0.0, z1)), z1 - z0, kinds)
+		_cab_run(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(hw + 0.65, 0.0, z0)), z1 - z0, kinds)
+	for sx in [-1.0, 1.0]:
+		_prop3("block_crate.glb", Vector3(sx * 8.6, 0.0, hd + 1.2), 1.3, 14.0 * sx, 2.4)
+		_prop3("barrel.glb", Vector3(sx * 6.9, 0.0, hd + 1.3), 1.4, 0.0, 2.0)
+		_bush(sx * 10.9, hd + 1.2, 1.0)
+	prop_cast = true
+	_kit_commit()
+
+
+func _soccer_goals_3d() -> void:
+	# 足球模式的两个球门：现有的烤箱球门模型，加一副标出球门宽度（±2.8）的门框
+	var hw: float = float(COLS) * CELL * 0.5
+	for sx in [-1.0, 1.0]:
+		_prop3("goal_oven.glb", Vector3(sx * (hw + 0.85), 0.0, 0.0), 3.0, -90.0 * sx, 3.6)
+		var col: String = "red" if sx > 0.0 else "cab"
+		for sz in [-1.0, 1.0]:
+			_kb(col, 0.34, 2.7, 0.34, sx * (hw + 0.05), 0.0, sz * 2.95, Transform3D.IDENTITY, 0.14)
+		_kb(col, 0.34, 0.34, 6.24, sx * (hw + 0.05), 2.7, 0.0, Transform3D.IDENTITY, 0.14)
+	_kit_commit()
 
 
 func _no_shadow(n: Node) -> void:
@@ -1244,6 +1320,10 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 	add_child(holder)
 	# 静态岛台与木箱由 2.5D 商业底图呈现（保留碰撞体积，不挂多余阴影盘）
 	if kind == "island" or kind == "crate":
+		if _use_3d():
+			# 3D 场景里障碍物用现有的正式模型，按一格（2×2）的碰撞体积放置
+			_prop_fit(holder, "block_island.glb" if kind == "island" else "block_crate.glb", 1.15 if kind == "island" else 1.6)
+			_contact_shadow(holder, 2.6)
 		return holder
 	if kind == "bush":
 		var b_inst: Node3D = _make_toy_bush()
@@ -3086,6 +3166,8 @@ func _setup_soccer() -> void:
 		mi.material_override = _mat(Color(1.0, 0.82, 0.16), 0.3)
 		soccer_ball.add_child(mi)
 	# Goal & oven live cleanly in the 2.5D stage; ball.glb stays real 3D!
+	if _use_3d():
+		_soccer_goals_3d()
 	# Spawn 3 defender rats
 	for k in 3:
 		_spawn_rat(Vector3(6.0 + float(k) * 1.8, 0.0, (float(k) - 1.0) * 3.0), 110.0, 3.2)
