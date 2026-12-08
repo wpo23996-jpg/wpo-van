@@ -11,7 +11,7 @@ on:
         default: 'false'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   linux_smoke_test:
@@ -69,20 +69,14 @@ jobs:
           rm -f shots/raw.avi
           ls -la shots
 
-      - name: Publish screenshots to the preview branch
+      - name: Keep the logs and screenshots as a run artifact
         if: always()
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          SHA=$(git rev-parse --short HEAD)
-          mkdir -p shots
-          rm -rf /tmp/out && mkdir /tmp/out && cp -r shots/. /tmp/out/ && cd /tmp/out
-          echo "$SHA" > source_commit.txt
-          git init -q -b zaotai-clean-preview
-          git config user.name "preview-bot"
-          git config user.email "preview-bot@users.noreply.github.com"
-          git add -A && git commit -q -m "screenshots for $SHA"
-          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" zaotai-clean-preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: zt-linux-check-${{ github.run_number }}
+          path: shots
+          retention-days: 30
+          if-no-files-found: warn
 
   ios_export_prepare:
     if: github.event_name == 'workflow_dispatch' && inputs.build_ios == 'true'
