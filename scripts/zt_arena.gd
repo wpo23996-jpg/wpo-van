@@ -88,6 +88,10 @@ var map3d: bool = true
 var cam_mode: String = "full"
 var shadow_mat: StandardMaterial3D = null
 var prop_cast: bool = true
+var floor_mat3d: ShaderMaterial = null
+var kit: Dictionary = {}
+var rbox_cache: Dictionary = {}
+var cam_dist: float = 1.3      # --camdist=：3D 关卡里固定镜头沿视线后退的倍数，俯角不变
 const CHEF_STRIDE: float = 0.5
 const RAT_STRIDE: float = 1.021
 const ATTACK_TIME: float = 0.42
@@ -451,6 +455,8 @@ func _ready() -> void:
 			cam_test = a.substr(10)
 		elif a == "--map=2d":
 			map3d = false
+		elif a.begins_with("--camdist="):
+			cam_dist = clampf(float(a.substr(10)), 1.0, 1.6)
 		elif a.begins_with("--cam="):
 			cam_mode = a.substr(6)
 	if mode != "cheese" and mode != "soccer":
@@ -560,7 +566,7 @@ func _build_world() -> void:
 	e.glow_enabled = false
 	if _use_3d():
 		e.background_mode = Environment.BG_COLOR
-		e.background_color = Color(0.56, 0.74, 0.93)
+		e.background_color = Color(0.93, 0.86, 0.74)
 	we.environment = e
 	add_child(we)
 	var sun := DirectionalLight3D.new()
@@ -571,6 +577,10 @@ func _build_world() -> void:
 	sun.shadow_opacity = 0.64
 	sun.shadow_blur = 1.8
 	sun.directional_shadow_max_distance = 60.0
+	if _use_3d():
+		# 主光从左前上方照下来：角色朝镜头的一面是亮的，影子统一落向右后方
+		sun.transform = Transform3D(Basis.looking_at(Vector3(0.52, -0.80, -0.24).normalized(), Vector3.UP), Vector3.ZERO)
+		sun.light_energy = 0.86
 	add_child(sun)
 	cam = Camera3D.new()
 	cam.fov = 34.0
@@ -590,13 +600,8 @@ func _build_world() -> void:
 	if _use_3d():
 		# 真实的地砖地面：能接收方向光阴影
 		pm.size = Vector2(arena_w + 12.0, arena_d + 10.0)
-		fm.shader = load("res://shaders/kitchen_floor.gdshader")
-		fm.set_shader_parameter("pattern_mode", 3)
-		fm.set_shader_parameter("tile_size", 1.4)
-		fm.set_shader_parameter("grout_width", 0.035)
-		fm.set_shader_parameter("color_sky", Color(0.60, 0.82, 0.95))
-		fm.set_shader_parameter("color_cream", Color(0.72, 0.89, 0.98))
-		fm.set_shader_parameter("color_grout", Color(0.42, 0.60, 0.80))
+		fm.shader = load("res://shaders/kitchen_floor3d.gdshader")
+		floor_mat3d = fm
 	floor_mesh.material_override = fm
 	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(floor_mesh)
@@ -632,7 +637,7 @@ func _contact_shadow(parent: Node3D, width: float) -> void:
 	mi.mesh = qm
 	mi.material_override = shadow_mat
 	mi.rotation_degrees.x = -90
-	mi.position.y = 0.085 if _use_3d() else 0.03
+	mi.position.y = 0.03
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 
@@ -682,129 +687,341 @@ func _no_shadow(n: Node) -> void:
 		_no_shadow(c)
 
 
+const KCOL: Dictionary = {
+	"wall": Color(0.99, 0.93, 0.80), "tile": Color(0.82, 0.92, 0.98), "trim": Color(0.96, 0.58, 0.28),
+	"cab": Color(0.36, 0.63, 0.92), "door": Color(0.60, 0.81, 0.98), "top": Color(0.99, 0.66, 0.32), "kick": Color(0.20, 0.32, 0.58),
+	"handle": Color(1.0, 0.84, 0.28), "steel": Color(0.84, 0.89, 0.95), "iron": Color(0.25, 0.27, 0.36), "glass": Color(0.72, 0.91, 1.0),
+	"wood": Color(0.84, 0.58, 0.32), "wood_d": Color(0.64, 0.41, 0.22), "leaf": Color(0.33, 0.72, 0.32), "leaf_l": Color(0.52, 0.85, 0.38),
+	"red": Color(0.93, 0.30, 0.25), "white": Color(0.98, 0.98, 0.96), "flame": Color(1.0, 0.60, 0.14), "stone": Color(0.88, 0.76, 0.58),
+	"hole": Color(0.10, 0.07, 0.10), "fridge": Color(0.74, 0.91, 0.97)}
+
+
+func _rbox(w: float, h: float, d: float, r: float) -> ArrayMesh:
+	# 圆角方块：四个竖边倒圆，顶边收一圈斜角；原点在底面中心
+	var key: String = "%.3f_%.3f_%.3f_%.3f" % [w, h, d, r]
+	if rbox_cache.has(key):
+		return rbox_cache[key]
+	r = clampf(r, 0.005, minf(w, d) * 0.48)
+	var bev: float = minf(r * 0.7, h * 0.3)
+	var rings: Array = []
+	for lv in [[0.0, 0.0], [h - bev, 0.0], [h, bev]]:
+		var ins: float = float(lv[1])
+		var rr: float = maxf(r - ins, 0.004)
+		var ring := PackedVector3Array()
+		for k in 4:
+			var cx: float = (w * 0.5 - ins - rr) * (1.0 if (k == 0 or k == 3) else -1.0)
+			var cz: float = (d * 0.5 - ins - rr) * (1.0 if k < 2 else -1.0)
+			for sgm in 4:
+				var ang: float = PI * 0.5 * (float(k) + float(sgm) / 3.0)
+				ring.append(Vector3(cx + cos(ang) * rr, float(lv[0]), cz + sin(ang) * rr))
+		rings.append(ring)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n: int = 16
+	for l in 2:
+		var lo: PackedVector3Array = rings[l]
+		var hi: PackedVector3Array = rings[l + 1]
+		for i in n:
+			var j: int = (i + 1) % n
+			for v in [lo[i], hi[j], lo[j], lo[i], hi[i], hi[j]]:
+				st.add_vertex(v)
+	var top: PackedVector3Array = rings[2]
+	for i in n:
+		for v in [Vector3(0.0, h, 0.0), top[(i + 1) % n], top[i]]:
+			st.add_vertex(v)
+	st.generate_normals()
+	var mesh: ArrayMesh = st.commit()
+	rbox_cache[key] = mesh
+	return mesh
+
+
+func _kst(key: String) -> SurfaceTool:
+	if not kit.has(key):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		kit[key] = st
+	return kit[key]
+
+
+func _kb(col: String, w: float, h: float, d: float, x: float, y: float, z: float, xf: Transform3D = Transform3D.IDENTITY, r: float = 0.07, rot: Basis = Basis.IDENTITY) -> void:
+	# 往厨房合并网格里加一个圆角方块（同一种颜色的所有零件最后合成一次绘制）
+	_kst("r_" + col).append_from(_rbox(w, h, d, r), 0, xf * Transform3D(rot, Vector3(x, y, z)))
+
+
+func _kp(col: String, mesh: Mesh, x: float, y: float, z: float, xf: Transform3D = Transform3D.IDENTITY, rot: Basis = Basis.IDENTITY) -> void:
+	_kst("p_" + col).append_from(mesh, 0, xf * Transform3D(rot, Vector3(x, y, z)))
+
+
+func _k_cyl(rad: float, h: float, seg: int = 16, top_rad: float = -1.0) -> CylinderMesh:
+	var cm := CylinderMesh.new()
+	cm.bottom_radius = rad
+	cm.top_radius = rad if top_rad < 0.0 else top_rad
+	cm.height = h
+	cm.radial_segments = seg
+	cm.rings = 1
+	return cm
+
+
+func _k_ball(rad: float, seg: int = 12) -> SphereMesh:
+	var sm := SphereMesh.new()
+	sm.radius = rad
+	sm.height = rad * 2.0
+	sm.radial_segments = seg
+	sm.rings = maxi(4, seg / 2)
+	return sm
+
+
+func _k_ring(inner: float, outer: float) -> TorusMesh:
+	var tm := TorusMesh.new()
+	tm.inner_radius = inner
+	tm.outer_radius = outer
+	tm.rings = 20
+	tm.ring_segments = 8
+	return tm
+
+
+func _kit_commit() -> void:
+	for key in kit.keys():
+		var st: SurfaceTool = kit[key]
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		var cname: String = String(key).substr(2)
+		var m: StandardMaterial3D = _mat(KCOL[cname], 0.35 if (cname == "steel" or cname == "glass" or cname == "fridge") else 0.62)
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if cname == "glass" or cname == "flame":
+			m.emission_enabled = true
+			m.emission = KCOL[cname]
+			m.emission_energy_multiplier = 0.55 if cname == "glass" else 0.9
+		mi.material_override = m
+		if cname == "wall" or cname == "tile" or cname == "trim" or cname == "glass":
+			# 墙体不投影，免得整面墙的影子盖住后排料理台
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+	kit.clear()
+
+
+func _cab_run(xf: Transform3D, length: float, kinds: Array) -> void:
+	# 一段连续的地柜：局部 X 是走向，正面朝局部 +Z。柜体、踢脚、台面都是整条，柜门和抽屉按模块排
+	var dep: float = 1.3
+	_kb("kick", length - 0.12, 0.16, dep - 0.30, length * 0.5, 0.0, -0.06, xf, 0.04)
+	_kb("cab", length, 1.30, dep - 0.10, length * 0.5, 0.15, 0.0, xf, 0.09)
+	_kb("top", length + 0.16, 0.20, dep + 0.14, length * 0.5, 1.45, 0.03, xf, 0.10)
+	var fz: float = dep * 0.5 - 0.05
+	var mw: float = length / float(kinds.size())
+	for i in kinds.size():
+		var cx: float = (float(i) + 0.5) * mw
+		var kind: String = String(kinds[i])
+		if kind == "door2":
+			for sd in [-1.0, 1.0]:
+				_kb("door", mw * 0.5 - 0.10, 1.04, 0.08, cx + sd * mw * 0.25, 0.26, fz + 0.02, xf, 0.035)
+				_kb("handle", 0.08, 0.30, 0.08, cx + sd * 0.11, 0.84, fz + 0.08, xf, 0.03)
+		elif kind == "drawer":
+			for k in 3:
+				_kb("door", mw - 0.16, 0.30, 0.08, cx, 0.26 + float(k) * 0.37, fz + 0.02, xf, 0.035)
+				_kb("handle", 0.40, 0.07, 0.08, cx, 0.38 + float(k) * 0.37, fz + 0.08, xf, 0.03)
+		elif kind == "oven":
+			_kb("iron", mw - 0.16, 0.84, 0.08, cx, 0.26, fz + 0.02, xf, 0.035)
+			_kb("glass", mw - 0.50, 0.46, 0.05, cx, 0.36, fz + 0.07, xf, 0.03)
+			_kb("steel", mw - 0.40, 0.07, 0.09, cx, 0.96, fz + 0.09, xf, 0.03)
+			for k in 3:
+				_kp("red", _k_cyl(0.075, 0.08, 10), cx + (float(k) - 1.0) * 0.30, 1.28, fz + 0.06, xf, Basis(Vector3.RIGHT, PI * 0.5))
+		elif kind == "door1":
+			_kb("door", mw - 0.16, 1.04, 0.08, cx, 0.26, fz + 0.02, xf, 0.035)
+			_kb("handle", 0.08, 0.30, 0.08, cx + mw * 0.30, 0.84, fz + 0.08, xf, 0.03)
+
+
+func _upper(xf: Transform3D, length: float, count: int) -> void:
+	# 吊柜：局部原点在墙面，正面朝局部 +Z
+	_kb("cab", length, 1.15, 0.70, length * 0.5, 2.70, 0.35, xf, 0.08)
+	_kb("top", length + 0.10, 0.10, 0.78, length * 0.5, 3.85, 0.37, xf, 0.04)
+	var mw: float = length / float(count)
+	for i in count:
+		var cx: float = (float(i) + 0.5) * mw
+		_kb("door", mw - 0.12, 0.95, 0.07, cx, 2.80, 0.71, xf, 0.035)
+		_kb("handle", 0.07, 0.24, 0.07, cx + mw * 0.30 * (1.0 if i % 2 == 0 else -1.0), 2.88, 0.76, xf, 0.03)
+
+
+func _potted(x: float, y: float, z: float, k: float = 1.0) -> void:
+	_kp("white", _k_cyl(0.30 * k, 0.36 * k, 12, 0.36 * k), x, y + 0.18 * k, z)
+	_kp("leaf", _k_ball(0.36 * k), x, y + 0.62 * k, z)
+	_kp("leaf_l", _k_ball(0.26 * k), x + 0.20 * k, y + 0.84 * k, z + 0.08 * k)
+	_kp("leaf_l", _k_ball(0.22 * k), x - 0.22 * k, y + 0.78 * k, z - 0.06 * k)
+
+
+func _crate(x: float, z: float, sz: float, yaw: float) -> void:
+	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(x, 0.0, z))
+	_kb("wood", sz, sz, sz, 0.0, 0.0, 0.0, xf, 0.07)
+	for sd in [-1.0, 1.0]:
+		_kb("wood_d", sz + 0.06, 0.14, sz + 0.06, 0.0, 0.06 if sd < 0.0 else sz - 0.20, 0.0, xf, 0.05)
+		_kb("wood_d", 0.14, sz - 0.1, sz + 0.06, sd * (sz * 0.5 - 0.10), 0.05, 0.0, xf, 0.04)
+
+
+func _bush(x: float, z: float, k: float) -> void:
+	_kp("leaf", _k_ball(0.85 * k), x, 0.62 * k, z)
+	_kp("leaf_l", _k_ball(0.62 * k), x + 0.62 * k, 0.50 * k, z + 0.30 * k)
+	_kp("leaf", _k_ball(0.58 * k), x - 0.60 * k, 0.46 * k, z + 0.22 * k)
+	_kp("leaf_l", _k_ball(0.46 * k), x + 0.10 * k, 1.20 * k, z - 0.10 * k)
+
+
 func _kitchen_3d(arena_w: float, arena_d: float) -> void:
-	# 外圈道具面数高，不让它们再进阴影通道（脚下用软阴影贴片），角色和炮塔的实时阴影不受影响
-	prop_cast = false
-	# 守卫战第 1 关的立体厨房外圈。所有东西都放在可行走区域之外，不改变玩法和碰撞
+	# 守卫战第 1 关的 3D 厨房，按锁定的布局示意图搭建。所有东西都在主角可走范围（x ±11.4、z ±6.4）之外，不改变玩法和碰撞。
+	# 整个厨房按颜色合并成十几次绘制
 	var hw: float = arena_w * 0.5
 	var hd: float = arena_d * 0.5
-	var room := Node3D.new()
-	add_child(room)
-	var wall_col := Color(0.98, 0.93, 0.82)
-	var tile_col := Color(0.86, 0.93, 0.98)
-	var trim_col := Color(0.93, 0.62, 0.36)
-	# 后墙与左右墙：墙体、踢脚线、墙砖腰线
-	_box3(room, Vector3(arena_w + 7.0, 5.2, 0.6), Vector3(0, 2.6, -hd - 2.5), wall_col, 0.8)
-	_box3(room, Vector3(arena_w + 7.0, 1.5, 0.08), Vector3(0, 3.0, -hd - 2.17), tile_col, 0.35)
-	_box3(room, Vector3(arena_w + 7.0, 0.22, 0.14), Vector3(0, 3.85, -hd - 2.15), trim_col, 0.5)
+	var bx: float = -hw - 1.3            # 后排地柜起点（左墙角）
+	var bz: float = -hd - 0.65           # 后排地柜中线
+	# ---- 墙体：后墙、左右墙，台面上方一圈瓷砖背板和腰线
+	_kb("wall", arena_w + 3.4, 5.0, 0.4, 0.0, 0.0, -hd - 1.7, Transform3D.IDENTITY, 0.05)
+	_kb("tile", arena_w + 3.0, 0.95, 0.08, 0.0, 1.60, -hd - 1.47, Transform3D.IDENTITY, 0.02)
+	_kb("trim", arena_w + 3.0, 0.12, 0.12, 0.0, 2.50, -hd - 1.46, Transform3D.IDENTITY, 0.03)
 	for sx in [-1.0, 1.0]:
-		_box3(room, Vector3(0.6, 5.2, arena_d + 7.0), Vector3(sx * (hw + 2.6), 2.6, 0.5), wall_col, 0.8)
-		_box3(room, Vector3(0.08, 1.5, arena_d + 7.0), Vector3(sx * (hw + 2.27), 3.0, 0.5), tile_col, 0.35)
-		_box3(room, Vector3(0.14, 0.22, arena_d + 7.0), Vector3(sx * (hw + 2.25), 3.85, 0.5), trim_col, 0.5)
-	# 后墙一排橱柜和设备：水槽、灶台、冰箱交替，全部是现有的正式模型
-	var top_row: Array = ["counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_fridge.glb", "counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_fridge.glb", "counter_sink.glb", "counter_stove.glb"]
-	for i in top_row.size():
-		var fx: float = -hw - 0.6 + float(i) * ((arena_w + 1.2) / float(top_row.size() - 1))
-		var tall: bool = String(top_row[i]) == "counter_fridge.glb"
-		_prop3(String(top_row[i]), Vector3(fx, 0.0, -hd - 1.25), 3.3 if tall else 2.1, 0.0, 3.4)
-	# 左墙和右墙的橱柜，面向场内；左墙中段留给鼠洞，右墙中段留给奶酪台
-	for zi in 6:
-		var fz: float = -hd + 0.6 + float(zi) * ((arena_d - 0.4) / 5.0)
-		if absf(fz - td_hole_z()) > 2.3:
-			_prop3("counter_stove.glb" if zi % 2 == 0 else "counter_sink.glb", Vector3(-hw - 1.3, 0.0, fz), 2.1, 90.0, 3.4)
-		if absf(fz - 0.3) > 2.6:
-			_prop3("counter_sink.glb" if zi % 2 == 0 else "counter_stove.glb", Vector3(hw + 1.3, 0.0, fz), 2.1, -90.0, 3.4)
-	# 四角和前沿：灌木、木箱、料理岛、油桶，形成前后层次
+		_kb("wall", 0.4, 5.0, arena_d + 4.0, sx * (hw + 1.6), 0.0, 0.3, Transform3D.IDENTITY, 0.05)
+		_kb("tile", 0.08, 0.95, arena_d + 3.6, sx * (hw + 1.37), 1.60, 0.3, Transform3D.IDENTITY, 0.02)
+		_kb("trim", 0.12, 0.12, arena_d + 3.6, sx * (hw + 1.36), 2.50, 0.3, Transform3D.IDENTITY, 0.03)
+	# ---- 后排：一整条连续料理台（水槽 → 砧板小物 → 灶台 → 料理台），右端冰箱和高柜
+	var back := Transform3D(Basis.IDENTITY, Vector3(bx, 0.0, bz))
+	var back_len: float = 21.7
+	_cab_run(back, back_len, ["door1", "door2", "door2", "drawer", "door2", "door2", "drawer", "door2", "oven", "oven", "door2", "drawer", "door2"])
+	var mw: float = back_len / 13.0
+	# 水槽
+	var sink_x: float = mw * 2.0
+	_kb("steel", 2.5, 0.05, 1.0, sink_x, 1.65, 0.02, back, 0.10)
+	for sd in [-1.0, 1.0]:
+		_kb("iron", 0.98, 0.03, 0.66, sink_x + sd * 0.58, 1.69, 0.06, back, 0.12)
+	_kp("steel", _k_cyl(0.07, 0.62, 10), sink_x, 1.98, -0.36, back)
+	_kp("steel", _k_cyl(0.055, 0.46, 10), sink_x, 2.27, -0.15, back, Basis(Vector3.RIGHT, PI * 0.5))
+	_kp("steel", _k_ball(0.08, 8), sink_x, 2.27, -0.36, back)
+	# 砧板和小物
+	var bd_x: float = mw * 5.5
+	_kb("wood", 1.25, 0.08, 0.78, bd_x, 1.65, 0.08, back, 0.08, Basis(Vector3.UP, 0.12))
+	_kp("red", _k_ball(0.17, 10), bd_x - 0.25, 1.89, 0.10, back)
+	_kp("red", _k_ball(0.15, 10), bd_x + 0.10, 1.87, 0.24, back)
+	_kp("leaf_l", _k_ball(0.16, 10), bd_x + 0.34, 1.88, -0.04, back)
+	for k in 3:
+		var jx: float = bd_x - 2.0 + float(k) * 0.42
+		_kp("white" if k != 1 else "handle", _k_cyl(0.15, 0.40 + 0.08 * float(k % 2), 12), jx, 1.86 + 0.04 * float(k % 2), -0.28, back)
+		_kp("red" if k != 1 else "wood_d", _k_cyl(0.17, 0.08, 12), jx, 2.10 + 0.08 * float(k % 2), -0.28, back)
+	_potted(bx + bd_x + 1.6, 1.65, bz - 0.22, 0.7)
+	# 灶台：台面铁板、四个灶眼、一口汤锅和一只平底锅
+	var stove_x: float = mw * 9.0
+	_kb("iron", mw * 2.0 - 0.14, 0.06, 1.06, stove_x, 1.65, 0.02, back, 0.08)
+	for ix in [-1.0, 1.0]:
+		for iz in [-1.0, 1.0]:
+			_kp("steel", _k_ring(0.15, 0.25), stove_x + ix * 0.80, 1.74, 0.02 + iz * 0.27, back)
+			_kp("flame", _k_cyl(0.12, 0.03, 12), stove_x + ix * 0.80, 1.73, 0.02 + iz * 0.27, back)
+	_kp("red", _k_cyl(0.36, 0.42, 16), stove_x - 0.80, 1.96, -0.25, back)
+	_kp("steel", _k_cyl(0.38, 0.06, 16), stove_x - 0.80, 2.20, -0.25, back)
+	_kp("handle", _k_ball(0.08, 8), stove_x - 0.80, 2.28, -0.25, back)
+	_kp("iron", _k_cyl(0.34, 0.10, 16), stove_x + 0.80, 1.81, 0.29, back)
+	_kb("wood_d", 0.50, 0.07, 0.09, stove_x + 1.34, 1.79, 0.29, back, 0.03)
+	# 冰箱和高柜
+	var fr_x: float = bx + back_len + 1.35
+	_kb("fridge", 2.4, 3.9, 1.5, fr_x, 0.0, bz + 0.05, Transform3D.IDENTITY, 0.20)
+	_kb("kick", 2.2, 0.05, 0.06, fr_x, 2.45, bz + 0.80, Transform3D.IDENTITY, 0.02)
+	_kb("steel", 0.10, 0.80, 0.10, fr_x - 0.85, 2.70, bz + 0.84, Transform3D.IDENTITY, 0.04)
+	_kb("steel", 0.10, 1.10, 0.10, fr_x - 0.85, 1.10, bz + 0.84, Transform3D.IDENTITY, 0.04)
+	_kb("cab", hw + 1.4 - (fr_x + 1.25), 3.9, 1.3, (hw + 1.4 + fr_x + 1.25) * 0.5, 0.0, bz, Transform3D.IDENTITY, 0.09)
+	# ---- 后墙：吊柜＋调料架、窗户、抽油烟机、吊柜＋挂锅
+	var wallz: float = -hd - 1.5
+	var wxf := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, wallz))
+	_upper(Transform3D(Basis.IDENTITY, Vector3(-11.6, 0.0, wallz)), 5.0, 4)
+	_kb("wood", 3.0, 0.08, 0.42, -9.2, 2.26, 0.24, wxf, 0.03)
+	for k in 5:
+		_kp("white" if k % 2 == 0 else "handle", _k_cyl(0.12, 0.30, 10), -10.3 + float(k) * 0.52, 2.49, 0.26, wxf)
+		_kp("red" if k % 2 == 0 else "leaf", _k_cyl(0.135, 0.06, 10), -10.3 + float(k) * 0.52, 2.67, 0.26, wxf)
+	var win_x: float = -3.9
+	_kb("glass", 3.5, 1.7, 0.06, win_x, 2.70, 0.04, wxf, 0.02)
+	_kb("white", 3.9, 0.20, 0.30, win_x, 4.40, 0.12, wxf, 0.05)
+	_kb("white", 4.2, 0.16, 0.52, win_x, 2.56, 0.20, wxf, 0.05)
+	for sd in [-1.0, 0.0, 1.0]:
+		_kb("white", 0.20 if sd != 0.0 else 0.12, 1.75, 0.28 if sd != 0.0 else 0.14, win_x + sd * 1.85, 2.68, 0.11, wxf, 0.04)
+	_kb("white", 3.6, 0.12, 0.14, win_x, 3.50, 0.10, wxf, 0.03)
+	_potted(win_x + 1.3, 2.72, wallz + 0.30, 0.55)
+	var hood_x: float = bx + stove_x
+	_kb("steel", 3.2, 0.42, 1.20, hood_x, 3.10, 0.62, wxf, 0.12)
+	_kb("steel", 2.0, 0.60, 0.90, hood_x, 3.50, 0.47, wxf, 0.16)
+	_kb("steel", 0.9, 1.00, 0.60, hood_x, 4.05, 0.32, wxf, 0.10)
+	_kb("handle", 2.6, 0.07, 0.06, hood_x, 3.20, 1.23, wxf, 0.02)
+	_upper(Transform3D(Basis.IDENTITY, Vector3(4.2, 0.0, wallz)), 4.0, 3)
+	_kp("steel", _k_cyl(0.045, 3.4, 8), 6.2, 2.42, 0.30, wxf, Basis(Vector3.FORWARD, PI * 0.5))
+	var pan_cols: Array = ["iron", "red", "steel"]
+	for k in 3:
+		var px: float = 5.1 + float(k) * 1.1
+		_kb("wood_d", 0.08, 0.42, 0.06, px, 2.00, 0.30, wxf, 0.025)
+		_kp(String(pan_cols[k]), _k_cyl(0.30 + 0.03 * float(k % 2), 0.09, 16), px, 1.78, 0.30, wxf, Basis(Vector3.RIGHT, PI * 0.5))
+	# ---- 左侧：两段橱柜，中间是嵌在墙脚里的鼠洞
+	var lxf := Basis(Vector3.UP, PI * 0.5)
+	_cab_run(Transform3D(lxf, Vector3(-hw - 0.65, 0.0, -2.4)), 4.6, ["door2", "drawer", "door2"])
+	_cab_run(Transform3D(lxf, Vector3(-hw - 0.65, 0.0, hd - 0.2)), 4.4, ["door2", "door2", "drawer"])
+	var hz: float = td_hole_z
+	_kb("wall", 1.5, 2.9, 4.8, -hw - 0.65, 0.0, hz, Transform3D.IDENTITY, 0.12)
+	_kb("top", 1.66, 0.18, 4.96, -hw - 0.65, 2.9, hz, Transform3D.IDENTITY, 0.08)
+	_kb("hole", 0.14, 1.25, 1.50, -hw + 0.06, 0.0, hz, Transform3D.IDENTITY, 0.02)
+	_kp("hole", _k_cyl(0.75, 0.14, 20), -hw + 0.06, 1.25, hz, Transform3D.IDENTITY, Basis(Vector3.FORWARD, PI * 0.5))
+	for k in 7:
+		var ang: float = PI * float(k) / 6.0
+		var stone_xf := Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - ang), Vector3(-hw + 0.14, 1.25 + sin(ang) * 0.80, hz + cos(ang) * 0.80))
+		_kb("stone", 0.22, 0.36, 0.44, 0.0, 0.0, 0.0, stone_xf, 0.06)
+	for sd in [-1.0, 1.0]:
+		for k in 2:
+			_kb("stone", 0.22, 0.60, 0.40, -hw + 0.14, float(k) * 0.62, hz + sd * 0.98, Transform3D.IDENTITY, 0.06)
+	_potted(-hw - 0.65, 3.08, hz - 1.5, 0.8)
+	_kp("red", _k_cyl(0.34, 0.40, 14), -hw - 0.65, 3.28, hz + 1.3)
+	_kp("steel", _k_cyl(0.36, 0.06, 14), -hw - 0.65, 3.51, hz + 1.3)
+	# ---- 右侧：两段橱柜，中间是奶酪台的木平台
+	var rxf := Basis(Vector3.UP, -PI * 0.5)
+	_cab_run(Transform3D(rxf, Vector3(hw + 0.65, 0.0, -hd)), 4.6, ["drawer", "door2", "door2"])
+	_cab_run(Transform3D(rxf, Vector3(hw + 0.65, 0.0, 2.4)), 4.4, ["door2", "drawer", "door2"])
+	_kb("wood", 2.9, 0.22, 4.3, hw - 0.9, 0.0, td_goal_z, Transform3D.IDENTITY, 0.14)
+	_kb("wood_d", 3.1, 0.10, 4.5, hw - 0.9, 0.0, td_goal_z, Transform3D.IDENTITY, 0.14)
+	_kb("cab", 1.3, 1.0, 4.6, hw + 0.65, 0.0, td_goal_z, Transform3D.IDENTITY, 0.09)
+	_kb("top", 1.46, 0.16, 4.76, hw + 0.65, 1.0, td_goal_z, Transform3D.IDENTITY, 0.08)
+	_potted(hw + 0.65, 1.16, td_goal_z - 1.6, 0.8)
+	_potted(hw + 0.65, 1.16, td_goal_z + 1.6, 0.8)
+	# ---- 前景：矮台＋盆栽、木箱、灌木，都压在画面最下沿，不进战斗区域
+	_cab_run(Transform3D(Basis(Vector3.UP, PI), Vector3(2.4, 0.0, hd + 1.25)), 4.8, ["door2", "drawer", "door2"])
+	_potted(-1.2, 1.65, hd + 1.25, 0.9)
+	_potted(1.3, 1.65, hd + 1.2, 0.75)
 	for sx in [-1.0, 1.0]:
-		_prop3("block_bush.glb", Vector3(sx * (hw + 1.0), 0.0, hd + 1.6), 1.9, -35.0 * sx, 3.2)
-		_prop3("block_crate.glb", Vector3(sx * (hw - 2.2), 0.0, hd + 2.0), 1.5, 12.0 * sx, 2.8)
-		_prop3("block_crate.glb", Vector3(sx * (hw - 3.9), 0.0, hd + 2.2), 1.2, -18.0 * sx, 2.4)
-		_prop3("block_island.glb", Vector3(sx * 5.2, 0.0, hd + 2.3), 1.25, 0.0, 3.6)
-	_prop3("barrel.glb", Vector3(-1.4, 0.0, hd + 2.2), 1.5, 0.0, 2.2)
-	prop_cast = true
+		_crate(sx * 8.4, hd + 1.15, 1.3, 0.25 * sx)
+		_crate(sx * 6.8, hd + 1.35, 1.0, -0.4 * sx)
+		_bush(sx * 10.9, hd + 1.2, 1.0)
+		_bush(sx * 4.6, hd + 1.4, 0.7)
+	_kit_commit()
 
 
-func td_hole_z() -> float:
-	return 0.05
+var td_hole_z: float = 0.04
+var td_goal_z: float = 0.34
 
 
 func _path_3d() -> void:
-	# 石板路：沿原有路线点铺一层有厚度的石板（一次绘制），再给起点做鼠洞、终点放奶酪台、炮台位铺圆盘。路线坐标本身不变
-	if td_path.size() < 2:
+	# 路线画进地面着色器（与地砖齐平）；这里把现有路线点原样传进去，只在两端各补一个纯显示用的点，把路接到鼠洞口和奶酪台
+	if td_path.size() < 2 or floor_mat3d == null:
 		return
-	var road := ShaderMaterial.new()
-	road.shader = load("res://shaders/path_stone.gdshader")
-	var edge_mat: StandardMaterial3D = _mat(Color(0.78, 0.62, 0.42), 0.8)
-	for i in td_path.size():
-		var a: Vector3 = td_path[i]
-		# 拐点用圆盘接起来，路面不断开
-		for layer in 2:
-			var cyl := MeshInstance3D.new()
-			var cm0 := CylinderMesh.new()
-			cm0.top_radius = 0.95 if layer == 1 else 1.10
-			cm0.bottom_radius = cm0.top_radius
-			cm0.height = 0.09 if layer == 1 else 0.06
-			cm0.radial_segments = 20
-			cyl.mesh = cm0
-			cyl.material_override = road if layer == 1 else edge_mat
-			cyl.position = Vector3(a.x, cm0.height * 0.5, a.z)
-			cyl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(cyl)
-		if i == td_path.size() - 1:
-			break
-		var seg: Vector3 = td_path[i + 1] - a
-		seg.y = 0.0
-		var yaw: float = atan2(seg.x, seg.z)
-		for layer in 2:
-			var strip := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(1.90 if layer == 1 else 2.20, 0.09 if layer == 1 else 0.06, seg.length())
-			strip.mesh = bm
-			strip.material_override = road if layer == 1 else edge_mat
-			strip.position = Vector3(a.x + seg.x * 0.5, bm.size.y * 0.5, a.z + seg.z * 0.5)
-			strip.rotation.y = yaw
-			strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(strip)
-	# 炮台圆盘
-	for p in pads:
-		var disc := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 1.22
-		cm.bottom_radius = 1.30
-		cm.height = 0.14
-		cm.radial_segments = 28
-		disc.mesh = cm
-		disc.material_override = _mat(Color(0.93, 0.92, 0.90), 0.7)
-		disc.position = p["pos"] + Vector3(0, 0.07, 0)
-		add_child(disc)
-		var inner := MeshInstance3D.new()
-		var im := CylinderMesh.new()
-		im.top_radius = 0.92
-		im.bottom_radius = 0.92
-		im.height = 0.17
-		im.radial_segments = 28
-		inner.mesh = im
-		inner.material_override = _mat(Color(0.99, 0.97, 0.90), 0.6)
-		inner.position = p["pos"] + Vector3(0, 0.085, 0)
-		add_child(inner)
-	# 起点：左墙上的鼠洞（石拱是临时搭的，需要正式模型替换）
-	var hole := Node3D.new()
-	hole.position = Vector3(-float(COLS) * CELL * 0.5 - 1.05, 0.0, td_path[0].z)
-	add_child(hole)
-	var stone := Color(0.90, 0.78, 0.60)
-	for sz in [-1.0, 1.0]:
-		var pil := MeshInstance3D.new()
-		pil.mesh = _rounded(0.9, 1.9, 0.55, 0.16, stone.lightened(0.12), stone, 0.2)
-		pil.position = Vector3(0.0, 0.0, sz * 1.05)
-		hole.add_child(pil)
-	var lintel := MeshInstance3D.new()
-	lintel.mesh = _rounded(0.95, 0.55, 2.7, 0.18, stone.lightened(0.16), stone, 0.3)
-	lintel.position = Vector3(0.0, 1.9, 0.0)
-	hole.add_child(lintel)
-	_box3(hole, Vector3(0.5, 1.9, 1.6), Vector3(-0.25, 0.95, 0.0), Color(0.08, 0.06, 0.10), 0.9)
-	# 终点：奶酪台（现有模型 altar.glb）
+	var hw: float = float(COLS) * CELL * 0.5
+	var pts := PackedVector2Array()
+	pts.append(Vector2(-hw + 0.1, td_path[0].z))
+	for p in td_path:
+		pts.append(Vector2(p.x, p.z))
 	var last: Vector3 = td_path[td_path.size() - 1]
-	_prop3("altar.glb", Vector3(last.x + 1.5, 0.0, last.z), 1.7, -90.0, 3.4)
+	pts.append(Vector2(hw - 2.2, last.z))
+	var n: int = pts.size()
+	while pts.size() < 24:
+		pts.append(pts[n - 1])
+	floor_mat3d.set_shader_parameter("pts", pts)
+	floor_mat3d.set_shader_parameter("pt_n", n)
+	# 炮台位：嵌在地面里的灶眼（铸铁盘、灶圈、火圈、四根锅架），坐标就是原来的炮台坐标
+	for p in pads:
+		var at: Vector3 = p["pos"]
+		var xf := Transform3D(Basis.IDENTITY, at)
+		_kp("iron", _k_cyl(1.22, 0.05, 28), 0.0, 0.025, 0.0, xf)
+		_kp("steel", _k_ring(1.12, 1.26), 0.0, 0.05, 0.0, xf)
+		_kp("flame", _k_ring(0.56, 0.66), 0.0, 0.055, 0.0, xf)
+		for k in 4:
+			_kb("iron", 0.50, 0.09, 0.14, 0.86, 0.02, 0.0, xf * Transform3D(Basis(Vector3.UP, PI * 0.5 * float(k) + PI * 0.25), Vector3.ZERO), 0.04)
+	_kit_commit()
+	# 奶酪台：现有模型，放在木平台上
+	_prop3("altar.glb", Vector3(hw - 0.9, 0.22, last.z), 1.8, -90.0, 0.0)
 
 
 func _counter_strip(pos: Vector3, size: Vector3) -> void:
@@ -1220,7 +1437,7 @@ func _make_chef() -> void:
 	if file == "chef.glb":
 		Outfit.apply(inst, skin)
 		Outfit.aura(inst, skin)
-	_contact_shadow(holder, 1.9)
+	_contact_shadow(holder, 1.45 if _use_3d() else 1.9)
 	holder.add_child(_disc(Color(0.2, 0.9, 1.0, 0.22), 0.8))
 	holder.add_child(_ring(Color(0.25, 0.95, 1.0, 0.95), 0.86, 0.1))
 	dust = CPUParticles3D.new()
@@ -1419,7 +1636,10 @@ func _camera(real: float) -> void:
 		eye = cam_at + (Vector3(0.0, 7.4, 8.8) if cam_mode == "follow_low" else Vector3(0.0, 9.6, 8.6)) + off
 		cam.look_at_from_position(eye, cam_at + Vector3(0.0, 0.7, 0.0), Vector3.UP)
 	else:
-		cam.look_at_from_position(eye, cam_at + Vector3(0.0, 0.2, 0.4), Vector3.UP)
+		var look: Vector3 = cam_at + Vector3(0.0, 0.2, 0.4)
+		if _use_3d() and cam_test == "":
+			eye = look + (eye - look) * cam_dist
+		cam.look_at_from_position(eye, look, Vector3.UP)
 	if art_legacy:
 		return
 	var vs: Vector2 = get_viewport().get_visible_rect().size
