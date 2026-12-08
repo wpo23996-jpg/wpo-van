@@ -27,13 +27,19 @@ const CHEESE_MAPS: Array = [
 	["..I..C...I..", "............", ".C........C.", "....H.O.....", ".C........C.", "............", "..I..C...I.."],
 	[".B..I..I..B.", "............", ".C........C.", "....H.O.....", ".C........C.", "............", ".B..I..I..B."],
 	["..C..I...C..", "............", ".I........I.", "....H.O.....", ".I........I.", "............", "..C..I...C.."]]
-# 奶酪争霸 3D 场景（第二轮）的障碍物布局：不再上下左右镜像。主角出生格 (4,3)、汤锅 (6,3)、地图边界与原来相同；
-# 高的木箱多放在后几排，靠近镜头的前排多用矮岛台，免得挡住身后的角色；每个空格都连通，出生点四周和队友出生位留空。
+# 奶酪争霸 3D 场景（第三轮，按美术审计页的平面图）的障碍物布局。主角出生格 (4,3)、汤锅 (6,3)、地图边界与原来相同。
+# I 长岛台（横向两格连成一张）  C 成对木箱（大+小，可打碎）  T 双层叠箱（只放后排，可打碎）  J 蜂蜜罐（静态）
+# L 前景 L 形矮墙  B 花坛里的灌木（第三轮起花坛占格、挡路）
 # 2D 回退（--map=2d）的底图上画的是原来的障碍物，所以 2D 仍用上面的 CHEESE_MAPS。
 const CHEESE_MAPS_3D: Array = [
-	["...C.....C..", ".C.....I....", "..........C.", "..I.H.O.....", "........C...", ".I...I......", "..........I."],
-	["..B...I.....", ".C.......I..", ".....B....C.", "..B.H.O.....", ".I.....C....", "......B...C.", "...I......B."],
-	["..C...I.....", "........C.I.", ".I..........", "....H.O..C..", "..C.........", ".......I..C.", ".I..C......."]]
+	["....CT......", ".II......II.", "C.......J..C", "....H.O.....", ".II.....II..", ".L....CC..L.", ".LL......LL."],
+	["..B...II....", ".C...B....C.", "............", "..B.H.O...J.", ".II.....II..", ".L....B...L.", ".LL......LL."],
+	["..C...II....", "........T...", ".II.......J.", "....H.O..C..", "..C.........", ".L.....II.L.", ".LL......LL."]]
+const C3_HERO_H: float = 2.2      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
+const C3_RAT_H: float = 1.35      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
+const C3_CAM_DIST: float = 1.42   # 奶酪争霸 3D：镜头沿视线后退的倍数，让两侧台面都在画面里（俯角、fov 不变）
+const C3_TOP: float = 1.30        # 奶酪争霸 3D：厨房台面高度
+const PROP_DIR: String = "props/" # 台面道具的正式模型放在 assets/zt/props/<名字>.glb，有文件就自动摆上
 const SOCCER_MAPS: Array = [
 	["...BI...IB..", "............", "............", "....H.......", "............", "............", "..B.I..BI..."],
 	["..I..B...I..", "............", "..C......C..", "....H.......", "..C......C..", "............", "..I..B...I.."]]
@@ -99,6 +105,9 @@ var floor_mat3d: ShaderMaterial = null
 var kit: Dictionary = {}
 var rbox_cache: Dictionary = {}
 var cam_dist: float = 1.3      # --camdist=：3D 关卡里固定镜头沿视线后退的倍数，俯角不变
+var cam_dist_set: bool = false
+var c3_rows: Array = []        # 奶酪争霸 3D 当前关卡的地图行（岛台按横向两格配对时要看邻格）
+var c3_missing: Dictionary = {} # 奶酪争霸 3D：还没有正式模型的台面道具（名字 -> 个数），启动时打印出来
 const CHEF_STRIDE: float = 0.5
 const RAT_STRIDE: float = 1.021
 const ATTACK_TIME: float = 0.42
@@ -464,10 +473,13 @@ func _ready() -> void:
 			map3d = false
 		elif a.begins_with("--camdist="):
 			cam_dist = clampf(float(a.substr(10)), 1.0, 1.6)
+			cam_dist_set = true
 		elif a.begins_with("--cam="):
 			cam_mode = a.substr(6)
 	if mode != "cheese" and mode != "soccer":
 		mode = "guard"
+	if _c3() and not cam_dist_set:
+		cam_dist = C3_CAM_DIST
 	stage = clampi(stage, 1, STAGE_NAMES[mode].size())
 	var cfg := ConfigFile.new()
 	if not demo and cfg.load(SAVE) == OK:
@@ -578,8 +590,14 @@ func _build_world() -> void:
 		# 奶酪争霸 3D（第二轮）：环境光回到宪章里的浅蓝紫 (0.58, 0.66, 0.94)、曝光 0.94，但压低环境光强度，
 		# 让暖色主光说了算，画面不再整体偏蓝；阴影里仍留有环境光，不会死黑
 		e.ambient_light_color = Color(0.58, 0.66, 0.94)
-		e.ambient_light_energy = 0.48
+		# 第三轮：环境光颜色仍是宪章的浅蓝紫，强度再降一点，暖色主光说了算，阴影面不再整体发蓝
+		e.ambient_light_energy = 0.40
 		e.tonemap_exposure = 0.94
+		e.background_color = Color(0.98, 0.90, 0.78)
+		# 第三轮：目标图的颜色更饱和、对比更强；在不改曝光（宪章锁定 0.94）的前提下，用环境的色彩调整提一点饱和度和对比度
+		e.adjustment_enabled = true
+		e.adjustment_saturation = 1.22
+		e.adjustment_contrast = 1.06
 	we.environment = e
 	add_child(we)
 	var sun := DirectionalLight3D.new()
@@ -597,8 +615,8 @@ func _build_world() -> void:
 		if mode == "cheese":
 			# 暖一点、亮一点的主光；影子半透明（0.58）并收窄柔化范围，贴着物体落地；
 			# 镜头固定、场地不大：阴影最远 48 米、分两段就够，比默认四段少画一部分投影面数（实测见提交说明）
-			sun.light_color = Color(1.0, 0.95, 0.86)
-			sun.light_energy = 0.94
+			sun.light_color = Color(1.0, 0.93, 0.82)
+			sun.light_energy = 1.02
 			sun.shadow_opacity = 0.58
 			sun.shadow_blur = 1.2
 			sun.shadow_bias = 0.03
@@ -644,6 +662,17 @@ func _build_world() -> void:
 				fm.set_shader_parameter("color_cream", Color(0.98, 0.86, 0.62))
 				fm.set_shader_parameter("color_cream2", Color(0.96, 0.82, 0.57))
 				fm.set_shader_parameter("color_sky", Color(0.36, 0.64, 0.93))
+				# 第三轮：一块砖约 1 米（一格 2×2 块），蓝砖按目标图排成条和块；柜脚暗角跟着新的 U 形厨房走
+				fm.set_shader_parameter("tile_size", 1.0)
+				fm.set_shader_parameter("c3_pattern", true)
+				fm.set_shader_parameter("color_cream", Color(0.99, 0.88, 0.66))
+				fm.set_shader_parameter("color_cream2", Color(0.97, 0.84, 0.61))
+				fm.set_shader_parameter("color_sky", Color(0.47, 0.72, 0.96))
+				fm.set_shader_parameter("color_grout", Color(0.86, 0.66, 0.50))
+				fm.set_shader_parameter("grout_width", 0.035)
+				fm.set_shader_parameter("counter_front", -7.05)
+				fm.set_shader_parameter("side_counter_x", 12.05)
+				fm.set_shader_parameter("side_counter_z", Vector2(-9.0, 8.0))
 				floor_mat3d = fm
 	floor_mesh.material_override = fm
 	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -658,6 +687,15 @@ func _build_world() -> void:
 func _use_3d() -> bool:
 	# 三个模式都用 3D 场景（守卫战 6 关共用同一条路线）；--map=2d 或 --art=legacy 回到原来的 2D 背景图
 	return map3d and not art_legacy
+
+
+func _c3() -> bool:
+	# 奶酪争霸 3D 场景（第三轮的改动都只在这里为真时生效；守卫战、足球和 2D 回退不受影响）
+	return mode == "cheese" and map3d and not art_legacy
+
+
+func _hero_h() -> float:
+	return C3_HERO_H if _c3() else HERO_H
 
 
 func _contact_shadow(parent: Node3D, width: float) -> void:
@@ -787,52 +825,98 @@ func _arena_ring_3d(arena_w: float, arena_d: float) -> void:
 
 
 func _cheese_room_3d(arena_w: float, arena_d: float) -> void:
-	# 奶酪争霸 3D 外圈（第二轮）。全部在可走范围（x ±12、z ±7）之外，不参与碰撞。
-	# 性能：后排、两侧柜台和墙外木箱油桶不再每个都是一棵独立的 GLB 节点树（每个 2.4 万～3 万面、各带一份复制出来的材质），
-	# 而是同一种模型只取一份 Mesh、一份材质，用 MultiMesh 一次画完；再用 lod_bias 让它们用上 Godot 导入时自动生成的低面数 LOD。
+	# 奶酪争霸 3D 外圈（第三轮）：完整的 U 形厨房。全部在可走范围（x ±12、z ±7）之外，不参与碰撞。
+	# 后墙一整排地柜，中央两台烤箱当视觉中心；左右两侧地柜从后墙一直连到镜头前；转角柜、吊柜、开放搁板。
+	# 柜体、台面、吊柜、搁板是结构件，用代码搭；水槽、灶台、烤箱、冰箱用现有正式模型；台面道具用 assets/zt/props/ 里的正式模型（见 _top）。
+	# 同一种模型只取一份网格和材质，用 MultiMesh 一次画完（_deco），代码搭的结构件按颜色合并成一次绘制（_kb）。
 	var hw: float = arena_w * 0.5
 	var hd: float = arena_d * 0.5
-	# ---- 墙体：后墙、左右墙。墙面一份着色器（上浅下深、墙脚压暗），台面上方一条釉面砖背板，侧墙有踢脚线和护墙板
-	_kb("wall", arena_w + 3.4, 5.0, 0.4, 0.0, 0.0, -hd - 1.7, Transform3D.IDENTITY, 0.05)
-	_kb("tile", arena_w + 3.0, 1.10, 0.08, 0.0, 1.92, -hd - 1.47, Transform3D.IDENTITY, 0.02)
-	_kb("trim", arena_w + 3.0, 0.12, 0.14, 0.0, 3.02, -hd - 1.45, Transform3D.IDENTITY, 0.03)
-	_kb("trim", arena_w + 3.4, 0.16, 0.20, 0.0, 4.86, -hd - 1.45, Transform3D.IDENTITY, 0.03)
+	var back_front: float = -hd - 0.05          # 后排柜台正面
+	var side_front: float = hw + 0.05           # 两侧柜台正面（|x|）
+	var wall_in: float = hw + 1.40              # 侧墙内表面
+	var back_wall: float = -hd - 1.45           # 后墙内表面
+	var dep: float = wall_in - side_front       # 侧边柜深
+	# ---- 墙体：后墙、左右墙、墙砖背板、顶线、包角
+	_kb("wall", arena_w + 3.4, 5.6, 0.4, 0.0, 0.0, back_wall - 0.2, Transform3D.IDENTITY, 0.05)
+	_kb("tile", arena_w + 2.8, 1.05, 0.06, 0.0, C3_TOP + 0.02, back_wall + 0.03, Transform3D.IDENTITY, 0.02)
+	_kb("trim", arena_w + 3.4, 0.16, 0.20, 0.0, 5.40, back_wall + 0.05, Transform3D.IDENTITY, 0.03)
 	for sx in [-1.0, 1.0]:
-		var wx: float = sx * (hw + 1.6)
-		_kb("wall", 0.4, 5.0, arena_d + 4.0, wx, 0.0, 0.3, Transform3D.IDENTITY, 0.05)
-		# 踢脚线（墙脚）和护墙板：很浅的冰蓝色板子（背光时也不会发成深蓝）、深色踢脚、暖橙压条
-		_kb("kick", 0.10, 0.24, arena_d + 3.2, wx - sx * 0.24, 0.0, 0.5, Transform3D.IDENTITY, 0.03)
-		_kb("fridge", 0.06, 1.10, arena_d + 3.2, wx - sx * 0.22, 0.24, 0.5, Transform3D.IDENTITY, 0.02)
-		_kb("trim", 0.12, 0.10, arena_d + 3.2, wx - sx * 0.24, 1.32, 0.5, Transform3D.IDENTITY, 0.03)
-		# 侧柜后面的一段釉面砖背板
-		_kb("tile", 0.08, 1.10, 5.6, wx - sx * 0.23, 1.92, -hd + 1.0, Transform3D.IDENTITY, 0.02)
-		_kb("trim", 0.14, 0.12, 5.6, wx - sx * 0.25, 3.02, -hd + 1.0, Transform3D.IDENTITY, 0.03)
-		_kb("trim", 0.20, 0.16, arena_d + 4.0, wx - sx * 0.25, 4.86, 0.3, Transform3D.IDENTITY, 0.03)
-		# 后墙角的竖向包角
-		_kb("trim", 0.22, 4.9, 0.22, sx * (hw + 1.35), 0.0, -hd - 1.42, Transform3D.IDENTITY, 0.05)
-	# ---- 后排：现有柜台模型按自身宽度首尾相接，排成连续的厨房边缘（和上一版同一排列、同一位置）
-	var seq: Array = ["counter_fridge.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_fridge.glb"]
-	var cur: float = -hw - 0.05
-	for f in seq:
-		var tall: bool = String(f) == "counter_fridge.glb"
-		var wd: float = 1.95 if tall else 2.0
-		_deco(String(f), Vector3(cur + wd * 0.5, 0.0, -hd - 0.85), 3.2 if tall else 2.0, 0.0, 0.0)
-		cur += wd
+		var wx: float = sx * (wall_in + 0.2)
+		_kb("wall", 0.4, 5.6, arena_d + 6.0, wx, 0.0, 0.6, Transform3D.IDENTITY, 0.05)
+		_kb("tile", 0.06, 1.05, arena_d + 3.0, sx * (wall_in - 0.03), C3_TOP + 0.02, 0.0, Transform3D.IDENTITY, 0.02)
+		_kb("trim", 0.20, 0.16, arena_d + 6.0, sx * (wall_in - 0.05), 5.40, 0.6, Transform3D.IDENTITY, 0.03)
+		_kb("trim", 0.22, 5.5, 0.22, sx * (wall_in - 0.1), 0.0, back_wall + 0.1, Transform3D.IDENTITY, 0.05)
+	# ---- 后排：左半段 [长备菜台, 水槽, 窄柜, 灶台, 柜]，中央两台烤箱，右半段镜像，右端淡紫色冰箱
+	var oven_w: float = _c3_w("goal_oven.glb", 1.75)
+	var fridge_w: float = _c3_w("counter_fridge.glb", 2.3)
+	var x: float = -side_front
+	var left_fixed: float = _c3_w("counter_sink.glb", 0.0) + 1.0 + _c3_w("counter_stove.glb", 0.0) + 1.6
+	var long_l: float = (-oven_w) - x - left_fixed
+	var bx := Transform3D.IDENTITY
+	x = _c3_cab_seg(bx, x, back_front, long_l, ["drawer", "door2", "door2"], ["board_knife", "tomato", "bowl"])
+	x = _c3_glb(bx, x, back_front, "counter_sink.glb", 0.0)
+	x = _c3_cab_seg(bx, x, back_front, 1.0, ["drawer"], ["spice_jars"])
+	x = _c3_glb(bx, x, back_front, "counter_stove.glb", 0.0, ["stock_pot"])
+	x = _c3_cab_seg(bx, x, back_front, 1.6, ["door2"], ["plate_stack"])
+	x = _c3_glb(bx, x, back_front, "goal_oven.glb", 1.75)
+	x = _c3_glb(bx, x, back_front, "goal_oven.glb", 1.75)
+	x = _c3_cab_seg(bx, x, back_front, 1.6, ["door2"], ["fruit_bowl"])
+	x = _c3_glb(bx, x, back_front, "counter_stove.glb", 0.0, ["frying_pan"])
+	x = _c3_cab_seg(bx, x, back_front, 1.0, ["drawer"], ["honey_jar"])
+	x = _c3_glb(bx, x, back_front, "counter_sink.glb", 0.0)
+	var long_r: float = side_front - x - fridge_w
+	x = _c3_cab_seg(bx, x, back_front, long_r, ["door2", "door2", "drawer"], ["bowl", "bread", "plate_stack"])
+	_c3_glb(bx, x, back_front, "counter_fridge.glb", 2.3)
+	# 后墙上部：两端吊柜、烤箱两侧开放搁板（放道具）、烤箱上方的烟罩
 	for sx in [-1.0, 1.0]:
-		var yaw: float = 90.0 if sx < 0.0 else -90.0
-		_deco("counter_stove.glb" if sx < 0.0 else "counter_sink.glb", Vector3(sx * (hw + 0.95), 0.0, -hd + 1.1), 2.0, yaw, 0.0)
-		_deco("counter_sink.glb" if sx < 0.0 else "counter_stove.glb", Vector3(sx * (hw + 0.95), 0.0, -hd + 3.1), 2.0, yaw, 0.0)
-		# 两侧前半段和前景：木箱、油桶错落摆放（都在可走范围之外，不参与碰撞）
-		_deco("block_crate.glb", Vector3(sx * (hw + 0.9), 0.0, 1.2 if sx < 0.0 else 2.6), 1.5, 12.0 * sx, 2.6)
-		_deco("barrel.glb", Vector3(sx * (hw + 0.8), 0.0, 3.0 if sx < 0.0 else 0.9), 1.5, 0.0, 2.0)
-		_deco("block_crate.glb", Vector3(sx * (hw + 1.0), 0.0, 5.2 if sx < 0.0 else 4.6), 1.2, -20.0 * sx, 2.2)
-		_deco("barrel.glb", Vector3(sx * 7.6, 0.0, hd + 1.3), 1.4, 0.0, 2.0)
-		_deco("block_crate.glb", Vector3(sx * 9.4, 0.0, hd + 1.2), 1.3, 14.0 * sx, 2.4)
+		var a: float = sx * (oven_w + 3.2)
+		var b: float = sx * side_front
+		var lo: float = minf(a, b)
+		_c3_upper(Transform3D(Basis(), Vector3(lo, 0.0, back_wall)), absf(b - a), 3 if absf(b - a) > 6.0 else 2)
+		var s0: float = minf(sx * (oven_w + 0.15), sx * (oven_w + 3.05))
+		for k in 2:
+			var sy: float = 2.55 + float(k) * 0.95
+			_kb("wood", 2.9, 0.09, 0.62, s0 + 1.45, sy, back_wall + 0.31, Transform3D.IDENTITY, 0.03)
+			_kb("wood_d", 0.10, 0.28, 0.10, s0 + 0.35, sy - 0.28, back_wall + 0.1, Transform3D.IDENTITY, 0.02)
+			_kb("wood_d", 0.10, 0.28, 0.10, s0 + 2.55, sy - 0.28, back_wall + 0.1, Transform3D.IDENTITY, 0.02)
+		_top("jar_set" if sx < 0.0 else "spice_jars", Vector3(s0 + 0.8, 2.64, back_wall + 0.32), 0.45, 0.0)
+		_top("honey_jar", Vector3(s0 + 2.1, 2.64, back_wall + 0.32), 0.50, 0.0)
+		_top("bowl" if sx < 0.0 else "plate_stack", Vector3(s0 + 1.4, 3.59, back_wall + 0.32), 0.30, 0.0)
+	# 烤箱上方：一块通长的木搁板把两侧搁板连起来，摆一排锅和罐子，烤箱组上方不再是空墙
+	for k in 2:
+		_kb("wood", oven_w * 2.0 + 0.3, 0.09, 0.62, 0.0, 2.55 + float(k) * 0.95, back_wall + 0.31, Transform3D.IDENTITY, 0.03)
+	_top("stock_pot", Vector3(-0.9, 2.64, back_wall + 0.32), 0.42, 0.0)
+	_top("jar_set", Vector3(0.9, 2.64, back_wall + 0.32), 0.42, 0.0)
+	_top("cheese_wedge", Vector3(0.0, 3.59, back_wall + 0.32), 0.34, 0.0)
+	# ---- 两侧：从后墙一直连到镜头前。左边备菜区（砧板、番茄、果盆），右边烹饪区（灶台、刀架、锅）
+	var run_len: float = (hd + 0.6) - back_wall
+	for sx in [-1.0, 1.0]:
+		var sb: Transform3D = _c3_side_base(sx)
+		var u: float = 0.0
+		u = _c3_run(sb, sx, u, "", dep, ["door1"], [])                      # 转角柜（侧面被后排挡住）
+		if sx < 0.0:
+			u = _c3_run(sb, sx, u, "", 2.6, ["drawer", "door2"], ["plate_stack", "cutting_board"])
+			u = _c3_run(sb, sx, u, "counter_sink.glb", 0.0, [], ["bowl"])
+			u = _c3_run(sb, sx, u, "", 3.4, ["door2", "drawer", "door2"], ["board_knife", "tomato", "fruit_bowl"])
+			u = _c3_run(sb, sx, u, "counter_stove.glb", 0.0, [], ["stock_pot"])
+			u = _c3_run(sb, sx, u, "", run_len - u, ["door2", "door2", "drawer"], ["bread", "bowl", "jar_set"])
+		else:
+			u = _c3_run(sb, sx, u, "", 1.8, ["drawer"], ["knife_block"])
+			u = _c3_run(sb, sx, u, "counter_stove.glb", 0.0, [], ["frying_pan"])
+			u = _c3_run(sb, sx, u, "", 2.8, ["door2", "drawer"], ["cutting_board", "tomato"])
+			u = _c3_run(sb, sx, u, "counter_stove.glb", 0.0, [], ["stock_pot"])
+			u = _c3_run(sb, sx, u, "counter_sink.glb", 0.0, [], [])
+			u = _c3_run(sb, sx, u, "", run_len - u, ["door2", "drawer", "door2"], ["plate_stack", "spice_jars", "honey_jar"])
+		# 侧墙吊柜（只在后半段，前半段留白，不压画面）。左墙局部 X 朝 -z，所以原点放在靠前的一端
+		var up_len: float = 6.6
+		if sx < 0.0:
+			_c3_upper(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-wall_in, 0.0, back_wall + up_len)), up_len, 3)
+		else:
+			_c3_upper(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(wall_in, 0.0, back_wall)), up_len, 3)
 	_deco_commit()
 	var wall_sh: Shader = load("res://shaders/cheese_wall3d.gdshader")
 	var over: Dictionary = {}
-	# 护墙板（fridge 色）也用墙面着色器：背光的左墙上不会发成一条深蓝
-	for k in ["wall", "tile", "fridge"]:
+	for k in ["wall", "tile"]:
 		var wm := ShaderMaterial.new()
 		wm.shader = wall_sh
 		wm.set_shader_parameter("base_color", KCOL[k])
@@ -840,11 +924,162 @@ func _cheese_room_3d(arena_w: float, arena_d: float) -> void:
 		over[k] = wm
 	var before: int = get_child_count()
 	_kit_commit(over)
-	# 外圈墙体、踢脚、护墙板全在场地外，投影只会落在墙根，关掉投影少画几次阴影
+	# 外圈结构件全在场地外，投影只会落在柜脚和墙根，关掉投影少画一遍阴影
 	for i in range(before, get_child_count()):
 		var gi := get_child(i) as GeometryInstance3D
 		if gi != null:
 			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not c3_missing.is_empty():
+		print("ZTPROPS missing (assets/zt/props/<name>.glb): ", c3_missing)
+
+
+# ---- 奶酪争霸 3D（第三轮）厨房的小工具
+# 柜台模型的缩放：水槽按台面高度 C3_TOP 定（模型里水槽台面在 0.72 处），灶台按顶面 0.98 处定；烤箱、冰箱按给定高度
+const C3_GLB_TOP: Dictionary = {"counter_sink.glb": 0.72, "counter_stove.glb": 0.98}
+const C3_SWAP: Dictionary = {"counter_fridge.glb": "props/fridge.glb", "goal_oven.glb": "props/oven.glb"}
+
+
+func _c3_res(file: String) -> String:
+	var swap: String = String(C3_SWAP.get(file, ""))
+	return swap if swap != "" and _scene(swap) != null else file
+
+
+func _c3_k(file0: String, want_h: float) -> float:
+	var file: String = _c3_res(file0)
+	var ps: PackedScene = _scene(file)
+	if ps == null:
+		return 1.0
+	if not deco_src.has(file):
+		_deco(file, Vector3(0, -100, 0), 1.0, 0.0, 0.0)
+		(deco_xf[file] as Array).pop_back()
+	var box: AABB = deco_src[file]["box"]
+	var h: float = want_h if want_h > 0.0 else C3_TOP / float(C3_GLB_TOP.get(file, 1.0)) * box.size.y
+	return h / maxf(box.size.y, 0.001)
+
+
+func _c3_w(file0: String, want_h: float) -> float:
+	var file: String = _c3_res(file0)
+	var k: float = _c3_k(file, want_h)
+	return (deco_src[file]["box"] as AABB).size.x * k if deco_src.has(file) else 1.0
+
+
+func _c3_d(file0: String, want_h: float) -> float:
+	var file: String = _c3_res(file0)
+	var k: float = _c3_k(file, want_h)
+	return (deco_src[file]["box"] as AABB).size.z * k if deco_src.has(file) else 1.0
+
+
+func _c3_glb(xf: Transform3D, x: float, front: float, file0: String, want_h: float, tops: Array = []) -> float:
+	# 后排：一个柜台模型，正面贴齐 front，左边从 x 开始；后面不够深的部分用柜体补齐到墙。返回右边的 x
+	# 冰箱、烤箱有新的正式模型（assets/zt/props/fridge.glb、oven.glb）时自动换上，按同样的高度和位置摆
+	var file: String = _c3_res(file0)
+	var w: float = _c3_w(file, want_h)
+	var d: float = _c3_d(file, want_h)
+	var k: float = _c3_k(file, want_h)
+	var h: float = (deco_src[file]["box"] as AABB).size.y * k
+	var yaw: float = rad_to_deg(atan2(xf.basis.z.x, xf.basis.z.z))
+	_deco(file, xf * Vector3(x + w * 0.5, 0.0, front - d * 0.5), h, yaw, 0.0)
+	if d < 1.38:
+		_kb("c3cab", w, C3_TOP - 0.06, 1.40 - d, x + w * 0.5, 0.0, front - d - (1.40 - d) * 0.5, xf, 0.04)
+	for i in tops.size():
+		var tx: float = x + w * (float(i) + 0.5) / float(tops.size())
+		_top(String(tops[i]), xf * Vector3(tx, _c3_surface(file, want_h), front - d * 0.5), 0.0, 0.0)
+	return x + w
+
+
+func _c3_surface(file: String, want_h: float) -> float:
+	# 道具放在模型顶面上：灶台在灶眼上，其余在台面高度
+	if file == "counter_stove.glb":
+		return C3_TOP + 0.02
+	if file == "counter_sink.glb":
+		return C3_TOP
+	return _c3_k(file, want_h) * (deco_src[file]["box"] as AABB).size.y if deco_src.has(file) else C3_TOP
+
+
+func _c3_cab_seg(xf: Transform3D, x: float, front: float, length: float, kinds: Array, tops: Array) -> float:
+	# 后排的一段代码搭的地柜：踢脚、柜体、门或抽屉、整块台面；台面上按 tops 等距摆道具
+	if length < 0.3:
+		return x + maxf(length, 0.0)
+	var cz: float = front - 0.70
+	_kb("kick", length - 0.06, 0.14, 1.20, x + length * 0.5, 0.0, cz - 0.08, xf, 0.03)
+	_kb("c3cab", length - 0.02, C3_TOP - 0.20, 1.34, x + length * 0.5, 0.12, cz - 0.02, xf, 0.06)
+	_kbf("c3top", length + 0.02, 0.12, 1.44, x + length * 0.5, C3_TOP - 0.12, cz + 0.01, xf, 0.05)
+	var mw: float = length / float(kinds.size())
+	for i in kinds.size():
+		var mx: float = x + (float(i) + 0.5) * mw
+		_c3_front(xf, String(kinds[i]), mx, mw, front + 0.0)
+	for i in tops.size():
+		var tx: float = x + length * (float(i) + 0.5) / float(tops.size())
+		_top(String(tops[i]), xf * Vector3(tx, C3_TOP, front - 0.62), 0.0, 0.0)
+	return x + length
+
+
+func _c3_front(xf: Transform3D, kind: String, mx: float, mw: float, fz: float) -> void:
+	if kind == "door2":
+		for sd in [-1.0, 1.0]:
+			_kb("c3door", mw * 0.5 - 0.10, C3_TOP - 0.46, 0.07, mx + sd * mw * 0.25, 0.24, fz - 0.02, xf, 0.04)
+			_kb("handle", 0.07, 0.26, 0.07, mx + sd * 0.10, C3_TOP - 0.60, fz + 0.03, xf, 0.03)
+	elif kind == "door1":
+		_kb("c3door", mw - 0.14, C3_TOP - 0.46, 0.07, mx, 0.24, fz - 0.02, xf, 0.04)
+		_kb("handle", 0.07, 0.26, 0.07, mx + mw * 0.32, C3_TOP - 0.60, fz + 0.03, xf, 0.03)
+	elif kind == "drawer":
+		for k in 3:
+			_kb("c3door", mw - 0.14, 0.24, 0.07, mx, 0.24 + float(k) * 0.29, fz - 0.02, xf, 0.035)
+			_kb("handle", minf(0.40, mw * 0.4), 0.06, 0.07, mx, 0.33 + float(k) * 0.29, fz + 0.03, xf, 0.03)
+
+
+func _c3_side_base(sx: float) -> Transform3D:
+	# 侧边地柜的局部坐标：局部 +Z 朝场内，局部 Z=0 是柜子正面线。左墙局部 +X 朝 -z，右墙局部 +X 朝 +z
+	return Transform3D(Basis(Vector3.UP, PI * 0.5 if sx < 0.0 else -PI * 0.5), Vector3(sx * (COLS * CELL * 0.5 + 0.05), 0.0, 0.0))
+
+
+func _c3_run(sb: Transform3D, sx: float, u: float, file: String, length: float, kinds: Array, tops: Array) -> float:
+	# 侧边从后墙往前第 u 米处放一段：file 为空时是代码搭的地柜（长 length），否则是柜台模型。返回新的 u
+	var back_wall: float = -float(ROWS) * CELL * 0.5 - 1.45
+	var w: float = length if file == "" else _c3_w(file, 0.0)
+	if w < 0.3:
+		return u + maxf(w, 0.0)
+	var x0: float = -(back_wall + u + w) if sx < 0.0 else (back_wall + u)
+	if file == "":
+		_c3_cab_seg(sb, x0, 0.0, w, kinds, tops)
+	else:
+		_c3_glb(sb, x0, 0.0, file, 0.0, tops)
+	return u + w
+
+
+func _c3_upper(xf: Transform3D, length: float, count: int) -> void:
+	# 吊柜：局部原点在墙面左端，正面朝局部 +Z
+	_kb("c3cab", length, 1.10, 0.70, length * 0.5, 2.45, 0.35, xf, 0.08)
+	_kbf("c3top", length + 0.10, 0.10, 0.78, length * 0.5, 3.55, 0.37, xf, 0.04)
+	var mw: float = length / float(count)
+	for i in count:
+		var cx: float = (float(i) + 0.5) * mw
+		_kb("c3door", mw - 0.12, 0.92, 0.07, cx, 2.54, 0.71, xf, 0.035)
+		_kb("handle", 0.07, 0.24, 0.07, cx + mw * 0.30 * (1.0 if i % 2 == 0 else -1.0), 2.60, 0.76, xf, 0.03)
+
+
+# 台面道具：有正式模型（assets/zt/props/<名字>.glb）就摆上；没有时用项目里已有的同类正式模型；都没有就记下来，不用方块凑数
+const C3_PROPS: Dictionary = {
+	# 名字: [目标高度（米）, 项目里已有的同类正式模型（没有就空着）]
+	"stock_pot": [0.50, "soup_pot.glb"], "frying_pan": [0.22, ""], "honey_jar": [0.55, "turret_honey.glb"],
+	"plate_stack": [0.34, ""], "cutting_board": [0.10, ""], "board_knife": [0.16, ""], "knife_block": [0.55, ""],
+	"tomato": [0.26, ""], "bowl": [0.24, ""], "spice_jars": [0.36, ""], "jar_set": [0.42, ""], "fruit_bowl": [0.40, ""],
+	"bread": [0.24, ""], "cheese_wedge": [0.32, "cheese_gem.glb"]}
+
+
+func _top(name: String, pos: Vector3, want_h: float, yaw: float) -> void:
+	var spec: Array = C3_PROPS.get(name, [0.3, ""])
+	var h: float = want_h if want_h > 0.0 else float(spec[0])
+	var hsh: int = absi(int(pos.x * 37.0) + int(pos.z * 91.0))
+	var turn: float = yaw + float(hsh % 9 - 4) * 9.0
+	if _scene(PROP_DIR + name + ".glb") != null:
+		c3_small[PROP_DIR + name + ".glb"] = true
+		_deco(PROP_DIR + name + ".glb", pos, h, turn, 0.0)
+	elif String(spec[1]) != "" and _scene(String(spec[1])) != null:
+		c3_small[String(spec[1])] = true
+		_deco(String(spec[1]), pos, h, turn, 0.0)
+	else:
+		c3_missing[name] = int(c3_missing.get(name, 0)) + 1
 
 
 # 奶酪争霸 3D 的墙外摆设：同一个文件只解析一次，记下它的 Mesh、导入时的节点变换和外框，之后每摆一个只记一个 Transform3D
@@ -854,6 +1089,9 @@ var deco_shadow: Array = []
 const DECO_LOD_BIAS: float = 0.3      # 墙外摆设离镜头远、不参与玩法：提前换到低面数 LOD
 const BLOCK_LOD_BIAS: float = 0.5     # 场内障碍物离镜头近一些，LOD 换得晚一点
 const BUSH_LOD_BIAS: float = 0.15     # 灌木叶片细碎，降面后看不出差别
+const C3_PROP_LOD_BIAS: float = 0.06   # 第三轮台面道具（见 _deco_commit）
+var c3_small: Dictionary = {}           # 第三轮作为台面道具摆放的模型文件
+const C3_BLOCK_LOD_BIAS: float = 0.3  # 第三轮场内障碍物数量多了一倍（成对、叠放），LOD 提前一点换，近景截图里看不出差别
 
 
 func _deco(file: String, pos: Vector3, want_h: float, yaw: float, shadow: float) -> void:
@@ -886,6 +1124,8 @@ func _deco(file: String, pos: Vector3, want_h: float, yaw: float, shadow: float)
 					sm.metallic = minf(sm.metallic, 0.08)
 					sm.roughness = maxf(sm.roughness, 0.50)
 					sm.albedo_color = Color(sm.albedo_color.r * 1.05, sm.albedo_color.g * 1.05, sm.albedo_color.b * 1.05, sm.albedo_color.a)
+					if _c3():
+						_c3_grade(sm, file)
 					mat = sm
 				parts.append({"mesh": mi.mesh, "surface": si, "xf": t, "mat": mat})
 		m.free()
@@ -901,6 +1141,41 @@ func _deco(file: String, pos: Vector3, want_h: float, yaw: float, shadow: float)
 	deco_xf[file].append(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), pos) * fit)
 	if shadow > 0.0:
 		deco_shadow.append(Transform3D(Basis.from_scale(Vector3(shadow, 1.0, shadow)), pos + Vector3(0.0, 0.03, 0.0)))
+
+
+# 奶酪争霸 3D（第三轮）统一材质：所有场景 GLB 金属度 0、粗糙度不低于 0.62（不再反光发灰），再按模型调亮度和色调，
+# 让贴图颜色不一的柜台、木箱、锅、蜂蜜罐落在同一套明快的玩具质感里。[亮度, 色调]
+const C3_GRADE: Dictionary = {
+	"counter_sink.glb": [1.10, Color(1.0, 1.0, 1.0)], "counter_stove.glb": [1.08, Color(1.0, 1.0, 1.0)],
+	"counter_fridge.glb": [1.06, Color(1.0, 0.93, 1.06)], "goal_oven.glb": [1.0, Color(1.0, 1.0, 1.0)],
+	"block_crate.glb": [1.40, Color(1.06, 1.0, 0.92)], "block_island.glb": [1.40, Color(1.03, 1.0, 0.95)],
+	"soup_pot.glb": [1.05, Color(1.0, 1.0, 1.0)], "turret_honey.glb": [1.30, Color(1.03, 1.0, 0.95)],
+	"block_bush.glb": [1.05, Color(1.0, 1.0, 1.0)]}
+
+
+func _c3_grade(sm: StandardMaterial3D, file: String) -> void:
+	var g: Array = C3_GRADE.get(file.get_file(), [1.0, Color(1, 1, 1)])
+	var tint: Color = g[1]
+	var b: float = float(g[0]) / 1.05
+	sm.metallic = 0.0
+	sm.metallic_specular = 0.35
+	sm.roughness = maxf(sm.roughness, 0.62)
+	sm.albedo_color = Color(sm.albedo_color.r * b * tint.r, sm.albedo_color.g * b * tint.g, sm.albedo_color.b * b * tint.b, sm.albedo_color.a)
+
+
+func _c3_polish(root: Node, file: String) -> void:
+	# 场内障碍物、汤锅等独立节点树用的同一套材质处理（与 _deco 里一致）
+	for mn in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		if mi.mesh == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var m0: Material = mi.get_active_material(si)
+			if m0 is StandardMaterial3D:
+				var m: StandardMaterial3D = m0.duplicate()
+				m.albedo_color = Color(m.albedo_color.r * 1.05, m.albedo_color.g * 1.05, m.albedo_color.b * 1.05, m.albedo_color.a)
+				_c3_grade(m, file)
+				mi.set_surface_override_material(si, m)
 
 
 func _deco_commit() -> void:
@@ -927,6 +1202,9 @@ func _deco_commit() -> void:
 			mmi.material_override = part["mat"]
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mmi.lod_bias = DECO_LOD_BIAS
+			if _c3() and c3_small.has(file):
+				# 第三轮的台面道具只有几十厘米高：一个 MultiMesh 的外框横跨整个厨房，按外框选 LOD 会一直用最高精度，这里压低
+				mmi.lod_bias = C3_PROP_LOD_BIAS
 			add_child(mmi)
 	if not deco_shadow.is_empty():
 		# 墙外摆设脚下的软影也合成一次绘制
@@ -977,12 +1255,16 @@ const KCOL: Dictionary = {
 	"handle": Color(1.0, 0.84, 0.28), "steel": Color(0.84, 0.89, 0.95), "iron": Color(0.25, 0.27, 0.36), "glass": Color(0.72, 0.91, 1.0),
 	"wood": Color(0.84, 0.58, 0.32), "wood_d": Color(0.64, 0.41, 0.22), "leaf": Color(0.33, 0.72, 0.32), "leaf_l": Color(0.52, 0.85, 0.38),
 	"red": Color(0.93, 0.30, 0.25), "white": Color(0.98, 0.98, 0.96), "flame": Color(1.0, 0.60, 0.14), "stone": Color(0.88, 0.76, 0.58),
-	"hole": Color(0.10, 0.07, 0.10), "fridge": Color(0.74, 0.91, 0.97)}
+	"hole": Color(0.10, 0.07, 0.10), "fridge": Color(0.74, 0.91, 0.97),
+	# 奶酪争霸 3D（第三轮）的地柜配色：取自 counter_sink / counter_stove 贴图的浅蓝柜身和桃色台面，代码搭的柜子和模型连在一起不跳色
+	"c3cab": Color(0.72, 0.84, 0.97), "c3door": Color(0.83, 0.91, 1.0), "c3top": Color(0.98, 0.76, 0.56),
+	"c3brick": Color(0.99, 0.83, 0.61), "c3brick_d": Color(0.90, 0.66, 0.46), "soil": Color(0.42, 0.28, 0.18)}
 
 
-func _rbox(w: float, h: float, d: float, r: float) -> ArrayMesh:
+func _rbox(w: float, h: float, d: float, r: float, flat_top: bool = false) -> ArrayMesh:
 	# 圆角方块：四个竖边倒圆，顶边收一圈斜角；原点在底面中心
-	var key: String = "%.3f_%.3f_%.3f_%.3f" % [w, h, d, r]
+	# flat_top：顶面单独算法线（不和斜角一起平滑），顶面是平的；只有奶酪争霸 3D 的砖块用，默认 false 时与原来完全一样
+	var key: String = "%.3f_%.3f_%.3f_%.3f%s" % [w, h, d, r, "_f" if flat_top else ""]
 	if rbox_cache.has(key):
 		return rbox_cache[key]
 	r = clampf(r, 0.005, minf(w, d) * 0.48)
@@ -1010,6 +1292,8 @@ func _rbox(w: float, h: float, d: float, r: float) -> ArrayMesh:
 			for v in [lo[i], hi[j], lo[j], lo[i], hi[i], hi[j]]:
 				st.add_vertex(v)
 	var top: PackedVector3Array = rings[2]
+	if flat_top:
+		st.set_smooth_group(0xFFFFFFFF)
 	for i in n:
 		for v in [Vector3(0.0, h, 0.0), top[(i + 1) % n], top[i]]:
 			st.add_vertex(v)
@@ -1030,6 +1314,11 @@ func _kst(key: String) -> SurfaceTool:
 func _kb(col: String, w: float, h: float, d: float, x: float, y: float, z: float, xf: Transform3D = Transform3D.IDENTITY, r: float = 0.07, rot: Basis = Basis.IDENTITY) -> void:
 	# 往厨房合并网格里加一个圆角方块（同一种颜色的所有零件最后合成一次绘制）
 	_kst("r_" + col).append_from(_rbox(w, h, d, r), 0, xf * Transform3D(rot, Vector3(x, y, z)))
+
+
+func _kbf(col: String, w: float, h: float, d: float, x: float, y: float, z: float, xf: Transform3D = Transform3D.IDENTITY, r: float = 0.07) -> void:
+	# 同 _kb，但顶面是平的（奶酪争霸 3D 的台面、砖块用：长台面上不再有一道斜的明暗折痕）
+	_kst("r_" + col).append_from(_rbox(w, h, d, r, true), 0, xf * Transform3D(Basis.IDENTITY, Vector3(x, y, z)))
 
 
 func _kp(col: String, mesh: Mesh, x: float, y: float, z: float, xf: Transform3D = Transform3D.IDENTITY, rot: Basis = Basis.IDENTITY) -> void:
@@ -1530,6 +1819,9 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 	holder.position = _cell_pos(c)
 	add_child(holder)
 	# 静态岛台与木箱由 2.5D 商业底图呈现（保留碰撞体积，不挂多余阴影盘）
+	if _c3() and (kind == "stack" or kind == "honey" or kind == "lowwall"):
+		_cheese_block(holder, kind, c)
+		return holder
 	if kind == "island" or kind == "crate":
 		if _use_3d():
 			# 3D 场景里障碍物用现有的正式模型，按一格（2×2）的碰撞体积放置
@@ -1541,7 +1833,23 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 		return holder
 	if kind == "bush":
 		var b_inst: Node3D = null
-		if _use_3d() and mode == "cheese" and _scene("block_bush.glb") != null:
+		if _c3() and _scene("block_bush.glb") != null:
+			# 奶酪争霸 3D（第三轮）：灌木种在奶油色砖砌花坛里，花坛占整格（_build_map 里记为不可通行）
+			for sd in 4:
+				var horiz: bool = sd < 2
+				var off: float = (0.82 if sd % 2 == 0 else -0.82)
+				_kb("c3brick_d", 1.94 if horiz else 0.30, 0.14, 0.30 if horiz else 1.34, holder.position.x + (0.0 if horiz else off), 0.0, holder.position.z + (off if horiz else 0.0), Transform3D.IDENTITY, 0.10)
+				_kb("c3brick", 1.94 if horiz else 0.30, 0.46, 0.30 if horiz else 1.34, holder.position.x + (0.0 if horiz else off), 0.12, holder.position.z + (off if horiz else 0.0), Transform3D.IDENTITY, 0.12)
+			_kb("soil", 1.40, 0.44, 1.40, holder.position.x, 0.0, holder.position.z, Transform3D.IDENTITY, 0.05)
+			b_inst = Node3D.new()
+			_prop_fit(b_inst, "block_bush.glb", 1.25)
+			b_inst.position.y = 0.40
+			for ch in b_inst.get_children():
+				_c3_polish(ch, "block_bush.glb")
+			_lod_bias(b_inst, BUSH_LOD_BIAS)
+			_no_shadow(b_inst)
+			_contact_shadow(holder, 2.4)
+		elif _use_3d() and mode == "cheese" and _scene("block_bush.glb") != null:
 			# 奶酪争霸 3D 场景：灌木用现有的 block_bush.glb，不再用代码生成的灌木
 			b_inst = Node3D.new()
 			_prop_fit(b_inst, "block_bush.glb", 1.5)
@@ -1561,33 +1869,128 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 		# 3D 奶酪争霸里把汤锅放大到和木箱、岛台相称（它本来就占一整格碰撞）
 		_fit(inst, 0.80 if (_use_3d() and mode == "cheese") else 0.58)
 		_polish_pbr(inst, 1.02, 0.22, 0.38)
+		if _c3():
+			# 第三轮：金锅放大到 1.4 倍，坐在发光的金色圆台上，圆台一圈摆奶酪块（有正式模型时）
+			_fit(inst, 0.98)
+			inst.position.y = 0.26
+			_lod_bias(inst, C3_BLOCK_LOD_BIAS)
+			var base := MeshInstance3D.new()
+			base.mesh = _k_cyl(0.98, 0.26, 28, 0.92)
+			base.position.y = 0.13
+			var bm := _mat(Color(0.98, 0.80, 0.40), 0.5)
+			bm.emission_enabled = true
+			bm.emission = Color(1.0, 0.78, 0.30)
+			bm.emission_energy_multiplier = 0.35
+			base.material_override = bm
+			holder.add_child(base)
+			var ring := MeshInstance3D.new()
+			ring.mesh = _k_ring(0.92, 1.06)
+			ring.position.y = 0.06
+			var rm: StandardMaterial3D = _fx_mat(Color(1.0, 0.86, 0.36, 0.85), true)
+			ring.material_override = rm
+			holder.add_child(ring)
+			for i in 6:
+				var ang: float = TAU * float(i) / 6.0 + 0.3
+				_top("cheese_wedge", holder.position + Vector3(cos(ang) * 1.15, 0.0, sin(ang) * 1.0), 0.0, rad_to_deg(-ang))
 		return holder
 	return holder
 
 
 
 func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
-	# 奶酪争霸 3D（第二轮）：同一种障碍物不再摆得一模一样。按格子算出固定的朝向（90° 的倍数再加几度偏转）和 0～6% 的大小差，
-	# 转过角度后如果超出本格，就整体缩小到正好落在碰撞格（每边留 0.03）里面。碰撞仍是整格，和画面一致。
-	# 转动和缩放放在里层节点上：被打中时的弹跳动画改的是外层 holder 的 scale，两者互不干扰
-	var pivot := Node3D.new()
-	holder.add_child(pivot)
-	_prop_fit(pivot, "block_island.glb" if kind == "island" else "block_crate.glb", 1.15 if kind == "island" else 1.6)
+	# 奶酪争霸 3D（第三轮）场内障碍物。碰撞仍是整格（solid），画面都落在本格（岛台是相邻两格）以内。
+	# 大小按主角身高（C3_HERO_H = 2.2 米）定：岛台 0.95 米到腰，大木箱 1.2 米到胸口，小木箱 0.8 米，叠箱约与主角同高。
+	# 被打中时的弹跳动画改的是 holder 的 scale，模型的定位和缩放放在里层节点上，互不干扰
+	var hsh: int = absi(c.x * 73 + c.y * 151 + kind.length() * 29)
+	var jit: float = float(hsh % 7 - 3)
+	if kind == "island":
+		var row: String = String(c3_rows[c.y]) if c.y < c3_rows.size() else ""
+		var run: int = 0
+		var k: int = c.x - 1
+		while k >= 0 and row.substr(k, 1) == "I":
+			run += 1
+			k -= 1
+		if run % 2 == 1:
+			return   # 两格岛台的右半格：画面由左半格一起画
+		var pair: bool = c.x + 1 < COLS and row.substr(c.x + 1, 1) == "I"
+		var len_x: float = (CELL * 2.0 - 0.30) if pair else (CELL - 0.22)
+		var piv := _c3_model(holder, "block_island.glb", Vector3(len_x, 0.95, 1.55), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
+		if piv != null:
+			_lod_bias(piv, C3_BLOCK_LOD_BIAS)
+		_c3_shadow(holder, Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), Vector2(len_x + 0.5, 2.0))
+	elif kind == "crate":
+		# 成对的大小木箱：大箱靠左后，小箱靠右前，转角各差几度
+		var a := _c3_model(holder, "block_crate.glb", Vector3(1.2, 1.2, 1.2), Vector3(-0.36, 0.0, -0.12), jit * 2.0)
+		var b := _c3_model(holder, "block_crate.glb", Vector3(0.78, 0.78, 0.78), Vector3(0.56, 0.0, 0.42), 18.0 - jit * 3.0)
+		for n in [a, b]:
+			if n != null:
+				_lod_bias(n, C3_BLOCK_LOD_BIAS)
+		if b != null:
+			_no_shadow(b)   # 小木箱贴着大木箱，不单独投实时阴影（脚下有软影），少画一遍阴影面
+		_contact_shadow(holder, 2.3)
+	elif kind == "stack":
+		# 双层叠箱：只放后排，大箱上压一只转了角的小箱，总高约与主角相同
+		var a2 := _c3_model(holder, "block_crate.glb", Vector3(1.25, 1.25, 1.25), Vector3(0.0, 0.0, 0.0), jit * 2.0)
+		var b2 := _c3_model(holder, "block_crate.glb", Vector3(0.86, 0.86, 0.86), Vector3(0.08, 1.25, 0.04), 21.0 + jit)
+		for n in [a2, b2]:
+			if n != null:
+				_lod_bias(n, C3_BLOCK_LOD_BIAS)
+		_contact_shadow(holder, 2.2)
+	elif kind == "honey":
+		# 蜂蜜罐：守卫战的蜂蜜炮塔模型当静态摆设（守卫战本身不变）
+		var hp := _c3_model(holder, "turret_honey.glb", Vector3(0.0, 1.35, 0.0), Vector3.ZERO, 25.0 + jit * 4.0)
+		if hp != null:
+			_lod_bias(hp, C3_BLOCK_LOD_BIAS)
+		_contact_shadow(holder, 2.0)
+	elif kind == "lowwall":
+		# 前景 L 形矮墙：和目标图一样是一排单块的奶油色圆角砖（约 0.95 米见方、0.7 米高），砖沿着矮墙的走向 1 米一块：
+		# 每格中心一块，和右边、下边相连的矮墙格之间再补一块，拐角自然连上。碰撞仍是整格，砖两侧留出的空隙约等于角色半个身位
+		var row_s: String = String(c3_rows[c.y]) if c.y < c3_rows.size() else ""
+		var next_row: String = String(c3_rows[c.y + 1]) if c.y + 1 < c3_rows.size() else ""
+		var spots: Array = [Vector3.ZERO]
+		if c.x + 1 < COLS and row_s.substr(c.x + 1, 1) == "L":
+			spots.append(Vector3(CELL * 0.5, 0.0, 0.0))
+		if next_row.substr(c.x, 1) == "L":
+			spots.append(Vector3(0.0, 0.0, CELL * 0.5))
+		for i in spots.size():
+			var sp: Vector3 = holder.position + (spots[i] as Vector3)
+			var hh: float = 0.70 + 0.04 * float((hsh + i * 5) % 3)
+			_kb("c3brick_d", 0.92, 0.20, 0.92, sp.x, 0.0, sp.z, Transform3D.IDENTITY, 0.12)
+			_kst("r_c3brick").append_from(_rbox(0.95, hh - 0.16, 0.95, 0.10, true), 0, Transform3D(Basis(), Vector3(sp.x, 0.16, sp.z)))
+		_c3_shadow(holder, Vector3.ZERO, Vector2(1.6, 1.6))
+
+
+func _c3_model(holder: Node3D, file: String, size: Vector3, offset: Vector3, yaw: float) -> Node3D:
+	# 把一个正式模型放进 holder：size 的 x / y / z 为 0 时按 y 等比缩放；底部贴地，水平居中在 offset
+	var ps: PackedScene = _scene(file)
+	if ps == null:
+		return null
+	var piv := Node3D.new()
+	piv.position = offset
+	piv.rotation_degrees.y = yaw
+	holder.add_child(piv)
+	var m: Node3D = ps.instantiate()
+	piv.add_child(m)
 	var acc: Array = [AABB(), false]
-	for ch in pivot.get_children():
-		_tree_box(ch, Transform3D.IDENTITY, acc)
+	_tree_box(m, Transform3D.IDENTITY, acc)
 	var box: AABB = acc[0]
-	var hsh: int = absi(c.x * 73 + c.y * 151 + (29 if kind == "crate" else 0))
-	var jitter: float = float(hsh % 7 - 3) * (3.5 if kind == "crate" else 2.0)
-	# 木箱和岛台的贴图里带了固定的明暗，转 90° / 180° 后会一块深一块浅，所以只做小角度偏转，不掉头
-	var quarter: int = 0
-	var a: float = deg_to_rad(absf(jitter))
-	var ext: float = maxf(box.size.x * cos(a) + box.size.z * sin(a), box.size.x * sin(a) + box.size.z * cos(a))
-	var k: float = minf(1.0, (CELL - 0.06) / maxf(ext, 0.01)) * (1.0 - 0.03 * float((hsh / 3) % 3))
-	pivot.rotation_degrees.y = float(quarter) * 90.0 + jitter
-	pivot.scale = Vector3.ONE * k
-	_lod_bias(pivot, BLOCK_LOD_BIAS)
-	_contact_shadow(holder, 2.4 if kind == "crate" else 2.6)
+	if not bool(acc[1]):
+		return piv
+	var ky: float = size.y / maxf(box.size.y, 0.001)
+	var sc := Vector3(size.x / maxf(box.size.x, 0.001) if size.x > 0.0 else ky, ky, size.z / maxf(box.size.z, 0.001) if size.z > 0.0 else ky)
+	var cc: Vector3 = box.get_center()
+	m.scale = sc
+	m.position = Vector3(-cc.x * sc.x, -box.position.y * sc.y, -cc.z * sc.z)
+	_c3_polish(m, file)
+	return piv
+
+
+func _c3_shadow(holder: Node3D, offset: Vector3, size: Vector2) -> void:
+	# 长条障碍物脚下的软影（按外形拉长）
+	_contact_shadow(holder, 1.0)
+	var mi: MeshInstance3D = holder.get_child(holder.get_child_count() - 1)
+	mi.scale = Vector3(size.x, size.y, 1.0)
+	mi.position = Vector3(offset.x, 0.03, offset.z)
 
 
 func _lod_bias(root: Node, bias: float) -> void:
@@ -1658,6 +2061,7 @@ func _build_map() -> void:
 		return
 	var maps: Array = GUARD_MAPS if mode == "guard" else (SOCCER_MAPS if mode == "soccer" else (CHEESE_MAPS_3D if _use_3d() else CHEESE_MAPS))
 	var rows: Array = maps[(stage - 1) % maps.size()]
+	c3_rows = rows
 	for r in ROWS:
 		var line: String = rows[r]
 		for c in COLS:
@@ -1670,6 +2074,19 @@ func _build_map() -> void:
 				blocks[cell] = _block("crate", cell)
 				solid[cell] = "crate"
 				crate_hp[cell] = 3
+			elif ch == "T" and _c3():
+				blocks[cell] = _block("stack", cell)
+				solid[cell] = "crate"
+				crate_hp[cell] = 3
+			elif (ch == "J" or ch == "L") and _c3():
+				blocks[cell] = _block("honey" if ch == "J" else "lowwall", cell)
+				solid[cell] = "island"
+			elif ch == "B" and _c3():
+				# 第三轮：花坛占格挡路（画面上是实心砖砌花坛）
+				var bh: Node3D = _block("bush", cell)
+				bushes.append(bh)
+				blocks[cell] = bh
+				solid[cell] = "island"
 			elif ch == "B":
 				bushes.append(_block("bush", cell))
 			elif ch == "P" and mode == "guard":
@@ -1690,6 +2107,12 @@ func _build_map() -> void:
 				pot_cell = cell
 				blocks[cell] = _block("pot", cell)
 				solid[cell] = "pot"
+	if _c3():
+		# 矮墙、花坛砖等代码搭的结构件合成一次绘制；锅边的奶酪块等台面道具用 MultiMesh
+		_kit_commit()
+		_deco_commit()
+		if not c3_missing.is_empty():
+			print("ZTPROPS missing after map: ", c3_missing)
 	if mode == "guard":
 		pass
 	else:
@@ -1753,7 +2176,7 @@ func _make_chef() -> void:
 		file = "chef.glb"
 	var inst: Node3D = load(A + file).instantiate()
 	turn.add_child(inst)
-	_fit(inst, 0.98 if art_legacy else HERO_H)
+	_fit(inst, 0.98 if art_legacy else _hero_h())
 	if file == "hero_mech_chef.glb":
 		inst.rotation_degrees.y = -90.0
 		_polish_pbr(inst, 0.96, 0.08, 0.52)
@@ -1771,7 +2194,7 @@ func _make_chef() -> void:
 	if file == "chef.glb":
 		Outfit.apply(inst, skin)
 		Outfit.aura(inst, skin)
-	_contact_shadow(holder, 1.45 if _use_3d() else 1.9)
+	_contact_shadow(holder, (2.0 if _c3() else 1.45) if _use_3d() else 1.9)
 	holder.add_child(_disc(Color(0.2, 0.9, 1.0, 0.22), 0.8))
 	holder.add_child(_ring(Color(0.25, 0.95, 1.0, 0.95), 0.86, 0.1))
 	dust = CPUParticles3D.new()
@@ -2293,14 +2716,14 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 	elif art_legacy:
 		inst.scale = Vector3.ONE * RAT_SCALE
 	else:
-		_fit(inst, RAT_H)
+		_fit(inst, C3_RAT_H if _c3() else RAT_H)
 	var anim: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
 	if anim != null:
 		for an in anim.get_animation_list():
 			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if an == "walk" else Animation.LOOP_NONE
 		if anim.has_animation("walk"):
 			anim.play("walk")
-	_contact_shadow(holder, 1.5)
+	_contact_shadow(holder, 2.0 if _c3() else 1.5)
 	if not art_legacy and anim != null:
 		_ensure_idle(anim)
 	holder.add_child(_disc(Color(1.0, 0.3, 0.25, 0.2), 0.64))
@@ -3116,9 +3539,9 @@ func _draw_hud() -> void:
 	# bars over heads, drawn flat so they stay crisp
 	for r in rats:
 		if not r["dead"]:
-			_bar(r["pos"] + Vector3(0, 1.85, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
+			_bar(r["pos"] + Vector3(0, 2.45 if _c3() else 1.85, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
 	if chef["down"] <= 0.0:
-		var p: Vector2 = _bar(chef["pos"] + Vector3(0, 2.8, 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
+		var p: Vector2 = _bar(chef["pos"] + Vector3(0, 3.55 if _c3() else 2.8, 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
 		for i in 3:
 			var seg := Rect2(p.x - 46.0 + 32.0 * float(i), p.y + 16.0, 28.0, 8.0)
 			hud.draw_rect(seg.grow(2.0), Color(0.1, 0.12, 0.22, 0.9))
@@ -3414,7 +3837,7 @@ func _spawn_allies() -> void:
 		holder.add_child(turn)
 		var inst: Node3D = load(A + "chef.glb").instantiate()
 		turn.add_child(inst)
-		_fit(inst, 0.96 if art_legacy else HERO_H * 0.94)
+		_fit(inst, 0.96 if art_legacy else _hero_h() * 0.94)
 		Outfit.apply(inst, "gold" if i % 2 == 0 else "flame")
 		_contact_shadow(holder, 1.8)
 		holder.add_child(_ring(Color(0.35, 0.95, 0.65, 0.85), 0.72, 0.08))
