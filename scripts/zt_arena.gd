@@ -1914,6 +1914,8 @@ func _swing_lands(ult: bool) -> void:
 		_slash(chef["pos"], chef["yaw"], Color(1.0, 0.4, 0.1), 5.6)
 		_slash(chef["pos"], chef["yaw"] + PI, Color(1.0, 0.4, 0.1), 5.6)
 		_wave_ring(chef["pos"], Color(1.0, 0.55, 0.15), 5.6)
+		if not art_legacy:
+			_flame_ring(chef["pos"], 5.6)
 		_pop(chef["pos"] + Vector3(0, 1.2, 0), "烈焰大颠勺", Color(1.0, 0.75, 0.2), true)
 		_sfx("boom")
 		if demo:
@@ -1993,6 +1995,8 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 			_pop(r["pos"] + Vector3(0.0, 0.5, 0.0), "K.O.!", Color(1.0, 0.72, 0.16), true)
 			_wave_ring(r["pos"], Color(1.0, 0.66, 0.20), 1.6)
 			_burst(r["pos"] + Vector3(0.0, 0.6, 0.0), Color(1.0, 0.82, 0.30), 10, 4.0)
+			_burst(r["pos"] + Vector3(0.0, 0.8, 0.0), Color(1.0, 0.45, 0.12), 16, 6.5)
+			_ground_fx(r["pos"], 0.0, 2.0, PI, Color(1.0, 0.55, 0.10, 0.55), 0.40)
 		if mode == "guard":
 			gold += 10
 		elif int(r["carry"]) > 0:
@@ -2544,7 +2548,80 @@ func _wave_ring(p: Vector3, col: Color, radius: float) -> void:
 	tw.tween_callback(r.queue_free)
 
 
+func _ground_fx(at: Vector3, yaw: float, radius: float, half_angle: float, col: Color, life: float) -> void:
+	# 贴地的扇形 / 圆形范围提示：朝向 yaw，半径 radius，半角 half_angle（PI 就是整圆），淡出后自动删除
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n: int = 24
+	for i in n:
+		var a0: float = -half_angle + 2.0 * half_angle * float(i) / float(n)
+		var a1: float = -half_angle + 2.0 * half_angle * float(i + 1) / float(n)
+		st.add_vertex(Vector3.ZERO)
+		st.add_vertex(Vector3(sin(a1), 0.0, cos(a1)) * radius)
+		st.add_vertex(Vector3(sin(a0), 0.0, cos(a0)) * radius)
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var m: StandardMaterial3D = _fx_mat(col, false)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = at + Vector3(0.0, 0.06, 0.0)
+	mi.rotation.y = yaw
+	mi.scale = Vector3.ONE * 0.55
+	add_child(mi)
+	var tw := create_tween()
+	tw.tween_property(mi, "scale", Vector3.ONE, life * 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "albedo_color:a", 0.0, life * 0.65)
+	tw.tween_callback(mi.queue_free)
+
+
+func _flame_ring(at: Vector3, radius: float) -> void:
+	# 大招的火焰环：地面一圈灼烧范围（与大招的实际伤害半径相同），内外两圈火苗先后喷起
+	_ground_fx(at, 0.0, radius, PI, Color(1.0, 0.42, 0.08, 0.42), 0.75)
+	_ground_fx(at, 0.0, radius * 0.55, PI, Color(1.0, 0.85, 0.25, 0.50), 0.50)
+	for ring in 2:
+		var rr: float = radius * (0.5 if ring == 0 else 0.95)
+		var cnt: int = 8 if ring == 0 else 14
+		var tw := create_tween()
+		tw.tween_interval(0.10 * float(ring))
+		for k in cnt:
+			var ang: float = TAU * float(k) / float(cnt)
+			var fp: Vector3 = at + Vector3(cos(ang) * rr, 0.3, sin(ang) * rr)
+			tw.parallel().tween_callback(_burst.bind(fp, Color(1.0, 0.50 + 0.3 * float(k % 2), 0.10), 7, 5.5))
+
+
+func _big_banner(txt: String, col: Color) -> void:
+	# 结算大字：在战斗真正结束的那一刻弹出，停留后淡出
+	var layer := CanvasLayer.new()
+	layer.layer = 60
+	add_child(layer)
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", 132)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color(0.20, 0.08, 0.02))
+	l.add_theme_constant_override("outline_size", 26)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	l.offset_top = 14.0
+	l.offset_bottom = 180.0
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(l)
+	l.pivot_offset = Vector2(get_viewport().get_visible_rect().size.x * 0.5, 80.0)
+	l.scale = Vector2(0.2, 0.2)
+	var tw := create_tween()
+	tw.tween_property(l, "scale", Vector2(1.12, 1.12), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "scale", Vector2.ONE, 0.10)
+	tw.tween_interval(1.6)
+	tw.tween_property(l, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(layer.queue_free)
+
+
 func _slash(at: Vector3, yaw: float, col: Color, reach: float) -> void:
+	if not art_legacy:
+		# 普攻范围提示：每次真实挥砍时在地面显示一个扇形
+		_ground_fx(at, yaw, reach, 0.95, Color(1.0, 0.22, 0.18, 0.36), 0.30)
 	if slash_mesh == null:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -2853,6 +2930,11 @@ func _finish(win: bool) -> void:
 	over = true
 	won = win
 	Engine.time_scale = 1.0
+	if not art_legacy:
+		_big_banner("VICTORY!" if win else "失败", Color(1.0, 0.82, 0.18) if win else Color(0.85, 0.88, 0.95))
+		if win and chef.has("pos"):
+			for k in 6:
+				_burst(chef["pos"] + Vector3(randf_range(-3.0, 3.0), 1.0, randf_range(-2.0, 2.0)), Color(1.0, 0.85, 0.25) if k % 2 == 0 else Color(0.45, 0.85, 1.0), 14, 7.0)
 	var stars_n: int = 0
 	if win:
 		stars_n = 1
