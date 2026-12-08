@@ -726,6 +726,18 @@ func _arena_ring_3d(arena_w: float, arena_d: float) -> void:
 	for i in row.size():
 		var fx: float = -hw + 1.4 + float(i) * ((arena_w - 2.8) / float(row.size() - 1))
 		_prop3(String(row[i]), Vector3(fx, 0.0, -hd - 0.80), 3.0 if String(row[i]) == "counter_fridge.glb" else 1.75, 0.0, 0.0)
+	if mode == "cheese":
+		# 奶酪争霸：两侧也用现有的料理台 / 水槽模型，朝向场内；不再用代码生成的橱柜和灌木
+		var side: Array = ["counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_sink.glb"]
+		for sx in [-1.0, 1.0]:
+			for i in side.size():
+				var fz: float = -hd + 1.6 + float(i) * ((arena_d - 3.2) / float(side.size() - 1))
+				_prop3(String(side[(i + (0 if sx < 0.0 else 1)) % side.size()]), Vector3(sx * (hw + 0.85), 0.0, fz), 1.75, 90.0 * (1.0 if sx < 0.0 else -1.0), 0.0)
+			_prop3("block_crate.glb", Vector3(sx * 8.6, 0.0, hd + 1.2), 1.3, 14.0 * sx, 2.4)
+			_prop3("barrel.glb", Vector3(sx * 6.9, 0.0, hd + 1.3), 1.4, 0.0, 2.0)
+		prop_cast = true
+		_kit_commit()
+		return
 	var gap: float = 3.4 if mode == "soccer" else 0.0
 	var spans: Array = [[-hd, -gap], [gap, hd]] if gap > 0.0 else [[-hd, hd]]
 	for sp in spans:
@@ -1326,7 +1338,13 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 			_contact_shadow(holder, 2.6)
 		return holder
 	if kind == "bush":
-		var b_inst: Node3D = _make_toy_bush()
+		var b_inst: Node3D = null
+		if _use_3d() and mode == "cheese" and _scene("block_bush.glb") != null:
+			# 奶酪争霸 3D 场景：灌木用现有的 block_bush.glb，不再用代码生成的灌木
+			b_inst = Node3D.new()
+			_prop_fit(b_inst, "block_bush.glb", 1.5)
+		else:
+			b_inst = _make_toy_bush()
 		holder.add_child(b_inst)
 		holder.set_meta("sway_node", b_inst)
 		return holder
