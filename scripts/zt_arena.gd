@@ -1988,6 +1988,11 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	if r["hp"] <= 0.0 and not r["dead"]:
 		r["dead"] = true
 		kills += 1
+		if not art_legacy:
+			# 击倒表现：只在敌人真正被打到 0 血的这一刻触发
+			_pop(r["pos"] + Vector3(0.0, 0.5, 0.0), "K.O.!", Color(1.0, 0.72, 0.16), true)
+			_wave_ring(r["pos"], Color(1.0, 0.66, 0.20), 1.6)
+			_burst(r["pos"] + Vector3(0.0, 0.6, 0.0), Color(1.0, 0.82, 0.30), 10, 4.0)
 		if mode == "guard":
 			gold += 10
 		elif int(r["carry"]) > 0:
