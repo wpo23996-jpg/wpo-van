@@ -68,6 +68,22 @@ var mode: String = "guard"
 var stage: int = 1
 var demo: bool = false
 var fast: float = 1.0
+# ---- 视觉升级阶段 A 的开关。命令行：--art=legacy 回到旧模型与旧镜头换算；--turrets=clean|steam|toy；--rats=static；--camtest=zoom
+var art_legacy: bool = false
+var turret_set: String = "clean"
+var rat_static: bool = false
+var cam_test: String = ""
+var stage_bg_rect: TextureRect = null
+var cam_zoom_uv: Vector2 = Vector2(0.5, 0.5)
+const HERO_H: float = 1.40
+const RAT_H: float = 1.05
+const TURRET_H: float = 1.55
+const REF_ASPECT: float = 16.0 / 9.0
+const REF_FOV: float = 34.0
+const CAM_EYE: Vector3 = Vector3(0.0, 16.2, 11.4)
+const CAM_LOOK: Vector3 = Vector3(0.0, 0.2, 0.4)
+const CAM_TEST_ZOOM: float = 1.6
+const TURRET_YAW: Dictionary = {"turret_chili.glb": 0.0, "turret_honey.glb": 0.0, "chili_a.glb": 0.0, "honey_a.glb": 0.0}
 var limit: float = 0.0
 var skin: String = "classic"
 var hero_id: String = "hero_mech_chef"
@@ -417,6 +433,14 @@ func _ready() -> void:
 			limit = float(a.substr(8))
 		elif a.begins_with("--skin="):
 			skin = a.substr(7)
+		elif a == "--art=legacy":
+			art_legacy = true
+		elif a.begins_with("--turrets="):
+			turret_set = a.substr(10)
+		elif a == "--rats=static":
+			rat_static = true
+		elif a.begins_with("--camtest="):
+			cam_test = a.substr(10)
 	if mode != "cheese" and mode != "soccer":
 		mode = "guard"
 	stage = clampi(stage, 1, STAGE_NAMES[mode].size())
@@ -508,6 +532,7 @@ func _build_world() -> void:
 	stage_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stage_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg_layer.add_child(stage_bg)
+	stage_bg_rect = stage_bg
 
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
@@ -787,7 +812,28 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 
 
 
+func _ref_cam() -> Transform3D:
+	return Transform3D(Basis(), CAM_EYE).looking_at(CAM_LOOK, Vector3.UP)
+
+
+func _world_to_uv(p: Vector3) -> Vector2:
+	# 地面坐标在 16:9 参考画面里的位置（0..1）
+	var l: Vector3 = _ref_cam().affine_inverse() * p
+	var ty: float = tan(deg_to_rad(REF_FOV * 0.5))
+	var d: float = maxf(0.001, -l.z)
+	return Vector2((l.x / d / (ty * REF_ASPECT) + 1.0) * 0.5, (1.0 - l.y / d / ty) * 0.5)
+
+
 func _uv_to_world(u: float, v: float) -> Vector3:
+	if not art_legacy:
+		# 按固定的 16:9 参考镜头换算，结果与实际窗口比例无关。旧写法用实际视口投射，窗口不是 1280×720 时路线和炮台位会偏
+		var xf: Transform3D = _ref_cam()
+		var ty: float = tan(deg_to_rad(REF_FOV * 0.5))
+		var dir: Vector3 = (xf.basis * Vector3((2.0 * u - 1.0) * ty * REF_ASPECT, (1.0 - 2.0 * v) * ty, -1.0)).normalized()
+		if absf(dir.y) < 0.0001:
+			return Vector3.ZERO
+		var k: float = -CAM_EYE.y / dir.y
+		return Vector3(CAM_EYE.x + dir.x * k, 0.0, CAM_EYE.z + dir.z * k)
 	var vs := Vector2(1280.0, 720.0)
 	var ro: Vector3 = cam.project_ray_origin(Vector2(u * vs.x, v * vs.y))
 	var rd: Vector3 = cam.project_ray_normal(Vector2(u * vs.x, v * vs.y))
@@ -917,9 +963,12 @@ func _make_chef() -> void:
 	holder.add_child(turn)
 	var want_f: String = hero_id + ".glb"
 	var file: String = want_f if ResourceLoader.exists(A + want_f) else ("hero_mech_chef.glb" if ResourceLoader.exists(A + "hero_mech_chef.glb") else "chef.glb")
+	if not art_legacy and ResourceLoader.exists(A + "chef.glb"):
+		# 阶段 A：经典厨师，自带骨骼和 idle / walk / attack / die 动画；机甲厨师文件保留，--art=legacy 可切回
+		file = "chef.glb"
 	var inst: Node3D = load(A + file).instantiate()
 	turn.add_child(inst)
-	_fit(inst, 0.98)
+	_fit(inst, 0.98 if art_legacy else HERO_H)
 	if file == "hero_mech_chef.glb":
 		inst.rotation_degrees.y = -90.0
 		_polish_pbr(inst, 0.96, 0.08, 0.52)
@@ -1128,6 +1177,31 @@ func _camera(real: float) -> void:
 	# 正前方高角度 3D 俯视（非斜 45°），俯角约 56°，完整呈现厨房边墙、岛台与战局比例
 	var eye: Vector3 = cam_at + Vector3(0.0, 16.2, 11.4) + off
 	cam.look_at_from_position(eye, cam_at + Vector3(0.0, 0.2, 0.4), Vector3.UP)
+	if art_legacy:
+		return
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	if cam_test == "zoom":
+		# 镜头测试（仅命令行 --camtest=zoom 开启）：在同一透视下放大 CAM_TEST_ZOOM 倍并跟随主角，背景图同步缩放。只保证 16:9 下对位
+		var z: float = CAM_TEST_ZOOM
+		var want_uv: Vector2 = _world_to_uv(chef["pos"]) if chef.has("pos") else Vector2(0.5, 0.5)
+		var lim: float = 0.5 / z
+		want_uv = Vector2(clampf(want_uv.x, lim, 1.0 - lim), clampf(want_uv.y, lim, 1.0 - lim))
+		cam_zoom_uv = cam_zoom_uv.lerp(want_uv, minf(1.0, real * 5.0))
+		var hh: float = cam.near * tan(deg_to_rad(REF_FOV * 0.5))
+		var hw: float = hh * REF_ASPECT
+		cam.keep_aspect = Camera3D.KEEP_HEIGHT
+		cam.set_frustum(2.0 * hh / z, Vector2((2.0 * cam_zoom_uv.x - 1.0) * hw, (1.0 - 2.0 * cam_zoom_uv.y) * hh), cam.near, cam.far)
+		if stage_bg_rect != null:
+			stage_bg_rect.pivot_offset = (vs * 0.5 - cam_zoom_uv * vs * z) / (1.0 - z)
+			stage_bg_rect.scale = Vector2(z, z)
+		return
+	# 背景图按“铺满”缩放：比 16:9 宽时按宽度放大并裁上下，窄时按高度放大并裁左右。镜头用同一规则，3D 与背景才能重合
+	if vs.x / maxf(vs.y, 1.0) > REF_ASPECT + 0.001:
+		cam.keep_aspect = Camera3D.KEEP_WIDTH
+		cam.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(REF_FOV * 0.5)) * REF_ASPECT))
+	else:
+		cam.keep_aspect = Camera3D.KEEP_HEIGHT
+		cam.fov = REF_FOV
 
 
 func _keys() -> void:
@@ -1381,14 +1455,19 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 	var turn := Node3D.new()
 	holder.add_child(turn)
 	var rat_f: String = "rat_enemy.glb" if ResourceLoader.exists(A + "rat_enemy.glb") else "rat.glb"
+	if not art_legacy and not rat_static and ResourceLoader.exists(A + "rat.glb"):
+		# 阶段 A：带骨骼的老鼠，有 walk / attack / die 动画（没有 idle）
+		rat_f = "rat.glb"
 	var inst: Node3D = load(A + rat_f).instantiate()
 	turn.add_child(inst)
 	if rat_f == "rat_enemy.glb":
 		_fit(inst, 0.50)
 		inst.rotation_degrees.y = 180.0
 		_polish_pbr(inst, 1.08, 0.04, 0.52)
-	else:
+	elif art_legacy:
 		inst.scale = Vector3.ONE * RAT_SCALE
+	else:
+		_fit(inst, RAT_H)
 	var anim: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
 	if anim != null:
 		for an in anim.get_animation_list():
@@ -1535,6 +1614,47 @@ func _pad_check() -> void:
 	build_row.visible = build_pad != -1 and not demo
 
 
+func _turret_model(kind: String) -> Node3D:
+	# 阶段 A：加载正式炮塔模型。文件不存在、或选了 --turrets=toy / --art=legacy 时，退回原来的代码模型
+	var file: String = ""
+	if not art_legacy and turret_set != "toy":
+		if turret_set == "steam":
+			file = "chili_a.glb" if kind == "chili" else "honey_a.glb"
+		else:
+			file = "turret_chili.glb" if kind == "chili" else "turret_honey.glb"
+	var ps: PackedScene = _scene(file) if file != "" else null
+	if ps == null:
+		return _make_toy_chili() if kind == "chili" else _make_toy_honey()
+	var holder := Node3D.new()
+	holder.set_meta("zt_glb", true)
+	var m: Node3D = ps.instantiate()
+	holder.add_child(m)
+	# 这些模型内部节点自带缩放和位移，不能用 _fit（它只看网格自身的包围盒）；这里按整棵节点树的包围盒定高并贴地
+	var acc: Array = [AABB(), false]
+	_tree_box(m, Transform3D.IDENTITY, acc)
+	var box: AABB = acc[0]
+	if bool(acc[1]) and box.size.y > 0.001:
+		var k: float = TURRET_H / box.size.y
+		var c: Vector3 = box.get_center()
+		m.scale = Vector3.ONE * k
+		m.position = Vector3(-c.x * k, -box.position.y * k, -c.z * k)
+	m.rotation_degrees.y = float(TURRET_YAW.get(file, 0.0))
+	# 这些模型的材质金属度很高，战斗场景没有环境反射，不处理会渲染成黑色；与主角、老鼠等用的是同一个处理函数
+	_polish_pbr(m, 1.0 if turret_set == "steam" else 1.3, 0.08, 0.50)
+	return holder
+
+
+func _tree_box(n: Node3D, xf: Transform3D, acc: Array) -> void:
+	var here: Transform3D = xf * n.transform
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		var b: AABB = here * (n as MeshInstance3D).mesh.get_aabb()
+		acc[0] = (acc[0] as AABB).merge(b) if bool(acc[1]) else b
+		acc[1] = true
+	for ch in n.get_children():
+		if ch is Node3D:
+			_tree_box(ch, here, acc)
+
+
 func _build(kind: String) -> void:
 	if build_pad < 0 or build_pad >= pads.size():
 		return
@@ -1550,8 +1670,11 @@ func _build(kind: String) -> void:
 	var tlv: int = int(wk_lv.get(kind, 1))
 	var inst := Node3D.new()
 	node.add_child(inst)
-	var raw_t: Node3D = _make_toy_chili() if kind == "chili" else _make_toy_honey()
-	raw_t.scale = Vector3.ONE * (0.82 if tlv >= 5 else 0.72)
+	var raw_t: Node3D = _turret_model(kind)
+	if raw_t.has_meta("zt_glb"):
+		raw_t.scale = Vector3.ONE * (1.12 if tlv >= 5 else 1.0)
+	else:
+		raw_t.scale = Vector3.ONE * (0.82 if tlv >= 5 else 0.72)
 	inst.add_child(raw_t)
 	if tlv >= 5:
 		node.add_child(_ring(Color(1.0, 0.85, 0.22, 0.95), 0.95, 0.10))
