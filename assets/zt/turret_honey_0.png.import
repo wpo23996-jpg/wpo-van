@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://com23qy3sab2m"
+path="res://.godot/imported/turret_honey_0.png-c31cf496d6216cf902f40a1c59105f4e.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "eb655b294be5d8e5a005190c0bbbbf1d"
+}
+
+[deps]
+
+source_file="res://assets/zt/turret_honey_0.png"
+dest_files=["res://.godot/imported/turret_honey_0.png-c31cf496d6216cf902f40a1c59105f4e.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

@@ -509,6 +509,21 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 		var hero: bool = ResourceLoader.exists(A + want_glb)
 		var model: Node3D = load(A + (want_glb if hero else "chef.glb")).instantiate()
 		pivot.add_child(model)
+		if hero:
+			# Normalize height to 1.85m, ground to Y=0, and face front (+Z)
+			var hb := AABB()
+			var hf := true
+			for hn in model.find_children("*", "MeshInstance3D", true, false):
+				var hmi: MeshInstance3D = hn
+				if hmi.mesh != null:
+					var hab: AABB = model.global_transform.affine_inverse() * hmi.global_transform * hmi.mesh.get_aabb()
+					hb = hab if hf else hb.merge(hab)
+					hf = false
+			if not hf and hb.size.y > 0.001:
+				var hsc: float = 1.85 / hb.size.y
+				model.scale = Vector3.ONE * hsc
+				model.position.y = -hb.position.y * hsc
+			model.rotation_degrees.y = -90.0
 		var anim: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
 		if anim != null:
 			for an in anim.get_animation_list():
@@ -604,11 +619,16 @@ func _ready() -> void:
 	if not ARENA_NAMES.has(arena_mode):
 		arena_mode = "guard"
 	arena_stage = clampi(int(cfg.get_value("ui", "arena_stage", 1)), 1, ARENA_NAMES[arena_mode].size())
+	if arena_mode == "guard":
+		# 上次记下的关卡不能超过已解锁的关卡（旧版 boss / endless 卡会留下第 6 / 第 5 关）
+		arena_stage = mini(arena_stage, clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size()))
 	pass_xp = int(cfg.get_value("pass", "xp", 1740))
 	_dress_home()
 	_refresh_home()
 	_show_page("home", true)
 	for a in OS.get_cmdline_user_args():
+		if a == "--full-tour":
+			_run_full_tour()
 		if a.begins_with("--page="):
 			var want: String = a.substr(7)
 			if want == "loading":
@@ -632,7 +652,10 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	if chef_pivot != null:
-		# the hero keeps turning for a moment after a swipe, then settles
+		var lt: float = float(Time.get_ticks_msec()) * 0.001
+		var br: float = sin(lt * 3.4)
+		chef_pivot.scale = Vector3(1.0 - br * 0.02, 1.0 + br * 0.035, 1.0 - br * 0.02)
+		chef_pivot.position.y = maxf(0.0, sin(lt * 1.7)) * 0.04
 		if not home_drag:
 			chef_pivot.rotation.y += home_spin * dt
 			home_spin = lerpf(home_spin, 0.0, 1.0 - exp(-dt * 3.5))
@@ -883,7 +906,7 @@ func _build_home() -> void:
 	mid.add_child(touch)
 	for side in [-1.0, 1.0]:
 		var slot := Button.new()
-		slot.text = "+\n邀请"
+		slot.text = "+\n队伍"
 		slot.focus_mode = Control.FOCUS_NONE
 		slot.add_theme_font_override("font", font)
 		slot.add_theme_font_size_override("font_size", 22)
@@ -939,7 +962,7 @@ func _build_home() -> void:
 	tag.size = Vector2(92, 30)
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(tag)
-	var tag_l := _label("4人联机", 17, Color(0.05, 0.12, 0.3), 0)
+	var tag_l := _label("单人", 17, Color(0.05, 0.12, 0.3), 0)
 	tag_l.size = Vector2(92, 28)
 	tag_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -989,8 +1012,40 @@ func _start_current() -> void:
 	_start_battle()
 
 
+func _tap_ripple(at: Vector2, col: Color = Color(1.0, 0.92, 0.36, 0.95)) -> void:
+	# 荒野乱斗风触控点击波纹反馈（外扩发光圆环 + 瞬间闪光）
+	var ring := Panel.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.z_index = 120
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(col.r, col.g, col.b, 0.22)
+	sb.border_color = col
+	sb.set_border_width_all(6)
+	sb.set_corner_radius_all(60)
+	ring.add_theme_stylebox_override("panel", sb)
+	ring.size = Vector2(90, 90)
+	ring.pivot_offset = Vector2(45, 45)
+	ring.position = at - Vector2(45, 45)
+	ring.scale = Vector2(0.35, 0.35)
+	add_child(ring)
+	var tw := create_tween()
+	tw.tween_property(ring, "scale", Vector2(1.45, 1.45), 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(ring, "modulate:a", 0.0, 0.32).set_ease(Tween.EASE_IN)
+	tw.tween_callback(ring.queue_free)
+
+
+func _bounce_ctrl(n: Control) -> void:
+	if n == null or not is_instance_valid(n):
+		return
+	n.pivot_offset = n.size * 0.5
+	var tw := n.create_tween()
+	tw.tween_property(n, "scale", Vector2(0.88, 0.88), 0.06).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "scale", Vector2(1.07, 1.07), 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "scale", Vector2.ONE, 0.09).set_ease(Tween.EASE_IN_OUT)
+
+
 func _start_battle() -> void:
-	# 0.8 s: a blue sheet sweeps across, the name of the fight lands on it, then the battlefield opens
+	# 荒野乱斗风匹配备战加载过场：展示模式大牌 + 关卡名 + 厨师就位 + 奶酪进度条，再丝滑进入 3D 战场
 	if loading != null:
 		return
 	cfg.set_value("ui", "arena_mode", arena_mode)
@@ -1000,36 +1055,75 @@ func _start_battle() -> void:
 	Engine.set_meta("zt_arena_stage", arena_stage)
 	loading = Control.new()
 	loading.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	loading.z_index = 80
+	loading.z_index = 90
 	add_child(loading)
-	var vs: Vector2 = get_viewport_rect().size
-	var sheet := ColorRect.new()
-	sheet.color = Color(0.1, 0.32, 0.86)
-	sheet.size = Vector2(vs.x * 1.3, vs.y)
-	sheet.position = Vector2(-vs.x * 1.4, 0)
-	loading.add_child(sheet)
-	var name_lab := _label(String(ARENA_TITLE[arena_mode]), 76, YELLOW, 20)
-	name_lab.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	name_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_lab.pivot_offset = vs * 0.5
-	name_lab.scale = Vector2(1.8, 1.8)
-	name_lab.modulate.a = 0.0
-	loading.add_child(name_lab)
-	var sub := _label("第 %d 关 · %s" % [arena_stage, String(ARENA_NAMES[arena_mode][arena_stage - 1])], 30, Color(1, 1, 1), 10)
-	sub.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	sub.offset_top = 110
+	var pic := TextureRect.new()
+	pic.texture = load(ART + "bg_loading_1.jpg")
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	loading.add_child(pic)
+	var dim := ColorRect.new()
+	dim.color = Color(0.04, 0.10, 0.28, 0.42)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	loading.add_child(dim)
+	# 顶部模式与关卡横幅
+	var banner := Panel.new()
+	banner.add_theme_stylebox_override("panel", _box(Color(0.10, 0.26, 0.72, 0.94), 20, YELLOW, 5, 6, 0.08))
+	banner.position = Vector2(310, 44)
+	banner.size = Vector2(660, 128)
+	banner.pivot_offset = Vector2(330, 64)
+	banner.scale = Vector2(0.7, 0.7)
+	loading.add_child(banner)
+	var title := _label(String(ARENA_TITLE[arena_mode]), 48, YELLOW, 14)
+	title.position = Vector2(0, 8)
+	title.size = Vector2(660, 62)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.add_child(title)
+	var sub := _label("第 %d 关 · %s" % [arena_stage, String(ARENA_NAMES[arena_mode][arena_stage - 1])], 22, Color(1, 1, 1), 8)
+	sub.position = Vector2(0, 74)
+	sub.size = Vector2(660, 38)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	sub.modulate.a = 0.0
-	loading.add_child(sub)
+	banner.add_child(sub)
+	# 底部进度条与奶酪小骑手
+	var low := Control.new()
+	low.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	low.position = Vector2(-640, -210)
+	low.size = Vector2(1280, 210)
+	loading.add_child(low)
+	var cap := _label("正在热锅备战… 0%", 40, Color(1.0, 0.88, 0.42), 14)
+	cap.position = Vector2(0, 4)
+	cap.size = Vector2(1280, 56)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	low.add_child(cap)
+	var track := Panel.new()
+	track.add_theme_stylebox_override("panel", _box(Color(0.1, 0.08, 0.08), 22, Color(0.86, 0.82, 0.76), 5, 4))
+	track.position = Vector2(232, 68)
+	track.size = Vector2(816, 52)
+	low.add_child(track)
+	var fill := Panel.new()
+	fill.add_theme_stylebox_override("panel", _box(Color(1.0, 0.64, 0.1), 16, Color(1.0, 0.90, 0.34), 4))
+	fill.position = Vector2(10, 9)
+	fill.size = Vector2(20, 32)
+	track.add_child(fill)
+	var rider := _pic(ART + "cheese_1.png", Vector2(0, -48), Vector2(62, 54))
+	track.add_child(rider)
+	var tip := Panel.new()
+	tip.add_theme_stylebox_override("panel", _box(Color(0.08, 0.12, 0.22, 0.92), 12, INK, 4))
+	tip.position = Vector2(290, 140)
+	tip.size = Vector2(700, 46)
+	low.add_child(tip)
+	var tl := _label("小提示：" + String(TIPS[randi() % TIPS.size()]), 21, Color(1, 1, 1), 8)
+	tl.size = Vector2(700, 42)
+	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tip.add_child(tl)
 	_sfx("upgrade")
+	loading.modulate.a = 0.0
 	var tw := create_tween()
-	tw.tween_property(sheet, "position:x", -vs.x * 0.15, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(name_lab, "modulate:a", 1.0, 0.12).set_delay(0.16)
-	tw.parallel().tween_property(name_lab, "scale", Vector2.ONE, 0.26).set_delay(0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(sub, "modulate:a", 1.0, 0.2).set_delay(0.3)
-	tw.tween_interval(0.36)
+	tw.tween_property(loading, "modulate:a", 1.0, 0.16)
+	tw.parallel().tween_property(banner, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(_loading_step.bind(cap, fill, rider), 0.0, 1.0, 1.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(get_tree().change_scene_to_file.bind("res://zt_arena.tscn"))
 
 
@@ -1043,162 +1137,314 @@ func _chef_swing() -> void:
 
 # ---------- modes: two wide cards over three narrow ones
 
+var td_popup: Control = null
+var guard_star_lab: Label = null
+
 func _build_modes() -> void:
+	# 上2下3 倾斜六边形徽章商业模式页（保留明亮蓝底厨房水印与潮玩 3D 美术风格，内置塔防主线 6 关战役）
 	var root := _page_root("modes")
-	var top := Control.new()
-	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	root.add_child(top)
-	var x: float = -500.0
-	for m in ["guard", "cheese", "soccer"]:
-		var tab := Button.new()
-		tab.focus_mode = Control.FOCUS_NONE
-		tab.position = Vector2(x, 84)
-		tab.size = Vector2(320, 84)
-		bind_juicy_button(tab)
-		tab.pressed.connect(_pick_mode_tab.bind(m))
-		top.add_child(tab)
-		var pic := _pic(LOBBY + ("thumb_soccer.jpg" if m == "soccer" else ("thumb_cheese.jpg" if m == "cheese" else "thumb_guard.jpg")), Vector2(10, 10), Vector2(86, 60))
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		pic.clip_contents = true
-		tab.add_child(pic)
-		var nm := _label(String(ARENA_TITLE[m]), 30, Color(1, 1, 1), 10)
-		nm.position = Vector2(108, 6)
-		tab.add_child(nm)
-		var about := _label(String(ARENA_ABOUT[m]), 14, Color(0.88, 0.94, 1.0), 4)
-		about.position = Vector2(108, 50)
-		tab.add_child(about)
-		sel_tabs[m] = tab
-		x += 340.0
+	var UI_DIR: String = "res://assets/zt/ui/"
+	var specs: Array = [
+		# 上排 2 张宽卡
+		{
+			"id": "guard", "pos": Vector2(46, 108), "sz": Vector2(578, 276),
+			"hdr_col": Color(1.0, 0.72, 0.08), "title": "塔防主线", "sub": "守卫灶台，击退鼠潮！",
+			"banner": UI_DIR + "banner_guard.jpg", "hex": UI_DIR + "hex_guard.png", "stars": true,
+		},
+		{
+			"id": "boss", "pos": Vector2(654, 108), "sz": Vector2(578, 276),
+			"hdr_col": Color(0.94, 0.20, 0.40), "title": "特殊关卡", "sub": "守卫战 · 第 6 关 " + String(ARENA_NAMES["guard"][5]),
+			"banner": UI_DIR + "banner_boss.jpg", "hex": UI_DIR + "hex_boss.png", "stars": false,
+		},
+		# 下排 3 张中卡
+		{
+			"id": "cheese", "pos": Vector2(46, 412), "sz": Vector2(376, 278),
+			"hdr_col": Color(0.64, 0.24, 0.98), "title": "奶酪争霸", "sub": "阻止老鼠搬走奶酪！",
+			"banner": UI_DIR + "banner_cheese.jpg", "hex": UI_DIR + "hex_cheese.png", "stars": false,
+		},
+		{
+			"id": "soccer", "pos": Vector2(452, 412), "sz": Vector2(376, 278),
+			"hdr_col": Color(0.10, 0.68, 1.0), "title": "奶酪足球", "sub": "挥锅射门，轰破红烤箱！",
+			"banner": UI_DIR + "banner_soccer.jpg", "hex": UI_DIR + "hex_soccer.png", "stars": false,
+		},
+		{
+			"id": "endless", "pos": Vector2(858, 412), "sz": Vector2(376, 278),
+			"hdr_col": Color(0.54, 0.28, 0.98), "title": "极限关卡", "sub": "守卫战 · 第 5 关 " + String(ARENA_NAMES["guard"][4]),
+			"banner": UI_DIR + "banner_endless.jpg", "hex": UI_DIR + "hex_endless.png", "stars": false,
+		},
+	]
+	for sp in specs:
+		var mid: String = String(sp["id"])
+		var sz: Vector2 = sp["sz"]
+		var card := Button.new()
+		card.focus_mode = Control.FOCUS_NONE
+		card.position = sp["pos"]
+		card.size = sz
+		card.pivot_offset = sz * 0.5
+		card.clip_contents = false
+		for sn in ["normal", "hover", "pressed"]:
+			card.add_theme_stylebox_override(sn, _box(INK, 18, INK, 6, 10, 0.06))
+		bind_juicy_button(card)
+		card.pressed.connect(_on_mode_card_click.bind(mid))
+		root.add_child(card)
+		# 内部裁切容器
+		var inner := Control.new()
+		inner.position = Vector2(6, 6)
+		inner.size = Vector2(sz.x - 12.0, sz.y - 20.0)
+		inner.clip_contents = true
+		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(inner)
+		# 下半满幅明亮 3D 动作插画
+		var art := TextureRect.new()
+		art.texture = load(String(sp["banner"]))
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.position = Vector2(0, 68)
+		art.size = Vector2(inner.size.x, inner.size.y - 68.0)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner.add_child(art)
+		# 顶部高饱和主题色条 + 顶边高光
+		var hdr := ColorRect.new()
+		hdr.color = sp["hdr_col"]
+		hdr.position = Vector2(0, 0)
+		hdr.size = Vector2(inner.size.x, 82)
+		hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner.add_child(hdr)
+		var hi := ColorRect.new()
+		hi.color = Color(1, 1, 1, 0.25)
+		hi.position = Vector2(0, 0)
+		hi.size = Vector2(inner.size.x, 9)
+		hi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner.add_child(hi)
+		var div := ColorRect.new()
+		div.color = INK
+		div.position = Vector2(0, 80)
+		div.size = Vector2(inner.size.x, 5)
+		div.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner.add_child(div)
+		# 标题与副标题（左侧留出六边形徽章位置）
+		var title := _label(String(sp["title"]), 36 if sz.x > 450.0 else 30, Color(1, 1, 1), 12)
+		title.position = Vector2(106 if sz.x > 450.0 else 92, 6)
+		inner.add_child(title)
+		var sub := _label(String(sp["sub"]), 17 if sz.x > 450.0 else 15, Color(0.10, 0.08, 0.14) if mid == "guard" else Color(1.0, 0.96, 0.90), 0 if mid == "guard" else 5)
+		if mid == "boss" or mid == "endless":
+			# 这两张卡进入的是守卫战关卡，说明文字用黄色并加大一档，避免被当成独立玩法
+			sub.add_theme_color_override("font_color", YELLOW)
+			sub.add_theme_font_size_override("font_size", 19 if sz.x > 450.0 else 16)
+			sub.add_theme_constant_override("outline_size", 6)
+		sub.position = Vector2(108 if sz.x > 450.0 else 94, 52 if sz.x > 450.0 else 48)
+		inner.add_child(sub)
+		# 左上跨边框六边形主题徽章（突破卡片边缘，立体感拉满！）
+		var hex := TextureRect.new()
+		hex.texture = load(String(sp["hex"]))
+		hex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		hex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var hsz: float = 114.0 if sz.x > 450.0 else 102.0
+		hex.position = Vector2(-10, -14)
+		hex.size = Vector2(hsz, hsz)
+		hex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(hex)
+		# 塔防主线右上角星数：已获得 / 18，数字在 _fill_select() 里按存档 arena/guard_stars 刷新
+		if bool(sp["stars"]):
+			guard_star_lab = _label("★ 0/18", 30, Color(1, 1, 1), 10)
+			guard_star_lab.position = Vector2(sz.x - 168.0, 6)
+			guard_star_lab.size = Vector2(154, 66)
+			guard_star_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			guard_star_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			guard_star_lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(guard_star_lab)
+		# 角标只写真实状态：这一版全部是单人；boss / endless 实际进入的是守卫战第 6 / 第 5 关
+		var net_txt: Dictionary = {"guard": "单人战役 · 6关", "boss": "单人 · 守卫战第6关", "cheese": "单人", "soccer": "单人", "endless": "单人 · 守卫战第5关"}
+		var net_w: Dictionary = {"guard": 134.0, "boss": 176.0, "cheese": 70.0, "soccer": 70.0, "endless": 176.0}
+		var npill := Panel.new()
+		npill.add_theme_stylebox_override("panel", _box(Color(0.10, 0.38, 0.88), 10, INK, 3, 3, 0.10))
+		npill.position = Vector2(sz.x - (float(net_w[mid]) + 14.0), sz.y - 54.0)
+		npill.size = Vector2(float(net_w[mid]), 32)
+		npill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(npill)
+		var nl := _label(String(net_txt[mid]), 15, Color(1, 1, 1), 5)
+		nl.size = npill.size - Vector2(0, 4)
+		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		npill.add_child(nl)
+		sel_tabs[mid] = card
+	# 构建「塔防主线」6关战役选关浮层
+	_build_td_popup(root)
+
+
+func _build_td_popup(parent: Control) -> void:
+	td_popup = Control.new()
+	td_popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	td_popup.visible = false
+	td_popup.z_index = 40
+	parent.add_child(td_popup)
+	var veil_bg := ColorRect.new()
+	veil_bg.color = Color(0.03, 0.08, 0.24, 0.72)
+	veil_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	td_popup.add_child(veil_bg)
+	var box := Panel.new()
+	box.name = "Box"
+	box.add_theme_stylebox_override("panel", _box(Color(0.07, 0.20, 0.56, 0.98), 24, YELLOW, 6, 12))
+	box.position = Vector2(110, 96)
+	box.size = Vector2(1060, 540)
+	box.pivot_offset = Vector2(530, 270)
+	td_popup.add_child(box)
+	var hdr := Panel.new()
+	hdr.add_theme_stylebox_override("panel", _box(Color(1.0, 0.70, 0.08), 18, INK, 4, 5))
+	hdr.position = Vector2(20, 16)
+	hdr.size = Vector2(1020, 74)
+	box.add_child(hdr)
+	var ht := _label("塔防主线 · 守卫厨房战役 (共 6 关)", 34, Color(1, 1, 1), 11)
+	ht.position = Vector2(24, 12)
+	hdr.add_child(ht)
+	var close_b := _btn("✕", Vector2(58, 54), Color(0.92, 0.26, 0.24), 28, 0.0, 6)
+	close_b.position = Vector2(948, 8)
+	close_b.pressed.connect(func(): td_popup.visible = false)
+	hdr.add_child(close_b)
 	sel_scroll = ScrollContainer.new()
-	sel_scroll.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
-	sel_scroll.offset_left = 0
-	sel_scroll.offset_right = 0
-	sel_scroll.offset_top = -170
-	sel_scroll.offset_bottom = 200
+	sel_scroll.position = Vector2(28, 108)
+	sel_scroll.size = Vector2(1004, 290)
 	sel_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	sel_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(sel_scroll)
+	box.add_child(sel_scroll)
 	sel_row = HBoxContainer.new()
-	sel_row.add_theme_constant_override("separation", 0)
+	sel_row.add_theme_constant_override("separation", 16)
 	sel_scroll.add_child(sel_row)
-	sel_info = _label("", 22, Color(1, 1, 1), 8)
-	sel_info.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	sel_info.position = Vector2(40, -86)
-	root.add_child(sel_info)
-	var go := _btn("确认出战", Vector2(300, 96), YELLOW, 44, 0.08, 12)
-	go.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	go.position = Vector2(-330, -122)
+	sel_info = _label("", 22, YELLOW, 7)
+	sel_info.position = Vector2(36, 434)
+	box.add_child(sel_info)
+	var go := _btn("开始守卫！", Vector2(288, 92), YELLOW, 38, 0.08, 10)
+	go.position = Vector2(736, 418)
 	go.add_theme_color_override("font_color", Color(1, 1, 1))
 	go.add_theme_color_override("font_hover_color", Color(1, 1, 1))
 	go.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
-	go.add_theme_constant_override("outline_size", 14)
-	go.pressed.connect(_start_battle)
-	root.add_child(go)
+	go.add_theme_constant_override("outline_size", 12)
+	go.pressed.connect(func():
+		td_popup.visible = false
+		_start_battle()
+	)
+	box.add_child(go)
+
+
+func _on_mode_card_click(mid: String) -> void:
+	if sel_tabs.has(mid):
+		var tb: Control = sel_tabs[mid]
+		_bounce_ctrl(tb)
+		_tap_ripple(tb.global_position + tb.size * 0.5)
+	_sfx("click")
+	if mid == "guard":
+		arena_mode = "guard"
+		arena_stage = clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size())
+		_fill_select()
+		td_popup.visible = true
+		var box: Control = td_popup.get_node("Box")
+		box.scale = Vector2(0.82, 0.82)
+		var tw := box.create_tween()
+		tw.tween_property(box, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_stagger(sel_cards, 0.04)
+	elif mid == "boss":
+		if not _guard_stage_open(6):
+			return
+		arena_mode = "guard"
+		arena_stage = 6
+		_refresh_home()
+		_start_battle()
+	elif mid == "endless":
+		if not _guard_stage_open(5):
+			return
+		arena_mode = "guard"
+		arena_stage = 5
+		_refresh_home()
+		_start_battle()
+	else:
+		arena_mode = mid
+		arena_stage = 1
+		_refresh_home()
+		_start_battle()
+
+
+func _guard_stage_open(n: int) -> bool:
+	# 与选关弹窗同一条规则：第 n 关要求 arena/guard_open >= n；只读存档，不写
+	var open: int = int(cfg.get_value("arena", "guard_open", 1))
+	if n <= open:
+		return true
+	_say("先通关守卫战第 %d 关，才能进入第 %d 关" % [n - 1, n])
+	return false
 
 
 func _pick_mode_tab(m: String) -> void:
-	if m == arena_mode:
-		return
-	arena_mode = m
-	arena_stage = clampi(int(cfg.get_value("arena", m + "_open", 1)), 1, ARENA_NAMES[m].size())
-	_fill_select()
-	_stagger(sel_cards, 0.02)
+	_on_mode_card_click(m)
 
 
 func _fill_select() -> void:
-	for m in sel_tabs.keys():
-		var tab: Button = sel_tabs[m]
-		var on: bool = m == arena_mode
-		for sn in ["normal", "hover", "pressed"]:
-			tab.add_theme_stylebox_override(sn, _box(Color(1.0, 0.7, 0.12) if on else Color(0.1, 0.18, 0.42, 0.9), 16, Color(1, 1, 1) if on else Color(0.05, 0.08, 0.2), 5, 8 if on else 5, 0.08))
 	for c in sel_row.get_children():
 		c.get_parent().remove_child(c)
 		c.queue_free()
 	sel_cards = []
-	var names: Array = ARENA_NAMES[arena_mode]
-	var open: int = int(cfg.get_value("arena", arena_mode + "_open", 1))
-	var got: Array = cfg.get_value("arena", arena_mode + "_stars", [])
-	var lead := Control.new()
-	lead.custom_minimum_size = Vector2(70, 10)
-	sel_row.add_child(lead)
+	var names: Array = ARENA_NAMES["guard"]
+	var open: int = int(cfg.get_value("arena", "guard_open", 1))
+	var got: Array = cfg.get_value("arena", "guard_stars", [])
+	if guard_star_lab != null:
+		var star_sum: int = 0
+		for i in mini(got.size(), names.size()):
+			star_sum += clampi(int(got[i]), 0, 3)
+		guard_star_lab.text = "★ %d/%d" % [star_sum, names.size() * 3]
 	for i in names.size():
 		var n: int = i + 1
-		var hue: Color = CARD_HUES[i % CARD_HUES.size()]
 		var locked: bool = n > open
-		var cell := Control.new()
-		cell.custom_minimum_size = Vector2(262, 360)
-		cell.mouse_filter = Control.MOUSE_FILTER_PASS
-		sel_row.add_child(cell)
-		if i < names.size() - 1:
-			# the dotted road to the next stage
-			for k in 5:
-				var dot := Panel.new()
-				dot.add_theme_stylebox_override("panel", _box(Color(1, 1, 1, 0.75) if n < open else Color(1, 1, 1, 0.25), 5, Color(0, 0, 0, 0), 0))
-				dot.position = Vector2(214 + 12 * k, 176 - 3 * k)
-				dot.size = Vector2(8, 8)
-				dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				cell.add_child(dot)
+		var chosen: bool = n == arena_stage
 		var card := Button.new()
 		card.focus_mode = Control.FOCUS_NONE
-		card.mouse_filter = Control.MOUSE_FILTER_PASS
-		card.position = Vector2(14, 36)
-		card.size = Vector2(206, 284)
-		card.pivot_offset = Vector2(103, 142)
-		card.rotation_degrees = -4.0
-		card.clip_contents = false
-		var chosen: bool = n == arena_stage
+		card.custom_minimum_size = Vector2(182, 260)
+		card.pivot_offset = Vector2(91, 130)
+		var bg_c: Color = Color(0.14, 0.44, 0.98) if chosen else (Color(0.10, 0.22, 0.52) if not locked else Color(0.08, 0.13, 0.28, 0.85))
 		for sn in ["normal", "hover", "pressed", "disabled"]:
-			card.add_theme_stylebox_override(sn, _box(Color(0.12, 0.2, 0.46) if not locked else Color(0.1, 0.14, 0.3), 18, YELLOW if chosen else Color(0.05, 0.08, 0.2), 6 if chosen else 5, 9))
-		cell.add_child(card)
-		var bar := Panel.new()
-		bar.add_theme_stylebox_override("panel", _box(hue if not locked else Color(0.3, 0.35, 0.5), 10, Color(0, 0, 0, 0), 0))
-		bar.position = Vector2(8, 8)
-		bar.size = Vector2(190, 48)
-		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(bar)
-		var num := _label("第 %d 关" % n, 26, Color(1, 1, 1), 8)
-		num.size = Vector2(190, 46)
+			card.add_theme_stylebox_override(sn, _box(bg_c, 16, YELLOW if chosen else INK, 5 if chosen else 4, 9 if chosen else 6))
+		sel_row.add_child(card)
+		var top_b := ColorRect.new()
+		top_b.color = Color(1.0, 0.70, 0.10) if chosen else Color(0.18, 0.34, 0.68)
+		top_b.position = Vector2(8, 8)
+		top_b.size = Vector2(166, 38)
+		top_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(top_b)
+		var num := _label("第 %d 关" % n, 22, Color(1, 1, 1), 7)
+		num.position = Vector2(8, 10)
+		num.size = Vector2(166, 34)
 		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		bar.add_child(num)
-		var pic := _pic(LOBBY + ("thumb_soccer.jpg" if arena_mode == "soccer" else ("thumb_cheese.jpg" if arena_mode == "cheese" else "thumb_guard.jpg")), Vector2(12, 64), Vector2(182, 112))
+		card.add_child(num)
+		var pic := TextureRect.new()
+		pic.texture = load("res://assets/zt/ui/banner_guard.jpg")
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		pic.clip_contents = true
+		pic.position = Vector2(10, 52)
+		pic.size = Vector2(162, 102)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if locked:
-			pic.modulate = Color(0.35, 0.4, 0.55)
+			pic.modulate = Color(0.38, 0.44, 0.58)
 		card.add_child(pic)
-		var nm := _label(String(names[i]), 24, Color(1, 1, 1), 8)
-		nm.position = Vector2(0, 180)
-		nm.size = Vector2(206, 34)
+		var nm := _label(String(names[i]), 19, YELLOW if chosen else Color(1, 1, 1), 6)
+		nm.position = Vector2(4, 160)
+		nm.size = Vector2(174, 28)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(nm)
 		if locked:
-			var lock := _label("通关上一关解锁", 17, Color(0.75, 0.82, 1.0), 5)
-			lock.position = Vector2(0, 226)
-			lock.size = Vector2(206, 28)
+			var lock := _label("通关上一关解锁", 14, Color(0.68, 0.76, 0.94), 4)
+			lock.position = Vector2(4, 200)
+			lock.size = Vector2(174, 26)
 			lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			card.add_child(lock)
 		else:
 			var have: int = int(got[i]) if i < got.size() else 0
 			for k in 3:
-				# a raised star: a dark one underneath, the gold one a little above it
-				var under := _label("★", 46, Color(0.05, 0.08, 0.2), 0)
-				under.position = Vector2(34 + 46 * k, 214)
-				card.add_child(under)
-				var star := _label("★", 46, YELLOW if k < have else Color(0.28, 0.36, 0.62), 8)
-				star.position = Vector2(34 + 46 * k, 209)
+				var star := _label("★", 34, YELLOW if k < have else Color(0.24, 0.34, 0.58), 6)
+				star.position = Vector2(36 + 38 * k, 192)
 				card.add_child(star)
 		card.disabled = locked
 		card.button_down.connect(_btn_down.bind(card))
 		card.button_up.connect(_btn_up.bind(card))
 		card.pressed.connect(_pick_stage.bind(n))
-		if chosen:
-			card.scale = Vector2(1.08, 1.08)
 		sel_cards.append(card)
-	var tail := Control.new()
-	tail.custom_minimum_size = Vector2(70, 10)
-	sel_row.add_child(tail)
-	sel_info.text = "%s · 第 %d 关 %s" % [String(ARENA_TITLE[arena_mode]), arena_stage, String(names[arena_stage - 1])]
+	sel_info.text = "塔防主线 · 第 %d 关 %s  |  5波鼠潮 · 辣椒/蜂蜜炮塔" % [arena_stage, String(names[arena_stage - 1])]
 	_refresh_home()
 
 
@@ -1206,13 +1452,11 @@ func _pick_stage(n: int) -> void:
 	if n == arena_stage:
 		return
 	arena_stage = n
-	var keep: int = sel_scroll.scroll_horizontal
+	_sfx("click")
 	_fill_select()
-	sel_scroll.set_deferred("scroll_horizontal", keep)
 	var card: Control = sel_cards[n - 1]
-	card.scale = Vector2(0.94, 0.94)
-	var tw := card.create_tween()
-	tw.tween_property(card, "scale", Vector2(1.08, 1.08), 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_bounce_ctrl(card)
+	_tap_ripple(card.global_position + card.size * 0.5)
 
 
 func _pick_mode(_i: int) -> void:
@@ -1510,7 +1754,7 @@ func _fill_team() -> void:
 		nm.size = Vector2(164, 30)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slot.add_child(nm)
-		var role := _label("房主" if mine else ("已就位" if bot else "等待加入"), 15, Color(0.75, 0.85, 1.0), 4)
+		var role := _label("队长" if mine else ("AI 队友" if bot else "联机开发中"), 15, Color(0.75, 0.85, 1.0), 4)
 		role.position = Vector2(0, 162)
 		role.size = Vector2(164, 24)
 		role.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1524,11 +1768,11 @@ func _fill_team() -> void:
 	clear.position = Vector2(276, 318)
 	clear.pressed.connect(_team_set.bind(0))
 	team_info.add_child(clear)
-	var friend := _btn("邀请好友", Vector2(190, 60), YELLOW, 24)
+	var friend := _btn("联机开发中", Vector2(190, 60), YELLOW, 24)
 	friend.position = Vector2(462, 318)
-	friend.pressed.connect(_say.bind("联机还没有接入，这一版只能单人出战"))
+	friend.pressed.connect(_say.bind("多人联机功能开发中，这一版只能单人出战"))
 	team_info.add_child(friend)
-	var note := _label("说明：联机房间和 AI 队友还没有接进战斗，这里先保存队伍设置。", 16, Color(0.8, 0.86, 1.0), 4)
+	var note := _label("说明：多人联机功能开发中。这里只保存 AI 队友数量。", 16, Color(0.8, 0.86, 1.0), 4)
 	note.position = Vector2(40, 392)
 	team_info.add_child(note)
 
@@ -2428,3 +2672,29 @@ func _loading_step(v: float, cap: Label, fill: Panel, rider: Control) -> void:
 func _pick(n: int) -> void:
 	Engine.set_meta("zt_level", n)
 	_show_loading(1.0, true)
+
+
+func _run_full_tour() -> void:
+	# 完整实机录屏：主大厅 -> 上2下3六边形模式页 -> 点击塔防主线弹出6关战役 -> 选关开战 -> 备战加载 -> 实机战斗
+	Engine.set_meta("zt_auto_demo", true)
+	home_spin = 1.6
+	var tw := create_tween()
+	tw.tween_interval(1.5)
+	# 1. 点击右下模式卡进入「游戏模式」
+	tw.tween_callback(func():
+		_tap_ripple(Vector2(820, 635))
+		_sfx("click")
+	)
+	tw.tween_interval(0.22)
+	tw.tween_callback(func(): _show_page("modes"))
+	# 2. 在上2下3模式页停留 2.2 秒充分展示五张亮色 3D 卡片与六边形徽章
+	tw.tween_interval(2.2)
+	# 3. 点击左上「塔防主线」大卡 -> 弹出 6 关塔防战役选关界面
+	tw.tween_callback(func(): _on_mode_card_click("guard"))
+	tw.tween_interval(1.8)
+	# 4. 点击「开始守卫！」进入备战加载 -> 无缝切入 3D 战场
+	tw.tween_callback(func():
+		_tap_ripple(Vector2(990, 560), Color(1.0, 0.86, 0.24, 1.0))
+		td_popup.visible = false
+		_start_battle()
+	)

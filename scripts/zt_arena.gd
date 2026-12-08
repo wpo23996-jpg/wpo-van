@@ -8,28 +8,28 @@ extends Node3D
 const Outfit = preload("res://scripts/zt_skin.gd")
 const A: String = "res://assets/zt/"
 const SAVE: String = "user://zt_save.cfg"
-const COLS: int = 16
-const ROWS: int = 10
+const COLS: int = 12
+const ROWS: int = 7
 const CELL: float = 2.0
-const CHEF_SCALE: float = 1.3
-const RAT_SCALE: float = 0.85
+const CHEF_SCALE: float = 1.28
+const RAT_SCALE: float = 1.08
 const REACH: float = 3.0
 
 # . floor  I island  C crate  B bush  P turret pad  S rat hole  G cheese store  H chef  O pot
 const GUARD_MAPS: Array = [
-	["................", ".II...B...II..B.", ".....P.....P....", "S...........C..G", "...BII..P..II...", "...BII..H..II...", "S.....C.....P..G", ".....P..........", ".B..II...B..II..", "................"],
-	["................", "S....II....P....", ".....II.........", "...P....BB..II.G", ".C......BB..II..", ".C..II......H..G", "...PII..P.......", ".........II.....", "S....B...II.P...", "................"],
-	["................", "..II..P..II..B..", "..II.....II.....", "S......C......PG", "....P.III.......", "......III.H.....", "S......C......PG", "..II.....II.....", "..II..P..II..B..", "................"],
-	["S...............", "...II..P...II...", "...II......II.B.", ".P....BB......PG", "......BB..H.....", ".C...........C.G", ".C..P..II..P....", ".......II.......", "...B.......II...", "S..........II..."],
-	["................", "S...II..P..II...", "....II.....II..B", "..P....C..C...PG", "...B..II..II....", "...B..II.HII...G", "..P....C..C...P.", "....II.....II...", "S...II..P..II..B", "................"],
-	["S......II......B", "..P....II....P..", "....C......C....", "..II..P..P..II.G", "......BB.H......", "......BB.......G", "..II..P..P..II..", "....C......C....", "..P....II....P..", "S......II......B"]]
-const SOCCER_MAPS: Array = [
-	["................", ".II...B..II..B..", "................", ".....II....II...", "....H...........","................", ".....II....II...", "................", ".B..II...B..II..", "................"],
-	["................", "..B..II..II..B..", "................", "...C........C...", "....H...........","................", "...C........C...", "................", "..B..II..II..B..", "................"]]
+	["...B.I.I.B..", ".......P....", "S..C....P..G", ".....H......", "S..C.......G", "............", "...B.I.I.B.."],
+	["S...I...P..B", "............", "...P..C..I.G", "......H.....", "...P..C..I.G", "............", "S...I...P..B"],
+	[".B..I..P..B.", "............", "S...C....P.G", "...P..H.....", "S...C....P.G", "............", ".B..I..P..B."],
+	["S..I...P...B", "............", "..P..B..C..G", ".....H......", "..P..B..C..G", "............", "S..I...P...B"],
+	[".B..I..I..B.", "S..P....P...", ".....C.....G", ".....H......", ".....C.....G", "S..P....P...", ".B..I..I..B."],
+	["S...I..P...B", "..P.........", "....C..C...G", ".....H......", "....C..C...G", "..P.........", "S...I..P...B"]]
 const CHEESE_MAPS: Array = [
-	["................", "..II..CC....II..", "..II........II..", ".C.....BB.....C.", "......B..B......", "...H...O........", ".C.....BB.....C.", "..II........II..", "..II....CC..II..", "................"],
-	["................", ".B..III..III..B.", "................", "..C....CC....C..", "..I..........I..", "..I.H...O....I..", "..C....CC....C..", "................", ".B..III..III..B.", "................"],
-	["................", "...C...II...C...", ".II....II....II.", "....B......B....", "..C..........C..", "..C.H...O....C..", "....B......B....", ".II....II....II.", "...C...II...C...", "................"]]
+	["..I..C...I..", "............", ".C........C.", "....H.O.....", ".C........C.", "............", "..I..C...I.."],
+	[".B..I..I..B.", "............", ".C........C.", "....H.O.....", ".C........C.", "............", ".B..I..I..B."],
+	["..C..I...C..", "............", ".I........I.", "....H.O.....", ".I........I.", "............", "..C..I...C.."]]
+const SOCCER_MAPS: Array = [
+	["...BI...IB..", "............", "............", "....H.......", "............", "............", "..B.I..BI..."],
+	["..I..B...I..", "............", "..C......C..", "....H.......", "..C......C..", "............", "..I..B...I.."]]
 const STAGE_NAMES: Dictionary = {
 	"guard": ["前厅备餐台", "烧烤后巷", "冷库通道", "面点工坊", "海鲜档口", "深夜总厨房"],
 	"cheese": ["金汤大厅", "香料市集", "奶酪地窖"],
@@ -88,10 +88,12 @@ var blocks: Dictionary = {}
 var crate_hp: Dictionary = {}
 var bushes: Array = []
 var pads: Array = []
+var td_path: Array = []
+var td_anim_t: float = 0.0
 var spawns: Array = []
 var goals: Array = []
-var pot_cell: Vector2i = Vector2i(8, 5)
-var start_cell: Vector2i = Vector2i(8, 5)
+var pot_cell: Vector2i = Vector2i(6, 3)
+var start_cell: Vector2i = Vector2i(4, 3)
 var dist: Dictionary = {}
 var flow_t: float = 0.0
 var chef: Dictionary = {}
@@ -146,12 +148,19 @@ var tip_t: float = 0.0
 var build_row: Control
 var build_pad: int = -1
 var cheese_icon: Texture2D
+var fog_overlay_tex: Texture2D
+var toy_shader: Shader
+var tex_joy_bg: Texture2D
+var tex_joy_knob: Texture2D
+var tex_atk_bg: Texture2D
+var tex_atk_knob: Texture2D
+var tex_ult_bg: Texture2D
+var tex_ult_knob: Texture2D
 var fan: MeshInstance3D
 var slash_mesh: ArrayMesh
 var slash_shader: Shader
 var flash_mat: StandardMaterial3D
 var glow_tex: GradientTexture2D
-var shadow_mat: StandardMaterial3D
 var dust: CPUParticles3D
 var scenes: Dictionary = {}
 var sfx_streams: Dictionary = {}
@@ -176,7 +185,49 @@ func _inside(c: Vector2i) -> bool:
 	return c.x >= 0 and c.y >= 0 and c.x < COLS and c.y < ROWS
 
 
-func _mat(col: Color, rough: float = 0.85) -> StandardMaterial3D:
+func _polish_pbr(root: Node, bright: float = 1.0, max_metal: float = 0.10, min_rough: float = 0.44) -> void:
+	for mn in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		if mi.mesh == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var m0: Material = mi.get_active_material(si)
+			if m0 is StandardMaterial3D:
+				var m: StandardMaterial3D = m0.duplicate()
+				m.metallic = minf(m.metallic, max_metal)
+				m.roughness = maxf(m.roughness, min_rough)
+				m.albedo_color = Color(m.albedo_color.r * bright, m.albedo_color.g * bright, m.albedo_color.b * bright, m.albedo_color.a)
+				mi.set_surface_override_material(si, m)
+
+func _stylize(root: Node, tint: Color = Color.WHITE, bounce: float = 0.16, rough: float = 0.48) -> void:
+	if toy_shader == null:
+		return
+	for mn in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		if mi.mesh == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var m0: Material = mi.get_active_material(si)
+			var sm := ShaderMaterial.new()
+			sm.shader = toy_shader
+			if m0 is BaseMaterial3D:
+				var bm: BaseMaterial3D = m0
+				if bm.albedo_texture != null:
+					sm.set_shader_parameter("has_tex", true)
+					sm.set_shader_parameter("albedo_tex", bm.albedo_texture)
+					sm.set_shader_parameter("tint_color", tint)
+				else:
+					sm.set_shader_parameter("has_tex", false)
+					sm.set_shader_parameter("tint_color", bm.albedo_color * tint)
+			else:
+				sm.set_shader_parameter("has_tex", false)
+				sm.set_shader_parameter("tint_color", tint)
+			sm.set_shader_parameter("bounce_lift", bounce)
+			sm.set_shader_parameter("rough_val", rough)
+			mi.set_surface_override_material(si, sm)
+
+
+func _mat(col: Color, rough: float = 0.46) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = col
 	m.roughness = rough
@@ -351,6 +402,8 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	mode = String(Engine.get_meta("zt_arena_mode", "guard"))
 	stage = int(Engine.get_meta("zt_arena_stage", 1))
+	if Engine.has_meta("zt_auto_demo") and bool(Engine.get_meta("zt_auto_demo")):
+		demo = true
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo":
 			demo = true
@@ -389,6 +442,16 @@ func _ready() -> void:
 		add_child(pl)
 		sfx_players.append(pl)
 	cheese_icon = load(A + "ui/art/icon_cheese.png")
+	if ResourceLoader.exists("res://shaders/toy_stylized.gdshader"):
+		toy_shader = load("res://shaders/toy_stylized.gdshader")
+	tex_joy_bg = load(A + "ui/btn_joy_bg.png")
+	tex_joy_knob = load(A + "ui/btn_joy_knob.png")
+	tex_atk_bg = load(A + "ui/btn_atk_bg.png")
+	tex_atk_knob = load(A + "ui/btn_atk_knob.png")
+	tex_ult_bg = load(A + "ui/btn_ult_bg.png")
+	tex_ult_knob = load(A + "ui/btn_ult_knob.png")
+	if ResourceLoader.exists(A + "ui/fx_poison_fog.png"):
+		fog_overlay_tex = load(A + "ui/fx_poison_fog.png")
 	_build_world()
 	_build_map()
 	_make_chef()
@@ -407,11 +470,15 @@ func _ready() -> void:
 			_build("honey")
 			build_pad = -1
 			gold = 130
-		_say("靠近发光的塔位就能建塔，守住 5 波")
+		pass
 	elif mode == "soccer":
-		_say("挥锅把大奶酪球拍进右侧红色烤箱球门！")
+		pass
 	else:
-		_say("捡够 10 块奶酪并撑过倒计时")
+		var pot_p: Vector3 = _cell_pos(pot_cell)
+		for ci in 6:
+			var ang: float = TAU * float(ci) / 6.0
+			_drop_cheese(pot_p, pot_p + Vector3(cos(ang) * 2.1, 0.0, sin(ang) * 1.9))
+		pass
 	cam_at = chef["pos"]
 	_camera(10.0)
 	Engine.time_scale = fast
@@ -430,32 +497,37 @@ func _build_world() -> void:
 	# Light, exposure, camera lens, floor and the wall of counters are the values from scenes/zt_arena.tscn of
 	# commit ac11872: sky background, pale blue-violet ambient at 0.78, filmic tone mapping at 0.94 exposure,
 	# a warm sun at 1.05 with soft 0.42 shadows, a 34-degree lens.
+	# 底层 2.5D 预渲染商业级厨房场景（layer = -1，通过 BG_CANVAS 与上层真 3D 角色/炮塔/阴影无缝融合）
+	var bg_layer := CanvasLayer.new()
+	bg_layer.layer = -1
+	add_child(bg_layer)
+	var stage_bg := TextureRect.new()
+	var map_file: String = "map_td_lane.jpg" if mode == "guard" else ("map_cheese_grab.jpg" if mode == "cheese" else "map_cheese_soccer.jpg")
+	stage_bg.texture = load(A + "25d/" + map_file)
+	stage_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stage_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg_layer.add_child(stage_bg)
+
 	var we := WorldEnvironment.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.42, 0.72, 0.98)
-	sky_mat.sky_horizon_color = Color(0.78, 0.9, 1.0)
-	sky_mat.ground_bottom_color = Color(0.55, 0.65, 0.85)
-	sky_mat.ground_horizon_color = Color(0.78, 0.9, 1.0)
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
 	var e := Environment.new()
-	e.background_mode = Environment.BG_SKY
-	e.sky = sky
+	e.background_mode = Environment.BG_CANVAS
+	e.background_canvas_max_layer = -1
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.46, 0.56, 0.88)
-	e.ambient_light_energy = 0.42
+	e.ambient_light_color = Color(0.50, 0.58, 0.88)
+	e.ambient_light_energy = 0.62
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_exposure = 0.92
-	e.tonemap_white = 6.0
+	e.tonemap_exposure = 0.90
+	e.tonemap_white = 4.5
 	e.glow_enabled = false
 	we.environment = e
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.transform = Transform3D(Basis(Vector3(0.866025, 0.0, -0.5), Vector3(-0.383022, 0.642788, -0.663414), Vector3(0.321394, 0.766044, 0.55667)), Vector3(0, 16, 8))
 	sun.light_color = Color(1.0, 0.97, 0.91)
-	sun.light_energy = 0.82
+	sun.light_energy = 0.78
 	sun.shadow_enabled = true
-	sun.shadow_opacity = 0.56
+	sun.shadow_opacity = 0.64
 	sun.shadow_blur = 1.8
 	sun.directional_shadow_max_distance = 60.0
 	add_child(sun)
@@ -464,43 +536,21 @@ func _build_world() -> void:
 	cam.far = 120.0
 	add_child(cam)
 	cam.current = true
+	cam.look_at_from_position(Vector3(0.0, 16.2, 11.4), Vector3(0.0, 0.2, 0.4), Vector3.UP)
 	var arena_w: float = float(COLS) * CELL
 	var arena_d: float = float(ROWS) * CELL
+	# 透明接影地板：受光处 100% 透出 2.5D 商业底图，被 3D 角色/老鼠/炮塔遮挡处投射柔和浅蓝紫真实 3D 阴影
 	var floor_mesh := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(arena_w + 2.0, arena_d + 2.0)
+	pm.size = Vector2(arena_w + 6.0, arena_d + 6.0)
 	floor_mesh.mesh = pm
 	var fm := ShaderMaterial.new()
-	fm.shader = load("res://shaders/kitchen_floor.gdshader")
-	if mode == "soccer":
-		fm.set_shader_parameter("pattern_mode", 2)
-		fm.set_shader_parameter("color_sky", Color(0.42, 0.80, 0.62))
-		fm.set_shader_parameter("color_cream", Color(0.96, 0.93, 0.80))
-	elif mode == "cheese":
-		fm.set_shader_parameter("pattern_mode", 1)
-		fm.set_shader_parameter("color_sky", Color(0.42, 0.74, 0.96))
-		fm.set_shader_parameter("color_cream", Color(0.96, 0.88, 0.74))
-	else:
-		fm.set_shader_parameter("pattern_mode", 0)
-		fm.set_shader_parameter("color_sky", Color(0.56, 0.84, 0.96))
-		fm.set_shader_parameter("color_cream", Color(0.96, 0.93, 0.82))
+	fm.shader = load("res://shaders/shadow_catcher.gdshader")
 	floor_mesh.material_override = fm
 	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(floor_mesh)
-	# the wall of counters: blue cabinet below, warm top above, on all four sides
-	var wall_h: float = 1.45
-	var wall_t: float = 1.4
-	var half_w: float = arena_w * 0.5 + wall_t * 0.5
-	var half_d: float = arena_d * 0.5 + wall_t * 0.5
-	# the third value is the side the camera sees, which gets the cabinet doors
-	_counter_strip(Vector3(0, 0, -half_d), Vector3(arena_w + wall_t * 2.0, wall_h, wall_t), Vector3(0, 0, 1))
-	_counter_strip(Vector3(0, 0, half_d), Vector3(arena_w + wall_t * 2.0, wall_h, wall_t), Vector3(0, 0, 1))
-	_counter_strip(Vector3(-half_w, 0, 0), Vector3(wall_t, wall_h, arena_d), Vector3(1, 0, 0))
-	_counter_strip(Vector3(half_w, 0, 0), Vector3(wall_t, wall_h, arena_d), Vector3(-1, 0, 0))
-	_wall_props(half_w, half_d, wall_h)
 
-
-func _counter_strip(pos: Vector3, size: Vector3, face: Vector3 = Vector3.ZERO) -> void:
+func _counter_strip(pos: Vector3, size: Vector3) -> void:
 	var c := Node3D.new()
 	var ps: PackedScene = _scene("block_counter.glb")
 	if ps != null:
@@ -517,282 +567,264 @@ func _counter_strip(pos: Vector3, size: Vector3, face: Vector3 = Vector3.ZERO) -
 	bm.size = Vector3(size.x, size.y * 0.78, size.z)
 	base.mesh = bm
 	base.position.y = size.y * 0.39
-	base.material_override = _mat(Color(0.32, 0.60, 0.88), 0.68)
+	base.material_override = _mat(Color(0.38, 0.70, 0.94), 0.46)
 	c.add_child(base)
 	var top := MeshInstance3D.new()
 	var tm := BoxMesh.new()
 	tm.size = Vector3(size.x + 0.08, size.y * 0.24, size.z + 0.08)
 	top.mesh = tm
 	top.position.y = size.y * 0.88
-	top.material_override = _mat(Color(0.92, 0.62, 0.36), 0.68)
+	top.material_override = _mat(Color(1.0, 0.70, 0.44), 0.44)
 	c.add_child(top)
-	if face != Vector3.ZERO:
-		_counter_doors(c, size, face)
+	# Cabinet doors & handles along the wall
+	var horizontal: bool = size.x > size.z
+	var span: float = size.x if horizontal else size.z
+	var n_doors: int = maxi(2, int(span / 2.2))
+	var door_mat: StandardMaterial3D = _mat(Color(0.28, 0.56, 0.86), 0.48)
+	var sink_mat: StandardMaterial3D = _mat(Color(0.68, 0.78, 0.92), 0.28)
+	for di in n_doors:
+		var t_off: float = -span * 0.5 + (float(di) + 0.5) * (span / float(n_doors))
+		var door := MeshInstance3D.new()
+		var dm := BoxMesh.new()
+		dm.size = Vector3(1.6, size.y * 0.58, size.z + 0.08) if horizontal else Vector3(size.x + 0.08, size.y * 0.58, 1.6)
+		door.mesh = dm
+		door.material_override = door_mat
+		door.position = Vector3(t_off, size.y * 0.40, 0.0) if horizontal else Vector3(0.0, size.y * 0.40, t_off)
+		c.add_child(door)
+		if di % 4 == 1:
+			var sink := MeshInstance3D.new()
+			var sm := BoxMesh.new()
+			sm.size = Vector3(1.3, 0.08, 0.9) if horizontal else Vector3(0.9, 0.08, 1.3)
+			sink.mesh = sm
+			sink.material_override = sink_mat
+			sink.position = Vector3(t_off, size.y * 1.02, 0.0) if horizontal else Vector3(0.0, size.y * 1.02, t_off)
+			c.add_child(sink)
+	# Continuous real 3D kitchen furniture along top, left, and right walls (matching Target #1/#2/#3!)
+	var fr_ps: PackedScene = _scene("counter_fridge.glb")
+	var st_ps: PackedScene = _scene("counter_stove.glb")
+	var sk_ps: PackedScene = _scene("counter_sink.glb")
+	if horizontal and pos.z < 0.0:
+		# Top wall: alternating sink & stove cabinets all across!
+		var n_top: int = 8
+		for ti in n_top:
+			var psc: PackedScene = sk_ps if (ti % 2 == 0) else st_ps
+			if psc != null:
+				var inst: Node3D = psc.instantiate()
+				c.add_child(inst)
+				_fit(inst, 2.15)
+				inst.position = Vector3(-span * 0.44 + float(ti) * (span * 0.88 / float(n_top - 1)), 0.0, 0.0)
+				inst.rotation_degrees.y = 0.0
+	elif not horizontal and pos.x < 0.0:
+		# Left wall: continuous sink & stove cabinets facing right (+X)
+		for li in 5:
+			var psc: PackedScene = sk_ps if (li % 2 == 0) else st_ps
+			if psc != null:
+				var inst: Node3D = psc.instantiate()
+				c.add_child(inst)
+				_fit(inst, 2.15)
+				inst.position = Vector3(0.0, 0.0, -span * 0.40 + float(li) * (span * 0.80 / 4.0))
+				inst.rotation_degrees.y = 90.0
+	elif not horizontal and pos.x > 0.0 and mode != "soccer":
+		# Right wall: blue fridge + stove + sink cabinets facing left (-X)
+		for ri in 5:
+			var psc: PackedScene = fr_ps if (ri == 1) else (st_ps if (ri % 2 == 0) else sk_ps)
+			if psc != null:
+				var inst: Node3D = psc.instantiate()
+				c.add_child(inst)
+				_fit(inst, 3.2 if ri == 1 else 2.15)
+				inst.position = Vector3(0.0, 0.0, -span * 0.40 + float(ri) * (span * 0.80 / 4.0))
+				inst.rotation_degrees.y = -90.0
 
 
-func _counter_doors(c: Node3D, size: Vector3, face: Vector3) -> void:
-	# Cabinet doors on one side of a counter strip: a seam between doors, a cream handle on each door and a
-	# darker kick strip along the floor. One door per floor cell. All of it is one MultiMesh, so one draw per wall.
-	var z_face: bool = absf(face.z) > 0.5
-	var along: Vector3 = Vector3(1, 0, 0) if z_face else Vector3(0, 0, 1)
-	var out: Vector3 = Vector3(absf(face.x), 0.0, absf(face.z))
-	var length: float = minf(size.x, float(COLS) * CELL) if z_face else size.z
-	var half: float = (size.z if z_face else size.x) * 0.5
-	var base_h: float = size.y * 0.78
-	var seam_h: float = base_h - 0.2
-	var doors: int = maxi(1, int(round(length / CELL)))
-	var door_w: float = length / float(doors)
-	# each part: [middle, size, colour]
-	var parts: Array = []
-	parts.append([face * (half + 0.015) + Vector3(0, 0.08, 0), along * length + Vector3(0, 0.16, 0) + out * 0.03, Color(0.2, 0.4, 0.68)])
-	for i in doors:
-		var u: float = -length * 0.5 + door_w * float(i)
-		if i > 0:
-			parts.append([along * u + face * (half + 0.02) + Vector3(0, 0.16 + seam_h * 0.5, 0), along * 0.07 + Vector3(0, seam_h, 0) + out * 0.04, Color(0.19, 0.4, 0.68)])
-		parts.append([along * (u + door_w * 0.5) + face * (half + 0.04) + Vector3(0, base_h * 0.8, 0), along * 0.46 + Vector3(0, 0.08, 0) + out * 0.08, Color(0.97, 0.9, 0.72)])
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var unit := BoxMesh.new()
-	unit.size = Vector3.ONE
-	mm.mesh = unit
-	mm.instance_count = parts.size()
-	for k in parts.size():
-		var part: Array = parts[k]
-		var mid: Vector3 = part[0]
-		var dim: Vector3 = part[1]
-		var tint: Color = part[2]
-		mm.set_instance_transform(k, Transform3D(Basis.from_scale(dim), mid))
-		mm.set_instance_color(k, tint)
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	var dm: StandardMaterial3D = _mat(Color(1, 1, 1), 0.68)
-	dm.vertex_color_use_as_albedo = true
-	dm.vertex_color_is_srgb = true
-	mmi.material_override = dm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	c.add_child(mmi)
+func _make_toy_mat(col: Color, rough: float = 0.42, emit: float = 0.14) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = rough
+	m.metallic = 0.02
+	m.emission_enabled = true
+	m.emission = col
+	m.emission_energy_multiplier = emit
+	return m
 
 
-func _prop(parent: Node3D, mesh: Mesh, at: Vector3, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = at
-	parent.add_child(mi)
-	return mi
+func _make_toy_bush() -> Node3D:
+	# 贴合原图尖叶草丛造型的可互动 3D 叶片簇（多片倾斜尖叶，告别气球感，主角穿过实时摇曳）
+	var root := Node3D.new()
+	var c_dark := _make_toy_mat(Color(0.20, 0.64, 0.14), 0.56, 0.06)
+	var c_mid := _make_toy_mat(Color(0.34, 0.80, 0.18), 0.50, 0.08)
+	var c_top := _make_toy_mat(Color(0.52, 0.92, 0.24), 0.46, 0.10)
+	for li in 11:
+		var ang: float = float(li) * TAU / 11.0 + (0.25 if li % 2 == 0 else 0.0)
+		var rad: float = 0.24 if li < 7 else 0.10
+		var mi := MeshInstance3D.new()
+		var pm := PrismMesh.new()
+		pm.size = Vector3(0.26, 0.58 if li < 7 else 0.66, 0.12)
+		mi.mesh = pm
+		mi.position = Vector3(cos(ang) * rad, 0.24 if li < 7 else 0.30, sin(ang) * rad)
+		mi.rotation = Vector3(sin(ang) * 0.42, -ang, -cos(ang) * 0.42)
+		mi.material_override = c_top if li >= 7 else (c_mid if li % 2 == 0 else c_dark)
+		root.add_child(mi)
+	return root
 
 
-func _box(size: Vector3) -> BoxMesh:
-	var bm := BoxMesh.new()
-	bm.size = size
-	return bm
-
-
-func _cyl(radius: float, height: float) -> CylinderMesh:
+func _make_toy_chili() -> Node3D:
+	# 1:1 复刻原图辣椒炮塔：红白圆润底座 + 高光大红弯曲辣椒 + 翠绿蒂梗（彻底消除 AI 贴图黑斑）
+	var root := Node3D.new()
+	var m_base := _make_toy_mat(Color(0.86, 0.20, 0.18), 0.36, 0.14)
+	var m_neck := _make_toy_mat(Color(0.24, 0.68, 0.26), 0.42, 0.12)
+	var m_chili := _make_toy_mat(Color(0.98, 0.16, 0.12), 0.24, 0.18)
+	var m_stem := _make_toy_mat(Color(0.26, 0.80, 0.22), 0.38, 0.16)
+	# Red pedestal base
+	var base := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.46; bm.bottom_radius = 0.56; bm.height = 0.30
+	base.mesh = bm; base.position.y = 0.15; base.material_override = m_base
+	root.add_child(base)
+	# Small green collar
+	var col := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
-	cm.top_radius = radius
-	cm.bottom_radius = radius
-	cm.height = height
-	cm.radial_segments = 20
-	return cm
+	cm.top_radius = 0.24; cm.bottom_radius = 0.30; cm.height = 0.26
+	col.mesh = cm; col.position.y = 0.38; col.material_override = m_neck
+	root.add_child(col)
+	# Plump curved chili body (3 overlapping smooth capsules/spheres pointing forward +Z)
+	var body := Node3D.new()
+	body.position = Vector3(0.0, 0.72, 0.0)
+	root.add_child(body)
+	var segs: Array = [
+		[Vector3(0.0, 0.04, -0.28), Vector3(0.30, 0.30, 0.34)],
+		[Vector3(0.0, -0.02, 0.04), Vector3(0.28, 0.28, 0.38)],
+		[Vector3(0.0, 0.02, 0.36), Vector3(0.20, 0.20, 0.30)],
+		[Vector3(0.0, 0.08, 0.58), Vector3(0.12, 0.12, 0.20)],
+	]
+	for sg in segs:
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 1.0; sm.height = 2.0
+		mi.mesh = sm; mi.position = sg[0]; mi.scale = sg[1]; mi.material_override = m_chili
+		body.add_child(mi)
+	# Green cap + curved stem at back (-Z)
+	var cap := MeshInstance3D.new()
+	var capm := SphereMesh.new()
+	capm.radius = 0.24; capm.height = 0.30
+	cap.mesh = capm; cap.position = Vector3(0.0, 0.10, -0.46); cap.material_override = m_stem
+	body.add_child(cap)
+	var stem := MeshInstance3D.new()
+	var stm := CylinderMesh.new()
+	stm.top_radius = 0.05; stm.bottom_radius = 0.08; stm.height = 0.32
+	stem.mesh = stm; stem.position = Vector3(0.0, 0.22, -0.58); stem.rotation_degrees.x = -38.0; stem.material_override = m_stem
+	body.add_child(stem)
+	return root
 
 
-func _wall_props(half_w: float, half_d: float, wall_h: float) -> void:
-	# What makes the wall of counters a kitchen: a sink and a gas hob on the back counter and a tall blue fridge
-	# on the right wall. Same swap-in rule as the blocks: assets/zt/prop_sink.glb, prop_stove.glb and
-	# prop_fridge.glb win when they exist; otherwise the stand-ins below.
-	var steel: StandardMaterial3D = _mat(Color(0.8, 0.84, 0.9), 0.35)
-	steel.metallic = 0.2
-	var cream: StandardMaterial3D = _mat(Color(0.97, 0.9, 0.72), 0.6)
-	# sink
-	var sink := Node3D.new()
-	sink.position = Vector3(-8.0, wall_h, -half_d)
-	add_child(sink)
-	var sink_ps: PackedScene = _scene("prop_sink.glb")
-	if sink_ps != null:
-		var sink_inst: Node3D = sink_ps.instantiate()
-		sink.add_child(sink_inst)
-		_fit(sink_inst, 0.6)
-	else:
-		_prop(sink, _box(Vector3(2.3, 0.06, 1.08)), Vector3(0, 0.03, 0), steel)
-		_prop(sink, _box(Vector3(1.9, 0.03, 0.66)), Vector3(0, 0.065, 0.12), _mat(Color(0.4, 0.68, 0.9), 0.25))
-		_prop(sink, _cyl(0.08, 0.02), Vector3(0.5, 0.085, 0.12), _mat(Color(0.2, 0.24, 0.32), 0.5))
-		_prop(sink, _cyl(0.07, 0.46), Vector3(0, 0.29, -0.38), steel)
-		_prop(sink, _box(Vector3(0.1, 0.08, 0.44)), Vector3(0, 0.5, -0.2), steel)
-		_prop(sink, _cyl(0.07, 0.08), Vector3(-0.28, 0.1, -0.38), _mat(Color(0.92, 0.3, 0.26), 0.5))
-		_prop(sink, _cyl(0.07, 0.08), Vector3(0.28, 0.1, -0.38), _mat(Color(0.25, 0.55, 0.95), 0.5))
-	# gas hob: dark plate, two burner rings with a blue flame, four knobs on the counter front
-	var stove := Node3D.new()
-	stove.position = Vector3(6.0, wall_h, -half_d)
-	add_child(stove)
-	var stove_ps: PackedScene = _scene("prop_stove.glb")
-	if stove_ps != null:
-		var stove_inst: Node3D = stove_ps.instantiate()
-		stove.add_child(stove_inst)
-		_fit(stove_inst, 0.3)
-	else:
-		_prop(stove, _box(Vector3(2.4, 0.06, 1.08)), Vector3(0, 0.03, 0), _mat(Color(0.15, 0.16, 0.22), 0.3))
-		var iron: StandardMaterial3D = _mat(Color(0.34, 0.35, 0.42), 0.5)
-		for side in [-0.6, 0.6]:
-			var burner := TorusMesh.new()
-			burner.outer_radius = 0.36
-			burner.inner_radius = 0.26
-			var ring_mi: MeshInstance3D = _prop(stove, burner, Vector3(float(side), 0.09, 0), iron)
-			ring_mi.scale.y = 0.5
-			_prop(stove, _cyl(0.2, 0.02), Vector3(float(side), 0.08, 0), _fx_mat(Color(0.35, 0.72, 1.0, 1.0), false))
-		for kx in [-0.75, -0.25, 0.25, 0.75]:
-			var knob: MeshInstance3D = _prop(stove, _cyl(0.09, 0.08), Vector3(float(kx), -0.2, 0.78), cream)
-			knob.rotation_degrees.x = 90
-	# fridge: its door faces the room
-	var fridge := Node3D.new()
-	fridge.position = Vector3(half_w + 0.06, 0.0, -7.6)
-	add_child(fridge)
-	var fridge_ps: PackedScene = _scene("prop_fridge.glb")
-	if fridge_ps != null:
-		var fridge_inst: Node3D = fridge_ps.instantiate()
-		fridge.add_child(fridge_inst)
-		_fit(fridge_inst, 2.9)
-	else:
-		var body_mesh: ArrayMesh = _rounded(1.56, 2.9, 2.2, 0.2, Color(0.36, 0.64, 0.95), Color(0.2, 0.48, 0.9), 0.1)
-		var body_mat: StandardMaterial3D = body_mesh.surface_get_material(0)
-		body_mat.vertex_color_is_srgb = true
-		body_mat.roughness = 0.45
-		var body := MeshInstance3D.new()
-		body.mesh = body_mesh
-		fridge.add_child(body)
-		_prop(fridge, _box(Vector3(0.05, 0.06, 1.8)), Vector3(-0.79, 1.85, 0), _mat(Color(0.12, 0.3, 0.66), 0.5))
-		_prop(fridge, _box(Vector3(0.08, 0.5, 0.1)), Vector3(-0.83, 2.28, 0.68), cream)
-		_prop(fridge, _box(Vector3(0.08, 0.7, 0.1)), Vector3(-0.83, 1.3, 0.68), cream)
-
-
-func _contact_shadow(parent: Node3D, width: float) -> void:
-	# a soft blue-violet patch on the tiles under a block, so it sits on the floor instead of floating
-	if shadow_mat == null:
-		var gr := Gradient.new()
-		gr.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
-		gr.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0)])
-		var tex := GradientTexture2D.new()
-		tex.gradient = gr
-		tex.fill = GradientTexture2D.FILL_RADIAL
-		tex.fill_from = Vector2(0.5, 0.5)
-		tex.fill_to = Vector2(1.0, 0.5)
-		tex.width = 64
-		tex.height = 64
-		shadow_mat = _fx_mat(Color(0.08, 0.1, 0.3, 0.42), false)
-		shadow_mat.albedo_texture = tex
-		shadow_mat.render_priority = -1
-	var mi := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(width, width)
-	mi.mesh = qm
-	mi.material_override = shadow_mat
-	mi.rotation_degrees.x = -90
-	mi.position.y = 0.025
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
-
+func _make_toy_honey() -> Node3D:
+	# 1:1 复刻原图蜂蜜罐炮塔：暖金圆润罐身 + 溢流亮黄蜂蜜 + 侧面喷口 + 奶油金底座
+	var root := Node3D.new()
+	var m_base := _make_toy_mat(Color(0.92, 0.72, 0.24), 0.36, 0.14)
+	var m_jar := _make_toy_mat(Color(0.96, 0.62, 0.12), 0.30, 0.18)
+	var m_honey := _make_toy_mat(Color(1.0, 0.84, 0.18), 0.18, 0.26)
+	var m_lip := _make_toy_mat(Color(0.84, 0.44, 0.08), 0.36, 0.12)
+	# Pedestal
+	var base := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.48; bm.bottom_radius = 0.56; bm.height = 0.22
+	base.mesh = bm; base.position.y = 0.11; base.material_override = m_base
+	root.add_child(base)
+	# Plump honey pot belly
+	var pot := MeshInstance3D.new()
+	var pm := SphereMesh.new()
+	pm.radius = 0.56; pm.height = 1.04
+	pot.mesh = pm; pot.position.y = 0.56; pot.material_override = m_jar
+	root.add_child(pot)
+	# Top rim + bright golden honey pool (NO black hole!)
+	var rim := MeshInstance3D.new()
+	var rm := TorusMesh.new()
+	rm.inner_radius = 0.26; rm.outer_radius = 0.42
+	rim.mesh = rm; rim.position.y = 0.94; rim.material_override = m_honey
+	root.add_child(rim)
+	var pool := MeshInstance3D.new()
+	var plm := CylinderMesh.new()
+	plm.top_radius = 0.32; plm.bottom_radius = 0.32; plm.height = 0.08
+	pool.mesh = plm; pool.position.y = 0.96; pool.material_override = m_honey
+	root.add_child(pool)
+	# Cute dripping honey drops around rim
+	for di in 5:
+		var ang: float = float(di) * TAU / 5.0
+		var drop := MeshInstance3D.new()
+		var dm := SphereMesh.new()
+		dm.radius = 0.11; dm.height = 0.32
+		drop.mesh = dm
+		drop.position = Vector3(cos(ang) * 0.46, 0.78 - (di % 2) * 0.08, sin(ang) * 0.46)
+		drop.material_override = m_honey
+		root.add_child(drop)
+	# Side honey nozzle (+Z)
+	var noz := MeshInstance3D.new()
+	var nm := CylinderMesh.new()
+	nm.top_radius = 0.16; nm.bottom_radius = 0.20; nm.height = 0.24
+	noz.mesh = nm; noz.position = Vector3(0.0, 0.58, 0.50); noz.rotation_degrees.x = 90.0; noz.material_override = m_lip
+	root.add_child(noz)
+	return root
 
 func _block(kind: String, c: Vector2i) -> Node3D:
-	# The swap-in rule: a model file named after the block wins; otherwise a stand-in of the same shape and colour.
 	var holder := Node3D.new()
 	holder.position = _cell_pos(c)
 	add_child(holder)
-	var file: String = {"island": "block_island.glb", "crate": "block_crate.glb", "bush": "block_bush.glb", "pot": "soup_pot.glb"}[kind]
-	var want_h: float = {"island": 1.35, "crate": 1.5, "bush": 1.6, "pot": 1.9}[kind]
-	if kind != "pot":
-		_contact_shadow(holder, {"island": 3.1, "crate": 2.7, "bush": 2.9}[kind])
-	var ps: PackedScene = _scene(file)
+	# 静态岛台与木箱由 2.5D 商业底图呈现（保留碰撞体积，不挂多余阴影盘）
+	if kind == "island" or kind == "crate":
+		return holder
+	if kind == "bush":
+		var b_inst: Node3D = _make_toy_bush()
+		holder.add_child(b_inst)
+		holder.set_meta("sway_node", b_inst)
+		return holder
+	var ps: PackedScene = _scene("soup_pot.glb")
 	if ps != null:
 		var inst: Node3D = ps.instantiate()
 		holder.add_child(inst)
-		_fit(inst, want_h)
+		_fit(inst, 0.58)
+		_polish_pbr(inst, 1.02, 0.22, 0.38)
 		return holder
-	if kind == "island":
-		var mi := MeshInstance3D.new()
-		mi.mesh = _rounded(CELL * 1.0, 1.35, CELL * 1.0, 0.36, Color(0.93, 0.64, 0.40), Color(0.32, 0.60, 0.88), 0.38)
-		holder.add_child(mi)
-	elif kind == "crate":
-		var mi2 := MeshInstance3D.new()
-		mi2.mesh = _rounded(CELL * 0.86, 1.5, CELL * 0.86, 0.1, Color(0.6, 0.38, 0.2), Color(0.46, 0.27, 0.14), 0.14)
-		holder.add_child(mi2)
-		# planks: a frame round the lid and one across each side
-		var plank_mat: StandardMaterial3D = _mat(Color(0.36, 0.2, 0.1))
-		for bar in [[Vector3(CELL * 0.86, 0.08, 0.16), Vector3(0, 1.5, CELL * 0.35)], [Vector3(CELL * 0.86, 0.08, 0.16), Vector3(0, 1.5, -CELL * 0.35)],
-				[Vector3(0.16, 0.08, CELL * 0.86), Vector3(CELL * 0.35, 1.5, 0)], [Vector3(0.16, 0.08, CELL * 0.86), Vector3(-CELL * 0.35, 1.5, 0)],
-				[Vector3(CELL * 0.88, 0.16, CELL * 0.88), Vector3(0, 0.62, 0)]]:
-			var pl := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = bar[0]
-			pl.mesh = bm
-			pl.material_override = plank_mat
-			pl.position = bar[1]
-			holder.add_child(pl)
-	elif kind == "bush":
-		var base := MeshInstance3D.new()
-		base.mesh = _rounded(CELL * 0.94, 1.05, CELL * 0.94, 0.42, Color(0.18, 0.58, 0.18), Color(0.12, 0.42, 0.15), 0.5)
-		holder.add_child(base)
-		for k in 7:
-			var leaf := MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = 0.42
-			sm.height = 0.95
-			sm.radial_segments = 8
-			sm.rings = 4
-			leaf.mesh = sm
-			leaf.material_override = _mat(Color(0.24, 0.66, 0.20) if k % 2 == 0 else Color(0.15, 0.50, 0.16))
-			var ang: float = TAU * float(k) / 6.0
-			leaf.position = Vector3(cos(ang) * 0.5, 1.05, sin(ang) * 0.5) if k < 6 else Vector3(0, 1.2, 0)
-			holder.add_child(leaf)
-	else:
-		var body := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.95
-		cm.bottom_radius = 0.7
-		cm.height = 1.2
-		cm.radial_segments = 28
-		body.mesh = cm
-		var gold_m := StandardMaterial3D.new()
-		gold_m.albedo_color = Color(0.94, 0.64, 0.08)
-		gold_m.metallic = 0.35
-		gold_m.roughness = 0.3
-		gold_m.emission_enabled = true
-		gold_m.emission = Color(1.0, 0.6, 0.05)
-		gold_m.emission_energy_multiplier = 0.18
-		body.material_override = gold_m
-		body.position.y = 0.6
-		holder.add_child(body)
-		var rim := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.outer_radius = 1.05
-		tm.inner_radius = 0.85
-		rim.mesh = tm
-		rim.material_override = gold_m
-		rim.position.y = 1.2
-		holder.add_child(rim)
-		var soup := MeshInstance3D.new()
-		var sc := CylinderMesh.new()
-		sc.top_radius = 0.86
-		sc.bottom_radius = 0.86
-		sc.height = 0.04
-		soup.mesh = sc
-		soup.material_override = _fx_mat(Color(1.0, 0.9, 0.35), false)
-		soup.position.y = 1.2
-		holder.add_child(soup)
-		for side in [-1.0, 1.0]:
-			var ear := MeshInstance3D.new()
-			var em := TorusMesh.new()
-			em.outer_radius = 0.3
-			em.inner_radius = 0.18
-			ear.mesh = em
-			ear.material_override = gold_m
-			ear.rotation_degrees = Vector3(90, 0, 0)
-			ear.position = Vector3(side * 1.1, 0.95, 0)
-			holder.add_child(ear)
 	return holder
 
 
+
+func _uv_to_world(u: float, v: float) -> Vector3:
+	var vs := Vector2(1280.0, 720.0)
+	var ro: Vector3 = cam.project_ray_origin(Vector2(u * vs.x, v * vs.y))
+	var rd: Vector3 = cam.project_ray_normal(Vector2(u * vs.x, v * vs.y))
+	if absf(rd.y) < 0.0001:
+		return Vector3.ZERO
+	var t: float = -ro.y / rd.y
+	return Vector3(ro.x + rd.x * t, 0.0, ro.z + rd.z * t)
+
 func _build_map() -> void:
+	if mode == "guard":
+		# 像素级精准对齐全新 S 型厨房塔防地图（左鼠洞 -> 双 S 石板路 -> 右金奶酪库 + 4 个金色圆形炮塔位）
+		var path_uvs: Array = [
+			Vector2(0.055, 0.485), Vector2(0.165, 0.485), Vector2(0.205, 0.310), Vector2(0.295, 0.255),
+			Vector2(0.380, 0.340), Vector2(0.340, 0.500), Vector2(0.265, 0.665), Vector2(0.355, 0.815),
+			Vector2(0.465, 0.770), Vector2(0.485, 0.535), Vector2(0.495, 0.315), Vector2(0.585, 0.255),
+			Vector2(0.670, 0.355), Vector2(0.635, 0.525), Vector2(0.595, 0.680), Vector2(0.685, 0.815),
+			Vector2(0.790, 0.745), Vector2(0.805, 0.545), Vector2(0.890, 0.505)
+		]
+		td_path = []
+		for uv in path_uvs:
+			td_path.append(_uv_to_world(uv.x, uv.y))
+		var pad_uvs: Array = [
+			Vector2(0.282, 0.392), Vector2(0.382, 0.665),
+			Vector2(0.588, 0.392), Vector2(0.706, 0.665)
+		]
+		for puv in pad_uvs:
+			var wp: Vector3 = _uv_to_world(puv.x, puv.y)
+			var cell: Vector2i = _pos_cell(wp)
+			var pad := Node3D.new()
+			pad.position = wp
+			add_child(pad)
+			pad.add_child(_ring(Color(1.0, 0.94, 0.62, 0.75), 0.78, 0.08))
+			pads.append({"cell": cell, "pos": wp, "node": pad, "tower": null})
+		spawns.append(_pos_cell(td_path[0]))
+		goals.append(_pos_cell(td_path[td_path.size() - 1]))
+		start_cell = _pos_cell(_uv_to_world(0.47, 0.52))
+		return
 	var maps: Array = GUARD_MAPS if mode == "guard" else (SOCCER_MAPS if mode == "soccer" else CHEESE_MAPS)
 	var rows: Array = maps[(stage - 1) % maps.size()]
 	for r in ROWS:
@@ -828,16 +860,7 @@ func _build_map() -> void:
 				blocks[cell] = _block("pot", cell)
 				solid[cell] = "pot"
 	if mode == "guard":
-		for g in goals:
-			var store := Node3D.new()
-			store.position = _cell_pos(g)
-			add_child(store)
-			store.add_child(_disc(Color(1.0, 0.85, 0.2, 0.35), 0.9))
-			_cheese_mesh(store, 0.9).position.y = 0.05
-		for s in spawns:
-			var hole := _disc(Color(0.2, 0.12, 0.3, 0.7), 0.8)
-			hole.position = _cell_pos(s) + Vector3(0, 0.04, 0)
-			add_child(hole)
+		pass
 	else:
 		var halo := MeshInstance3D.new()
 		var qm := QuadMesh.new()
@@ -896,7 +919,17 @@ func _make_chef() -> void:
 	var file: String = want_f if ResourceLoader.exists(A + want_f) else ("hero_mech_chef.glb" if ResourceLoader.exists(A + "hero_mech_chef.glb") else "chef.glb")
 	var inst: Node3D = load(A + file).instantiate()
 	turn.add_child(inst)
-	_fit(inst, 1.7 * CHEF_SCALE)
+	_fit(inst, 0.98)
+	if file == "hero_mech_chef.glb":
+		inst.rotation_degrees.y = -90.0
+		_polish_pbr(inst, 0.96, 0.08, 0.52)
+		var pan_ps: PackedScene = _scene("pan.glb")
+		if pan_ps != null:
+			var pan_i: Node3D = pan_ps.instantiate()
+			turn.add_child(pan_i)
+			pan_i.scale = Vector3.ONE * 0.36
+			pan_i.position = Vector3(0.68, 0.85, 0.55)
+			pan_i.rotation_degrees = Vector3(18, 0, -22)
 	var anim: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
 	if anim != null:
 		for an in anim.get_animation_list():
@@ -1073,6 +1106,7 @@ func _process(dt: float) -> void:
 		_soccer_rules(dt)
 	else:
 		_cheese_rules(dt)
+	_sway_bushes(dt)
 	_camera(real)
 	_hud_text()
 	report_t -= dt
@@ -1085,14 +1119,14 @@ func _process(dt: float) -> void:
 
 
 func _camera(real: float) -> void:
-	var want: Vector3 = chef["pos"] * 0.45
+	var want: Vector3 = Vector3.ZERO
 	cam_at = cam_at.lerp(want, minf(1.0, real * 6.5))
 	var off := Vector3.ZERO
 	if shake > 0.005:
 		off = shake_dir * sin(clock * 65.0) * shake
 		shake = maxf(0.0, shake - real * 2.2)
 	# 正前方高角度 3D 俯视（非斜 45°），俯角约 56°，完整呈现厨房边墙、岛台与战局比例
-	var eye: Vector3 = cam_at + Vector3(0.0, 22.0, 14.8) + off
+	var eye: Vector3 = cam_at + Vector3(0.0, 16.2, 11.4) + off
 	cam.look_at_from_position(eye, cam_at + Vector3(0.0, 0.2, 0.4), Vector3.UP)
 
 
@@ -1187,8 +1221,29 @@ func _chef(dt: float) -> void:
 		var want_anim: String = "walk" if chef["vel"].length() > 1.2 else "idle"
 		if anim.has_animation(want_anim) and anim.current_animation != want_anim:
 			anim.play(want_anim, 0.12)
-	holder.position = chef["pos"]
-	chef["turn"].rotation.y = chef["yaw"]
+	td_anim_t += dt
+	var spd: float = chef["vel"].length()
+	var turn_n: Node3D = chef["turn"]
+	if chef["state"] == "attack":
+		# 爆发式 180° 挥锅转身 + 前倾冲刺动作
+		var prog: float = clampf(float(chef["t"]) / 0.36, 0.0, 1.0)
+		var swing_arc: float = sin(prog * PI) * 1.45 - 0.55 * (1.0 - prog)
+		holder.position = chef["pos"] + Vector3(0.0, sin(prog * PI) * 0.24, 0.0)
+		turn_n.rotation = Vector3(0.18 * sin(prog * PI), chef["yaw"] + swing_arc, -0.22 * sin(prog * PI))
+		turn_n.scale = Vector3(1.0 + 0.14 * sin(prog * PI), 1.0 - 0.10 * sin(prog * PI), 1.0 + 0.14 * sin(prog * PI))
+	elif spd > 0.6:
+		# 荒野乱斗风弹跳两步跑动循环（上下弹跳 + 左右摇摆 + 微微前倾）
+		var ph: float = td_anim_t * 14.5
+		var hop: float = absf(sin(ph))
+		holder.position = chef["pos"] + Vector3(0.0, hop * 0.16, 0.0)
+		turn_n.rotation = Vector3(0.14, chef["yaw"], sin(ph) * 0.15)
+		turn_n.scale = Vector3(1.0 - hop * 0.06, 1.0 + hop * 0.09, 1.0 - hop * 0.06)
+	else:
+		# 灵动待机呼吸起伏
+		var br: float = sin(td_anim_t * 4.2)
+		holder.position = chef["pos"]
+		turn_n.rotation = Vector3(0.0, chef["yaw"], br * 0.03)
+		turn_n.scale = Vector3(1.0 - br * 0.025, 1.0 + br * 0.04, 1.0 - br * 0.025)
 	# aiming fan follows the right stick
 	fan.visible = aim_id != -1 and aim.length() > 0.25
 	if fan.visible:
@@ -1328,7 +1383,12 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 	var rat_f: String = "rat_enemy.glb" if ResourceLoader.exists(A + "rat_enemy.glb") else "rat.glb"
 	var inst: Node3D = load(A + rat_f).instantiate()
 	turn.add_child(inst)
-	inst.scale = Vector3.ONE * RAT_SCALE
+	if rat_f == "rat_enemy.glb":
+		_fit(inst, 0.50)
+		inst.rotation_degrees.y = 180.0
+		_polish_pbr(inst, 1.08, 0.04, 0.52)
+	else:
+		inst.scale = Vector3.ONE * RAT_SCALE
 	var anim: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
 	if anim != null:
 		for an in anim.get_animation_list():
@@ -1353,16 +1413,28 @@ func _rats(dt: float) -> void:
 		r["slow"] = maxf(0.0, float(r["slow"]) - dt)
 		r["bite"] = maxf(0.0, float(r["bite"]) - dt)
 		var pos: Vector3 = r["pos"]
-		var c: Vector2i = _pos_cell(pos)
-		var target: Vector3 = _cell_pos(_next_step(c))
-		if mode == "cheese" and chef["down"] <= 0.0 and pos.distance_to(chef["pos"]) < 2.8:
-			target = chef["pos"]
+		var target: Vector3 = pos
+		if mode == "guard" and td_path.size() >= 2:
+			var wp_i: int = int(r.get("wp", 1))
+			if wp_i >= td_path.size():
+				r["dead"] = true
+				r["node"].queue_free()
+				lives -= 1
+				continue
+			target = td_path[wp_i]
+			if pos.distance_to(target) < 0.45:
+				r["wp"] = wp_i + 1
+		else:
+			var c: Vector2i = _pos_cell(pos)
+			target = _cell_pos(_next_step(c))
+			if mode == "cheese" and chef["down"] <= 0.0 and pos.distance_to(chef["pos"]) < 2.8:
+				target = chef["pos"]
 		var to: Vector3 = target - pos
 		to.y = 0.0
 		var speed: float = float(r["speed"]) * (0.45 if float(r["slow"]) > 0.0 else 1.0)
 		if to.length() > 0.05:
 			pos += to.normalized() * minf(speed * dt, to.length())
-			r["yaw"] = lerp_angle(r["yaw"], atan2(to.x, to.z), 1.0 - exp(-dt * 10.0))
+			r["yaw"] = lerp_angle(r["yaw"], atan2(to.x, to.z), 1.0 - exp(-dt * 12.0))
 		# thrown back by a hit, the throw dying away quickly
 		pos += r["push"] * dt
 		r["push"] = r["push"].lerp(Vector3.ZERO, 1.0 - exp(-dt * 9.0))
@@ -1370,12 +1442,20 @@ func _rats(dt: float) -> void:
 			if not is_same(o, r) and not o["dead"]:
 				var gap: Vector3 = pos - o["pos"]
 				gap.y = 0.0
-				if gap.length() < 1.2 and gap.length() > 0.001:
-					pos += gap.normalized() * (1.2 - gap.length()) * 0.5
+				if gap.length() < 1.05 and gap.length() > 0.001:
+					pos += gap.normalized() * (1.05 - gap.length()) * 0.65
+		# 强制分离老鼠与主角，杜绝模型重叠糊成一团
+		var cg: Vector3 = pos - chef["pos"]
+		cg.y = 0.0
+		if cg.length() < 1.15 and cg.length() > 0.001:
+			pos += cg.normalized() * (1.15 - cg.length()) * 0.85
 		pos = _push_out(pos, 0.5)
 		r["pos"] = pos
-		r["node"].position = pos
-		r["turn"].rotation.y = r["yaw"]
+		var r_ph: float = td_anim_t * 16.5 + float(r.get("phase", 0.0))
+		var r_hop: float = absf(sin(r_ph))
+		r["node"].position = pos + Vector3(0.0, r_hop * 0.13, 0.0)
+		r["turn"].rotation = Vector3(0.10 + cos(r_ph) * 0.09, r["yaw"], sin(r_ph) * 0.22)
+		r["turn"].scale = Vector3(1.0 - r_hop * 0.07, 1.0 + r_hop * 0.11, 1.0 + sin(r_ph) * 0.09)
 		if mode == "guard":
 			if goals.has(_pos_cell(pos)) and pos.distance_to(_cell_pos(_pos_cell(pos))) < 0.7:
 				r["dead"] = true
@@ -1441,7 +1521,7 @@ func _waves(dt: float) -> void:
 			gap_t = 4.0
 			if wave > 1:
 				gold += 30
-			_say("第 %d 波来了" % wave)
+			pass
 	if lives <= 0:
 		_finish(false)
 
@@ -1468,20 +1548,21 @@ func _build(kind: String) -> void:
 	gold -= cost
 	var node: Node3D = p["node"]
 	var tlv: int = int(wk_lv.get(kind, 1))
-	var custom_t: String = "turret_chili.glb" if kind == "chili" else "turret_honey.glb"
-	var def_t: String = ("chili_b.glb" if tlv >= 5 else "chili_a.glb") if kind == "chili" else ("honey_b.glb" if tlv >= 5 else "honey_a.glb")
-	var inst: Node3D = load(A + (custom_t if ResourceLoader.exists(A + custom_t) else def_t)).instantiate()
+	var inst := Node3D.new()
 	node.add_child(inst)
-	_fit(inst, 2.25 if tlv >= 5 else 2.1)
+	var raw_t: Node3D = _make_toy_chili() if kind == "chili" else _make_toy_honey()
+	raw_t.scale = Vector3.ONE * (0.82 if tlv >= 5 else 0.72)
+	inst.add_child(raw_t)
 	if tlv >= 5:
 		node.add_child(_ring(Color(1.0, 0.85, 0.22, 0.95), 0.95, 0.10))
 	var full: Vector3 = inst.scale
 	inst.scale = full * 0.2
 	var tw := inst.create_tween()
 	tw.tween_property(inst, "scale", full, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var reach: float = 5.6 if kind == "chili" else 4.6
-	node.add_child(_disc(Color(1, 1, 1, 0.1), reach))
-	node.add_child(_ring(Color(1, 1, 1, 0.55), reach, 0.07))
+	var reach: float = 5.4 if kind == "chili" else 4.6
+	var vis_r: float = 1.25 if kind == "chili" else 1.40
+	node.add_child(_disc(Color(1, 1, 1, 0.24), vis_r))
+	node.add_child(_ring(Color(1, 1, 1, 0.85), vis_r, 0.08))
 	p["tower"] = {"kind": kind, "cd": 0.3, "reach": reach, "inst": inst}
 	_sfx("upgrade")
 	_wave_ring(p["pos"], Color(1, 1, 1), 2.0)
@@ -1639,16 +1720,16 @@ func _pop(p: Vector3, txt: String, col: Color, big: bool) -> void:
 	var l := Label3D.new()
 	l.text = txt
 	l.font = font
-	l.font_size = 96 if big else 60
-	l.pixel_size = 0.011
+	l.font_size = 46 if big else 34
+	l.pixel_size = 0.0085
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.modulate = col
-	l.outline_size = 22
+	l.outline_size = 10
 	l.outline_modulate = Color(0.1, 0.08, 0.2)
 	add_child(l)
-	l.position = p + Vector3(randf_range(-0.3, 0.3), 0.6, 0)
-	l.scale = Vector3.ONE * (1.7 if big else 1.2)
+	l.position = p + Vector3(randf_range(-0.25, 0.25), 1.45, 0)
+	l.scale = Vector3.ONE * (1.25 if big else 1.0)
 	var tw := create_tween()
 	tw.tween_property(l, "scale", Vector3.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "position:y", l.position.y + 1.0, 0.45)
@@ -1660,8 +1741,8 @@ func _pop(p: Vector3, txt: String, col: Color, big: bool) -> void:
 func _burst(p: Vector3, col: Color, count: int, speed: float) -> void:
 	var ps := CPUParticles3D.new()
 	var sm := SphereMesh.new()
-	sm.radius = 0.09
-	sm.height = 0.18
+	sm.radius = 0.045
+	sm.height = 0.09
 	sm.radial_segments = 6
 	sm.rings = 3
 	sm.material = _fx_mat(col, false)
@@ -1674,8 +1755,8 @@ func _burst(p: Vector3, col: Color, count: int, speed: float) -> void:
 	ps.gravity = Vector3(0, -9, 0)
 	ps.initial_velocity_min = speed * 0.5
 	ps.initial_velocity_max = speed
-	ps.scale_amount_min = 0.6
-	ps.scale_amount_max = 1.4
+	ps.scale_amount_min = 0.35
+	ps.scale_amount_max = 0.72
 	add_child(ps)
 	ps.position = p
 	ps.emitting = true
@@ -1742,12 +1823,12 @@ func _slash_fade(v: float, m: ShaderMaterial) -> void:
 
 func _stick_home(left: bool) -> Vector2:
 	var vs: Vector2 = get_viewport().get_visible_rect().size
-	return Vector2(160, vs.y - 150) if left else Vector2(vs.x - 150, vs.y - 210)
+	return Vector2(vs.x * 0.126, vs.y * 0.775) if left else Vector2(vs.x * 0.865, vs.y * 0.688)
 
 
 func _ult_home() -> Vector2:
 	var vs: Vector2 = get_viewport().get_visible_rect().size
-	return Vector2(vs.x - 330, vs.y - 120)
+	return Vector2(vs.x * 0.720, vs.y * 0.780)
 
 
 func _input(ev: InputEvent) -> void:
@@ -1945,43 +2026,56 @@ func _draw_hud() -> void:
 			hud.draw_rect(seg.grow(2.0), Color(0.1, 0.12, 0.22, 0.9))
 			var fill: float = clampf(float(chef["ammo"]) - float(i), 0.0, 1.0)
 			hud.draw_rect(Rect2(seg.position, Vector2(28.0 * fill, 8.0)), Color(1.0, 0.6, 0.15))
+	var vs0: Vector2 = get_viewport().get_visible_rect().size
 	if mode == "cheese":
-		var vs0: Vector2 = get_viewport().get_visible_rect().size
+		# Soft-feathered glowing bubbly purple poison fog PNG frame matching Target #2!
+		if fog_overlay_tex != null:
+			var pulse_s: float = 1.0 + sin(clock * 2.2) * 0.018
+			var f_sz: Vector2 = vs0 * pulse_s
+			hud.draw_texture_rect(fog_overlay_tex, Rect2((vs0 - f_sz) * 0.5, f_sz), false)
 		var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0, 260.0, 62.0)
-		hud.draw_style_box(_flat(Color(0.1, 0.14, 0.3, 0.6), 18, Color(1, 1, 1, 0.25), 2), pill)
+		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 18, Color(0.08, 0.1, 0.16), 3), pill)
 		hud.draw_texture_rect(cheese_icon, Rect2(pill.position + Vector2(22, 6), Vector2(54, 50)), false)
-	# left stick: pale blue ring, blue knob with four arrows
+	elif mode == "soccer":
+		# Dark rounded score & timer pill matching Target #1!
+		var sp1 := Rect2(vs0.x * 0.5 - 128.0, 10.0, 256.0, 58.0)
+		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 22, Color(0.06, 0.08, 0.14), 3), sp1)
+		var sp2 := Rect2(vs0.x * 0.5 - 66.0, 68.0, 132.0, 38.0)
+		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 16, Color(0.06, 0.08, 0.14), 3), sp2)
+		# Translucent yellow directional arrow in front of chef matching Target #1!
+		var cp2: Vector2 = cam.unproject_position(chef["pos"] + Vector3(1.1, 0.2, 0.0))
+		var arr := PackedVector2Array([
+			cp2 + Vector2(0, -18), cp2 + Vector2(130, -18), cp2 + Vector2(130, -40),
+			cp2 + Vector2(196, 0), cp2 + Vector2(130, 40), cp2 + Vector2(130, 18), cp2 + Vector2(0, 18)
+		])
+		hud.draw_colored_polygon(arr, Color(1.0, 0.90, 0.34, 0.42))
+		hud.draw_polyline(arr + PackedVector2Array([arr[0]]), Color(1.0, 0.98, 0.86, 0.92), 4.0, true)
+	# 1:1 原图精裁高清单件按键 + 精确比例外环（坐标与半径按原图 2150x1201 像素对齐）
 	var lh: Vector2 = move_from if move_id != -1 else _stick_home(true)
-	hud.draw_circle(lh, 104.0, Color(0.55, 0.78, 1.0, 0.18))
-	hud.draw_arc(lh, 104.0, 0.0, TAU, 64, Color(0.8, 0.92, 1.0, 0.55), 3.0, true)
-	var lk: Vector2 = lh + joy * 58.0
-	hud.draw_circle(lk, 50.0, Color(0.2, 0.52, 0.98, 0.92))
-	for k in 4:
-		var dir: Vector2 = Vector2.RIGHT.rotated(PI * 0.5 * float(k))
-		var side: Vector2 = dir.orthogonal()
-		hud.draw_colored_polygon(PackedVector2Array([lk + dir * 34.0, lk + dir * 20.0 + side * 10.0, lk + dir * 20.0 - side * 10.0]), Color(0.75, 0.88, 1.0, 0.9))
-	# right stick: pale red ring, red knob with a white pan
+	if tex_joy_bg != null:
+		hud.draw_texture_rect(tex_joy_bg, Rect2(lh - Vector2(88, 88), Vector2(176, 176)), false)
+	var lk: Vector2 = lh + joy * 46.0
+	if tex_joy_knob != null:
+		hud.draw_texture_rect(tex_joy_knob, Rect2(lk - Vector2(47, 47), Vector2(94, 94)), false)
 	var rh: Vector2 = aim_from if aim_id != -1 else _stick_home(false)
-	hud.draw_circle(rh, 100.0, Color(1.0, 0.5, 0.45, 0.2))
-	hud.draw_arc(rh, 100.0, 0.0, TAU, 64, Color(1.0, 0.62, 0.58, 0.7), 3.0, true)
-	var rk: Vector2 = rh + aim * 54.0
-	hud.draw_circle(rk, 52.0, Color(0.93, 0.3, 0.27, 0.95))
-	hud.draw_line(rk + Vector2(-4, 6), rk + Vector2(-24, 28), Color(1, 1, 1), 8.0, true)
-	hud.draw_circle(rk + Vector2(8, -8), 19.0, Color(1, 1, 1))
-	hud.draw_circle(rk + Vector2(8, -8), 12.0, Color(0.93, 0.3, 0.27))
-	# the big move: yellow button with a white flame, a ring that fills as it charges
+	if tex_atk_bg != null:
+		hud.draw_texture_rect(tex_atk_bg, Rect2(rh - Vector2(92, 92), Vector2(184, 184)), false)
+	var rk: Vector2 = rh + aim * 44.0
+	if tex_atk_knob != null:
+		hud.draw_texture_rect(tex_atk_knob, Rect2(rk - Vector2(46, 46), Vector2(92, 92)), false)
 	var uh: Vector2 = _ult_home()
 	var charge: float = clampf(float(chef["energy"]) / 100.0, 0.0, 1.0)
 	var charged: bool = charge >= 1.0
-	var pulse: float = 1.0 + (0.06 * sin(float(Time.get_ticks_msec()) * 0.008) if charged else 0.0)
-	hud.draw_circle(uh, 84.0 * pulse, Color(1.0, 0.9, 0.35, 0.25 if charged else 0.12))
-	hud.draw_arc(uh, 78.0, -PI * 0.5, -PI * 0.5 + TAU * charge, 48, Color(1.0, 0.88, 0.3, 0.95), 6.0, true)
-	hud.draw_circle(uh, 56.0 * pulse, Color(0.98, 0.66, 0.1, 1.0 if charged else 0.55))
-	var flame := PackedVector2Array()
-	for v in [Vector2(0, -32), Vector2(14, -12), Vector2(10, -2), Vector2(22, 8), Vector2(14, 28), Vector2(-14, 28), Vector2(-22, 6), Vector2(-10, -4), Vector2(-12, -16)]:
-		flame.append(uh + v * pulse)
-	hud.draw_colored_polygon(flame, Color(1, 1, 1, 1.0 if charged else 0.6))
-	hud.draw_circle(uh + Vector2(0, 14) * pulse, 9.0, Color(0.98, 0.66, 0.1))
+	var pulse: float = 1.0 + (0.04 * sin(float(Time.get_ticks_msec()) * 0.008) if charged else 0.0)
+	if tex_ult_bg != null:
+		var br: float = 84.0 * pulse
+		hud.draw_texture_rect(tex_ult_bg, Rect2(uh - Vector2(br, br), Vector2(br * 2.0, br * 2.0)), false, Color(1, 1, 1, 1.0 if charged else 0.78))
+	if tex_ult_knob != null:
+		var kr: float = 44.0 * pulse
+		hud.draw_texture_rect(tex_ult_knob, Rect2(uh - Vector2(kr, kr), Vector2(kr * 2.0, kr * 2.0)), false, Color(1, 1, 1, 1.0 if charged else 0.94))
+	if mode == "cheese":
+		hud.draw_string_outline(font, uh + Vector2(-28, 66), "大招", HORIZONTAL_ALIGNMENT_CENTER, 56, 24, 6, Color(0.22, 0.10, 0.02))
+		hud.draw_string(font, uh + Vector2(-28, 66), "大招", HORIZONTAL_ALIGNMENT_CENTER, 56, 24, Color(1.0, 0.98, 0.88))
 
 
 # ---------- the end
@@ -2217,7 +2311,7 @@ func _spawn_allies() -> void:
 		holder.add_child(turn)
 		var inst: Node3D = load(A + "chef.glb").instantiate()
 		turn.add_child(inst)
-		_fit(inst, 1.58 * CHEF_SCALE)
+		_fit(inst, 0.96)
 		Outfit.apply(inst, "gold" if i % 2 == 0 else "flame")
 		holder.add_child(_ring(Color(0.35, 0.95, 0.65, 0.85), 0.72, 0.08))
 		var p: Vector3 = chef["pos"] + Vector3(-2.0, 0.0, (float(i) - 0.5) * 2.4)
@@ -2251,7 +2345,7 @@ func _setup_soccer() -> void:
 	score_p = 0
 	score_e = 0
 	soccer_t = 105.0
-	ball_pos = Vector3.ZERO
+	ball_pos = Vector3(-1.8, 0.0, 0.0)
 	ball_vel = Vector3.ZERO
 	soccer_ball = Node3D.new()
 	add_child(soccer_ball)
@@ -2259,7 +2353,16 @@ func _setup_soccer() -> void:
 	if b_ps != null:
 		var bi: Node3D = b_ps.instantiate()
 		soccer_ball.add_child(bi)
-		_fit(bi, 1.35)
+		_fit(bi, 0.72)
+		for mn in bi.find_children("*", "MeshInstance3D", true, false):
+			var m0: Material = (mn as MeshInstance3D).get_active_material(0)
+			if m0 is StandardMaterial3D:
+				var md: StandardMaterial3D = m0.duplicate()
+				md.albedo_color = Color(1.5, 1.4, 1.0)
+				md.emission_enabled = true
+				md.emission = Color(1.0, 0.82, 0.16)
+				md.emission_energy_multiplier = 0.25
+				(mn as MeshInstance3D).set_surface_override_material(0, md)
 	else:
 		var mi := MeshInstance3D.new()
 		var sm := SphereMesh.new()
@@ -2268,38 +2371,7 @@ func _setup_soccer() -> void:
 		mi.position.y = 0.65
 		mi.material_override = _mat(Color(1.0, 0.82, 0.16), 0.3)
 		soccer_ball.add_child(mi)
-	# Red oven goal on right & blue goal on left
-	var gx: float = float(COLS) * CELL * 0.5 - 0.5
-	for pair in [[gx, Color(0.95, 0.24, 0.22)], [-gx, Color(0.2, 0.55, 0.98)]]:
-		var gm: StandardMaterial3D = _mat(pair[1], 0.35)
-		for gz in [-2.6, 2.6]:
-			var post := MeshInstance3D.new()
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.18
-			cm.bottom_radius = 0.18
-			cm.height = 2.6
-			post.mesh = cm
-			post.material_override = gm
-			post.position = Vector3(float(pair[0]), 1.3, gz)
-			add_child(post)
-		var bar := MeshInstance3D.new()
-		var bm := CylinderMesh.new()
-		bm.top_radius = 0.18
-		bm.bottom_radius = 0.18
-		bm.height = 5.4
-		bar.mesh = bm
-		bar.material_override = gm
-		bar.rotation_degrees = Vector3(90, 0, 0)
-		bar.position = Vector3(float(pair[0]), 2.55, 0.0)
-		add_child(bar)
-	# Red Kitchen Oven beside the right goal matching Ref #3
-	var oven := MeshInstance3D.new()
-	var ob := BoxMesh.new()
-	ob.size = Vector3(2.2, 2.8, 2.6)
-	oven.mesh = ob
-	oven.material_override = _mat(Color(0.92, 0.22, 0.20), 0.35)
-	oven.position = Vector3(gx + 0.6, 1.4, -3.8)
-	add_child(oven)
+	# Goal & oven live cleanly in the 2.5D stage; ball.glb stays real 3D!
 	# Spawn 3 defender rats
 	for k in 3:
 		_spawn_rat(Vector3(6.0 + float(k) * 1.8, 0.0, (float(k) - 1.0) * 3.0), 110.0, 3.2)
@@ -2344,3 +2416,32 @@ func _soccer_rules(dt: float) -> void:
 	if soccer_ball != null:
 		soccer_ball.position = ball_pos
 		soccer_ball.rotation.z -= ball_vel.x * dt * 0.6
+
+
+func _sway_bushes(dt: float) -> void:
+	for bc in bushes:
+		if not blocks.has(bc):
+			continue
+		var holder: Node3D = blocks[bc]
+		if not is_instance_valid(holder) or not holder.has_meta("sway_node"):
+			continue
+		var sw: Node3D = holder.get_meta("sway_node")
+		var bpos: Vector3 = holder.position
+		var target_tilt := Vector3.ZERO
+		# Check chef proximity -> bush bends away and rustles!
+		if not chef.is_empty():
+			var d: Vector3 = bpos - chef["pos"]
+			d.y = 0.0
+			if d.length() < 2.2:
+				var push: Vector3 = d.normalized() if d.length() > 0.05 else Vector3(1, 0, 0)
+				var rustle: float = sin(clock * 22.0) * 6.0
+				target_tilt = Vector3(push.z * 16.0 + rustle, 0.0, -push.x * 16.0 + rustle)
+		# Check rat proximity too
+		for r in rats:
+			if not r["dead"]:
+				var dr: Vector3 = bpos - r["pos"]
+				dr.y = 0.0
+				if dr.length() < 1.8:
+					var pr: Vector3 = dr.normalized() if dr.length() > 0.05 else Vector3(1, 0, 0)
+					target_tilt += Vector3(pr.z * 11.0, 0.0, -pr.x * 11.0)
+		sw.rotation_degrees = sw.rotation_degrees.lerp(target_tilt, minf(1.0, dt * 10.0))
