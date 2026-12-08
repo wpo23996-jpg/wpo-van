@@ -3815,6 +3815,9 @@ func _walk_toward(goal_cell: Vector2i, goal: Vector3) -> Vector3:
 func _spawn_allies() -> void:
 	allies.clear()
 	var count: int = maxi(1, team_ai_count) if not demo else 0
+	if mode == "cheese":
+		# 奶酪争霸只保留玩家主厨一人，不再生成 AI 队友（旧的金色厨师）。守卫战和足球不变
+		count = 0
 	for i in count:
 		var holder := Node3D.new()
 		add_child(holder)
