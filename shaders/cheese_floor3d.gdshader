@@ -17,7 +17,7 @@ uniform float counter_front = -7.15;   // 后排柜台正面
 uniform float wall_x = 13.38;          // 侧墙护墙板表面
 uniform float side_counter_x = 12.25;  // 两侧柜台正面
 uniform vec2 side_counter_z = vec2(-6.95, -2.9);
-// 第三轮：砖约 1 米（tile_size = 1，一格 2×2 块），蓝砖按目标图排成条和块（c3_pattern）
+// 奶酪争霸 3D：蓝砖按目标图分组散布（c3_pattern），一砖对一格
 uniform bool c3_pattern = false;
 
 varying vec3 wp;
@@ -28,25 +28,17 @@ float hash(vec2 p) {
 	return fract(p.x * p.y);
 }
 
-// 第三轮的蓝砖图案。t 是砖号（x 0..23，z 0..13）。金锅在 (12..13, 6..7)：锅下 4×4 一块，四个方向各伸出一条，
-// 外加几条竖向、横向的蓝砖条和 2×2 小块，和目标图一样把大面积的奶油色砖切开
+// 第四轮的蓝砖图案：一砖对一格（2 米）。t 是格号（x 0..11，z 0..6），金锅在 (6,3)。
+// 和目标图一样：锅下一块十字形蓝砖，其余蓝砖两三块一组散在奶油色地面上
 bool c3_blue(vec2 t) {
-	vec2 d = abs(t - vec2(12.5, 6.5));
-	if (d.x <= 1.5 && d.y <= 1.5) return true;
-	if (d.y <= 0.5 && d.x <= 5.5) return true;
-	if (d.x <= 0.5 && d.y <= 5.5) return true;
-	if (t.x == 3.0 && t.y >= 1.0 && t.y <= 5.0) return true;
-	if (t.x == 20.0 && t.y >= 8.0 && t.y <= 12.0) return true;
-	if (t.y == 1.0 && t.x >= 16.0 && t.x <= 20.0) return true;
-	if (t.y == 12.0 && t.x >= 4.0 && t.x <= 8.0) return true;
-	vec2 b1 = t - vec2(6.0, 9.0);
-	if (b1.x >= 0.0 && b1.x <= 1.0 && b1.y >= 0.0 && b1.y <= 1.0) return true;
-	vec2 b2 = t - vec2(17.0, 3.0);
-	if (b2.x >= 0.0 && b2.x <= 1.0 && b2.y >= 0.0 && b2.y <= 1.0) return true;
-	vec2 b3 = t - vec2(1.0, 8.0);
-	if (b3.x >= 0.0 && b3.x <= 1.0 && b3.y >= 0.0 && b3.y <= 1.0) return true;
-	vec2 b4 = t - vec2(21.0, 4.0);
-	if (b4.x >= 0.0 && b4.x <= 1.0 && b4.y >= 0.0 && b4.y <= 1.0) return true;
+	vec2 d = abs(t - vec2(6.0, 3.0));
+	if (d.x + d.y <= 1.0) return true;
+	if (t.y == 0.0 && (t.x == 2.0 || t.x == 3.0 || t.x == 9.0)) return true;
+	if (t.y == 2.0 && (t.x == 1.0 || t.x == 10.0)) return true;
+	if (t.y == 3.0 && t.x == 10.0) return true;
+	if (t.y == 4.0 && (t.x == 2.0 || t.x == 3.0)) return true;
+	if (t.y == 5.0 && (t.x == 6.0 || t.x == 7.0)) return true;
+	if (t.y == 6.0 && (t.x == 2.0 || t.x == 9.0 || t.x == 10.0)) return true;
 	return false;
 }
 

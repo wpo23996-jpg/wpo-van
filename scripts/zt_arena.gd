@@ -27,17 +27,21 @@ const CHEESE_MAPS: Array = [
 	["..I..C...I..", "............", ".C........C.", "....H.O.....", ".C........C.", "............", "..I..C...I.."],
 	[".B..I..I..B.", "............", ".C........C.", "....H.O.....", ".C........C.", "............", ".B..I..I..B."],
 	["..C..I...C..", "............", ".I........I.", "....H.O.....", ".I........I.", "............", "..C..I...C.."]]
-# 奶酪争霸 3D 场景（第三轮，按美术审计页的平面图）的障碍物布局。主角出生格 (4,3)、汤锅 (6,3)、地图边界与原来相同。
-# I 长岛台（横向两格连成一张）  C 成对木箱（大+小，可打碎）  T 双层叠箱（只放后排，可打碎）  J 蜂蜜罐（静态）
-# L 前景 L 形矮墙  B 花坛里的灌木（第三轮起花坛占格、挡路）
+# 奶酪争霸 3D 场景的障碍物布局（第四轮，按目标图的紧凑战斗区）。主角出生格 (4,3)、汤锅 (6,3)、地图边界与原来相同。
+# 四张岛台（I，横向两格连成一张）对称围住金锅；木箱（C 成对木箱、T 双层叠箱，可打碎）贴着岛台或通道边；
+# 出生点和金锅周围一格留空。不再使用花坛、矮墙、蜂蜜罐（J/L/B 的搭建代码保留，地图里不出现）。
 # 2D 回退（--map=2d）的底图上画的是原来的障碍物，所以 2D 仍用上面的 CHEESE_MAPS。
 const CHEESE_MAPS_3D: Array = [
-	["....CT......", ".II......II.", "C.......J..C", "....H.O.....", ".II.....II..", ".L....CC..L.", ".LL......LL."],
-	["..B...II....", ".C...B....C.", "............", "..B.H.O...J.", ".II.....II..", ".L....B...L.", ".LL......LL."],
-	["..C...II....", "........T...", ".II.......J.", "....H.O..C..", "..C.........", ".L.....II.L.", ".LL......LL."]]
+	[".....CT.....", "...II...II..", "..C.......C.", "....H.O.....", "............", "...II...IIC.", ".....CC....."],
+	["............", "..CII...II..", "............", "....H.O.....", "..........C.", "...II...IIC.", "....CC......"],
+	["....C.......", "...II...IIC.", "............", "....H.O.....", "............", ".CCII...II..", ".........C.."]]
 const C3_HERO_H: float = 2.2      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
 const C3_RAT_H: float = 1.35      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
-const C3_CAM_DIST: float = 1.42   # 奶酪争霸 3D：镜头沿视线后退的倍数，让两侧台面都在画面里（俯角、fov 不变）
+const C3_CAM_DIST: float = 1.26   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
+const C3_CAM_CX: float = 1.0      # 奶酪争霸 3D：镜头以金锅所在的列为中心（金锅在第 6 列，比地图正中偏右 1 米），四张岛台左右对称
+const C3_CAM_X: float = 0.5       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
+const C3_CAM_Z0: float = -0.6
+const C3_CAM_Z1: float = 0.9
 const C3_TOP: float = 1.30        # 奶酪争霸 3D：厨房台面高度
 const PROP_DIR: String = "props/" # 台面道具的正式模型放在 assets/zt/props/<名字>.glb，有文件就自动摆上
 const SOCCER_MAPS: Array = [
@@ -662,8 +666,8 @@ func _build_world() -> void:
 				fm.set_shader_parameter("color_cream", Color(0.98, 0.86, 0.62))
 				fm.set_shader_parameter("color_cream2", Color(0.96, 0.82, 0.57))
 				fm.set_shader_parameter("color_sky", Color(0.36, 0.64, 0.93))
-				# 第三轮：一块砖约 1 米（一格 2×2 块），蓝砖按目标图排成条和块；柜脚暗角跟着新的 U 形厨房走
-				fm.set_shader_parameter("tile_size", 1.0)
+				# 第四轮：一砖对一格（2 米），整张图横向 12 块砖，和目标图的砖数一致；蓝砖两三块一组散布
+				fm.set_shader_parameter("tile_size", 2.0)
 				fm.set_shader_parameter("c3_pattern", true)
 				fm.set_shader_parameter("color_cream", Color(0.99, 0.88, 0.66))
 				fm.set_shader_parameter("color_cream2", Color(0.97, 0.84, 0.61))
@@ -825,9 +829,8 @@ func _arena_ring_3d(arena_w: float, arena_d: float) -> void:
 
 
 func _cheese_room_3d(arena_w: float, arena_d: float) -> void:
-	# 奶酪争霸 3D 外圈（第三轮）：完整的 U 形厨房。全部在可走范围（x ±12、z ±7）之外，不参与碰撞。
-	# 后墙一整排地柜，中央两台烤箱当视觉中心；左右两侧地柜从后墙一直连到镜头前；转角柜、吊柜、开放搁板。
-	# 柜体、台面、吊柜、搁板是结构件，用代码搭；水槽、灶台、烤箱、冰箱用现有正式模型；台面道具用 assets/zt/props/ 里的正式模型（见 _top）。
+	# 奶酪争霸 3D 外圈（第四轮）：只留一圈背景地柜。全部在可走范围（x ±12、z ±7）之外，不参与碰撞。
+	# 后墙一整排地柜，左右两侧地柜从后墙一直连到镜头前。柜体、台面是结构件，用代码搭；水槽、灶台用现有正式模型。
 	# 同一种模型只取一份网格和材质，用 MultiMesh 一次画完（_deco），代码搭的结构件按颜色合并成一次绘制（_kb）。
 	var hw: float = arena_w * 0.5
 	var hd: float = arena_d * 0.5
@@ -846,73 +849,33 @@ func _cheese_room_3d(arena_w: float, arena_d: float) -> void:
 		_kb("tile", 0.06, 1.05, arena_d + 3.0, sx * (wall_in - 0.03), C3_TOP + 0.02, 0.0, Transform3D.IDENTITY, 0.02)
 		_kb("trim", 0.20, 0.16, arena_d + 6.0, sx * (wall_in - 0.05), 5.40, 0.6, Transform3D.IDENTITY, 0.03)
 		_kb("trim", 0.22, 5.5, 0.22, sx * (wall_in - 0.1), 0.0, back_wall + 0.1, Transform3D.IDENTITY, 0.05)
-	# ---- 后排：左半段 [长备菜台, 水槽, 窄柜, 灶台, 柜]，中央两台烤箱，右半段镜像，右端淡紫色冰箱
-	var oven_w: float = _c3_w("goal_oven.glb", 1.75)
-	var fridge_w: float = _c3_w("counter_fridge.glb", 2.3)
+	# ---- 后排：一整排背景地柜，水槽和灶台嵌在台面里。台面以上不放东西，不抢战斗区的视线（第四轮：去掉烤箱、冰箱、吊柜、搁板和台面道具）
 	var x: float = -side_front
-	var left_fixed: float = _c3_w("counter_sink.glb", 0.0) + 1.0 + _c3_w("counter_stove.glb", 0.0) + 1.6
-	var long_l: float = (-oven_w) - x - left_fixed
+	var sink_w: float = _c3_w("counter_sink.glb", 0.0)
+	var stove_w: float = _c3_w("counter_stove.glb", 0.0)
+	var mid: float = 4.4
+	var long_b: float = (2.0 * side_front - 2.0 * sink_w - 2.0 * stove_w - mid - 2.0) * 0.5
 	var bx := Transform3D.IDENTITY
-	x = _c3_cab_seg(bx, x, back_front, long_l, ["drawer", "door2", "door2"], ["board_knife", "tomato", "bowl"])
+	x = _c3_cab_seg(bx, x, back_front, long_b, ["drawer", "door2", "door2"], [])
 	x = _c3_glb(bx, x, back_front, "counter_sink.glb", 0.0)
-	x = _c3_cab_seg(bx, x, back_front, 1.0, ["drawer"], ["spice_jars"])
-	x = _c3_glb(bx, x, back_front, "counter_stove.glb", 0.0, ["stock_pot"])
-	x = _c3_cab_seg(bx, x, back_front, 1.6, ["door2"], ["plate_stack"])
-	x = _c3_glb(bx, x, back_front, "goal_oven.glb", 1.75)
-	x = _c3_glb(bx, x, back_front, "goal_oven.glb", 1.75)
-	x = _c3_cab_seg(bx, x, back_front, 1.6, ["door2"], ["fruit_bowl"])
-	x = _c3_glb(bx, x, back_front, "counter_stove.glb", 0.0, ["frying_pan"])
-	x = _c3_cab_seg(bx, x, back_front, 1.0, ["drawer"], ["honey_jar"])
+	x = _c3_cab_seg(bx, x, back_front, 1.0, ["drawer"], [])
+	x = _c3_glb(bx, x, back_front, "counter_stove.glb", 0.0)
+	x = _c3_cab_seg(bx, x, back_front, mid, ["door2", "drawer", "door2"], [])
+	x = _c3_glb(bx, x, back_front, "counter_stove.glb", 0.0)
+	x = _c3_cab_seg(bx, x, back_front, 1.0, ["drawer"], [])
 	x = _c3_glb(bx, x, back_front, "counter_sink.glb", 0.0)
-	var long_r: float = side_front - x - fridge_w
-	x = _c3_cab_seg(bx, x, back_front, long_r, ["door2", "door2", "drawer"], ["bowl", "bread", "plate_stack"])
-	_c3_glb(bx, x, back_front, "counter_fridge.glb", 2.3)
-	# 后墙上部：两端吊柜、烤箱两侧开放搁板（放道具）、烤箱上方的烟罩
-	for sx in [-1.0, 1.0]:
-		var a: float = sx * (oven_w + 3.2)
-		var b: float = sx * side_front
-		var lo: float = minf(a, b)
-		_c3_upper(Transform3D(Basis(), Vector3(lo, 0.0, back_wall)), absf(b - a), 3 if absf(b - a) > 6.0 else 2)
-		var s0: float = minf(sx * (oven_w + 0.15), sx * (oven_w + 3.05))
-		for k in 2:
-			var sy: float = 2.55 + float(k) * 0.95
-			_kb("wood", 2.9, 0.09, 0.62, s0 + 1.45, sy, back_wall + 0.31, Transform3D.IDENTITY, 0.03)
-			_kb("wood_d", 0.10, 0.28, 0.10, s0 + 0.35, sy - 0.28, back_wall + 0.1, Transform3D.IDENTITY, 0.02)
-			_kb("wood_d", 0.10, 0.28, 0.10, s0 + 2.55, sy - 0.28, back_wall + 0.1, Transform3D.IDENTITY, 0.02)
-		_top("jar_set" if sx < 0.0 else "spice_jars", Vector3(s0 + 0.8, 2.64, back_wall + 0.32), 0.45, 0.0)
-		_top("honey_jar", Vector3(s0 + 2.1, 2.64, back_wall + 0.32), 0.50, 0.0)
-		_top("bowl" if sx < 0.0 else "plate_stack", Vector3(s0 + 1.4, 3.59, back_wall + 0.32), 0.30, 0.0)
-	# 烤箱上方：一块通长的木搁板把两侧搁板连起来，摆一排锅和罐子，烤箱组上方不再是空墙
-	for k in 2:
-		_kb("wood", oven_w * 2.0 + 0.3, 0.09, 0.62, 0.0, 2.55 + float(k) * 0.95, back_wall + 0.31, Transform3D.IDENTITY, 0.03)
-	_top("stock_pot", Vector3(-0.9, 2.64, back_wall + 0.32), 0.42, 0.0)
-	_top("jar_set", Vector3(0.9, 2.64, back_wall + 0.32), 0.42, 0.0)
-	_top("cheese_wedge", Vector3(0.0, 3.59, back_wall + 0.32), 0.34, 0.0)
-	# ---- 两侧：从后墙一直连到镜头前。左边备菜区（砧板、番茄、果盆），右边烹饪区（灶台、刀架、锅）
+	_c3_cab_seg(bx, x, back_front, side_front - x, ["door2", "door2", "drawer"], [])
+	# ---- 两侧：地柜从后墙一直连到镜头前，各嵌一个水槽和一个灶台
 	var run_len: float = (hd + 0.6) - back_wall
 	for sx in [-1.0, 1.0]:
 		var sb: Transform3D = _c3_side_base(sx)
 		var u: float = 0.0
 		u = _c3_run(sb, sx, u, "", dep, ["door1"], [])                      # 转角柜（侧面被后排挡住）
-		if sx < 0.0:
-			u = _c3_run(sb, sx, u, "", 2.6, ["drawer", "door2"], ["plate_stack", "cutting_board"])
-			u = _c3_run(sb, sx, u, "counter_sink.glb", 0.0, [], ["bowl"])
-			u = _c3_run(sb, sx, u, "", 3.4, ["door2", "drawer", "door2"], ["board_knife", "tomato", "fruit_bowl"])
-			u = _c3_run(sb, sx, u, "counter_stove.glb", 0.0, [], ["stock_pot"])
-			u = _c3_run(sb, sx, u, "", run_len - u, ["door2", "door2", "drawer"], ["bread", "bowl", "jar_set"])
-		else:
-			u = _c3_run(sb, sx, u, "", 1.8, ["drawer"], ["knife_block"])
-			u = _c3_run(sb, sx, u, "counter_stove.glb", 0.0, [], ["frying_pan"])
-			u = _c3_run(sb, sx, u, "", 2.8, ["door2", "drawer"], ["cutting_board", "tomato"])
-			u = _c3_run(sb, sx, u, "counter_stove.glb", 0.0, [], ["stock_pot"])
-			u = _c3_run(sb, sx, u, "counter_sink.glb", 0.0, [], [])
-			u = _c3_run(sb, sx, u, "", run_len - u, ["door2", "drawer", "door2"], ["plate_stack", "spice_jars", "honey_jar"])
-		# 侧墙吊柜（只在后半段，前半段留白，不压画面）。左墙局部 X 朝 -z，所以原点放在靠前的一端
-		var up_len: float = 6.6
-		if sx < 0.0:
-			_c3_upper(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-wall_in, 0.0, back_wall + up_len)), up_len, 3)
-		else:
-			_c3_upper(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(wall_in, 0.0, back_wall)), up_len, 3)
+		u = _c3_run(sb, sx, u, "", 2.6 if sx < 0.0 else 3.4, ["drawer", "door2"], [])
+		u = _c3_run(sb, sx, u, "counter_sink.glb" if sx < 0.0 else "counter_stove.glb", 0.0, [], [])
+		u = _c3_run(sb, sx, u, "", 3.4 if sx < 0.0 else 2.8, ["door2", "drawer", "door2"], [])
+		u = _c3_run(sb, sx, u, "counter_stove.glb" if sx < 0.0 else "counter_sink.glb", 0.0, [], [])
+		u = _c3_run(sb, sx, u, "", run_len - u, ["door2", "door2", "drawer"], [])
 	_deco_commit()
 	var wall_sh: Shader = load("res://shaders/cheese_wall3d.gdshader")
 	var over: Dictionary = {}
@@ -2382,7 +2345,11 @@ func _camera(real: float) -> void:
 	if follow:
 		# 测试镜头：斜俯视并跟随主角，目标点限制在场内，避免看到墙外
 		want = Vector3(clampf(chef["pos"].x, -7.2, 7.2), 0.0, clampf(chef["pos"].z, -3.2, 3.6))
-	cam_at = cam_at.lerp(want, minf(1.0, real * (3.2 if follow else 6.5)))
+	# 奶酪争霸 3D：近距离平滑阻尼跟随主角（俯角、fov 与其它玩法相同，只是离得近），焦点到地图边缘就停住
+	var c3_follow: bool = _c3() and not follow and cam_test == "" and not cam_dist_set and chef.has("pos")
+	if c3_follow:
+		want = Vector3(C3_CAM_CX + clampf(chef["pos"].x - C3_CAM_CX, -C3_CAM_X, C3_CAM_X), 0.0, clampf(chef["pos"].z, C3_CAM_Z0, C3_CAM_Z1))
+	cam_at = cam_at.lerp(want, minf(1.0, real * (3.2 if follow else (4.0 if c3_follow else 6.5))))
 	var off := Vector3.ZERO
 	if shake > 0.005:
 		off = shake_dir * sin(clock * 65.0) * shake
@@ -3552,7 +3519,8 @@ func _draw_hud() -> void:
 		# Soft-feathered glowing bubbly purple poison fog PNG frame matching Target #2!
 		if fog_overlay_tex != null:
 			var pulse_s: float = 1.0 + sin(clock * 2.2) * 0.018
-			var f_sz: Vector2 = vs0 * pulse_s
+			# 奶酪争霸 3D：毒雾边框放大一些，只压住四个角（和目标图一样），不盖住岛台和木箱
+			var f_sz: Vector2 = vs0 * pulse_s * (1.26 if _c3() else 1.0)
 			hud.draw_texture_rect(fog_overlay_tex, Rect2((vs0 - f_sz) * 0.5, f_sz), false)
 		var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0, 260.0, 62.0)
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 18, Color(0.08, 0.1, 0.16), 3), pill)
