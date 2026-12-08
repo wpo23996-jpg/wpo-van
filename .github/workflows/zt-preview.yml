@@ -1,0 +1,64 @@
+name: zt-preview
+on:
+  push:
+    branches: [zaotai]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: preview-zt
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 ffmpeg fonts-noto-cjk unzip libxcursor1 libxinerama1 libxrandr2 libxi6 libfontconfig1 libpulse0 libasound2t64
+          pip install --quiet --break-system-packages pillow || true
+      - name: Cache downloaded art and sounds
+        id: dl
+        uses: actions/cache@v4
+        with:
+          path: assets/dl
+          key: dl-v1
+      - name: Fetch art and sounds
+        if: steps.dl.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/fetch_td_assets.py || true
+          python3 tools/fetch_sfx.py || true
+      - name: Prepare art
+        run: |
+          rm -rf preview/sheets preview/assets_listing.json
+          python3 tools/prepare_assets.py || true
+      - name: Download Godot 4.3
+        run: |
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.3-stable_linux.x86_64 "$HOME/godot"
+          chmod +x "$HOME/godot"
+          rm godot.zip
+      - name: Import assets
+        run: timeout 900 "$HOME/godot" --headless --path . --import > import_log.txt 2>&1 || true
+      - name: Render preview
+        run: |
+          bash tools/zt_render.sh
+          tail -c 4000 import_log.txt > preview/import_log.txt || true
+      - name: Publish preview
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          rm -rf /tmp/out && mkdir /tmp/out && cp -r preview/. /tmp/out/ && cd /tmp/out
+          echo "$SHA" > source_commit.txt
+          git init -q -b zaotai-preview
+          git config user.name "preview-bot"
+          git config user.email "preview-bot@users.noreply.github.com"
+          git add -A && git commit -q -m "zaotai preview for $SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" zaotai-preview

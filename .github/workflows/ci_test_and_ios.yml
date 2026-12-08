@@ -1,0 +1,93 @@
+name: Godot 4.3 CI (Linux Fast Test + iOS Export)
+
+on:
+  push:
+    branches: [ main, master, zaotai-clean ]
+  workflow_dispatch:
+    inputs:
+      build_ios:
+        description: 'Run macOS iOS Xcode project export (uses macOS runner)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  linux_smoke_test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot 4.3
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot43
+          key: godot43-stable-linux-dir
+
+      - name: Install Godot 4.3 (if not cached)
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          rm -rf ~/godot43
+          mkdir -p ~/godot43
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d ~/godot43
+          chmod +x ~/godot43/Godot_v4.3-stable_linux.x86_64
+
+      - name: Headless Import & Syntax Check
+        run: |
+          G=~/godot43/Godot_v4.3-stable_linux.x86_64
+          mkdir -p shots
+          timeout 600 $G --headless --path . --import > shots/import_log.txt 2>&1 || true
+          timeout 120 $G --headless --path . --quit-after 30 res://zt_menu.tscn > shots/headless_menu.txt 2>&1 || true
+          for md in guard cheese; do
+            timeout 200 $G --headless --path . --fixed-fps 30 --quit-after 9000 res://zt_arena.tscn -- --demo --mode=$md --stage=1 --fast=4 --limit=600 > shots/headless_$md.txt 2>&1 || true
+          done
+          grep -a -n "SCRIPT ERROR\|ERROR\|Parse Error\|Invalid" shots/*.txt | grep -a -v "leaked\|never freed\|still in use\|Parameter \"m\" is null" | head -n 60 > shots/errors.txt || true
+          cat shots/errors.txt
+
+      - name: Screenshots (lobby and battle, Linux software renderer)
+        run: |
+          G=~/godot43/Godot_v4.3-stable_linux.x86_64
+          sudo rm -f /var/lib/man-db/auto-update
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb ffmpeg fonts-noto-cjk libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers libvulkan1
+          shot() { # name, frames, scene, args...
+            local name=$1 frames=$2 scene=$3; shift 3
+            xvfb-run -a -s "-screen 0 1280x720x24" timeout 300 $G --path . --audio-driver Dummy --rendering-driver vulkan \
+              --resolution 1280x720 --fixed-fps 20 --write-movie shots/raw.avi --quit-after $frames "$scene" -- "$@" > shots/window_$name.txt 2>&1 || true
+            [ -s shots/raw.avi ] && ffmpeg -loglevel error -y -sseof -0.2 -i shots/raw.avi -frames:v 1 -q:v 2 shots/$name.jpg || true
+            rm -f shots/raw.avi
+          }
+          shot lobby 30 res://zt_menu.tscn --page=home
+          shot battle_guard 110 res://zt_arena.tscn --demo --mode=guard --stage=1 --fast=3
+          shot battle_cheese 110 res://zt_arena.tscn --demo --mode=cheese --stage=1 --fast=3
+          shot shop 30 res://zt_menu.tscn --page=shop
+          shot wardrobe 30 res://zt_menu.tscn --page=wardrobe
+          rm -f shots/raw.avi
+          ls -la shots
+
+      - name: Publish screenshots to the preview branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          mkdir -p shots
+          rm -rf /tmp/out && mkdir /tmp/out && cp -r shots/. /tmp/out/ && cd /tmp/out
+          echo "$SHA" > source_commit.txt
+          git init -q -b zaotai-clean-preview
+          git config user.name "preview-bot"
+          git config user.email "preview-bot@users.noreply.github.com"
+          git add -A && git commit -q -m "screenshots for $SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" zaotai-clean-preview
+
+  ios_export_prepare:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_ios == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Info
+        run: echo "Ready for Godot 4.3 iOS export_presets.cfg + Xcode IPA archive."

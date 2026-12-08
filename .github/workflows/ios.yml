@@ -1,0 +1,52 @@
+name: ios
+on:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot 4.3 and the iOS export template
+        run: |
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_macos.universal.zip
+          unzip -q godot.zip && rm godot.zip
+          curl -sSL -o tpl.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          T="$HOME/Library/Application Support/Godot/export_templates/4.3.stable"
+          mkdir -p "$T"
+          unzip -q -j tpl.tpz templates/ios.zip templates/version.txt -d "$T"
+          rm tpl.tpz
+          ls -la "$T"
+      - name: Import and export the Xcode project
+        run: |
+          G="$PWD/Godot.app/Contents/MacOS/Godot"
+          mkdir -p build/ios
+          "$G" --headless --path . --import > import_log.txt 2>&1 || true
+          tail -n 20 import_log.txt
+          "$G" --headless --path . --export-release "iOS" build/ios/kitchen.ipa 2>&1 | tee export_log.txt | tail -n 60 || true
+          ls -la build/ios
+      - name: Build without signing
+        run: |
+          cd build/ios
+          xcodebuild -project kitchen.xcodeproj -scheme kitchen -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/kitchen.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" 2>&1 | tee ../../xcode_log.txt | tail -n 40
+          rm -rf Payload && mkdir Payload
+          cp -R kitchen.xcarchive/Products/Applications/*.app Payload/
+          zip -q -r -y ../../KitchenDefense-unsigned.ipa Payload
+          ls -la ../../KitchenDefense-unsigned.ipa
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-logs
+          path: |
+            import_log.txt
+            export_log.txt
+            xcode_log.txt
+      - name: Publish the IPA as a release file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view ipa >/dev/null 2>&1 || gh release create ipa --title "Unsigned test build" --notes "Unsigned IPA built from the kitchen branch." --prerelease
+          gh release upload ipa KitchenDefense-unsigned.ipa --clobber

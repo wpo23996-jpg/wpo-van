@@ -1,0 +1,63 @@
+name: zaotai-clean-preview
+# Runs the lobby and both battle modes in Godot 4.3 on a Linux runner and publishes logs, screenshots and video
+# to the zaotai-clean-preview branch. It never touches zaotai or zaotai-preview.
+# Long recording run (videos of both modes). Started by hand only; the quick check on every push is ci_test_and_ios.yml.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: preview-zaotai-clean
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo rm -f /var/lib/man-db/auto-update
+          for try in 1 2 3; do
+            timeout 240 sudo apt-get update -qq && break || sleep 5
+          done
+          for try in 1 2 3; do
+            timeout 420 sudo apt-get install -y -qq --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl1 ffmpeg fonts-noto-cjk unzip libxcursor1 libxinerama1 libxrandr2 libxi6 libfontconfig1 libpulse0 libasound2t64 && break || sleep 5
+          done
+      - name: Godot 4.3 from the cache
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.3-stable-linux-x86_64
+      - name: Download Godot 4.3
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.3-stable_linux.x86_64 "$HOME/godot"
+          chmod +x "$HOME/godot"
+          rm godot.zip
+      - name: Imported assets from the cache
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ hashFiles('assets/**', 'project.godot') }}
+          restore-keys: godot-import-
+      - name: Import assets
+        run: timeout 900 "$HOME/godot" --headless --path . --import > import_log.txt 2>&1 || true
+      - name: Run and record the game
+        run: bash tools/zt_clean_render.sh
+      - name: Publish preview
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          rm -rf /tmp/out && mkdir /tmp/out && cp -r preview/zc/. /tmp/out/ && cd /tmp/out
+          echo "$SHA" > source_commit.txt
+          git init -q -b zaotai-clean-preview
+          git config user.name "preview-bot"
+          git config user.email "preview-bot@users.noreply.github.com"
+          git add -A && git commit -q -m "zaotai game preview for $SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" zaotai-clean-preview
