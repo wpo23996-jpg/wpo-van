@@ -29,6 +29,9 @@ void fragment() {
 		// 奶酪争霸 (Target #2): 暖奶油地砖 + 中心与外围浅蓝点缀砖
 		bool blue_accent = (abs(cell.x) <= 1.0 && abs(cell.y) <= 1.0) || (mod(cell.x + 1.0, 4.0) == 0.0 && mod(cell.y + 1.0, 3.0) == 0.0);
 		base_col = blue_accent ? color_sky.rgb : mix(color_cream.rgb, color_cream.rgb * 0.96, checker);
+	} else if (pattern_mode == 3) {
+		// 灶台守卫战 3D 版：整片浅蓝地砖，相邻砖深浅略有差别
+		base_col = mix(color_sky.rgb, color_cream.rgb, checker * 0.55);
 	} else {
 		// 奶酪足球 (Target #1): 清爽薄荷绿 + 奶油黄棋盘格
 		base_col = mix(color_cream.rgb, color_sky.rgb, checker);
@@ -38,6 +41,11 @@ void fragment() {
 	float grout_mask = 1.0 - smoothstep(grout_width * 0.5, grout_width, edge);
 
 	ALBEDO = mix(base_col, color_grout.rgb, grout_mask * 0.45);
+	if (pattern_mode == 3) {
+		// 砖缝更深，砖边一圈提亮，读起来像有倒角的砖
+		float bevel = smoothstep(grout_width, grout_width * 3.0, edge) - smoothstep(grout_width * 3.0, grout_width * 5.5, edge);
+		ALBEDO = mix(base_col, color_grout.rgb, grout_mask * 0.85) + vec3(0.06) * bevel;
+	}
 	ROUGHNESS = 0.84;
 	METALLIC = 0.0;
 	SPECULAR = 0.05;

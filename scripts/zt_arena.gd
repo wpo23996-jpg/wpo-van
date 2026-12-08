@@ -83,6 +83,14 @@ const REF_FOV: float = 34.0
 const CAM_EYE: Vector3 = Vector3(0.0, 16.2, 11.4)
 const CAM_LOOK: Vector3 = Vector3(0.0, 0.2, 0.4)
 const CAM_TEST_ZOOM: float = 1.6
+# ---- 阶段 B：守卫战第 1 关的 3D 厨房。--map=2d 切回 2D 背景图；--cam=full|follow|follow_low 切换镜头（默认 full，其余为测试）
+var map3d: bool = true
+var cam_mode: String = "full"
+var shadow_mat: StandardMaterial3D = null
+var prop_cast: bool = true
+const CHEF_STRIDE: float = 0.5
+const RAT_STRIDE: float = 1.021
+const ATTACK_TIME: float = 0.42
 const TURRET_YAW: Dictionary = {"turret_chili.glb": 0.0, "turret_honey.glb": 0.0, "chili_a.glb": 0.0, "honey_a.glb": 0.0}
 var limit: float = 0.0
 var skin: String = "classic"
@@ -441,6 +449,10 @@ func _ready() -> void:
 			rat_static = true
 		elif a.begins_with("--camtest="):
 			cam_test = a.substr(10)
+		elif a == "--map=2d":
+			map3d = false
+		elif a.begins_with("--cam="):
+			cam_mode = a.substr(6)
 	if mode != "cheese" and mode != "soccer":
 		mode = "guard"
 	stage = clampi(stage, 1, STAGE_NAMES[mode].size())
@@ -533,6 +545,7 @@ func _build_world() -> void:
 	stage_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg_layer.add_child(stage_bg)
 	stage_bg_rect = stage_bg
+	bg_layer.visible = not _use_3d()
 
 	var we := WorldEnvironment.new()
 	var e := Environment.new()
@@ -545,6 +558,9 @@ func _build_world() -> void:
 	e.tonemap_exposure = 0.90
 	e.tonemap_white = 4.5
 	e.glow_enabled = false
+	if _use_3d():
+		e.background_mode = Environment.BG_COLOR
+		e.background_color = Color(0.56, 0.74, 0.93)
 	we.environment = e
 	add_child(we)
 	var sun := DirectionalLight3D.new()
@@ -571,9 +587,225 @@ func _build_world() -> void:
 	floor_mesh.mesh = pm
 	var fm := ShaderMaterial.new()
 	fm.shader = load("res://shaders/shadow_catcher.gdshader")
+	if _use_3d():
+		# 真实的地砖地面：能接收方向光阴影
+		pm.size = Vector2(arena_w + 12.0, arena_d + 10.0)
+		fm.shader = load("res://shaders/kitchen_floor.gdshader")
+		fm.set_shader_parameter("pattern_mode", 3)
+		fm.set_shader_parameter("tile_size", 1.4)
+		fm.set_shader_parameter("grout_width", 0.035)
+		fm.set_shader_parameter("color_sky", Color(0.60, 0.82, 0.95))
+		fm.set_shader_parameter("color_cream", Color(0.72, 0.89, 0.98))
+		fm.set_shader_parameter("color_grout", Color(0.42, 0.60, 0.80))
 	floor_mesh.material_override = fm
 	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(floor_mesh)
+	if _use_3d():
+		_kitchen_3d(arena_w, arena_d)
+
+
+func _use_3d() -> bool:
+	return map3d and not art_legacy and mode == "guard" and stage == 1
+
+
+func _contact_shadow(parent: Node3D, width: float) -> void:
+	# 脚下的软阴影贴片，让角色和道具贴在地面上（写法取自 main 分支的早期 3D 版本）
+	if art_legacy:
+		return
+	if shadow_mat == null:
+		var gr := Gradient.new()
+		gr.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+		gr.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0)])
+		var tex := GradientTexture2D.new()
+		tex.gradient = gr
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(1.0, 0.5)
+		tex.width = 64
+		tex.height = 64
+		shadow_mat = _fx_mat(Color(0.06, 0.09, 0.28, 0.46), false)
+		shadow_mat.albedo_texture = tex
+		shadow_mat.render_priority = -1
+	var mi := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(width, width)
+	mi.mesh = qm
+	mi.material_override = shadow_mat
+	mi.rotation_degrees.x = -90
+	mi.position.y = 0.085 if _use_3d() else 0.03
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+
+
+func _box3(parent: Node3D, size: Vector3, pos: Vector3, col: Color, rough: float = 0.6) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.position = pos
+	mi.material_override = _mat(col, rough)
+	parent.add_child(mi)
+	return mi
+
+
+func _prop3(file: String, pos: Vector3, want_h: float, yaw: float = 0.0, shadow: float = 0.0) -> Node3D:
+	# 放一个现有的正式模型：按整棵节点树定高、贴地、降金属度
+	var ps: PackedScene = _scene(file)
+	if ps == null:
+		return null
+	var holder := Node3D.new()
+	holder.position = pos
+	add_child(holder)
+	var m: Node3D = ps.instantiate()
+	holder.add_child(m)
+	var acc: Array = [AABB(), false]
+	_tree_box(m, Transform3D.IDENTITY, acc)
+	var box: AABB = acc[0]
+	if bool(acc[1]) and box.size.y > 0.001:
+		var k: float = want_h / box.size.y
+		var c: Vector3 = box.get_center()
+		m.scale = Vector3.ONE * k
+		m.position = Vector3(-c.x * k, -box.position.y * k, -c.z * k)
+	holder.rotation_degrees.y = yaw
+	_polish_pbr(m, 1.05, 0.08, 0.50)
+	if not prop_cast:
+		_no_shadow(m)
+	if shadow > 0.0:
+		_contact_shadow(holder, shadow)
+	return holder
+
+
+func _no_shadow(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_no_shadow(c)
+
+
+func _kitchen_3d(arena_w: float, arena_d: float) -> void:
+	# 外圈道具面数高，不让它们再进阴影通道（脚下用软阴影贴片），角色和炮塔的实时阴影不受影响
+	prop_cast = false
+	# 守卫战第 1 关的立体厨房外圈。所有东西都放在可行走区域之外，不改变玩法和碰撞
+	var hw: float = arena_w * 0.5
+	var hd: float = arena_d * 0.5
+	var room := Node3D.new()
+	add_child(room)
+	var wall_col := Color(0.98, 0.93, 0.82)
+	var tile_col := Color(0.86, 0.93, 0.98)
+	var trim_col := Color(0.93, 0.62, 0.36)
+	# 后墙与左右墙：墙体、踢脚线、墙砖腰线
+	_box3(room, Vector3(arena_w + 7.0, 5.2, 0.6), Vector3(0, 2.6, -hd - 2.5), wall_col, 0.8)
+	_box3(room, Vector3(arena_w + 7.0, 1.5, 0.08), Vector3(0, 3.0, -hd - 2.17), tile_col, 0.35)
+	_box3(room, Vector3(arena_w + 7.0, 0.22, 0.14), Vector3(0, 3.85, -hd - 2.15), trim_col, 0.5)
+	for sx in [-1.0, 1.0]:
+		_box3(room, Vector3(0.6, 5.2, arena_d + 7.0), Vector3(sx * (hw + 2.6), 2.6, 0.5), wall_col, 0.8)
+		_box3(room, Vector3(0.08, 1.5, arena_d + 7.0), Vector3(sx * (hw + 2.27), 3.0, 0.5), tile_col, 0.35)
+		_box3(room, Vector3(0.14, 0.22, arena_d + 7.0), Vector3(sx * (hw + 2.25), 3.85, 0.5), trim_col, 0.5)
+	# 后墙一排橱柜和设备：水槽、灶台、冰箱交替，全部是现有的正式模型
+	var top_row: Array = ["counter_sink.glb", "counter_stove.glb", "counter_sink.glb", "counter_fridge.glb", "counter_stove.glb", "counter_sink.glb", "counter_stove.glb", "counter_fridge.glb", "counter_sink.glb", "counter_stove.glb"]
+	for i in top_row.size():
+		var fx: float = -hw - 0.6 + float(i) * ((arena_w + 1.2) / float(top_row.size() - 1))
+		var tall: bool = String(top_row[i]) == "counter_fridge.glb"
+		_prop3(String(top_row[i]), Vector3(fx, 0.0, -hd - 1.25), 3.3 if tall else 2.1, 0.0, 3.4)
+	# 左墙和右墙的橱柜，面向场内；左墙中段留给鼠洞，右墙中段留给奶酪台
+	for zi in 6:
+		var fz: float = -hd + 0.6 + float(zi) * ((arena_d - 0.4) / 5.0)
+		if absf(fz - td_hole_z()) > 2.3:
+			_prop3("counter_stove.glb" if zi % 2 == 0 else "counter_sink.glb", Vector3(-hw - 1.3, 0.0, fz), 2.1, 90.0, 3.4)
+		if absf(fz - 0.3) > 2.6:
+			_prop3("counter_sink.glb" if zi % 2 == 0 else "counter_stove.glb", Vector3(hw + 1.3, 0.0, fz), 2.1, -90.0, 3.4)
+	# 四角和前沿：灌木、木箱、料理岛、油桶，形成前后层次
+	for sx in [-1.0, 1.0]:
+		_prop3("block_bush.glb", Vector3(sx * (hw + 1.0), 0.0, hd + 1.6), 1.9, -35.0 * sx, 3.2)
+		_prop3("block_crate.glb", Vector3(sx * (hw - 2.2), 0.0, hd + 2.0), 1.5, 12.0 * sx, 2.8)
+		_prop3("block_crate.glb", Vector3(sx * (hw - 3.9), 0.0, hd + 2.2), 1.2, -18.0 * sx, 2.4)
+		_prop3("block_island.glb", Vector3(sx * 5.2, 0.0, hd + 2.3), 1.25, 0.0, 3.6)
+	_prop3("barrel.glb", Vector3(-1.4, 0.0, hd + 2.2), 1.5, 0.0, 2.2)
+	prop_cast = true
+
+
+func td_hole_z() -> float:
+	return 0.05
+
+
+func _path_3d() -> void:
+	# 石板路：沿原有路线点铺一层有厚度的石板（一次绘制），再给起点做鼠洞、终点放奶酪台、炮台位铺圆盘。路线坐标本身不变
+	if td_path.size() < 2:
+		return
+	var road := ShaderMaterial.new()
+	road.shader = load("res://shaders/path_stone.gdshader")
+	var edge_mat: StandardMaterial3D = _mat(Color(0.78, 0.62, 0.42), 0.8)
+	for i in td_path.size():
+		var a: Vector3 = td_path[i]
+		# 拐点用圆盘接起来，路面不断开
+		for layer in 2:
+			var cyl := MeshInstance3D.new()
+			var cm0 := CylinderMesh.new()
+			cm0.top_radius = 0.95 if layer == 1 else 1.10
+			cm0.bottom_radius = cm0.top_radius
+			cm0.height = 0.09 if layer == 1 else 0.06
+			cm0.radial_segments = 20
+			cyl.mesh = cm0
+			cyl.material_override = road if layer == 1 else edge_mat
+			cyl.position = Vector3(a.x, cm0.height * 0.5, a.z)
+			cyl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(cyl)
+		if i == td_path.size() - 1:
+			break
+		var seg: Vector3 = td_path[i + 1] - a
+		seg.y = 0.0
+		var yaw: float = atan2(seg.x, seg.z)
+		for layer in 2:
+			var strip := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(1.90 if layer == 1 else 2.20, 0.09 if layer == 1 else 0.06, seg.length())
+			strip.mesh = bm
+			strip.material_override = road if layer == 1 else edge_mat
+			strip.position = Vector3(a.x + seg.x * 0.5, bm.size.y * 0.5, a.z + seg.z * 0.5)
+			strip.rotation.y = yaw
+			strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(strip)
+	# 炮台圆盘
+	for p in pads:
+		var disc := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 1.22
+		cm.bottom_radius = 1.30
+		cm.height = 0.14
+		cm.radial_segments = 28
+		disc.mesh = cm
+		disc.material_override = _mat(Color(0.93, 0.92, 0.90), 0.7)
+		disc.position = p["pos"] + Vector3(0, 0.07, 0)
+		add_child(disc)
+		var inner := MeshInstance3D.new()
+		var im := CylinderMesh.new()
+		im.top_radius = 0.92
+		im.bottom_radius = 0.92
+		im.height = 0.17
+		im.radial_segments = 28
+		inner.mesh = im
+		inner.material_override = _mat(Color(0.99, 0.97, 0.90), 0.6)
+		inner.position = p["pos"] + Vector3(0, 0.085, 0)
+		add_child(inner)
+	# 起点：左墙上的鼠洞（石拱是临时搭的，需要正式模型替换）
+	var hole := Node3D.new()
+	hole.position = Vector3(-float(COLS) * CELL * 0.5 - 1.05, 0.0, td_path[0].z)
+	add_child(hole)
+	var stone := Color(0.90, 0.78, 0.60)
+	for sz in [-1.0, 1.0]:
+		var pil := MeshInstance3D.new()
+		pil.mesh = _rounded(0.9, 1.9, 0.55, 0.16, stone.lightened(0.12), stone, 0.2)
+		pil.position = Vector3(0.0, 0.0, sz * 1.05)
+		hole.add_child(pil)
+	var lintel := MeshInstance3D.new()
+	lintel.mesh = _rounded(0.95, 0.55, 2.7, 0.18, stone.lightened(0.16), stone, 0.3)
+	lintel.position = Vector3(0.0, 1.9, 0.0)
+	hole.add_child(lintel)
+	_box3(hole, Vector3(0.5, 1.9, 1.6), Vector3(-0.25, 0.95, 0.0), Color(0.08, 0.06, 0.10), 0.9)
+	# 终点：奶酪台（现有模型 altar.glb）
+	var last: Vector3 = td_path[td_path.size() - 1]
+	_prop3("altar.glb", Vector3(last.x + 1.5, 0.0, last.z), 1.7, -90.0, 3.4)
+
 
 func _counter_strip(pos: Vector3, size: Vector3) -> void:
 	var c := Node3D.new()
@@ -870,6 +1102,8 @@ func _build_map() -> void:
 		spawns.append(_pos_cell(td_path[0]))
 		goals.append(_pos_cell(td_path[td_path.size() - 1]))
 		start_cell = _pos_cell(_uv_to_world(0.47, 0.52))
+		if _use_3d():
+			_path_3d()
 		return
 	var maps: Array = GUARD_MAPS if mode == "guard" else (SOCCER_MAPS if mode == "soccer" else CHEESE_MAPS)
 	var rows: Array = maps[(stage - 1) % maps.size()]
@@ -986,6 +1220,7 @@ func _make_chef() -> void:
 	if file == "chef.glb":
 		Outfit.apply(inst, skin)
 		Outfit.aura(inst, skin)
+	_contact_shadow(holder, 1.9)
 	holder.add_child(_disc(Color(0.2, 0.9, 1.0, 0.22), 0.8))
 	holder.add_child(_ring(Color(0.25, 0.95, 1.0, 0.95), 0.86, 0.1))
 	dust = CPUParticles3D.new()
@@ -1169,14 +1404,22 @@ func _process(dt: float) -> void:
 
 func _camera(real: float) -> void:
 	var want: Vector3 = Vector3.ZERO
-	cam_at = cam_at.lerp(want, minf(1.0, real * 6.5))
+	var follow: bool = _use_3d() and cam_mode != "full" and cam_test == "" and chef.has("pos")
+	if follow:
+		# 测试镜头：斜俯视并跟随主角，目标点限制在场内，避免看到墙外
+		want = Vector3(clampf(chef["pos"].x, -7.2, 7.2), 0.0, clampf(chef["pos"].z, -3.2, 3.6))
+	cam_at = cam_at.lerp(want, minf(1.0, real * (3.2 if follow else 6.5)))
 	var off := Vector3.ZERO
 	if shake > 0.005:
 		off = shake_dir * sin(clock * 65.0) * shake
 		shake = maxf(0.0, shake - real * 2.2)
 	# 正前方高角度 3D 俯视（非斜 45°），俯角约 56°，完整呈现厨房边墙、岛台与战局比例
 	var eye: Vector3 = cam_at + Vector3(0.0, 16.2, 11.4) + off
-	cam.look_at_from_position(eye, cam_at + Vector3(0.0, 0.2, 0.4), Vector3.UP)
+	if follow:
+		eye = cam_at + (Vector3(0.0, 7.4, 8.8) if cam_mode == "follow_low" else Vector3(0.0, 9.6, 8.6)) + off
+		cam.look_at_from_position(eye, cam_at + Vector3(0.0, 0.7, 0.0), Vector3.UP)
+	else:
+		cam.look_at_from_position(eye, cam_at + Vector3(0.0, 0.2, 0.4), Vector3.UP)
 	if art_legacy:
 		return
 	var vs: Vector2 = get_viewport().get_visible_rect().size
@@ -1236,11 +1479,16 @@ func _chef(dt: float) -> void:
 	var anim: AnimationPlayer = chef["anim"]
 	if chef["down"] > 0.0:
 		chef["down"] -= dt
+		if chef["down"] < 1.9:
+			holder.visible = false
 		if chef["down"] <= 0.0:
 			chef["hp"] = 100.0
 			chef["pos"] = _cell_pos(start_cell)
 			chef["safe"] = 2.0
 			holder.visible = true
+			if anim != null and anim.has_animation("idle"):
+				anim.speed_scale = 1.0
+				anim.play("idle")
 		return
 	chef["safe"] = maxf(0.0, float(chef["safe"]) - dt)
 	chef["ammo"] = minf(3.0, float(chef["ammo"]) + dt / 1.1)
@@ -1291,14 +1539,29 @@ func _chef(dt: float) -> void:
 		if demo:
 			print("ZTEVENT swing frame=", Engine.get_process_frames())
 	atk_buf = maxf(0.0, atk_buf - dt)
+	var skel: bool = not art_legacy and anim != null and anim.has_animation("walk")
 	if chef["state"] != "attack" and anim != null:
-		var want_anim: String = "walk" if chef["vel"].length() > 1.2 else "idle"
+		var want_anim: String = "walk" if chef["vel"].length() > (0.9 if skel else 1.2) else "idle"
 		if anim.has_animation(want_anim) and anim.current_animation != want_anim:
-			anim.play(want_anim, 0.12)
+			anim.play(want_anim, 0.2 if skel else 0.12)
 	td_anim_t += dt
 	var spd: float = chef["vel"].length()
 	var turn_n: Node3D = chef["turn"]
-	if chef["state"] == "attack":
+	if skel:
+		# 骨骼动画的角色：不再叠加给静态模型用的弹跳、摇摆和转身，只做平滑转向，并让步频跟随移动速度
+		var cur: String = String(anim.current_animation)
+		if cur == "walk":
+			var cycle_v: float = CHEF_STRIDE * (chef["inst"] as Node3D).scale.x / anim.get_animation("walk").length
+			anim.speed_scale = clampf(spd / maxf(0.01, cycle_v), 0.45, 3.2)
+		elif cur == "attack":
+			anim.speed_scale = anim.get_animation("attack").length / ATTACK_TIME
+		else:
+			anim.speed_scale = 1.0
+		chef["yaw_show"] = lerp_angle(float(chef.get("yaw_show", chef["yaw"])), float(chef["yaw"]), 1.0 - exp(-dt * 13.0))
+		holder.position = chef["pos"]
+		turn_n.rotation = Vector3(0.0, float(chef["yaw_show"]), 0.0)
+		turn_n.scale = Vector3.ONE
+	elif chef["state"] == "attack":
 		# 爆发式 180° 挥锅转身 + 前倾冲刺动作
 		var prog: float = clampf(float(chef["t"]) / 0.36, 0.0, 1.0)
 		var swing_arc: float = sin(prog * PI) * 1.45 - 0.55 * (1.0 - prog)
@@ -1474,6 +1737,9 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if an == "walk" else Animation.LOOP_NONE
 		if anim.has_animation("walk"):
 			anim.play("walk")
+	_contact_shadow(holder, 1.5)
+	if not art_legacy and anim != null:
+		_ensure_idle(anim)
 	holder.add_child(_disc(Color(1.0, 0.3, 0.25, 0.2), 0.64))
 	holder.add_child(_ring(Color(1.0, 0.35, 0.3, 0.95), 0.7, 0.09))
 	rats.append({"node": holder, "turn": turn, "inst": inst, "anim": anim, "pos": at, "hp": hp, "max": hp, "speed": speed, "dead": false,
@@ -1532,9 +1798,32 @@ func _rats(dt: float) -> void:
 		r["pos"] = pos
 		var r_ph: float = td_anim_t * 16.5 + float(r.get("phase", 0.0))
 		var r_hop: float = absf(sin(r_ph))
-		r["node"].position = pos + Vector3(0.0, r_hop * 0.13, 0.0)
-		r["turn"].rotation = Vector3(0.10 + cos(r_ph) * 0.09, r["yaw"], sin(r_ph) * 0.22)
-		r["turn"].scale = Vector3(1.0 - r_hop * 0.07, 1.0 + r_hop * 0.11, 1.0 + sin(r_ph) * 0.09)
+		var r_an: AnimationPlayer = r["anim"]
+		if not art_legacy and r_an != null and r_an.has_animation("walk"):
+			# 骨骼动画的老鼠：不叠加弹跳摇摆；按这一帧实际走过的距离决定走路还是站立，并让步频跟随速度
+			var moved: float = Vector2(pos.x - float(r.get("px", pos.x)), pos.z - float(r.get("pz", pos.z))).length() / maxf(dt, 0.0001)
+			r["px"] = pos.x
+			r["pz"] = pos.z
+			r["v_show"] = lerpf(float(r.get("v_show", moved)), moved, 1.0 - exp(-dt * 10.0))
+			var r_cur: String = String(r_an.current_animation)
+			if r_cur != "attack" and r_cur != "die":
+				var r_want: String = "walk" if float(r["v_show"]) > 0.35 else "idle"
+				if r_an.has_animation(r_want) and r_cur != r_want:
+					r_an.play(r_want, 0.2)
+				if r_want == "walk":
+					var r_cycle: float = RAT_STRIDE * (r["inst"] as Node3D).scale.x / r_an.get_animation("walk").length
+					r_an.speed_scale = clampf(float(r["v_show"]) / maxf(0.01, r_cycle), 0.4, 3.2)
+				else:
+					r_an.speed_scale = 1.0
+			else:
+				r_an.speed_scale = 1.0
+			r["node"].position = pos
+			r["turn"].rotation = Vector3(0.0, r["yaw"], 0.0)
+			r["turn"].scale = Vector3.ONE
+		else:
+			r["node"].position = pos + Vector3(0.0, r_hop * 0.13, 0.0)
+			r["turn"].rotation = Vector3(0.10 + cos(r_ph) * 0.09, r["yaw"], sin(r_ph) * 0.22)
+			r["turn"].scale = Vector3(1.0 - r_hop * 0.07, 1.0 + r_hop * 0.11, 1.0 + sin(r_ph) * 0.09)
 		if mode == "guard":
 			if goals.has(_pos_cell(pos)) and pos.distance_to(_cell_pos(_pos_cell(pos))) < 0.7:
 				r["dead"] = true
@@ -1562,13 +1851,61 @@ func _rats(dt: float) -> void:
 					_cheese_mesh(badge, 0.5)
 
 
+func _ensure_idle(anim: AnimationPlayer) -> void:
+	# 老鼠模型没有 idle。这里用 walk 一个周期内各骨骼姿态的平均值生成站立姿势（左右脚相位相反，平均后接近直立），
+	# 做成一个循环动画加进同一个动画库。只生成一次，同一模型的所有实例共用
+	if anim.has_animation("idle") or not anim.has_animation("walk"):
+		return
+	var walk: Animation = anim.get_animation("walk")
+	var idle := Animation.new()
+	idle.length = 1.2
+	idle.loop_mode = Animation.LOOP_LINEAR
+	var n: int = 12
+	for ti in walk.get_track_count():
+		var tt: int = walk.track_get_type(ti)
+		if tt != Animation.TYPE_ROTATION_3D and tt != Animation.TYPE_POSITION_3D and tt != Animation.TYPE_SCALE_3D:
+			continue
+		var ni: int = idle.add_track(tt)
+		idle.track_set_path(ni, walk.track_get_path(ti))
+		if tt == Animation.TYPE_ROTATION_3D:
+			var first: Quaternion = walk.rotation_track_interpolate(ti, 0.0)
+			var acc := Vector4.ZERO
+			for k in n:
+				var q: Quaternion = walk.rotation_track_interpolate(ti, walk.length * float(k) / float(n))
+				if q.dot(first) < 0.0:
+					q = -q
+				acc += Vector4(q.x, q.y, q.z, q.w)
+			var mean := Quaternion(acc.x, acc.y, acc.z, acc.w).normalized()
+			idle.rotation_track_insert_key(ni, 0.0, mean)
+			idle.rotation_track_insert_key(ni, idle.length, mean)
+		elif tt == Animation.TYPE_POSITION_3D:
+			var sum := Vector3.ZERO
+			for k in n:
+				sum += walk.position_track_interpolate(ti, walk.length * float(k) / float(n))
+			idle.position_track_insert_key(ni, 0.0, sum / float(n))
+			idle.position_track_insert_key(ni, idle.length, sum / float(n))
+		else:
+			var s0: Vector3 = walk.scale_track_interpolate(ti, 0.0)
+			idle.scale_track_insert_key(ni, 0.0, s0)
+			idle.scale_track_insert_key(ni, idle.length, s0)
+	var lib: AnimationLibrary = anim.get_animation_library(anim.get_animation_library_list()[0])
+	if lib != null and not lib.has_animation("idle"):
+		lib.add_animation("idle", idle)
+
+
 func _chef_hurt(dmg: float) -> void:
 	chef["hp"] = float(chef["hp"]) - dmg
 	shake = maxf(shake, 0.18)
 	_pop(chef["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg)), Color(1.0, 0.4, 0.35), false)
 	if float(chef["hp"]) <= 0.0:
 		chef["down"] = 3.0
-		chef["node"].visible = false
+		var die_an: AnimationPlayer = chef["anim"]
+		if not art_legacy and die_an != null and die_an.has_animation("die"):
+			# 倒地动画约 1.9 秒，这里放快到 1.1 秒内播完，之后 _chef() 再把角色隐藏
+			die_an.speed_scale = die_an.get_animation("die").length / 1.05
+			die_an.play("die", 0.05)
+		else:
+			chef["node"].visible = false
 		_burst(chef["pos"] + Vector3(0, 0.8, 0), Color(1, 1, 1), 20, 6.0)
 		if mode == "cheese":
 			var lose: int = int(ceil(float(held) * 0.5))
@@ -1671,6 +2008,8 @@ func _build(kind: String) -> void:
 	var inst := Node3D.new()
 	node.add_child(inst)
 	var raw_t: Node3D = _turret_model(kind)
+	if raw_t.has_meta("zt_glb"):
+		_contact_shadow(node, 2.5)
 	if raw_t.has_meta("zt_glb"):
 		raw_t.scale = Vector3.ONE * (1.12 if tlv >= 5 else 1.0)
 	else:
@@ -2434,12 +2773,17 @@ func _spawn_allies() -> void:
 		holder.add_child(turn)
 		var inst: Node3D = load(A + "chef.glb").instantiate()
 		turn.add_child(inst)
-		_fit(inst, 0.96)
+		_fit(inst, 0.96 if art_legacy else HERO_H * 0.94)
 		Outfit.apply(inst, "gold" if i % 2 == 0 else "flame")
+		_contact_shadow(holder, 1.8)
 		holder.add_child(_ring(Color(0.35, 0.95, 0.65, 0.85), 0.72, 0.08))
 		var p: Vector3 = chef["pos"] + Vector3(-2.0, 0.0, (float(i) - 0.5) * 2.4)
 		holder.position = p
-		allies.append({"node": holder, "turn": turn, "pos": p, "cd": 0.4, "yaw": 0.0})
+		var al_anim: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
+		if al_anim != null and not art_legacy:
+			for an in al_anim.get_animation_list():
+				al_anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle") else Animation.LOOP_NONE
+		allies.append({"node": holder, "turn": turn, "pos": p, "cd": 0.4, "yaw": 0.0, "anim": al_anim, "inst": inst})
 
 
 func _allies(dt: float) -> void:
@@ -2455,13 +2799,40 @@ func _allies(dt: float) -> void:
 			var step: Vector3 = diff.normalized() * 5.2 * dt
 			al["pos"] = _push_out(al["pos"] + step, 0.55)
 			al["node"].position = al["pos"]
-			al["yaw"] = atan2(diff.x, diff.z)
+			if art_legacy:
+				al["yaw"] = atan2(diff.x, diff.z)
+			else:
+				al["yaw"] = lerp_angle(float(al["yaw"]), atan2(diff.x, diff.z), 1.0 - exp(-dt * 12.0))
 			al["turn"].rotation.y = al["yaw"]
+			_ally_anim(al, "walk", 5.2)
 		elif not best_rat.is_empty() and float(al["cd"]) <= 0.0:
 			al["cd"] = 0.78
 			var push: Vector3 = (best_rat["pos"] - al["pos"]).normalized() * 5.0
 			_hurt(best_rat, 22.0, push, false)
 			_slash(al["pos"], float(al["yaw"]), Color(0.45, 0.95, 1.0), 2.3)
+			_ally_anim(al, "attack", 0.0)
+		else:
+			_ally_anim(al, "idle", 0.0)
+
+
+func _ally_anim(al: Dictionary, want: String, speed: float) -> void:
+	var an: AnimationPlayer = al.get("anim", null)
+	if art_legacy or an == null or not an.has_animation(want):
+		return
+	var cur: String = String(an.current_animation)
+	if want == "attack":
+		an.speed_scale = an.get_animation("attack").length / ATTACK_TIME
+		an.play("attack", 0.05)
+		return
+	if cur == "attack" and an.is_playing():
+		return
+	if cur != want:
+		an.play(want, 0.2)
+	if want == "walk":
+		var cycle_v: float = CHEF_STRIDE * (al["inst"] as Node3D).scale.x / an.get_animation("walk").length
+		an.speed_scale = clampf(speed / maxf(0.01, cycle_v), 0.45, 3.2)
+	else:
+		an.speed_scale = 1.0
 
 
 func _setup_soccer() -> void:

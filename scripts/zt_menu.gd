@@ -1173,8 +1173,15 @@ func _build_modes() -> void:
 			"banner": UI_DIR + "banner_endless.jpg", "hex": UI_DIR + "hex_endless.png", "stars": false,
 		},
 	]
+	# 目前没有独立玩法的两个入口先不显示（代码、资源、点击逻辑都保留，从这个数组里去掉就恢复）
+	var hidden_modes: Array = ["boss", "endless"]
+	var shown_pos: Dictionary = {"guard": Vector2(351, 108), "cheese": Vector2(248, 412), "soccer": Vector2(656, 412)}
 	for sp in specs:
 		var mid: String = String(sp["id"])
+		if hidden_modes.has(mid):
+			continue
+		if not hidden_modes.is_empty() and shown_pos.has(mid):
+			sp["pos"] = shown_pos[mid]
 		var sz: Vector2 = sp["sz"]
 		var card := Button.new()
 		card.focus_mode = Control.FOCUS_NONE
