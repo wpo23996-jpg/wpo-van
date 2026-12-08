@@ -35,8 +35,9 @@ const CHEESE_MAPS_3D: Array = [
 	[".....CT.....", "...II...II..", "..C.......C.", "....H.O.....", "............", "...II...IIC.", ".....CC....."],
 	["............", "..CII...II..", "............", "....H.O.....", "..........C.", "...II...IIC.", "....CC......"],
 	["....C.......", "...II...IIC.", "............", "....H.O.....", "............", ".CCII...II..", ".........C.."]]
-const C3_HERO_H: float = 2.2      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
-const C3_RAT_H: float = 1.35      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
+const HERO_V2: String = "hero_chef_v2.glb"   # 正式主厨（带骨骼和六段动画），目前只在奶酪争霸 3D 启用
+const C3_HERO_H: float = 3.3      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
+const C3_RAT_H: float = 1.9      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
 const C3_CAM_DIST: float = 1.26   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
 const C3_CAM_CX: float = 1.0      # 奶酪争霸 3D：镜头以金锅所在的列为中心（金锅在第 6 列，比地图正中偏右 1 米），四张岛台左右对称
 const C3_CAM_X: float = 0.5       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
@@ -2137,6 +2138,9 @@ func _make_chef() -> void:
 	if not art_legacy and ResourceLoader.exists(A + "chef.glb"):
 		# 阶段 A：经典厨师，自带骨骼和 idle / walk / attack / die 动画；机甲厨师文件保留，--art=legacy 可切回
 		file = "chef.glb"
+	if _c3() and ResourceLoader.exists(A + HERO_V2):
+		# 奶酪争霸 3D：正式主厨（机甲主厨减面 + 骨骼 + idle / walk / run / attack / hit / die，平底锅挂在右手骨骼上）。守卫战和足球不变
+		file = HERO_V2
 	var inst: Node3D = load(A + file).instantiate()
 	turn.add_child(inst)
 	_fit(inst, 0.98 if art_legacy else _hero_h())
@@ -2153,7 +2157,9 @@ func _make_chef() -> void:
 	var anim: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
 	if anim != null:
 		for an in anim.get_animation_list():
-			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle") else Animation.LOOP_NONE
+			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle" or an == "run") else Animation.LOOP_NONE
+	if file == HERO_V2:
+		_polish_pbr(inst, 1.0, 0.08, 0.52)
 	if file == "chef.glb":
 		Outfit.apply(inst, skin)
 		Outfit.aura(inst, skin)
@@ -2486,6 +2492,12 @@ func _chef(dt: float) -> void:
 	var skel: bool = not art_legacy and anim != null and anim.has_animation("walk")
 	if chef["state"] != "attack" and anim != null:
 		var want_anim: String = "walk" if chef["vel"].length() > (0.9 if skel else 1.2) else "idle"
+		if want_anim == "walk" and anim.has_animation("run") and chef["vel"].length() > 3.4:
+			want_anim = "run"
+		# 受击动作（有 hit 动画的角色）：播完之前不被走跑动作打断
+		if float(chef.get("hit_t", 0.0)) > 0.0:
+			chef["hit_t"] = float(chef["hit_t"]) - dt
+			want_anim = "hit"
 		if anim.has_animation(want_anim) and anim.current_animation != want_anim:
 			anim.play(want_anim, 0.2 if skel else 0.12)
 	td_anim_t += dt
@@ -2497,6 +2509,8 @@ func _chef(dt: float) -> void:
 		if cur == "walk":
 			var cycle_v: float = CHEF_STRIDE * (chef["inst"] as Node3D).scale.x / anim.get_animation("walk").length
 			anim.speed_scale = clampf(spd / maxf(0.01, cycle_v), 0.45, 3.2)
+		elif cur == "run":
+			anim.speed_scale = clampf(spd / 6.2, 0.7, 1.3)
 		elif cur == "attack":
 			anim.speed_scale = anim.get_animation("attack").length / ATTACK_TIME
 		else:
@@ -2848,6 +2862,9 @@ func _ensure_idle(anim: AnimationPlayer) -> void:
 
 func _chef_hurt(dmg: float) -> void:
 	chef["hp"] = float(chef["hp"]) - dmg
+	var h_an: AnimationPlayer = chef.get("anim")
+	if h_an != null and h_an.has_animation("hit") and chef["state"] != "attack" and dmg >= 1.0:
+		chef["hit_t"] = h_an.get_animation("hit").length
 	shake = maxf(shake, 0.18)
 	_pop(chef["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg)), Color(1.0, 0.4, 0.35), false)
 	if float(chef["hp"]) <= 0.0:
@@ -3506,9 +3523,9 @@ func _draw_hud() -> void:
 	# bars over heads, drawn flat so they stay crisp
 	for r in rats:
 		if not r["dead"]:
-			_bar(r["pos"] + Vector3(0, 2.45 if _c3() else 1.85, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
+			_bar(r["pos"] + Vector3(0, (C3_RAT_H + 1.0) if _c3() else 1.85, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
 	if chef["down"] <= 0.0:
-		var p: Vector2 = _bar(chef["pos"] + Vector3(0, 3.55 if _c3() else 2.8, 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
+		var p: Vector2 = _bar(chef["pos"] + Vector3(0, (_hero_h() + 1.1) if _c3() else 2.8, 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
 		for i in 3:
 			var seg := Rect2(p.x - 46.0 + 32.0 * float(i), p.y + 16.0, 28.0, 8.0)
 			hud.draw_rect(seg.grow(2.0), Color(0.1, 0.12, 0.22, 0.9))
