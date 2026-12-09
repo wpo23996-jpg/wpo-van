@@ -8,6 +8,8 @@ func apply(node: Node, mode: String, params: String) -> void:
 				var shm := ShaderMaterial.new(); shm.shader = load("res://assets/zt/heroes/hero_toon.gdshader")
 				shm.set_shader_parameter("tex", sm.albedo_texture)
 				for kv in params.split(";"):
+					if kv.begins_with("tex%d=" % s):
+						shm.set_shader_parameter("tex", ImageTexture.create_from_image(Image.load_from_file(kv.split("=")[1])))
 					var p2 := kv.split("=")
 					if p2.size() == 2 and not p2[0].begins_with("tex"): shm.set_shader_parameter(p2[0], float(p2[1]))
 				mi.set_surface_override_material(s, shm)

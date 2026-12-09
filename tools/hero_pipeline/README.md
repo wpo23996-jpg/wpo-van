@@ -24,9 +24,11 @@
 1. **看模型**：`sheet.gd` 渲染转台图；`silhouette_grid.py` 出带网格的正面/侧面剪影，读出各关节坐标（glTF 坐标，Y 向上，+Z 朝前，+X 是角色左手）。
 2. **写关节表** `<英雄>_joints.json`（参考 wine_cannon_joints.json）：hips/spine/chest/head、两臂 upperarm→lowerarm→wrist→hand→handslot、两腿 upperleg→lowerleg→foot→toes；`weapon_material` 填武器材质名，`grip_hint` 圈出原模型里握武器那只手。
 3. **绑骨** `rig_hero.py`：借 KayKit 骨架，骨骼朝向和 roll 保持 KayKit 原样（这样 KayKit 动作数值能直接套用），按关节表摆位置；网格先合并重复顶点再做自动权重（骨骼热量），头部以上全给 head；手臂转成 KayKit 的 T 字静止姿势后定为静止姿势；武器按材质拆出来。
+0. **规范化**（模型是 TRELLIS 原样输出、原点在身体中间时）：`normalize.py` 把脚底放到 y=0、身高缩放到 1。
 4. **原画投影校色**：
    - 用 `look.gd --mode=unlit_body --ortho=1.1 --bg=0,1,0` 渲染模型正交正面（无光照、隐藏武器、绿底）
    - `align_art.py` 把正面设定图和渲染图按轮廓对齐
+   - 模型的表情和原画不一样（比如第二个英雄：模型眼睛是白块、嘴型不同）时，加环境变量 `GUIDE=regions FLOW_BLUR=10`：按大色块（兜帽、头发、脸、衣服）对齐而不是按五官对齐，否则光流会把原画五官扭成模型的样子
    - `project_art.py` 用稠密光流细对齐，把原画颜色投影到贴图上：朝向镜头且没被遮挡的部分直接用原画，其余部分用拟合出的颜色矩阵校色，交界处羽化
 5. **组合动作** `compose.py` + `<英雄>_clips.json`：每段动作由若干层组成（整身层、只换手臂的持枪层、叠加层、关键帧微调 proc），可以拼接成长段（大厅专属动作）；可放大摆腿（amp）；逐帧算网格最低点贴地（pin/nosink）；武器按持枪姿势放进右手（刚性绑 handslot.r），左手用 IK 托住武器（ik_clips）；加 `muzzle`（炮口）和 `lgrip` 骨骼；贴图替换和限尺寸。
    - 必须有的动作名：idle、walk、run、attack、hit、die、cheer、lobby_idle（大厅专属）。战斗和大厅代码按这些名字找动作。

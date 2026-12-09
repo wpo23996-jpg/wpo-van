@@ -1,6 +1,6 @@
 # 把原画正面图投影到模型贴图上：正面朝向镜头且未被遮挡的部分直接取原画颜色，其余部分按拟合出的颜色变换校色。
 # 用法：python -I project_art.py hero.glb art.jpg render_unlit_ortho.png align.json prim_index out_texture.png [ortho_size]
-import sys, json, struct, numpy as np, cv2
+import sys, os, json, struct, numpy as np, cv2
 from PIL import Image
 GLB, ART, REND, ALN, PRIM, OUT = sys.argv[1:7]; OS = float(sys.argv[7]) if len(sys.argv) > 7 else 1.1
 d = open(GLB, 'rb').read(); L = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + L]); b0 = 20 + L + 8
@@ -39,9 +39,22 @@ R = np.array(Image.open(REND).convert('RGB')).astype(np.float32)
 yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
 warp = cv2.remap(A, xx * s + tx, yy * s + ty, cv2.INTER_LINEAR)
 g1 = cv2.cvtColor(R.astype(np.uint8), cv2.COLOR_RGB2GRAY); g2 = cv2.cvtColor(warp.astype(np.uint8), cv2.COLOR_RGB2GRAY)
+if os.environ.get('GUIDE', '') == 'regions':
+    # 按大色块对齐而不是按细节对齐：模型的表情和原画不一样时（例如眼睛、嘴），细节对齐会把原画的五官扭成模型的样子。
+    # 把两张图都归到原画的 8 种主色，再用大核中值滤波抹掉眼睛嘴巴这种小块，只留兜帽、头发、脸、衣服的边界来对齐
+    bgm = (R[..., 1] > 200) & (R[..., 0] < 60) & (R[..., 2] < 60)
+    samp = warp[(warp.min(2) < 235)].reshape(-1, 3).astype(np.float32)
+    samp = samp[np.random.default_rng(0).choice(len(samp), min(40000, len(samp)), replace=False)]
+    _, _, cent = cv2.kmeans(samp, 8, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5), 3, cv2.KMEANS_PP_CENTERS)
+    lum = cent @ np.array([0.299, 0.587, 0.114]); order = np.argsort(np.argsort(lum))
+    def lab(img, bg):
+        dd = ((img.reshape(-1, 1, 3) - cent[None]) ** 2).sum(2); l = order[dd.argmin(1)].reshape(img.shape[:2]).astype(np.uint8) * 28 + 20
+        l[bg] = 255; return cv2.medianBlur(l, int(os.environ.get('GUIDE_K', '31')))
+    g1 = lab(R, bgm); g2 = lab(warp, warp.min(2) >= 235)
+    cv2.imwrite(OUT.replace('.png', '_guide.png'), np.concatenate([g1, g2], 1))
 dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 flow = dis.calc(g1, g2, None)
-flow = cv2.GaussianBlur(flow, (0, 0), 6)
+flow = cv2.GaussianBlur(flow, (0, 0), float(os.environ.get('FLOW_BLUR', '6')))
 print('flow px median', float(np.median(np.linalg.norm(flow, axis=2))), 'p95', float(np.percentile(np.linalg.norm(flow, axis=2), 95)))
 mapx = (xx + flow[..., 0]) * s + tx; mapy = (yy + flow[..., 1]) * s + ty
 ART_ON_R = cv2.remap(A, mapx, mapy, cv2.INTER_LINEAR)
@@ -77,8 +90,14 @@ X1 = np.c_[lin(TEX[m]), np.ones(m.sum())]; Y1 = lin(ARTC[m])
 M, *_ = np.linalg.lstsq(X1, Y1, rcond=None)
 print('color matrix\n', M.round(3))
 G = srgb(np.c_[lin(TEX.reshape(-1, 3)), np.ones(TH * TW)] @ M).reshape(TH, TW, 3)
-Wb = cv2.GaussianBlur(W, (0, 0), 1.2)
-OUTT = G * (1 - Wb[..., None]) + ARTC * Wb[..., None]
+# UV 岛边缘外扩几个像素（贴图采样会取到岛外的像素，不扩会出现细线）
+cov = (W > 0).astype(np.float32)
+num = cv2.GaussianBlur(ARTC * cov[..., None], (0, 0), 2.0); den = cv2.GaussianBlur(cov, (0, 0), 2.0)
+fill = num / np.maximum(den, 1e-4)[..., None]
+grow = cv2.dilate(cov, np.ones((7, 7), np.uint8)) > 0
+ARTC = np.where(cov[..., None] > 0, ARTC, fill)
+Wg = np.maximum(W, cv2.dilate(W, np.ones((7, 7), np.uint8)) * (cov == 0))
+OUTT = G * (1 - Wg[..., None]) + ARTC * Wg[..., None]
 Image.fromarray(np.clip(OUTT, 0, 255).astype(np.uint8)).save(OUT)
 Image.fromarray((W * 255).astype(np.uint8)).save(OUT.replace('.png', '_mask.png'))
 print('saved', OUT)
