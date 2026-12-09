@@ -48,7 +48,13 @@ const SKINS: Array = [
 	["classic", "经典白厨", 0, 0, "洁白厨师服 · 银黑铁锅"],
 	["gold", "黄金厨神", 60, 2, "黄金铁锅与围巾 · 星光环绕"],
 	["flame", "烈焰主厨", 40, 2, "深红战袍 · 铁锅燃着火"]]
-const HEROES: Array = [
+# 新英雄（英雄线程按 tools/hero_pipeline 流程交付的）：加一个英雄只在这里加一行 hero.json 的路径。
+# 名字、模型、大厅专属动作、朝向都读它的 hero.json；json 里可选写 "price"（宝石）、"rarity"（0 精良 1 史诗 2 传说）、"about"（一句介绍）。
+const HERO_DEFS: Array = [
+	"res://assets/zt/heroes/wine_cannon/hero.json",
+]
+var hero_defs: Dictionary = {}   # 英雄 id -> hero.json 内容
+var HEROES: Array = [
 	["hero_mech_chef", "星际机甲主厨", 0, 2, "近战击飞 · 光子平底锅", "classic"],
 	["hero_chili", "烈焰辣椒妹", 0, 1, "远程灼烧 · 爆辣火球", "flame"],
 	["hero_honey", "蜂蜜重装大叔", 0, 1, "坦克减速 · 黄金蜂巢", "gold"],
@@ -380,7 +386,61 @@ func _fx3(col: Color, add: bool) -> StandardMaterial3D:
 	return m
 
 
-func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bool = false, plain: bool = false, lobby: bool = false) -> Dictionary:
+func _load_hero_defs() -> void:
+	for path in HERO_DEFS:
+		var d: Dictionary = ZtHero.load_def(String(path))
+		var id: String = String(d.get("id", ""))
+		if id == "" or hero_defs.has(id) or not ResourceLoader.exists(String(d.get("model", ""))):
+			continue
+		hero_defs[id] = d
+		HEROES.insert(mini(1 + hero_defs.size() - 1, HEROES.size()), [id, String(d.get("name", id)), int(d.get("price", 0)), clampi(int(d.get("rarity", 1)), 0, 2), String(d.get("about", "新英雄")), "classic"])
+
+
+func _hero_spawn(id: String) -> Node3D:
+	# 按 hero.json 生成新英雄：统一成 1.85 米高、脚踩地面，循环播放它的大厅专属动作
+	var d: Dictionary = hero_defs[id]
+	var model: Node3D = ZtHero.spawn(d)
+	if model == null:
+		return null
+	model.set_meta("lobby_rig", true)
+	model.set_meta("hero_def", id)
+	return model
+
+
+func _hero_fit(model: Node3D) -> void:
+	# 进场景树之后调用：按网格包围盒归一化高度并贴地，再播大厅动作
+	var id: String = String(model.get_meta("hero_def", ""))
+	var d: Dictionary = hero_defs.get(id, {})
+	var hb := AABB()
+	var hf := true
+	for hn in model.find_children("*", "MeshInstance3D", true, false):
+		var hmi: MeshInstance3D = hn
+		if hmi.mesh == null or hmi.get_parent() is BoneAttachment3D:
+			continue
+		var hab: AABB = hmi.transform * hmi.mesh.get_aabb()
+		var p: Node = hmi.get_parent()
+		while p != null and p != model and p is Node3D:
+			hab = (p as Node3D).transform * hab
+			p = p.get_parent()
+		hb = hab if hf else hb.merge(hab)
+		hf = false
+	if not hf and hb.size.y > 0.001:
+		var sc: float = 1.85 / hb.size.y
+		model.scale = Vector3.ONE * sc
+		model.position.y = -hb.position.y * sc
+	var anim: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
+	if anim != null:
+		var anims: Dictionary = d.get("anims", {})
+		for key in ["lobby", "idle"]:
+			var nm: String = String(anims.get(key, ""))
+			if anim.has_animation(nm):
+				anim.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
+				anim.play(nm)
+				anim.advance(0.0)
+				break
+
+
+func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bool = false, plain: bool = false, lobby: bool = false, who: String = "") -> Dictionary:
 	# lobby: the look of the target video, no glowing floor rings, only a soft shadow, and a halo over the head
 	# A real 3D stage drawn at 768 px and shown smaller, so it stays sharp on a phone screen:
 	# a metal drum with a lit ring, a column of light, three lights, and the chef standing on it.
@@ -531,9 +591,23 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 		vp.add_child(blob)
 		var pivot := Node3D.new()
 		vp.add_child(pivot)
-		var want_glb: String = hero_id + ".glb"
+		var hid: String = who if who != "" else hero_id
+		if hero_defs.has(hid):
+			# 新英雄：模型、朝向、大厅专属动作都来自它的 hero.json
+			var hm: Node3D = _hero_spawn(hid)
+			if hm != null:
+				pivot.add_child(hm)
+				_hero_fit(hm)
+				pivot.rotation.y = deg_to_rad(float(hero_defs[hid].get("lobby_yaw_deg", 20.0)))
+				if lobby:
+					_halo(vp)
+				out["pivot"] = pivot
+				out["model"] = hm
+				out["anim"] = hm.find_child("AnimationPlayer", true, false)
+				return out
+		var want_glb: String = hid + ".glb"
 		# 大厅：机甲主厨用带骨骼的版本，播放照目标影片做的待机动作（右手端锅、左手握拳、开步站、重心和上身慢慢换）
-		var lobby_rig: bool = lobby and hero_id == "hero_mech_chef" and ResourceLoader.exists(A + LOBBY_HERO)
+		var lobby_rig: bool = lobby and hid == "hero_mech_chef" and ResourceLoader.exists(A + LOBBY_HERO)
 		if lobby_rig:
 			want_glb = LOBBY_HERO
 		var hero: bool = ResourceLoader.exists(A + want_glb)
@@ -716,6 +790,7 @@ func _say(msg: String) -> void:
 
 
 func _ready() -> void:
+	_load_hero_defs()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Engine.time_scale = 1.0
 	var sf := SystemFont.new()
@@ -783,6 +858,13 @@ func _ready() -> void:
 	toast.visible = false
 	add_child(toast)
 	_load()
+	# 不要宝石的新英雄直接算已拥有
+	for hid in hero_defs:
+		if int(hero_defs[hid].get("price", 0)) <= 0 and not owned_heroes.has(hid):
+			owned_heroes.append(hid)
+	# 存档里选的是新英雄：大厅人物在读完存档后换成它
+	if hero_defs.has(hero_id):
+		_home_hero_swap()
 	_store()
 	muted = bool(cfg.get_value("settings", "mute", false))
 	mute_btn.text = "静音" if muted else "声音"
@@ -864,8 +946,40 @@ func _process(dt: float) -> void:
 			toast.visible = false
 
 
+var home_stage_box: SubViewportContainer
+
+
+func _home_hero_swap() -> void:
+	# 换出战英雄：大厅中间的人物整个换成新英雄（播它自己的大厅专属动作），旧的淡出、新的弹出来
+	if home_stage_box == null or not is_instance_valid(home_stage_box):
+		return
+	var old: SubViewportContainer = home_stage_box
+	var holder: Node = old.get_parent()
+	var idx: int = old.get_index()
+	var st: Dictionary = _stage(760.0, true, "classic", false, true, true)
+	var box: SubViewportContainer = st["box"]
+	box.position = old.position
+	holder.add_child(box)
+	holder.move_child(box, idx)
+	home_stage_box = box
+	chef_pivot = st["pivot"]
+	chef_model = st["model"]
+	chef_anim = st["anim"]
+	var s1: Vector2 = box.scale
+	box.pivot_offset = box.size * 0.5
+	box.modulate.a = 0.0
+	box.scale = s1 * 0.86
+	var tw := box.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(box, "modulate:a", 1.0, 0.16).set_delay(0.1)
+	tw.tween_property(box, "scale", s1, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.1)
+	var ot := old.create_tween()
+	ot.tween_property(old, "modulate:a", 0.0, 0.12)
+	ot.tween_callback(old.queue_free)
+
+
 func _dress_home() -> void:
-	if chef_model != null:
+	if chef_model != null and not chef_model.has_meta("hero_def"):
 		Outfit.apply(chef_model, skin)
 		Outfit.aura(chef_model, skin)
 
@@ -1234,6 +1348,7 @@ func _build_home() -> void:
 	var box: SubViewportContainer = st["box"]
 	box.position = Vector2(262, 0)
 	mid.add_child(box)
+	home_stage_box = box
 	chef_pivot = st["pivot"]
 	chef_model = st["model"]
 	chef_anim = st["anim"]
@@ -2034,6 +2149,14 @@ func _vs_model(hid: String, skin: String, sz: Vector2, face: float = 18.0, cast_
 		file = A + "chef.glb"
 	if cast_file != "":
 		file = cast_file
+	if cast_file == "" and hero_defs.has(hid):
+		# 新英雄：按 hero.json 生成并播它的大厅动作
+		var hm: Node3D = _hero_spawn(hid)
+		if hm != null:
+			vp.add_child(hm)
+			_hero_fit(hm)
+			hm.rotation_degrees.y = face
+			return box
 	var model: Node3D = load(file).instantiate()
 	vp.add_child(model)
 	if file != A + "chef.glb":
@@ -2129,6 +2252,12 @@ func _commit_match() -> void:
 	Engine.set_meta("zt_arena_mode", arena_mode)
 	Engine.set_meta("zt_arena_stage", arena_stage)
 	Engine.set_meta("zt_match_names", match_names.duplicate())
+	# 玩家选的英雄：新英雄给出 hero.json 路径，战斗场景可据此换上场模型
+	Engine.set_meta("zt_hero_id", hero_id)
+	Engine.set_meta("zt_hero_json", "")
+	for path in HERO_DEFS:
+		if hero_defs.has(hero_id) and String(ZtHero.load_def(String(path)).get("id", "")) == hero_id:
+			Engine.set_meta("zt_hero_json", String(path))
 
 
 func _vs_show() -> void:
@@ -3573,7 +3702,7 @@ func _fill_wardrobe() -> void:
 		halo.size = Vector2(320, 320)
 		halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		plate.add_child(halo)
-		var st: Dictionary = _stage(292.0, true, String(s[5]), true)
+		var st: Dictionary = _stage(292.0, true, String(s[5]), true, false, false, id)
 		var show_box: SubViewportContainer = st["box"]
 		show_box.position = Vector2(4, 22)
 		plate.add_child(show_box)
@@ -3639,6 +3768,7 @@ func _hero_press(id: String, price: int, fallback_skin: String) -> void:
 	hero_id = id
 	skin = fallback_skin
 	_store(-1, was)
+	_home_hero_swap()
 	_dress_home()
 	_fill_wardrobe()
 	_say("已切换出战主角")
