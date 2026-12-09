@@ -462,7 +462,7 @@ func _sfx(n: String) -> void:
 	for pl in sfx_players:
 		if not pl.playing:
 			pl.stream = sfx_streams[n]
-			pl.volume_db = 0.0
+			pl.volume_db = -7.0 if _c3() else 0.0
 			pl.pitch_scale = randf_range(0.9, 1.1) if (n == "swing" or n == "hit" or n == "click") else 1.0
 			pl.play()
 			break
@@ -471,7 +471,9 @@ func _sfx(n: String) -> void:
 		_sfx_k(String(SFX_LAYER[n][0]), float(SFX_LAYER[n][1]))
 
 
-const SFX_LAYER: Dictionary = {"hit": ["impactMetal_medium", -3.0], "boom": ["impactPunch_heavy", 0.0], "coin": ["pluck", -4.0]}
+# 用户反馈"太吵"：整体压低，叠加层只做点缀
+# 这类卡通对战手游的打击声是短、圆、闷的"噗/啪"，不是金属碰撞声：击中用软拳声，大招用重拳声
+const SFX_LAYER: Dictionary = {"hit": ["impactPunch_medium", -10.0], "boom": ["impactPunch_heavy", -7.0], "coin": ["pluck", -12.0]}
 
 
 func _sfx_k(group: String, db: float = 0.0) -> void:
@@ -489,7 +491,7 @@ func _sfx_k(group: String, db: float = 0.0) -> void:
 	if list.is_empty():
 		return
 	var now: int = Time.get_ticks_msec()
-	if now - int(sfx_last.get("k_" + group, -1000)) < 50:
+	if now - int(sfx_last.get("k_" + group, -1000)) < 140:
 		return
 	sfx_last["k_" + group] = now
 	for pl in sfx_players:
@@ -2765,12 +2767,7 @@ func _chef(dt: float) -> void:
 			anim.play(want_anim, 0.2 if skel else 0.12)
 	td_anim_t += dt
 	var spd: float = chef["vel"].length()
-	if _c3() and spd > 1.2 and float(chef.get("down", 0.0)) <= 0.0:
-		# 脚步声：按步频轻轻响（跑得快响得密）
-		step_t -= dt
-		if step_t <= 0.0:
-			step_t = 0.30 if spd > 3.4 else 0.42
-			_sfx_k("footstep_concrete", -15.0)
+	# 脚步声已去掉（用户反馈太吵，一直响）
 	if _c3() and spd > 3.4 and float(chef.get("down", 0.0)) <= 0.0:
 		dust_t -= dt
 		if dust_t <= 0.0:
@@ -2887,7 +2884,7 @@ func _swing_lands(ult: bool) -> void:
 			if int(crate_hp[c]) <= 0:
 				_burst(_cell_pos(c) + Vector3(0, 0.7, 0), Color(0.85, 0.58, 0.3), 16, 5.0)
 				if _c3():
-					_sfx_k("impactWood_heavy", -2.0)
+					_sfx_k("impactWood_heavy", -10.0)
 				node.queue_free()
 				blocks.erase(c)
 				crate_hp.erase(c)
@@ -3846,7 +3843,7 @@ func _ko_badge(p: Vector3) -> void:
 
 func _ult_windup(at: Vector3) -> void:
 	# 照影片 B：金色法阵在脚下旋转展开，主厨跳起，身边两道金色旋风
-	_sfx_k("powerUp", -6.0)
+	_sfx_k("powerUp", -14.0)
 	var rune: MeshInstance3D = _fx_quad("rune", Vector2(7.4, 7.4), true)
 	rune.position = Vector3(at.x, 0.08, at.z)
 	rune.scale = Vector3.ONE * 0.3
@@ -3875,7 +3872,7 @@ func _ult_windup(at: Vector3) -> void:
 
 func _ko_banner() -> void:
 	# 照影片 B：大招击倒时屏幕右侧弹出带火焰底的 K.O.!!
-	_sfx_k("impactBell_heavy", -3.0)
+	_sfx_k("impactSoft_heavy", -8.0)
 	var layer := CanvasLayer.new()
 	layer.layer = 59
 	add_child(layer)
@@ -4743,7 +4740,7 @@ func _soccer_rules(dt: float) -> void:
 			_fx_parts("crumb", gp, 14, 8.0, 0.6, 1.0, -14.0, 75.0, 0.3)
 			_fx_parts("spark", gp, 16, 10.0, 0.5, 0.5, -6.0, 80.0, 0.2)
 			_hit_star(gp + Vector3(0, 0.6, 0), 3.4)
-			_sfx_k("impactBell_heavy", -2.0)
+			_sfx_k("confirmation", -10.0)
 			_big_banner("GOAL!!", Color(1.0, 0.78, 0.16), 104.0, 112)   # 放在比分下面，不挡比分
 			_confetti()
 		ball_pos = Vector3.ZERO
