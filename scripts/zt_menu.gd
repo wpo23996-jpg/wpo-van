@@ -1835,8 +1835,8 @@ func _match_close(go: bool) -> void:
 
 
 # 每局上场的人机（和 scripts/zt_arena.gd 的 BOT_ALLY_MODELS / BOT_ENEMY_MODELS 顺序一致）
-const VS_ALLIES: Array = [["res://assets/zt/hero_flame.glb", "烈焰辣椒妹"], ["res://assets/kitchen/m/cat_walk.glb", "虎斑猫厨师"], ["res://assets/kitchen/m/chef_walk.glb", "围裙厨师"]]
-const VS_ENEMIES: Array = [["res://assets/kitchen/m/king_walk.glb", "盔甲鼠王"], ["res://assets/kitchen/m/bomber_walk.glb", "炸弹鼠"], ["res://assets/kitchen/m/shield_walk.glb", "盾牌鼠"]]
+const VS_ALLIES: Array = [["res://assets/zt/hero_flame.glb", "烈焰辣椒妹"], ["res://assets/zt/bots/cat.glb", "虎斑猫厨师"], ["res://assets/zt/bots/chef_apron.glb", "围裙厨师"]]
+const VS_ENEMIES: Array = [["res://assets/zt/bots/king.glb", "盔甲鼠王"], ["res://assets/zt/bots/bomber.glb", "炸弹鼠"], ["res://assets/zt/bots/shield.glb", "盾牌鼠"]]
 
 
 func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> Control:
