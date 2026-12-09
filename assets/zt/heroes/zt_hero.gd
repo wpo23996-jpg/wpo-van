@@ -5,6 +5,7 @@ extends RefCounted
 
 const TOON_SHADER: String = "res://assets/zt/heroes/hero_toon.gdshader"
 const FACE_SCRIPT: String = "res://assets/zt/heroes/zt_hero_face.gd"
+const JIGGLE_SCRIPT: String = "res://assets/zt/heroes/zt_hero_jiggle.gd"
 
 
 static func load_def(path: String) -> Dictionary:
@@ -33,6 +34,13 @@ static func spawn(def: Dictionary) -> Node3D:
 		fd.name = "HeroFace"
 		inst.add_child(fd)
 		fd.setup(inst, def)
+	if def.has("jiggle"):
+		var sk: Skeleton3D = inst.find_child("Skeleton3D", true, false)
+		if sk != null:
+			var jg: Node = load(JIGGLE_SCRIPT).new()
+			jg.name = "HeroJiggle"
+			jg.setup(def.get("jiggle", []))
+			sk.add_child(jg)
 	return inst
 
 

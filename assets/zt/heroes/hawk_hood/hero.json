@@ -26,5 +26,14 @@
   "attack_label": "弹簧连拳",
   "price": 0,
   "rarity": 1,
-  "about": "戴鹰头兜帽、穿弹簧靴的少年，空手近战，弹跳灵活。"
+  "about": "戴鹰头兜帽、穿弹簧靴的少年，空手近战，弹跳灵活。",
+  "jiggle": [
+    {
+      "bone": "jig.top",
+      "len": 0.14,
+      "stiff": 130,
+      "damp": 9,
+      "max_deg": 16
+    }
+  ]
 }

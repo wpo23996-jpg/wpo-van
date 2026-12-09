@@ -77,5 +77,14 @@
       "to": 999.0,
       "face": "blink"
     }
+  ],
+  "jiggle": [
+    {
+      "bone": "jig.top",
+      "len": 0.14,
+      "stiff": 150,
+      "damp": 10,
+      "max_deg": 16
+    }
   ]
 }
