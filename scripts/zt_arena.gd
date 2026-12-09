@@ -603,6 +603,8 @@ func _build_world() -> void:
 		if _c3():
 			# 对齐目标影片：阴影面更通透（环境光颜色和曝光仍是宪章锁定值，只提强度）
 			e.ambient_light_energy = 0.52
+			# 配色对齐原图：Filmic 会把亮部压灰压暗，这里改用线性色调映射（曝光仍是宪章的 0.94，辉光仍关），颜色按材质原样出
+			e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 		e.tonemap_exposure = 0.94
 		e.background_color = Color(0.98, 0.90, 0.78)
 		# 第三轮：目标图的颜色更饱和、对比更强；在不改曝光（宪章锁定 0.94）的前提下，用环境的色彩调整提一点饱和度和对比度
@@ -682,11 +684,11 @@ func _build_world() -> void:
 				fm.set_shader_parameter("tile_size", 1.0)
 				fm.set_shader_parameter("pattern_size", 2.0)
 				fm.set_shader_parameter("c3_pattern", true)
-				fm.set_shader_parameter("color_cream", Color(1.0, 0.91, 0.74))
-				fm.set_shader_parameter("color_cream2", Color(0.99, 0.87, 0.69))
-				fm.set_shader_parameter("color_sky", Color(0.50, 0.73, 0.93))
-				fm.set_shader_parameter("color_grout", Color(0.91, 0.75, 0.61))
-				fm.set_shader_parameter("grout_width", 0.045)
+				fm.set_shader_parameter("color_cream", Color(1.0, 0.93, 0.78))
+				fm.set_shader_parameter("color_cream2", Color(1.0, 0.90, 0.73))
+				fm.set_shader_parameter("color_sky", Color(0.54, 0.80, 0.97))
+				fm.set_shader_parameter("color_grout", Color(0.97, 0.85, 0.71))
+				fm.set_shader_parameter("grout_width", 0.035)
 				fm.set_shader_parameter("counter_front", -7.05)
 				fm.set_shader_parameter("side_counter_x", 12.05)
 				fm.set_shader_parameter("side_counter_z", Vector2(-9.0, 8.0))
@@ -1122,12 +1124,12 @@ func _deco(file: String, pos: Vector3, want_h: float, yaw: float, shadow: float)
 # 奶酪争霸 3D（第三轮）统一材质：所有场景 GLB 金属度 0、粗糙度不低于 0.62（不再反光发灰），再按模型调亮度和色调，
 # 让贴图颜色不一的柜台、木箱、锅、蜂蜜罐落在同一套明快的玩具质感里。[亮度, 色调]
 const C3_GRADE: Dictionary = {
-	"counter_sink.glb": [1.10, Color(1.0, 1.0, 1.0)], "counter_stove.glb": [1.08, Color(1.0, 1.0, 1.0)],
+	"counter_sink.glb": [1.10, Color(0.86, 0.98, 0.98)], "counter_stove.glb": [1.08, Color(0.86, 0.98, 0.98)],
 	"counter_fridge.glb": [1.06, Color(1.0, 0.93, 1.06)], "goal_oven.glb": [1.0, Color(1.0, 1.0, 1.0)],
 	"block_crate.glb": [1.40, Color(1.06, 1.0, 0.92)], "block_island.glb": [1.40, Color(1.03, 1.0, 0.95)],
 	"soup_pot.glb": [1.05, Color(1.0, 1.0, 1.0)], "turret_honey.glb": [1.30, Color(1.03, 1.0, 0.95)],
 	"block_bush.glb": [1.05, Color(1.0, 1.0, 1.0)],
-	"c3_island.glb": [1.30, Color(1.10, 1.0, 0.84)], "c3_crate.glb": [1.35, Color(1.05, 1.0, 0.94)]}
+	"c3_island.glb": [1.05, Color(1.50, 1.66, 1.38)], "c3_crate.glb": [1.62, Color(1.04, 1.0, 0.92)]}
 
 
 func _c3_grade(sm: StandardMaterial3D, file: String) -> void:
@@ -1234,7 +1236,7 @@ const KCOL: Dictionary = {
 	"red": Color(0.93, 0.30, 0.25), "white": Color(0.98, 0.98, 0.96), "flame": Color(1.0, 0.60, 0.14), "stone": Color(0.88, 0.76, 0.58),
 	"hole": Color(0.10, 0.07, 0.10), "fridge": Color(0.74, 0.91, 0.97),
 	# 奶酪争霸 3D（第三轮）的地柜配色：取自 counter_sink / counter_stove 贴图的浅蓝柜身和桃色台面，代码搭的柜子和模型连在一起不跳色
-	"c3cab": Color(0.72, 0.84, 0.97), "c3door": Color(0.83, 0.91, 1.0), "c3top": Color(0.98, 0.76, 0.56),
+	"c3cab": Color(0.36, 0.62, 0.72), "c3door": Color(0.46, 0.72, 0.80), "c3top": Color(1.0, 0.77, 0.52),
 	"c3brick": Color(0.99, 0.83, 0.61), "c3brick_d": Color(0.90, 0.66, 0.46), "soil": Color(0.42, 0.28, 0.18)}
 
 
@@ -1858,13 +1860,13 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 					var gmat: Material = gmi.get_active_material(gs)
 					if gmat is StandardMaterial3D:
 						var g2: StandardMaterial3D = gmat
-						g2.albedo_color = Color(1.30, 1.10, 0.62)
+						g2.albedo_color = Color(1.50, 1.42, 0.80)
 						g2.metallic = 0.35
 						g2.metallic_specular = 0.9
 						g2.roughness = 0.30
 						g2.emission_enabled = true
 						g2.emission = Color(1.0, 0.72, 0.18)
-						g2.emission_energy_multiplier = 0.16
+						g2.emission_energy_multiplier = 0.26
 			_lod_bias(inst, C3_BLOCK_LOD_BIAS)
 			var base := MeshInstance3D.new()
 			base.mesh = _k_cyl(0.98, 0.26, 28, 0.92)
