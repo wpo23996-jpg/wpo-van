@@ -1834,6 +1834,11 @@ func _match_close(go: bool) -> void:
 		_guide_hand_lobby()
 
 
+# 每局上场的人机（和 scripts/zt_arena.gd 的 BOT_ALLY_MODELS / BOT_ENEMY_MODELS 顺序一致）
+const VS_ALLIES: Array = [["res://assets/zt/hero_flame.glb", "烈焰辣椒妹"], ["res://assets/kitchen/m/cat_walk.glb", "虎斑猫厨师"], ["res://assets/kitchen/m/chef_walk.glb", "围裙厨师"]]
+const VS_ENEMIES: Array = [["res://assets/kitchen/m/king_walk.glb", "盔甲鼠王"], ["res://assets/kitchen/m/bomber_walk.glb", "炸弹鼠"], ["res://assets/kitchen/m/shield_walk.glb", "盾牌鼠"]]
+
+
 func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> Control:
 	# 一张队伍卡：队伍色厚边框、3D 人物（自己是当前英雄，电脑随机英雄）、底部名字条和奖杯
 	var hold := Control.new()
@@ -1855,12 +1860,20 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 	glow.clip_contents = true
 	hold.add_child(glow)
 	var hero: Array = HEROES[0]
+	var cast_file: String = ""
+	var cast_name: String = ""
 	if me:
 		for h in HEROES:
 			if String(h[0]) == hero_id:
 				hero = h
 	else:
-		hero = HEROES[randi() % HEROES.size()]
+		# 卡片上的角色 = 这一局真正上场的角色（和战斗里的人机顺序一致）
+		var cast: Array = VS_ALLIES[(idx - 1) % VS_ALLIES.size()] if blue else VS_ENEMIES[(idx - 3) % VS_ENEMIES.size()]
+		if ResourceLoader.exists(String(cast[0])):
+			cast_file = String(cast[0])
+			cast_name = String(cast[1])
+		else:
+			hero = HEROES[randi() % HEROES.size()]
 	# 卡底两道斜向亮带，人物后面不再是一块平色
 	for bi in 2:
 		var band := ColorRect.new()
@@ -1872,7 +1885,7 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 		glow.add_child(band)
 	# 机甲主厨有手绘立绘就用立绘（蓝队用蓝甲、红队用红甲），其他英雄还没有立绘，先用 3D 模型
 	var art_path: String = ART + ("vs_hero_blue.png" if blue else "vs_hero_red.png")
-	if String(hero[0]) == "hero_mech_chef" and ResourceLoader.exists(art_path):
+	if cast_file == "" and String(hero[0]) == "hero_mech_chef" and ResourceLoader.exists(art_path):
 		var pic := TextureRect.new()
 		pic.texture = load(art_path)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1882,7 +1895,7 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		glow.add_child(pic)
 	else:
-		var view: SubViewportContainer = _vs_model(String(hero[0]), String(hero[5]), Vector2(176, 186), 18.0 if blue else -18.0)
+		var view: SubViewportContainer = _vs_model(String(hero[0]), String(hero[5]), Vector2(176, 186), 18.0 if blue else -18.0, cast_file)
 		glow.add_child(view)
 	var plate := Panel.new()
 	plate.add_theme_stylebox_override("panel", _box(Color(0.06, 0.07, 0.12), 10, INK, 0))
@@ -1893,7 +1906,7 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 	nm.position = Vector2(8, 0)
 	nm.size = Vector2(164, 30)
 	plate.add_child(nm)
-	var hn := _vl(String(hero[1]), 14, Color(0.75, 0.82, 1.0), 4)
+	var hn := _vl(cast_name if cast_name != "" else String(hero[1]), 14, Color(0.75, 0.82, 1.0), 4)
 	hn.position = Vector2(8, 28)
 	hn.size = Vector2(120, 22)
 	plate.add_child(hn)
@@ -1916,7 +1929,7 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 	return hold
 
 
-func _vs_model(hid: String, skin: String, sz: Vector2, face: float = 18.0) -> SubViewportContainer:
+func _vs_model(hid: String, skin: String, sz: Vector2, face: float = 18.0, cast_file: String = "") -> SubViewportContainer:
 	# 卡里的 3D 人物：有这个英雄自己的模型就用（assets/zt/<英雄>.glb），没有就用厨师模型换对应配色
 	var k: float = clampf(float(get_window().size.y) / 720.0, 1.0, 2.0)
 	var box := SubViewportContainer.new()
@@ -1960,6 +1973,8 @@ func _vs_model(hid: String, skin: String, sz: Vector2, face: float = 18.0) -> Su
 		file = A + LOBBY_HERO
 	elif not own:
 		file = A + "chef.glb"
+	if cast_file != "":
+		file = cast_file
 	var model: Node3D = load(file).instantiate()
 	vp.add_child(model)
 	if file != A + "chef.glb":
