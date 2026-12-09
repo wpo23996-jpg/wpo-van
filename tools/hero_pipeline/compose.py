@@ -188,7 +188,7 @@ if GR:
 # ---- 武器：在持枪姿势下摆到右手，左手托住
 if weapon:
     hold = C['weapon']
-    P = pose_at(hold['pose'], hold.get('t', 0.0))
+    FR[0] = 30; P = apply_proc(pose_at(hold['pose'], hold.get('t', 0.0)), hold.get('proc', []), 0)
     for b in BONES:
         arm.pose.bones[b].rotation_quaternion = P[b][0]; arm.pose.bones[b].location = P[b][1] * K
     bpy.context.view_layer.update()
