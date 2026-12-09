@@ -161,6 +161,7 @@ var paused: bool = false
 var hitstop: float = 0.0
 var fx_tex: Dictionary = {}
 var c3_msaa_prev: int = -1
+var c3_island_shader: Shader
 var dust_t: float = 0.0
 var shake: float = 0.0
 var shake_dir: Vector3 = Vector3.ZERO
@@ -698,14 +699,14 @@ func _build_world() -> void:
 				fm.set_shader_parameter("color_sky", Color(0.36, 0.64, 0.93))
 				# 第四轮：一砖对一格（2 米），整张图横向 12 块砖，和目标图的砖数一致；蓝砖两三块一组散布
 				# 对齐原图：砖更小更密（1 米一块，一格 2×2 块），蓝砖图案仍按 2 米的玩法格分布
-				fm.set_shader_parameter("tile_size", 1.0)
+				fm.set_shader_parameter("tile_size", 2.0)   # 核对影片：影片里是大块地砖（约一格一块），之前改小是错的
 				fm.set_shader_parameter("pattern_size", 2.0)
 				fm.set_shader_parameter("c3_pattern", true)
 				fm.set_shader_parameter("color_cream", Color(1.0, 0.93, 0.78))
 				fm.set_shader_parameter("color_cream2", Color(1.0, 0.90, 0.73))
 				fm.set_shader_parameter("color_sky", Color(0.54, 0.80, 0.97))
 				fm.set_shader_parameter("color_grout", Color(0.97, 0.85, 0.71))
-				fm.set_shader_parameter("grout_width", 0.035)
+				fm.set_shader_parameter("grout_width", 0.016)
 				fm.set_shader_parameter("counter_front", -7.05)
 				fm.set_shader_parameter("side_counter_x", 12.05)
 				fm.set_shader_parameter("side_counter_z", Vector2(-9.0, 8.0))
@@ -1889,7 +1890,7 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 		if _c3():
 			# 第三轮：金锅放大到 1.4 倍，坐在发光的金色圆台上，圆台一圈摆奶酪块（有正式模型时）
 			# 对齐目标影片：金锅约占一格多一点，不再比主厨还大
-			_fit(inst, 0.76)
+			_fit(inst, 0.62)
 			inst.position.y = 0.26
 			# 金锅的金属质感：提亮成暖金色，中等金属度加清晰高光，再带一点自发光，在没有环境反射的 Mobile 渲染器里也不会发乌
 			for gm in inst.find_children("*", "MeshInstance3D", true, false):
@@ -1946,14 +1947,16 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 			return   # 两格岛台的右半格：画面由左半格一起画
 		var pair: bool = c.x + 1 < COLS and row.substr(c.x + 1, 1) == "I"
 		var len_x: float = (CELL * 2.0 - 0.30) if pair else (CELL - 0.22)
-		var piv := _c3_model(holder, _c3_file("c3_island.glb", "block_island.glb"), Vector3(len_x, 1.32, 1.66), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
+		var piv := _c3_model(holder, _c3_file("c3_island.glb", "block_island.glb"), Vector3(len_x, 1.75, 1.70), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
 		if piv != null:
 			_lod_bias(piv, C3_BLOCK_LOD_BIAS)
+			_c3_island_tone(piv)
 		_c3_shadow(holder, Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), Vector2(len_x + 0.5, 2.0))
 	elif kind == "crate":
 		# 成对的大小木箱：大箱靠左后，小箱靠右前，转角各差几度
-		var a := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.3, 1.3, 1.3), Vector3(-0.30, 0.0, -0.10), 0.0)
-		var b := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(0.9, 0.9, 0.9), Vector3(0.62, 0.0, 0.14), 0.0)
+		var a := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.72, 1.72, 1.72), Vector3(0.0, 0.0, 0.0), 0.0)
+		# 核对影片：影片里是一格一只大木箱，没有旁边的小木箱
+		var b: Node3D = null
 		for n in [a, b]:
 			if n != null:
 				_lod_bias(n, C3_BLOCK_LOD_BIAS)
@@ -1990,6 +1993,43 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 			_kb("c3brick_d", 0.92, 0.20, 0.92, sp.x, 0.0, sp.z, Transform3D.IDENTITY, 0.12)
 			_kst("r_c3brick").append_from(_rbox(0.95, hh - 0.16, 0.95, 0.10, true), 0, Transform3D(Basis(), Vector3(sp.x, 0.16, sp.z)))
 		_c3_shadow(holder, Vector3.ZERO, Vector2(1.6, 1.6))
+
+
+const C3_ISLAND_CODE: String = """
+shader_type spatial;
+render_mode diffuse_lambert, specular_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform vec3 top_tint = vec3(3.0, 3.35, 2.35);
+uniform vec3 side_tint = vec3(0.80, 1.30, 1.15);
+varying float up;
+void vertex() { up = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y; }
+void fragment() {
+	vec3 c = texture(tex, UV).rgb;
+	// 蓝色的柜身压成影片里的深青蓝，桃色台面保持明亮：按贴图颜色区分（蓝 > 红 的是柜身）
+	float body = smoothstep(0.0, 0.12, c.b - c.r) * (1.0 - smoothstep(0.55, 0.85, up));
+	ALBEDO = c * mix(top_tint, side_tint, body);
+	ROUGHNESS = 0.8;
+}
+"""
+
+
+func _c3_island_tone(root: Node) -> void:
+	if c3_island_shader == null:
+		c3_island_shader = Shader.new()
+		c3_island_shader.code = C3_ISLAND_CODE
+	for mn in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		for si in mi.mesh.get_surface_count():
+			var m0: Material = mi.get_active_material(si)
+			if m0 is StandardMaterial3D and (m0 as StandardMaterial3D).albedo_texture != null:
+				var sm := ShaderMaterial.new()
+				sm.shader = c3_island_shader
+				sm.set_shader_parameter("tex", (m0 as StandardMaterial3D).albedo_texture)
+				if RenderingServer.get_rendering_device() == null:
+					# GL Compatibility 下同样的倍数会过曝发白（实测），单独压低
+					sm.set_shader_parameter("top_tint", Vector3(1.75, 1.90, 1.45))
+					sm.set_shader_parameter("side_tint", Vector3(0.62, 0.95, 0.90))
+				mi.set_surface_override_material(si, sm)
 
 
 func _c3_file(new_file: String, old_file: String) -> String:
