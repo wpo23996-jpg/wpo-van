@@ -4894,7 +4894,7 @@ func _ally_anim(al: Dictionary, want: String, speed: float) -> void:
 const BOT_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿"]
 const BOT_HP: float = 120.0
 # 2026-12-10 用户提醒：交接 ZIP 里本来就有另外几个带骨骼的角色（walk / attack / die）。队友用厨师一方，对手用老鼠一方；文件缺了就退回机甲主厨
-const BOT_ALLY_MODELS: Array = ["res://assets/kitchen/m/cat_walk.glb", "res://assets/kitchen/m/chef_walk.glb", "res://assets/kitchen/m/zt_chef.glb"]
+const BOT_ALLY_MODELS: Array = ["res://assets/zt/hero_flame.glb", "res://assets/kitchen/m/cat_walk.glb", "res://assets/kitchen/m/chef_walk.glb", "res://assets/kitchen/m/zt_chef.glb"]
 const BOT_ENEMY_MODELS: Array = ["res://assets/kitchen/m/king_walk.glb", "res://assets/kitchen/m/bomber_walk.glb", "res://assets/kitchen/m/shield_walk.glb"]
 const BOT_SPEED: float = 4.3
 const BOT_RED := "shader_type spatial;\nuniform sampler2D tex : source_color, filter_linear_mipmap;\nvoid fragment() {\n\tvec3 c = texture(tex, UV).rgb;\n\tfloat sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));\n\tALBEDO = vec3(c.b, c.g * mix(1.0, 0.55, clamp(sat * 2.0, 0.0, 1.0)), c.r) * 0.94;\n\tROUGHNESS = 0.7;\n\tMETALLIC = 0.0;\n\tSPECULAR = 0.18;\n}\n"

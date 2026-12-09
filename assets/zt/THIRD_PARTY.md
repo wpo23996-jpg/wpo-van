@@ -10,3 +10,5 @@
   来源：https://kenney.nl/assets/impact-sounds 、https://kenney.nl/assets/interface-sounds 、https://kenney.nl/assets/digital-audio （经 GitHub 镜像 mge372585-png/kenney-audio-packs 下载，包内 License.txt 为 CC0）
 
 - assets/zt/fx/kp/：Kenney Particle Pack 1.1（Kenney.nl，CC0），取自 github.com/Calinou/kenney-particle-pack，用作发光、光环、闪电等叠加特效贴图。
+
+- assets/zt/hero_flame.glb：烈焰辣椒妹，用户用 TRELLIS.2 生成的静态模型（sample_2026-12-07T212602.820），云端 Blender 减面到 2.2 万面，借用 hero_chef_v4 的骨架和动作（动作来源见上，KayKit CC0 重定向）。脚本 rig_flame.py。
