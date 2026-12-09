@@ -119,7 +119,7 @@ func _reveal() -> void:
 	tw.tween_callback(func() -> void: busy = false)
 
 
-func carry(box: Control, parts: Array, path: String) -> void:
+func carry(box: Control, parts: Array, path: String, intro: Dictionary = {}) -> void:
 	# 匹配 VS → 战斗：不走光圈、不进加载页。VS 面板整块搬到这一层（换场景时不会被释放），
 	# 后台线程加载战场，加载好就换场景，再把两块面板往两角退开、VS 淡出，露出战场。
 	# parts: [[节点, 退开时的位移], ...]；位移为零的节点只淡出。
@@ -166,9 +166,47 @@ func carry(box: Control, parts: Array, path: String) -> void:
 			tw.tween_property(n, "modulate:a", 0.0, 0.16)
 		else:
 			tw.tween_property(n, "position", n.position + off, 0.36).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN).set_delay(0.08)
-	tw.chain().tween_callback(func() -> void:
+	if intro.is_empty():
+		tw.chain().tween_callback(func() -> void:
+			box.queue_free()
+			busy = false)
+		return
+	# 开场：战场先定住，亮出模式和规则 → 3、2、1 → 开战！（这时才放开战场）
+	get_tree().paused = true
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	var info: Control = intro["info"]
+	var num: Label = intro["num"]
+	var rays: Control = intro["rays"]
+	var it := create_tween()
+	it.tween_interval(0.36)
+	it.tween_property(info, "modulate:a", 1.0, 0.16)
+	it.tween_interval(1.1)
+	it.tween_property(info, "modulate:a", 0.0, 0.14)
+	for c in ["3", "2", "1"]:
+		it.tween_callback(_count_pop.bind(num, c, Color(1, 1, 1)))
+		it.tween_interval(0.62)
+	it.tween_callback(func() -> void:
+		get_tree().paused = false
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_count_pop(num, String(intro.get("go", "开战！")), Color(1.0, 0.86, 0.2))
+		rays.modulate.a = 1.0)
+	it.tween_interval(0.55)
+	it.tween_property(num, "modulate:a", 0.0, 0.18)
+	it.parallel().tween_property(rays, "modulate:a", 0.0, 0.18)
+	it.tween_callback(func() -> void:
 		box.queue_free()
 		busy = false)
+
+
+func _count_pop(num: Label, text: String, col: Color) -> void:
+	# 数字 / 开战：从大到小砸下来再回弹
+	num.text = text
+	num.add_theme_color_override("font_color", col)
+	num.modulate.a = 1.0
+	num.scale = Vector2(1.9, 1.9)
+	var tw := num.create_tween()
+	tw.tween_property(num, "scale", Vector2(0.92, 0.92), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(num, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _process(_dt: float) -> void:

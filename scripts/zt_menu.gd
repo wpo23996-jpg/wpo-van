@@ -2135,6 +2135,68 @@ func _vs_shine(card: Control, delay: float) -> void:
 	g.parallel().tween_property(card, "modulate", Color(1, 1, 1), 0.22)
 
 
+const GO_RAYS_SHADER = """
+shader_type canvas_item;
+uniform float k = 1.0;
+void fragment() {
+	// 「开战！」背后的放射光芒
+	vec2 p = UV - 0.5;
+	float a = atan(p.y, p.x);
+	float ray = step(0.5, fract(a * 14.0 / 6.2831853 + TIME * 0.15));
+	float d = length(p) * 2.0;
+	float fade = smoothstep(0.12, 0.3, d) * (1.0 - smoothstep(0.75, 1.0, d));
+	COLOR = vec4(1.0, 0.95, 0.7, ray * fade * 0.55 * k);
+}
+"""
+
+const MODE_RULE: Dictionary = {"guard": "4 人合作，守住灶台，击退鼠潮！", "cheese": "抢到 10 块奶酪并守住就获胜！", "soccer": "把奶酪球踢进对方球门！"}
+
+
+func _vs_intro(box: Control) -> Dictionary:
+	# 进战场后的开场：先亮出模式名和获胜规则，再 3、2、1 倒数，最后「开战！」放射光芒。
+	# 这里只把字搭好（先藏着），由 ZtFade 在换完场景、面板退开后按顺序播。
+	var mid: Control = _corner(box, Control.PRESET_CENTER, Vector2(640, 360))
+	var info := Control.new()
+	info.modulate.a = 0.0
+	mid.add_child(info)
+	var band := ColorRect.new()
+	band.color = Color(0.04, 0.06, 0.14, 0.55)
+	band.position = Vector2(-700, 262)
+	band.size = Vector2(2680, 150)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(band)
+	var t1 := _vl(String(ARENA_TITLE[arena_mode]), 58, Color(1, 1, 1), 14)
+	t1.position = Vector2(240, 268)
+	t1.size = Vector2(800, 80)
+	t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info.add_child(t1)
+	var t2 := _vl(String(MODE_RULE[arena_mode]), 28, YELLOW, 8)
+	t2.position = Vector2(240, 350)
+	t2.size = Vector2(800, 44)
+	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info.add_child(t2)
+	var rays := ColorRect.new()
+	var sh := Shader.new()
+	sh.code = GO_RAYS_SHADER
+	var rm := ShaderMaterial.new()
+	rm.shader = sh
+	rays.material = rm
+	rays.position = Vector2(640 - 700, 360 - 700)
+	rays.size = Vector2(1400, 1400)
+	rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rays.modulate.a = 0.0
+	mid.add_child(rays)
+	var num := _vl("3", 170, Color(1, 1, 1), 26)
+	num.position = Vector2(440, 240)
+	num.size = Vector2(400, 240)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	num.pivot_offset = num.size * 0.5
+	num.modulate.a = 0.0
+	mid.add_child(num)
+	return {"info": info, "num": num, "rays": rays, "go": "开战！"}
+
+
 func _vs_done() -> void:
 	# 不再进加载页：VS 面板留在最上层（交给全局 ZtFade），后台加载战场，好了以后两块面板往两角退开
 	_commit_match()
@@ -2143,7 +2205,7 @@ func _vs_done() -> void:
 	var fade: Node = get_node_or_null("/root/ZtFade")
 	if fade != null and box != null and fade.has_method("carry"):
 		var vs: Control = box.get_meta("vs")
-		fade.call("carry", box, [[box.get_meta("blue"), Vector2(-1100, -640)], [box.get_meta("red"), Vector2(1100, 640)], [vs, Vector2(0, 0)]], "res://zt_arena.tscn")
+		fade.call("carry", box, [[box.get_meta("blue"), Vector2(-1100, -640)], [box.get_meta("red"), Vector2(1100, 640)], [vs, Vector2(0, 0)]], "res://zt_arena.tscn", _vs_intro(box))
 	else:
 		_start_loading(true)
 
