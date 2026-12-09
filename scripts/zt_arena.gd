@@ -3317,7 +3317,28 @@ func _level_up() -> void:
 		return
 	chef["hp"] = minf(100.0, float(chef["hp"]) + 15.0)   # 升级回一点血
 	_sfx("upgrade")
-	_pop(chef["pos"] + Vector3(0, _hero_h() + 1.6, 0), "升级！Lv%d" % lv, Color(1.0, 0.86, 0.22), true)
+	# 照参考影片：头顶左上飘出淡青色的「Lv UP」
+	var l := Label3D.new()
+	l.text = "Lv UP"
+	l.font = font
+	l.font_size = 64
+	l.pixel_size = 0.0085
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.modulate = Color(0.62, 0.92, 1.0)
+	l.outline_size = 14
+	l.outline_modulate = Color(0.04, 0.20, 0.46)
+	l.render_priority = 3
+	add_child(l)
+	l.position = chef["pos"] + Vector3(-1.0, _hero_h() + 2.2, 0)
+	l.scale = Vector3.ONE * 0.5
+	var tw := create_tween()
+	tw.tween_property(l, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.55)
+	tw.tween_property(l, "position:y", l.position.y + 0.8, 0.4)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.4).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.4).set_ease(Tween.EASE_IN)
+	tw.tween_callback(l.queue_free)
 	_wave_ring(chef["pos"], Color(1.0, 0.86, 0.30), 2.2)
 	_fx_parts("spark", chef["pos"] + Vector3(0.0, 1.0, 0.0), 12, 6.0, 0.8, 0.3, 2.0, 180.0, 0.0)
 	if demo:
@@ -4784,9 +4805,9 @@ func _lv_badge(bp: Vector2, bar_w: float, level: int, k: float, frac: float, foe
 	var sz: float = 36.0 * k
 	var r := Rect2(bp.x - bar_w * 1.15 * k * 0.5 - sz - 2.0 * k, bp.y - 13.0 * k, sz, sz * 80.0 / 75.0)
 	if lv_tex == null:
-		lv_tex = load(A + "ui/lobby_c/lv_hex.png")   # 大厅用的金色六角等级牌（正式美术）
+		lv_tex = load(A + "ui/lobby_c/hex_dark.png")   # 照参考影片：头顶等级是深藏青色小六角牌、白色数字（用大厅现成的深色六角牌）
 	# 对手的牌偏红，自己和队友用原色
-	hud.draw_texture_rect(lv_tex, r, false, Color(1.0, 0.62, 0.62) if foe else Color(1, 1, 1))
+	hud.draw_texture_rect(lv_tex, r, false, Color(1.0, 0.55, 0.55) if foe else Color(1, 1, 1))
 	var tp := Vector2(r.position.x, r.position.y + r.size.y * 0.70)
 	hud.draw_string_outline(font, tp, str(level), HORIZONTAL_ALIGNMENT_CENTER, sz, int(21.0 * k), int(5.0 * k), Color(0.05, 0.06, 0.14))
 	hud.draw_string(font, tp, str(level), HORIZONTAL_ALIGNMENT_CENTER, sz, int(21.0 * k), Color(1, 1, 1))

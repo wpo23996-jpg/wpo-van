@@ -2759,46 +2759,47 @@ func _build_td_popup(parent: Control) -> void:
 
 
 func _build_diff_popup(parent: Control) -> void:
-	# 守卫战选难度：和选关弹窗同一套样式（深蓝底黄边、橙色标题条），四张难度卡，锁住的压暗并写解锁条件
+	# 守卫战选难度（2026-12-10 照荒野乱斗选模式界面的做法重排）：整屏深蓝压暗，左上大标题，左上角返回键；
+	# 四张大图卡并排，卡底一条难度颜色的斜切名牌，选中的卡加黄边和「已选择」角标，未解锁的卡压暗写解锁条件
 	diff_popup = Control.new()
 	diff_popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	diff_popup.visible = false
 	diff_popup.z_index = 40
 	parent.add_child(diff_popup)
 	var veil_bg := ColorRect.new()
-	veil_bg.color = Color(0.03, 0.08, 0.24, 0.72)
+	veil_bg.color = Color(0.02, 0.06, 0.20, 0.90)
 	veil_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	diff_popup.add_child(veil_bg)
-	var box := Panel.new()
+	var box := Control.new()
 	box.name = "Box"
-	box.add_theme_stylebox_override("panel", _box(Color(0.07, 0.20, 0.56, 0.98), 24, YELLOW, 6, 12))
-	box.position = Vector2(160, 130)
-	box.size = Vector2(960, 460)
-	box.pivot_offset = Vector2(480, 230)
+	box.position = Vector2(0, 0)
+	box.size = Vector2(1280, 720)
+	box.pivot_offset = Vector2(640, 360)
 	diff_popup.add_child(box)
-	var hdr := Panel.new()
-	hdr.add_theme_stylebox_override("panel", _box(Color(1.0, 0.70, 0.08), 18, INK, 4, 5))
-	hdr.position = Vector2(20, 16)
-	hdr.size = Vector2(920, 74)
-	box.add_child(hdr)
-	var ht := _label("灶台守卫战 · 选择难度", 34, Color(1, 1, 1), 11)
-	ht.position = Vector2(24, 12)
-	hdr.add_child(ht)
-	var close_b := _btn("✕", Vector2(58, 54), Color(0.92, 0.26, 0.24), 28, 0.0, 6)
-	close_b.position = Vector2(850, 8)
-	close_b.pressed.connect(_diff_close)
-	hdr.add_child(close_b)
+	var back := TextureButton.new()
+	back.texture_normal = load("res://assets/zt/ui/art/icon_back.png")
+	back.ignore_texture_size = true
+	back.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	back.position = Vector2(28, 24)
+	back.size = Vector2(78, 78)
+	back.focus_mode = Control.FOCUS_NONE
+	bind_juicy_button(back)
+	back.pressed.connect(_diff_close)
+	box.add_child(back)
+	var ht := _label("选择难度", 54, Color(1, 1, 1), 14)
+	ht.position = Vector2(124, 22)
+	box.add_child(ht)
+	var hs := _label("灶台守卫战 · 难度越高，鼠洞越多", 24, YELLOW, 8)
+	hs.position = Vector2(128, 92)
+	box.add_child(hs)
 	var row := HBoxContainer.new()
 	row.name = "Row"
-	row.position = Vector2(30, 116)
-	row.add_theme_constant_override("separation", 20)
+	row.position = Vector2(62, 160)
+	row.add_theme_constant_override("separation", 28)
 	box.add_child(row)
 	for i in GUARD_DIFF_UI.size():
 		var d: Array = GUARD_DIFF_UI[i]
-		var b := _btn("", Vector2(210, 300), d[2], 40, 0.0, 10)
-		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		# 难度卡底图：assets/zt/ui/art/diff_<1..4>.png 有就铺上（正式美术，用户出图），没有就是纯色卡
+		var b := _btn("", Vector2(268, 470), Color(0.10, 0.14, 0.30), 40, 0.0, 10)
 		var art_f: String = "res://assets/zt/ui/art/diff_%d.png" % (i + 1)
 		if ResourceLoader.exists(art_f):
 			var art := TextureRect.new()
@@ -2807,30 +2808,43 @@ func _build_diff_popup(parent: Control) -> void:
 			art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 			art.position = Vector2(6, 6)
-			art.size = Vector2(198, 278)
+			art.size = Vector2(256, 370)
 			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(art)
-			# 底部压一层项目里现成的深蓝渐变（grad_bottom.png），字放在渐变上
-			var shade := TextureRect.new()
-			shade.texture = load("res://assets/zt/ui/grad_bottom.png")
-			shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			shade.stretch_mode = TextureRect.STRETCH_SCALE
-			shade.position = Vector2(6, 120)
-			shade.size = Vector2(198, 164)
-			shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			b.add_child(shade)
-		var nm := _label(String(d[0]), 40, Color(1, 1, 1), 10)
+		# 卡底名牌：难度颜色的斜切色条（荒野乱斗卡片底部的做法），粗黑描边
+		var rib := Panel.new()
+		rib.name = "Rib"
+		rib.add_theme_stylebox_override("panel", _box(d[2], 8, INK, 5, 6, -0.12))
+		rib.position = Vector2(-6, 330)
+		rib.size = Vector2(280, 74)
+		rib.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(rib)
+		var nm := _label(String(d[0]), 46, Color(1, 1, 1), 12)
 		nm.name = "Name"
-		nm.position = Vector2(0, 112 if not ResourceLoader.exists(art_f) else 176)
-		nm.size = Vector2(210, 60)
+		nm.position = Vector2(0, 330)
+		nm.size = Vector2(268, 66)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		b.add_child(nm)
 		var info := _label(String(d[1]), 20, Color(1, 1, 1), 7)
 		info.name = "Info"
-		info.position = Vector2(0, 196 if not ResourceLoader.exists(art_f) else 226)
-		info.size = Vector2(210, 80)
+		info.position = Vector2(0, 404)
+		info.size = Vector2(268, 56)
 		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		b.add_child(info)
+		var tag := Panel.new()
+		tag.name = "Sel"
+		tag.add_theme_stylebox_override("panel", _box(YELLOW, 8, INK, 4, 3, -0.15))
+		tag.position = Vector2(140, -14)
+		tag.size = Vector2(124, 44)
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tl := _label("已选择", 22, INK, 0)
+		tl.size = Vector2(124, 40)
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tag.add_child(tl)
+		b.add_child(tag)
 		b.pressed.connect(_pick_diff.bind(i + 1))
 		row.add_child(b)
 
@@ -2842,16 +2856,26 @@ func _open_diff() -> void:
 	for i in row.get_child_count():
 		var b: Button = row.get_child(i)
 		var locked: bool = i + 1 > open
+		var sel: bool = i + 1 == cur
 		b.disabled = locked
+		# 选中的卡：黄色粗边；其余黑边
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			var sb: StyleBoxFlat = (b.get_theme_stylebox(st) as StyleBoxFlat).duplicate()
+			sb.border_color = YELLOW if sel else INK
+			sb.set_border_width_all(8 if sel else 5)
+			sb.border_width_bottom = (8 if sel else 5) + (3 if st == "pressed" else 10)
+			b.add_theme_stylebox_override(st, sb)
+		(b.get_node("Sel") as CanvasItem).visible = sel
 		if b.has_node("Art"):
-			(b.get_node("Art") as CanvasItem).modulate = Color(0.36, 0.36, 0.42) if locked else Color(1, 1, 1)
-		(b.get_node("Name") as Label).text = String(GUARD_DIFF_UI[i][0]) + ("  ✓" if i + 1 == cur else "")
+			(b.get_node("Art") as CanvasItem).modulate = Color(0.30, 0.30, 0.38) if locked else Color(1, 1, 1)
+		(b.get_node("Rib") as CanvasItem).modulate = Color(0.5, 0.5, 0.55) if locked else Color(1, 1, 1)
+		(b.get_node("Name") as Label).text = String(GUARD_DIFF_UI[i][0])
 		(b.get_node("Name") as Label).modulate = Color(0.75, 0.75, 0.8) if locked else Color(1, 1, 1)
 		(b.get_node("Info") as Label).text = ("赢下「%s」解锁" % String(GUARD_DIFF_UI[i - 1][0])) if locked else String(GUARD_DIFF_UI[i][1])
 	diff_popup.modulate.a = 0.0
 	diff_popup.show()
 	var box: Control = diff_popup.get_node("Box")
-	box.scale = Vector2(0.88, 0.88)
+	box.scale = Vector2(0.94, 0.94)
 	var tw := diff_popup.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(diff_popup, "modulate:a", 1.0, 0.22)
@@ -2863,7 +2887,7 @@ func _diff_close() -> void:
 	var tw := diff_popup.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(diff_popup, "modulate:a", 0.0, 0.16)
-	tw.tween_property(box, "scale", Vector2(0.88, 0.88), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(box, "scale", Vector2(0.94, 0.94), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.chain().tween_callback(diff_popup.hide)
 
 
