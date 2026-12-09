@@ -567,6 +567,8 @@ func _ready() -> void:
 		elif a.begins_with("--camdist="):
 			cam_dist = clampf(float(a.substr(10)), 1.0, 1.6)
 			cam_dist_set = true
+		elif a.begins_with("--hero="):
+			hero_arg = a.substr(7)
 		elif a.begins_with("--floor="):
 			floor_dim = float(a.substr(8))
 		elif a.begins_with("--endat="):
@@ -2460,7 +2462,19 @@ func _make_chef() -> void:
 	if _c3() and ResourceLoader.exists(A + HERO_V2):
 		# 奶酪争霸 3D：正式主厨（机甲主厨减面 + 骨骼 + idle / walk / run / attack / hit / die，平底锅挂在右手骨骼上）。守卫战和足球不变
 		file = HERO_V5 if ResourceLoader.exists(A + HERO_V5) else HERO_V4 if ResourceLoader.exists(A + HERO_V4) else (HERO_V3 if ResourceLoader.exists(A + HERO_V3) else HERO_V2)
-	var inst: Node3D = load(A + file).instantiate()
+	# 玩家在大厅选了新英雄：用它的 hero.json 上场（英雄着色、动作、弹道都按配置来）
+	var hj: String = hero_arg if hero_arg != "" else String(Engine.get_meta("zt_hero_json", "") if Engine.has_meta("zt_hero_json") else "")
+	var inst: Node3D = null
+	chef_hero = {}
+	if _c3() and hj != "":
+		chef_hero = ZtHero.load_def(hj)
+		inst = ZtHero.spawn(chef_hero) if not chef_hero.is_empty() else null
+		if inst == null:
+			chef_hero = {}
+		else:
+			file = "<hero>"
+	if inst == null:
+		inst = load(A + file).instantiate()
 	turn.add_child(inst)
 	_fit(inst, 0.98 if art_legacy else _hero_h())
 	if file == "hero_mech_chef.glb":
@@ -2477,6 +2491,15 @@ func _make_chef() -> void:
 	if anim != null:
 		for an in anim.get_animation_list():
 			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle" or an == "run") else Animation.LOOP_NONE
+	if file == "<hero>":
+		var hs_m: Dictionary = _measure_stride(inst, anim)
+		chef_stride = {}
+		for hk in hs_m:
+			chef_stride[hk] = float(hs_m[hk]) / maxf(0.001, inst.scale.x)
+		if anim != null and anim.has_animation("idle"):
+			anim.play("idle")
+		if demo:
+			print("ZTCHEF hero=", String(chef_hero.get("id", "")), " stride=", chef_stride)
 	if file == HERO_V2 or file == HERO_V3 or file == HERO_V4 or file == HERO_V5:
 		# 机甲保持原贴图的蓝色：不做金属反光（金属度 0、粗糙度 0.7、高光压低），白色高光就不会把蓝甲洗白；贴图颜色不改
 		_polish_pbr(inst, 0.94, 0.0, 0.70)
@@ -2859,8 +2882,19 @@ func _chef(dt: float) -> void:
 		if anim != null and anim.has_animation("attack"):
 			anim.play("attack", 0.03)
 		_sfx("swing")
-		_slash(chef["pos"], chef["yaw"], Color(1.0, 0.8, 0.25), REACH)
-		if _c3():
+		var hero_rng: bool = mode != "soccer" and chef_hero.has("projectile") and ResourceLoader.exists(String((chef_hero["projectile"] as Dictionary).get("model", "")))
+		if hero_rng:
+			# 远程英雄：不挥砍，按 hero.json 的发射时刻从炮口打出自己的弹道
+			chef["hit"] = true
+			chef["hero"] = chef_hero
+			chef["team"] = 0
+			var fk: float = (ATTACK_TIME / anim.get_animation("attack").length) if anim != null and anim.has_animation("attack") else 1.0
+			var ftw := create_tween()
+			ftw.tween_interval(maxf(0.02, float(chef_hero.get("attack_fire_s", 0.12)) * fk))
+			ftw.tween_callback(_hero_shot.bind(chef, true))
+		else:
+			_slash(chef["pos"], chef["yaw"], Color(1.0, 0.8, 0.25), REACH)
+		if _c3() and not hero_rng:
 			# 普通攻击的范围提示：出手瞬间在地上亮一下扇形（和实际判定一致：半径 REACH，左右各 60°）
 			if mode != "soccer":   # 影片 A（足球）里出手时地上没有扇形，只有方向箭头
 				_ground_fx(chef["pos"], chef["yaw"], REACH + 1.0, 0.70, Color(1.0, 0.84, 0.30, 0.72), 0.55)
@@ -4949,7 +4983,16 @@ const BOT_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶�
 const BOT_HP: float = 120.0
 # 2026-12-10 用户提醒：交接 ZIP 里本来就有另外几个带骨骼的角色（walk / attack / die）。队友用厨师一方，对手用老鼠一方；文件缺了就退回机甲主厨
 # 2026-12-10：kitchen/m 的角色原来只有走路动作，跑起来脚底打滑 50–88%。assets/zt/bots/ 是同一批模型补了 run/idle/hit/cheer 的新文件（旧文件保留）
-const BOT_ALLY_MODELS: Array = ["res://assets/zt/hero_flame.glb", "res://assets/zt/bots/cat.glb", "res://assets/zt/bots/chef_apron.glb", "res://assets/zt/bots/chef_toon.glb"]
+# 新英雄接入（2026-12-10）：英雄线程按 tools/hero_pipeline 流程交付的角色，每个一份 hero.json。
+# 加一个英雄只需在 HERO_DEFS 里加一行；凡是上场模型路径等于某个英雄的 model，就自动用英雄着色、英雄动作和它自己的弹道
+const HERO_DEFS: Array = [
+	"res://assets/zt/heroes/wine_cannon/hero.json",
+]
+var hero_defs: Dictionary = {}   # 模型路径 -> hero.json 内容
+var hero_defs_ok: bool = false
+var chef_hero: Dictionary = {}   # 玩家这局用的新英雄（大厅写入 Engine meta zt_hero_json，或测试参数 --hero=路径）；空 = 机甲主厨
+var hero_arg: String = ""
+const BOT_ALLY_MODELS: Array = ["res://assets/zt/hero_flame.glb", "res://assets/zt/heroes/wine_cannon/wine_cannon.glb", "res://assets/zt/bots/cat.glb", "res://assets/zt/bots/chef_apron.glb", "res://assets/zt/bots/chef_toon.glb"]
 const BOT_ENEMY_MODELS: Array = ["res://assets/zt/bots/king.glb", "res://assets/zt/bots/bomber.glb", "res://assets/zt/bots/shield.glb"]
 const BOT_SPEED: float = 4.3
 const BODY_GAP: float = 1.4   # 两个角色中心的最小距离
@@ -5002,6 +5045,10 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 	holder.add_child(turn)
 	var pool: Array = BOT_ALLY_MODELS if team == 0 else BOT_ENEMY_MODELS
 	var own: String = String(pool[idx % pool.size()])
+	if team == 0 and not chef_hero.is_empty():
+		# 玩家自己用了某个英雄时，队友不再出同一个：顺延到名单里后面的角色
+		var free_pool: Array = pool.filter(func(pm): return String(pm) != String(chef_hero.get("model", "")))
+		own = String(free_pool[idx % free_pool.size()])
 	# 菜单 VS 界面可以指定这局每个位置用哪个模型：Engine meta zt_match_roster = [{name, model}, …]，
 	# 第 0 项是玩家，接着是队友，再接着是对手；model 写 res:// 路径，没写或文件不存在就用默认顺序
 	var ro: Array = Engine.get_meta("zt_match_roster", []) if Engine.has_meta("zt_match_roster") else []
@@ -5009,10 +5056,16 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 	if ri < ro.size() and ro[ri] is Dictionary and ResourceLoader.exists(String((ro[ri] as Dictionary).get("model", ""))):
 		own = String((ro[ri] as Dictionary)["model"])
 	var has_own: bool = ResourceLoader.exists(own)
-	var inst: Node3D = load(own if has_own else A + file).instantiate()
+	var hdef: Dictionary = _hero_for(own)
+	var inst: Node3D = ZtHero.spawn(hdef) if not hdef.is_empty() else null
+	if inst == null:
+		hdef = {}
+		inst = load(own if has_own else A + file).instantiate()
 	turn.add_child(inst)
 	_fit(inst, _hero_h() * 0.94)
-	if has_own:
+	if not hdef.is_empty():
+		pass   # 英雄自带着色（ZtHero.spawn 已换好），不再套通用材质
+	elif has_own:
 		_polish_pbr(inst, 1.0, 0.0, 0.70)
 	elif team == 0:
 		_polish_pbr(inst, 0.94, 0.0, 0.70)
@@ -5052,7 +5105,7 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 	var yaw0: float = PI * 0.5 if team == 0 else -PI * 0.5
 	turn.rotation.y = yaw0
 	bots.append({"node": holder, "turn": turn, "inst": inst, "anim": anim, "team": team, "idx": idx, "name": bname, "home": p, "pos": p, "yaw": yaw0,
-		"hp": BOT_HP, "down": 0.0, "safe": 1.0, "cd": randf_range(0.3, 0.9), "push": Vector3.ZERO, "carry": 0, "stuck": 0.0, "side_t": 0.0, "side": Vector3.ZERO, "atk_t": 0.0, "stride": stride_w})
+		"hp": BOT_HP, "down": 0.0, "safe": 1.0, "cd": randf_range(0.3, 0.9), "push": Vector3.ZERO, "carry": 0, "stuck": 0.0, "side_t": 0.0, "side": Vector3.ZERO, "atk_t": 0.0, "stride": stride_w, "hero": hdef})
 
 
 func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
@@ -5152,7 +5205,7 @@ func _bots(dt: float) -> void:
 			goal += b.get("wob", Vector3.ZERO)
 		if not foe.is_empty():
 			var fd: float = pos.distance_to(foe["pos"])
-			if fd < 2.3 and float(b["cd"]) <= 0.0:
+			if fd < 2.3 and float(b["cd"]) <= 0.0 and not _hero_ranged(b):
 				_bot_attack(b, foe)
 			if mode != "soccer":
 				goal = foe["pos"]
@@ -5160,7 +5213,11 @@ func _bots(dt: float) -> void:
 		if mode != "soccer" and float(b["cd"]) <= 0.0:
 			# 够不着近身时远程出手
 			var far: Dictionary = _bot_foe(b, 7.5)
-			if not far.is_empty() and pos.distance_to(far["pos"]) > 2.3:
+			if not far.is_empty() and _hero_ranged(b):
+				# 远程英雄：不近身挥砍，任何距离都用自己的弹道（从炮口发射）
+				if pos.distance_to(far["pos"]) <= float((b["hero"] as Dictionary)["projectile"].get("range", 7.0)) + 0.5:
+					_hero_fire(b, far)
+			elif not far.is_empty() and pos.distance_to(far["pos"]) > 2.3:
 				var fd2: Vector3 = far["pos"] - pos
 				b["yaw"] = atan2(fd2.x, fd2.z)
 				b["cd"] = 1.4
@@ -5453,11 +5510,65 @@ func _bolt(from: Vector3, yaw: float, team: int, dmg: float, src: Dictionary, by
 	bolts.append({"node": mi, "pos": from, "dir": Vector3(sin(yaw), 0.0, cos(yaw)), "left": 9.0, "team": team, "dmg": dmg, "src": src, "chef": by_chef, "t": 0.0})
 
 
+func _hero_for(model_path: String) -> Dictionary:
+	if not hero_defs_ok:
+		hero_defs_ok = true
+		for hp in HERO_DEFS:
+			var d: Dictionary = ZtHero.load_def(String(hp))
+			if d.has("model"):
+				hero_defs[String(d["model"])] = d
+	return hero_defs.get(model_path, {})
+
+
+func _hero_ranged(b: Dictionary) -> bool:
+	var h: Dictionary = b.get("hero", {})
+	return mode != "soccer" and h.has("projectile") and ResourceLoader.exists(String((h["projectile"] as Dictionary).get("model", "")))
+
+
+func _hero_fire(b: Dictionary, foe: Dictionary) -> void:
+	var h: Dictionary = b["hero"]
+	var to: Vector3 = (foe["pos"] as Vector3) - (b["pos"] as Vector3)
+	to.y = 0.0
+	b["yaw"] = atan2(to.x, to.z)
+	b["cd"] = 1.4
+	b["atk_t"] = ATTACK_TIME
+	_bot_anim(b, "attack", 0.0)
+	# 动作被压到 ATTACK_TIME 里播，发射时刻按同样比例换算
+	var an: AnimationPlayer = b["anim"]
+	var k: float = (ATTACK_TIME / an.get_animation("attack").length) if an != null and an.has_animation("attack") else 1.0
+	var tw := create_tween()
+	tw.tween_interval(maxf(0.02, float(h.get("attack_fire_s", 0.12)) * k))
+	tw.tween_callback(_hero_shot.bind(b, false))
+
+
+func _hero_shot(b: Dictionary, by_chef: bool) -> void:
+	if not is_instance_valid(b.get("inst")) or float(b["down"]) > 0.0 or over:
+		return
+	var h: Dictionary = b["hero"]
+	var pj: Dictionary = h["projectile"]
+	var node: Node3D = (load(String(pj["model"])) as PackedScene).instantiate()
+	add_child(node)
+	ZtHero.apply_toon(node, {})
+	_fit(node, 1.0)
+	var sz: float = float(pj.get("size_m", 0.6))
+	node.scale *= sz
+	var from: Vector3 = ZtHero.muzzle(b["inst"], h)
+	node.global_position = from
+	if demo:
+		print("ZTHERO shot f=", Engine.get_process_frames(), " ", String(h.get("id", "")), " from=", from.snapped(Vector3(0.01, 0.01, 0.01)))
+	var yaw: float = float(b["yaw"])
+	_kglow("smoke_07", from, 1.6, Color(1.0, 0.92, 0.6, 0.9), 0.22, false, 1.5)
+	_kglow("flare_01", from, 2.2, Color(1.0, 0.95, 0.80, 0.9), 0.12, false, 1.5)
+	_sfx("swing")
+	bolts.append({"node": node, "pos": Vector3(from.x, 0.0, from.z), "dir": Vector3(sin(yaw), 0.0, cos(yaw)), "left": float(pj.get("range", 7.0)), "team": int(b["team"]), "dmg": 26.0 if by_chef else 16.0, "src": {} if by_chef else b, "chef": by_chef, "t": 0.0,
+		"model": true, "y0": from.y, "range": float(pj.get("range", 7.0)), "speed": float(pj.get("speed", 13.0)), "arc": float(pj.get("arc_h", 0.5)), "spin": float(pj.get("spin_deg", 900.0)), "yaw": yaw})
+
+
 func _bolts(dt: float) -> void:
 	var hw: float = float(COLS) * CELL * 0.5
 	var hd: float = float(ROWS) * CELL * 0.5
 	for bo in bolts.duplicate():
-		var step: float = 20.0 * dt
+		var step: float = float(bo.get("speed", 20.0)) * dt
 		var pos: Vector3 = bo["pos"] + bo["dir"] * step
 		bo["pos"] = pos
 		bo["left"] = float(bo["left"]) - step
@@ -5489,6 +5600,15 @@ func _bolts(dt: float) -> void:
 			_kglow("scorch_01", pos + Vector3(0.0, 1.0, 0.0), 2.4, Color(1.0, 0.85, 0.50, 0.9), 0.18, false, 1.5)
 			bo["node"].queue_free()
 			bolts.erase(bo)
+		elif bo.has("model"):
+			# 英雄弹道：抛物线飞行加翻转（参数来自 hero.json），落点高度约到胸口
+			var x: float = 1.0 - float(bo["left"]) / float(bo["range"])
+			var y: float = lerpf(float(bo["y0"]), 0.9, x) + 4.0 * float(bo["arc"]) * x * (1.0 - x)
+			var bn: Node3D = bo["node"]
+			bn.position = Vector3(pos.x, y, pos.z)
+			bo["t"] = float(bo["t"]) + dt
+			bn.rotation = Vector3(0.0, float(bo["yaw"]), 0.0)
+			bn.rotate_object_local(Vector3.RIGHT, PI * 0.5 + deg_to_rad(float(bo["spin"])) * float(bo["t"]))
 		else:
 			bo["node"].position = pos + Vector3(0.0, 1.0, 0.0)
 
@@ -5594,7 +5714,10 @@ func _card_model(path: String, cheer: bool, sz: Vector2, at: Vector2) -> Control
 	sun.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
 	sun.light_energy = 1.15
 	vp.add_child(sun)
-	var inst: Node3D = load(path).instantiate()
+	var c_hdef: Dictionary = _hero_for(path)
+	var inst: Node3D = ZtHero.spawn(c_hdef) if not c_hdef.is_empty() else null
+	if inst == null:
+		inst = load(path).instantiate()
 	vp.add_child(inst)
 	_fit(inst, 2.0)
 	inst.rotation.y = deg_to_rad(-14.0)
