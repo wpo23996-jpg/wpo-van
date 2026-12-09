@@ -37,16 +37,16 @@ const CHEESE_MAPS_3D: Array = [
 	["....C.......", "...II...IIC.", "............", "....H.O.....", "............", ".CCII...II..", ".........C.."]]
 const HERO_V2: String = "hero_chef_v2.glb"
 const HERO_V3: String = "hero_chef_v3.glb"   # 同一个机甲主厨模型和骨骼，动作换成 KayKit（CC0）动作重定向的版本   # 正式主厨（带骨骼和六段动画），目前只在奶酪争霸 3D 启用
-const C3_HERO_H: float = 2.7      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
+const C3_HERO_H: float = 3.1      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
 const C3_RAT_YAW: float = 0.0     # 新老鼠模型的朝向修正（度）
 const C3_RAT_NEW_H: float = 1.15  # 新老鼠模型的身高（米）：趴姿，比旧模型矮但更长
 const C3_NEW_RAT: bool = false    # 新老鼠是无骨骼模型，只能做形变动作（用户否决）；绑好骨骼前用回有骨骼动画的老鼠
-const C3_RAT_H: float = 1.5      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
-const C3_CAM_DIST: float = 1.06   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
+const C3_RAT_H: float = 1.85      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
+const C3_CAM_DIST: float = 1.10   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
 const C3_CAM_CX: float = 1.0      # 奶酪争霸 3D：镜头以金锅所在的列为中心（金锅在第 6 列，比地图正中偏右 1 米），四张岛台左右对称
-const C3_CAM_X: float = 2.4       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
-const C3_CAM_Z0: float = -1.8
-const C3_CAM_Z1: float = 2.0
+const C3_CAM_X: float = 2.0       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
+const C3_CAM_Z0: float = -1.5
+const C3_CAM_Z1: float = 1.8
 const C3_TOP: float = 1.30        # 奶酪争霸 3D：厨房台面高度
 const PROP_DIR: String = "props/" # 台面道具的正式模型放在 assets/zt/props/<名字>.glb，有文件就自动摆上
 const SOCCER_MAPS: Array = [
@@ -506,7 +506,7 @@ func _ready() -> void:
 	sf.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "sans-serif"])
 	sf.font_weight = 900
 	font = sf
-	get_viewport().msaa_3d = Viewport.MSAA_2X
+	get_viewport().msaa_3d = Viewport.MSAA_2X   # 4X 在本机软件渲染器 + 远镜头下会崩溃（实测），2X 稳定，手机上也更省
 	for n in ["click", "upgrade", "swing", "hit", "coin", "boom", "win"]:
 		var path: String = A + "sfx/sfx_%s.wav" % n
 		if ResourceLoader.exists(path):
@@ -626,7 +626,7 @@ func _build_world() -> void:
 	if _c3():
 		# 边缘抗锯齿：物体轮廓不再是锯齿和糊边。只在奶酪争霸 3D 里开，离开场景时还原
 		c3_msaa_prev = get_viewport().msaa_3d
-		get_viewport().msaa_3d = Viewport.MSAA_4X
+		get_viewport().msaa_3d = Viewport.MSAA_2X   # 4X 在本机软件渲染器 + 远镜头下会崩溃（实测），2X 稳定，手机上也更省
 	var sun := DirectionalLight3D.new()
 	sun.transform = Transform3D(Basis(Vector3(0.866025, 0.0, -0.5), Vector3(-0.383022, 0.642788, -0.663414), Vector3(0.321394, 0.766044, 0.55667)), Vector3(0, 16, 8))
 	sun.light_color = Color(1.0, 0.97, 0.91)
@@ -2552,8 +2552,9 @@ func _chef(dt: float) -> void:
 		_slash(chef["pos"], chef["yaw"], Color(1.0, 0.8, 0.25), REACH)
 		if _c3():
 			# 普通攻击的范围提示：出手瞬间在地上亮一下扇形（和实际判定一致：半径 REACH，左右各 60°）
-			_ground_fx(chef["pos"], chef["yaw"], REACH + 0.4, PI / 3.0, Color(1.0, 0.95, 0.70, 0.42), 0.26)
-			_fx_crescent(chef["pos"], chef["yaw"], (REACH + 0.6) * 0.68, 1.05, 0.18)
+			_ground_fx(chef["pos"], chef["yaw"], REACH + 1.0, 0.70, Color(1.0, 0.84, 0.30, 0.72), 0.55)
+			_ground_fx(chef["pos"] + Vector3(0.0, 0.01, 0.0), chef["yaw"], REACH + 1.15, 0.74, Color(1.0, 0.97, 0.80, 0.35), 0.55)
+			_fx_crescent(chef["pos"], chef["yaw"], 2.7, 0.95, 0.26)
 		if demo:
 			print("ZTEVENT swing frame=", Engine.get_process_frames())
 	atk_buf = maxf(0.0, atk_buf - dt)
@@ -3567,7 +3568,7 @@ func _pop_dmg(p: Vector3, txt: String) -> void:
 	l.text = txt
 	l.font = font
 	l.font_size = 64
-	l.pixel_size = 0.0085
+	l.pixel_size = 0.0125
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.render_priority = 3
@@ -3581,9 +3582,9 @@ func _pop_dmg(p: Vector3, txt: String) -> void:
 	var tw := create_tween()
 	tw.tween_property(l, "scale", Vector3.ONE * 1.25, 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "scale", Vector3.ONE, 0.08)
-	tw.tween_property(l, "position:y", l.position.y + 0.9, 0.5)
-	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.5).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.5).set_ease(Tween.EASE_IN)
+	tw.tween_property(l, "position:y", l.position.y + 0.25, 0.60)
+	tw.tween_property(l, "modulate:a", 0.0, 0.28).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.28).set_ease(Tween.EASE_IN)
 	tw.tween_callback(l.queue_free)
 
 
