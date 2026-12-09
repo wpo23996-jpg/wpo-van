@@ -4291,11 +4291,18 @@ func _draw_hud() -> void:
 	var pulse: float = 1.0 + (0.04 * sin(float(Time.get_ticks_msec()) * 0.008) if charged else 0.0)
 	if tex_ult_bg != null:
 		var br: float = 84.0 * pulse
-		hud.draw_texture_rect(tex_ult_bg, Rect2(uh - Vector2(br, br), Vector2(br * 2.0, br * 2.0)), false, Color(1, 1, 1, 1.0 if charged else 0.78))
+		hud.draw_texture_rect(tex_ult_bg, Rect2(uh - Vector2(br, br), Vector2(br * 2.0, br * 2.0)), false, Color(1, 1, 1, 1.0 if charged else (0.55 if _c3() else 0.78)))
 	if tex_ult_knob != null:
 		var kr: float = 44.0 * pulse
-		hud.draw_texture_rect(tex_ult_knob, Rect2(uh - Vector2(kr, kr), Vector2(kr * 2.0, kr * 2.0)), false, Color(1, 1, 1, 1.0 if charged else 0.94))
-	if mode == "cheese":
+		hud.draw_texture_rect(tex_ult_knob, Rect2(uh - Vector2(kr, kr), Vector2(kr * 2.0, kr * 2.0)), false, Color(1, 1, 1, 1.0) if (charged or not _c3()) else Color(0.72, 0.72, 0.78, 0.92))
+	if _c3():
+		# 大招充能环（这类对战手游的通用做法）：没充满时按钮压暗，外圈一段金色弧线显示充能进度；充满后整圈亮起并呼吸
+		hud.draw_arc(uh, 58.0 * pulse, 0.0, TAU, 48, Color(0.10, 0.08, 0.05, 0.55), 9.0, true)
+		if charge > 0.01:
+			hud.draw_arc(uh, 58.0 * pulse, -PI * 0.5, -PI * 0.5 + TAU * charge, 48, Color(1.0, 0.86, 0.22) if charged else Color(1.0, 0.70, 0.16), 7.0, true)
+		if charged:
+			hud.draw_arc(uh, 66.0 * pulse, 0.0, TAU, 48, Color(1.0, 0.95, 0.60, 0.35 + 0.25 * sin(float(Time.get_ticks_msec()) * 0.008)), 4.0, true)
+	if mode == "cheese" or _c3():
 		hud.draw_string_outline(font, uh + Vector2(-28, 66), "大招", HORIZONTAL_ALIGNMENT_CENTER, 56, 24, 6, Color(0.22, 0.10, 0.02))
 		hud.draw_string(font, uh + Vector2(-28, 66), "大招", HORIZONTAL_ALIGNMENT_CENTER, 56, 24, Color(1.0, 0.98, 0.88))
 
