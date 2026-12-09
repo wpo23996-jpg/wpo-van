@@ -30,6 +30,7 @@ void fragment() {
 """
 const SAVE: String = "user://zt_save.cfg"
 const A: String = "res://assets/zt/"
+const LOBBY_HERO: String = "hero_chef_lobby.glb"   # 大厅专用：机甲主厨骨骼版 + 照目标影片 C 做的待机动作 lobby_idle
 const ART: String = "res://assets/zt/ui/art/"
 # title, line under it, level it starts (0 opens the campaign grid), banner colour, map shown on the card
 const MODES: Array = [
@@ -521,6 +522,10 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 		var pivot := Node3D.new()
 		vp.add_child(pivot)
 		var want_glb: String = hero_id + ".glb"
+		# 大厅：机甲主厨用带骨骼的版本，播放照目标影片做的待机动作（右手端锅、左手握拳、开步站、重心和上身慢慢换）
+		var lobby_rig: bool = lobby and hero_id == "hero_mech_chef" and ResourceLoader.exists(A + LOBBY_HERO)
+		if lobby_rig:
+			want_glb = LOBBY_HERO
 		var hero: bool = ResourceLoader.exists(A + want_glb)
 		var model: Node3D = load(A + (want_glb if hero else "chef.glb")).instantiate()
 		pivot.add_child(model)
@@ -538,9 +543,21 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 				var hsc: float = 1.85 / hb.size.y
 				model.scale = Vector3.ONE * hsc
 				model.position.y = -hb.position.y * hsc
-			model.rotation_degrees.y = -90.0
+			if not lobby_rig:
+				model.rotation_degrees.y = -90.0
 		var anim: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
-		if anim != null:
+		if anim != null and lobby_rig and anim.has_animation("lobby_idle"):
+			anim.get_animation("lobby_idle").loop_mode = Animation.LOOP_LINEAR
+			anim.play("lobby_idle")
+			anim.advance(0.0)
+			model.set_meta("lobby_rig", true)
+			# 骨骼要等进场景后的第一帧才更新，先藏两帧，免得锅在原点闪一下
+			model.visible = false
+			get_tree().create_timer(0.1).timeout.connect(func() -> void:
+				if is_instance_valid(model):
+					model.visible = true)
+			_pan_swirl(model)
+		elif anim != null:
 			for an in anim.get_animation_list():
 				anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle") else Animation.LOOP_NONE
 			if anim.has_animation("idle"):
@@ -555,6 +572,82 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 		out["model"] = model
 		out["anim"] = anim
 	return out
+
+
+const PAN_RINGS_SHADER = """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color = vec4(0.35, 0.95, 1.0, 1.0);
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float rings = 0.0;
+	for (int i = 0; i < 3; i++) {
+		float rr = 0.2 + float(i) * 0.28;
+		rings += exp(-pow((r - rr) / 0.045, 2.0)) + 0.35 * exp(-pow((r - rr) / 0.12, 2.0));
+	}
+	float pulse = 0.8 + 0.2 * sin(TIME * 5.0);
+	ALBEDO = col.rgb * 1.8;
+	ALPHA = clamp(rings * pulse * smoothstep(1.0, 0.85, r), 0.0, 1.0) * col.a;
+}
+"""
+
+const PAN_ARC_SHADER = """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color = vec4(0.45, 1.0, 1.0, 1.0);
+uniform float speed = 1.0;
+uniform float off = 0.0;
+uniform float span = 0.7;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float ang = atan(p.y, p.x) / 6.2831853 + 0.5;
+	float head = fract(ang + TIME * speed + off);
+	float tail = pow(smoothstep(1.0 - span, 1.0, head), 1.5) * smoothstep(1.0, 0.97, head);
+	float band = exp(-pow((r - 0.86) / 0.035, 2.0)) + 0.4 * exp(-pow((r - 0.86) / 0.1, 2.0));
+	ALBEDO = col.rgb * 1.8;
+	ALPHA = clamp(band * tail * 2.2, 0.0, 1.0) * col.a;
+}
+"""
+
+
+func _pan_swirl(model: Node3D) -> void:
+	# 照目标影片：锅面上三圈发光同心圆在闪，锅上方两三道青色弧线绕着转（锅面中心是 Blender 里放的 pan_fx 空节点，局部 Y 朝锅口）
+	var found: Array[Node] = model.find_children("pan_fx", "MeshInstance3D", true, false)
+	if found.is_empty():
+		return
+	var at: Node3D = found[0]
+	var rs := Shader.new()
+	rs.code = PAN_RINGS_SHADER
+	var disc := MeshInstance3D.new()
+	var dm := PlaneMesh.new()
+	dm.size = Vector2(0.3, 0.3)
+	disc.mesh = dm
+	var dmat := ShaderMaterial.new()
+	dmat.shader = rs
+	disc.material_override = dmat
+	disc.position.y = 0.012
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	at.add_child(disc)
+	var ars := Shader.new()
+	ars.code = PAN_ARC_SHADER
+	for i in 3:
+		var arc := MeshInstance3D.new()
+		var am := PlaneMesh.new()
+		var w: float = 0.46 - float(i) * 0.05
+		am.size = Vector2(w, w)
+		arc.mesh = am
+		var amat := ShaderMaterial.new()
+		amat.shader = ars
+		amat.set_shader_parameter("speed", 0.9 + float(i) * 0.35)
+		amat.set_shader_parameter("off", float(i) * 0.37)
+		amat.set_shader_parameter("span", 0.85 - float(i) * 0.15)
+		amat.set_shader_parameter("col", Color(0.45, 1.0, 1.0, 0.95 - float(i) * 0.2))
+		arc.material_override = amat
+		arc.position.y = 0.03 + float(i) * 0.05
+		arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		at.add_child(arc)
 
 
 func _halo(vp: SubViewport) -> void:
@@ -702,9 +795,10 @@ func _process(dt: float) -> void:
 		var lt: float = float(Time.get_ticks_msec()) * 0.001
 		var br: float = sin(lt * 2.2)
 		# 照目标影片：脚站稳不跳，只有很轻的呼吸，上身慢慢左右转一点
-		chef_pivot.scale = Vector3(1.0, 1.0 + br * 0.006, 1.0)
+		var rigged: bool = chef_model != null and chef_model.has_meta("lobby_rig")
+		chef_pivot.scale = Vector3(1.0, 1.0 + (0.0 if rigged else br * 0.006), 1.0)
 		chef_pivot.position.y = 0.0
-		var sway: float = sin(lt * 2.2) * 0.09
+		var sway: float = 0.0 if rigged else sin(lt * 2.2) * 0.09
 		chef_pivot.rotation.y += sway - home_sway
 		home_sway = sway
 		if not home_drag:
