@@ -8,8 +8,8 @@ extends Node3D
 const Outfit = preload("res://scripts/zt_skin.gd")
 const A: String = "res://assets/zt/"
 const SAVE: String = "user://zt_save.cfg"
-const COLS: int = 12
-const ROWS: int = 7
+var COLS: int = 12             # 奶酪争霸 3v3 大地图时在 _ready 里改成 20 × 11，其余模式不变
+var ROWS: int = 7
 const CELL: float = 2.0
 const CHEF_SCALE: float = 1.28
 const RAT_SCALE: float = 1.08
@@ -31,6 +31,20 @@ const CHEESE_MAPS: Array = [
 # 四张岛台（I，横向两格连成一张）对称围住金锅；木箱（C 成对木箱、T 双层叠箱，可打碎）贴着岛台或通道边；
 # 出生点和金锅周围一格留空。不再使用花坛、矮墙、蜂蜜罐（J/L/B 的搭建代码保留，地图里不出现）。
 # 2D 回退（--map=2d）的底图上画的是原来的障碍物，所以 2D 仍用上面的 CHEESE_MAPS。
+# 2026-12-09 照参考影片：3v3 的地图比一屏大，镜头跟着主角走。20 × 11 格，金锅在正中（第 10 列第 5 行），两队出生点左右对称
+const CHEESE_MAP_BIG: Array = [
+	"....BB....T....BB...",
+	"....B.....C.....B...",
+	".C.....II...II.....C",
+	"...CC..........CC...",
+	"....................",
+	"......H...O.........",
+	"....................",
+	"...CC..........CC...",
+	".C.....II...II.....C",
+	"....B.....C.....B...",
+	"....BB....T....BB..."]
+var big_map: bool = false
 const CHEESE_MAPS_3D: Array = [
 	[".....CT.....", "...II...II..", "..C.......C.", "....H.O.....", "............", "...II...IIC.", ".....CC....."],
 	["............", "..CII...II..", "............", "....H.O.....", "..........C.", "...II...IIC.", "....CC......"],
@@ -752,6 +766,12 @@ func _build_world() -> void:
 	add_child(cam)
 	cam.current = true
 	cam.look_at_from_position(Vector3(0.0, 16.2, 11.4), Vector3(0.0, 0.2, 0.4), Vector3.UP)
+	if _c3() and mode == "cheese":
+		big_map = true
+		COLS = 20
+		ROWS = 11
+		if not cam_dist_set:
+			cam_dist = 1.22   # 大地图：镜头略拉远（俯角和 fov 不变），人物约占屏高一成，接近参考影片
 	var arena_w: float = float(COLS) * CELL
 	var arena_d: float = float(ROWS) * CELL
 	# 透明接影地板：受光处 100% 透出 2.5D 商业底图，被 3D 角色/老鼠/炮塔遮挡处投射柔和浅蓝紫真实 3D 阴影
@@ -2298,6 +2318,8 @@ func _build_map() -> void:
 			return
 	var maps: Array = (GUARD_MAPS_3D if _c3() else GUARD_MAPS) if mode == "guard" else ((SOCCER_MAPS_3D if _c3() else SOCCER_MAPS) if mode == "soccer" else (CHEESE_MAPS_3D if _use_3d() else CHEESE_MAPS))
 	var rows: Array = maps[(stage - 1) % maps.size()]
+	if big_map:
+		rows = CHEESE_MAP_BIG
 	c3_rows = rows
 	for r in ROWS:
 		var line: String = rows[r]
@@ -2655,7 +2677,9 @@ func _camera(real: float) -> void:
 		# 胜利特写：同一俯角和 fov，只是推近并对准主厨
 		want = chef["pos"] + Vector3(0.0, 0.0, -1.5)
 	elif c3_follow:
-		want = Vector3(C3_CAM_CX + clampf(chef["pos"].x - C3_CAM_CX, -C3_CAM_X, C3_CAM_X), 0.0, clampf(chef["pos"].z, C3_CAM_Z0, C3_CAM_Z1))
+		var ex: float = float(COLS - 12) * CELL * 0.5   # 大地图时镜头能跟出去的额外范围
+		var ez: float = float(ROWS - 7) * CELL * 0.5
+		want = Vector3(C3_CAM_CX + clampf(chef["pos"].x - C3_CAM_CX, -C3_CAM_X - ex, C3_CAM_X + ex), 0.0, clampf(chef["pos"].z, C3_CAM_Z0 - ez, C3_CAM_Z1 + ez))
 	cam_at = cam_at.lerp(want, minf(1.0, real * (3.2 if follow else (4.0 if c3_follow else 6.5))))
 	var off := Vector3.ZERO
 	if shake > 0.005:
@@ -3546,7 +3570,7 @@ func _cheese_rules(dt: float) -> void:
 		if not solid.has(_pos_cell(at)):
 			_spawn_rat(at, 60.0 + 8.0 * float(stage), 2.9)
 	# the fog closes from 18.5 down to 7.5 over the first hundred seconds
-	safe_r = lerpf(18.5, 7.5, clampf(clock / 100.0, 0.0, 1.0))
+	safe_r = lerpf(27.0, 10.0, clampf(clock / 150.0, 0.0, 1.0)) if big_map else lerpf(18.5, 7.5, clampf(clock / 100.0, 0.0, 1.0))
 	fog_mat.set_shader_parameter("safe", safe_r)
 	if chef["down"] <= 0.0 and Vector2(chef["pos"].x, chef["pos"].z).length() > safe_r:
 		chef["fog"] = float(chef.get("fog", 0.0)) + dt
