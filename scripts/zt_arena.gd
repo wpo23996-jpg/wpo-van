@@ -314,6 +314,7 @@ var top_lab: Label
 var sub_lab: Label
 var life_fill: Panel
 var life_lab: Label
+var diff_lab: Label   # 右上角常驻「难度：疯狂 I」（荒野乱斗打机器人模式右上角写 Challenge: Insane XVI）
 var gold_lab: Label
 var tip_lab: Label
 var tip_t: float = 0.0
@@ -760,6 +761,8 @@ func _ready() -> void:
 				gold = 130
 		if big_map:
 			_say("难度：%s · %d 个鼠洞 · %d 波" % [String(_gd(diff)["name"]), spawns.size(), waves_n])
+			if diff_lab != null:
+				diff_lab.text = "难度：" + String(_gd(diff)["name"])
 	elif mode == "soccer":
 		pass
 	else:
@@ -4676,6 +4679,13 @@ func _build_hud() -> void:
 		gold_lab = _text(26, Color(1.0, 0.88, 0.3), 8)
 		gold_lab.position = Vector2(78, 72)
 		ui.add_child(gold_lab)
+		diff_lab = _text(22, Color(1, 1, 1), 7)
+		diff_lab.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		diff_lab.position = Vector2(-330, 92)
+		diff_lab.size = Vector2(310, 30)
+		diff_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		diff_lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui.add_child(diff_lab)
 	tip_lab = _text(26, Color(1, 1, 1), 9)
 	tip_lab.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	tip_lab.position = Vector2(-400, 118)
@@ -5078,6 +5088,10 @@ func _finish(win: bool) -> void:
 	shade.add_child(card)
 	var head := _text(64, Color(1.0, 0.86, 0.25) if win else Color(0.85, 0.88, 1.0), 16)
 	head.text = "胜利！" if win else "失败"
+	if mode == "guard" and big_map:
+		# 荒野乱斗打机器人模式的结算标题：「CHALLENGE: INSANE V CLEARED!」
+		head.text = ("「%s」已完成！" % String(_gd(diff)["name"])) if win else ("「%s」失败" % String(_gd(diff)["name"]))
+		head.add_theme_font_size_override("font_size", 50)
 	head.position = Vector2(0, 22)
 	head.size = Vector2(580, 84)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -6209,6 +6223,20 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 	head.position = sr.position + Vector2(36, 14)
 	head.size = Vector2(360, 90)
 	root.add_child(head)
+	if mode == "guard" and big_map:
+		# 照荒野乱斗打机器人模式的结算：左上角「CHALLENGE: INSANE V CLEARED!」，赢了下方写「AND NOW INSANE 16」
+		var dn: String = String(_gd(diff)["name"])
+		head.text = ("「%s」已完成！" % dn) if win else ("「%s」失败" % dn)
+		head.add_theme_font_size_override("font_size", 50)
+		head.size = Vector2(760, 90)
+		if win and diff < _diff_max():
+			var nxt := _text(34, Color(1, 1, 1), 10)
+			nxt.text = "下一档：" + String(_gd(diff + 1)["name"])
+			nxt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+			nxt.position = Vector2(-640, -150)
+			nxt.size = Vector2(560, 48)
+			nxt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			root.add_child(nxt)
 	var pay := _text(30, Color(1.0, 0.92, 0.45), 9)
 	pay.text = "奶酪 +%d" % reward
 	pay.position = sr.position + Vector2(40, 100)

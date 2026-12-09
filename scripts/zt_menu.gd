@@ -154,6 +154,8 @@ var home_trophy_lab: Label
 var home_pass_fill: Panel
 var home_pass_tag: Label
 var home_mode_sub: Label
+var home_go_lab: Label
+var home_go_diff: Label
 var buy_pill: Control
 var board_btn: Control
 var pass_xp: int = 1740
@@ -1475,7 +1477,9 @@ func _build_home() -> void:
 	var go := _vgroup(br, Rect2(985, 605, 274, 95))
 	var gp := _vgrad(go, Rect2(985, 605, 274, 95), Color(0.98, 0.82, 0.3), Color(0.93, 0.74, 0.2), 6, Color(0.42, 0.28, 0.08), 2)
 	_vpanel(gp, Rect2(2, 80, 270, 13), Color(0.84, 0.59, 0.2), 4)
-	_vlab(go, "开始对战", 42, Rect2(985, 605, 274, 86), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 8)
+	home_go_lab = _vlab(go, "开始对战", 42, Rect2(985, 605, 274, 86), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 8)
+	# 照荒野乱斗打机器人模式：开始按钮下方一行「难度：疯狂」
+	home_go_diff = _vlab(go, "", 19, Rect2(985, 660, 274, 26), HORIZONTAL_ALIGNMENT_CENTER, Color(0.2, 0.12, 0.02), 0)
 	_shine(gp, 3.2)
 	_vtap(go, _start_battle)
 	_guide_hand_lobby()
@@ -1722,6 +1726,10 @@ func _refresh_home() -> void:
 	home_mode_name.text = String(ARENA_TITLE[arena_mode])
 	if home_mode_sub != null:
 		home_mode_sub.text = ("4人合作 · " + _diff_name(clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 14))) if arena_mode == "guard" else "3v3 对战"
+	if home_go_diff != null:
+		var g: bool = arena_mode == "guard"
+		home_go_diff.text = ("难度：" + _diff_name(clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 14))) if g else ""
+		home_go_lab.size.y = 70.0 if g else 86.0
 
 
 func _start_current() -> void:
