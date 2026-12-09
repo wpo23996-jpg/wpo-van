@@ -125,6 +125,7 @@ var gear_btn: TextureButton
 var arena_mode: String = "guard"
 var arena_stage: int = 1
 var home_spin: float = 0.0
+var home_sway: float = 0.0
 var home_drag: bool = false
 var home_moved: float = 0.0
 var home_mode_name: Label
@@ -692,9 +693,13 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	if chef_pivot != null:
 		var lt: float = float(Time.get_ticks_msec()) * 0.001
-		var br: float = sin(lt * 3.4)
-		chef_pivot.scale = Vector3(1.0 - br * 0.02, 1.0 + br * 0.035, 1.0 - br * 0.02)
-		chef_pivot.position.y = maxf(0.0, sin(lt * 1.7)) * 0.04
+		var br: float = sin(lt * 2.2)
+		# 照目标影片：脚站稳不跳，只有很轻的呼吸，上身慢慢左右转一点
+		chef_pivot.scale = Vector3(1.0, 1.0 + br * 0.006, 1.0)
+		chef_pivot.position.y = 0.0
+		var sway: float = sin(lt * 2.2) * 0.09
+		chef_pivot.rotation.y += sway - home_sway
+		home_sway = sway
 		if not home_drag:
 			chef_pivot.rotation.y += home_spin * dt
 			home_spin = lerpf(home_spin, 0.0, 1.0 - exp(-dt * 3.5))
