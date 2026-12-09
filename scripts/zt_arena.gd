@@ -162,6 +162,7 @@ var me_d: int = 0
 var me_dmg: float = 0.0
 var atk_src: Dictionary = {}   # 正在出手的人机，用来记伤害和击倒
 var win_cam: bool = false
+var bolts: Array = []
 var start_t: float = 0.0
 var end_at: float = 0.0        # --endat=秒：测试用，到点直接判胜，用来检查结算画面
 var chef_stride: Dictionary = {}   # 主角模型一个走/跑循环迈出的距离（模型单位），用来让步频跟随移动速度
@@ -2644,6 +2645,7 @@ func _process(dt: float) -> void:
 	_chef(dt)
 	_allies(dt)
 	_bots(dt)
+	_bolts(dt)
 	_rats(dt)
 	_shots(dt)
 	_towers(dt)
@@ -2811,6 +2813,12 @@ func _chef(dt: float) -> void:
 		var dir: Vector3 = atk_dir
 		if dir.length() < 0.1:
 			var near: Dictionary = _nearest_rat(chef["pos"], 4.5)
+			var near_d: float = 9.0 if near.is_empty() else chef["pos"].distance_to(near["pos"])
+			for ob in bots:
+				# 自动瞄准也认对手厨师（远程够得着的 8.5 米内）
+				if int(ob["team"]) == 1 and float(ob["down"]) <= 0.0 and chef["pos"].distance_to(ob["pos"]) < minf(near_d, 8.5):
+					near_d = chef["pos"].distance_to(ob["pos"])
+					near = {"pos": ob["pos"]}
 			if not near.is_empty():
 				dir = near["pos"] - chef["pos"]
 			else:
@@ -2827,6 +2835,8 @@ func _chef(dt: float) -> void:
 				_ground_fx(chef["pos"], chef["yaw"], REACH + 1.0, 0.70, Color(1.0, 0.84, 0.30, 0.72), 0.55)
 				_ground_fx(chef["pos"] + Vector3(0.0, 0.01, 0.0), chef["yaw"], REACH + 1.15, 0.74, Color(1.0, 0.97, 0.80, 0.35), 0.55)
 			_fx_crescent(chef["pos"], chef["yaw"], 2.7, 0.95, 0.26)
+			if not bots.is_empty() and mode != "soccer":
+				_bolt(chef["pos"], float(chef["yaw"]), 0, 26.0, {}, true)
 		if demo:
 			print("ZTEVENT swing frame=", Engine.get_process_frames())
 	atk_buf = maxf(0.0, atk_buf - dt)
@@ -5062,6 +5072,16 @@ func _bots(dt: float) -> void:
 			if mode != "soccer":
 				goal = foe["pos"]
 				stop_r = 1.7
+		if mode != "soccer" and float(b["cd"]) <= 0.0:
+			# 够不着近身时远程出手
+			var far: Dictionary = _bot_foe(b, 7.5)
+			if not far.is_empty() and pos.distance_to(far["pos"]) > 2.3:
+				var fd2: Vector3 = far["pos"] - pos
+				b["yaw"] = atan2(fd2.x, fd2.z)
+				b["cd"] = 1.4
+				b["atk_t"] = ATTACK_TIME
+				_bot_anim(b, "attack", 0.0)
+				_bolt(pos, float(b["yaw"]), int(b["team"]), 14.0, b, false)
 		if mode == "soccer" and soccer_ball != null and float(b["cd"]) <= 0.0 and pos.distance_to(ball_pos) < 1.7:
 			# 踢球：朝对方球门踢，带一点左右偏差
 			var gx: float = (1.0 if int(b["team"]) == 0 else -1.0) * float(COLS) * CELL * 0.5
@@ -5234,6 +5254,56 @@ func _bot_anim(b: Dictionary, want: String, speed: float) -> void:
 
 
 # ---------- 更生动的身体动态（2026-12-09 用户反馈"机械"）：跑动前倾、转弯侧倾、急停下蹲回弹、出手前冲。骨骼动作照常播放，这里只动外层节点
+
+# ---------- 远程普攻（2026-12-09 照参考影片：出手会飞出一道刀光，打中第一个敌人；人机也会用）。贴图用现成的 fx_slash，不另画
+
+func _bolt(from: Vector3, yaw: float, team: int, dmg: float, src: Dictionary, by_chef: bool) -> void:
+	var mi: MeshInstance3D = _fx_quad("slash", Vector2(1.9, 1.9), true)
+	mi.position = from + Vector3(0.0, 1.0, 0.0)
+	mi.rotation.y = yaw
+	if team == 1:
+		(mi.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.45, 0.40)
+	bolts.append({"node": mi, "pos": from, "dir": Vector3(sin(yaw), 0.0, cos(yaw)), "left": 9.0, "team": team, "dmg": dmg, "src": src, "chef": by_chef, "t": 0.0})
+
+
+func _bolts(dt: float) -> void:
+	var hw: float = float(COLS) * CELL * 0.5
+	var hd: float = float(ROWS) * CELL * 0.5
+	for bo in bolts.duplicate():
+		var step: float = 20.0 * dt
+		var pos: Vector3 = bo["pos"] + bo["dir"] * step
+		bo["pos"] = pos
+		bo["left"] = float(bo["left"]) - step
+		var dir: Vector3 = bo["dir"]
+		var done: bool = float(bo["left"]) <= 0.0 or absf(pos.x) > hw or absf(pos.z) > hd or solid.has(_pos_cell(pos))
+		if not done:
+			atk_src = bo["src"]
+			if int(bo["team"]) == 0:
+				for r in rats:
+					if not r["dead"] and pos.distance_to(r["pos"]) < 1.0:
+						_hurt(r, float(bo["dmg"]), dir * 4.0, bool(bo["chef"]))
+						done = true
+						break
+			elif float(chef["down"]) <= 0.0 and float(chef["safe"]) <= 0.0 and pos.distance_to(chef["pos"]) < 1.0:
+				if not atk_src.is_empty():
+					atk_src["dmg"] = float(atk_src.get("dmg", 0.0)) + 6.0
+				_chef_hurt(6.0)
+				_hit_star(chef["pos"] + Vector3(0.0, 1.0, 0.0), 1.2)
+				done = true
+			if not done:
+				for o in bots:
+					if int(o["team"]) != int(bo["team"]) and float(o["down"]) <= 0.0 and float(o["safe"]) <= 0.0 and pos.distance_to(o["pos"]) < 1.0:
+						_bot_hurt(o, float(bo["dmg"]), dir * 4.0, bool(bo["chef"]))
+						done = true
+						break
+			atk_src = {}
+		if done:
+			_fx_parts("spark", pos + Vector3(0.0, 1.0, 0.0), 5, 6.0, 0.6, 0.2, 0.0, 180.0, 0.0)
+			bo["node"].queue_free()
+			bolts.erase(bo)
+		else:
+			bo["node"].position = pos + Vector3(0.0, 1.0, 0.0)
+
 
 func _count_num(txt: String) -> void:
 	# 开场倒计时的大数字：砸下来再淡出
