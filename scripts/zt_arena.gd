@@ -3565,7 +3565,6 @@ func _ult_fx(at: Vector3, radius: float) -> void:
 		t2.tween_property(q, "rotation:y", q.rotation.y + TAU * 0.9, 0.34).set_ease(Tween.EASE_OUT)
 		t2.parallel().tween_property(qm, "albedo_color:a", 0.0, 0.34).set_ease(Tween.EASE_IN)
 		t2.tween_callback(q.queue_free)
-	_hit_star(at + Vector3(0.0, 0.6, 0.0), 3.2)
 	_fx_parts("flame", at + Vector3(0.0, 0.4, 0.0), 22, 2.5, 1.5, 0.7, 5.0, 25.0, radius * 0.8)
 	_fx_parts("smoke", at + Vector3(0.0, 0.5, 0.0), 18, radius * 2.2, 1.7, 0.6, 0.6, 90.0, 0.0)
 	_wave_ring(at, Color(1.0, 1.0, 0.9), radius)
@@ -3945,6 +3944,9 @@ func _finish(win: bool) -> void:
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(head)
 	var tw := create_tween()
+	if win and _c3():
+		# 先让 VICTORY 大字、彩带和主厨的胜利跳跃露出来，再盖上结算面板
+		tw.tween_interval(1.1)
 	tw.tween_property(shade, "color:a", 0.72, 0.22).set_trans(Tween.TRANS_CUBIC)
 	tw.parallel().tween_property(card, "modulate:a", 1.0, 0.12)
 	tw.parallel().tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
