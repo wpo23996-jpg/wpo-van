@@ -598,7 +598,13 @@ func _ready() -> void:
 		# 照新影片：开场弹出「开始！」；一局时长比荒野乱斗对应模式（2:30）多 1 分钟
 		# 开场倒计时 3、2、1，再弹「开始！」，倒计时期间双方都不能动
 		# 从大厅匹配进来时，菜单那边已经在最上层播规则横幅和 3、2、1（期间整棵树暂停），这里就不再重复
+		# 判断方法：过场层 ZtFade 正忙，并且它身上挂着从菜单搬过来的 VS 面板（除了它自带的 rect 和 hat 以外的子节点）
 		var menu_intro: bool = get_tree().paused
+		var zf: Node = get_node_or_null("/root/ZtFade")
+		if zf != null and bool(zf.get("busy")):
+			for zc in zf.get_children():
+				if zc is Control and zc != zf.get("rect") and zc != zf.get("hat"):
+					menu_intro = true
 		start_t = 0.0 if menu_intro else 1.5
 		for si in (0 if menu_intro else 3):
 			var st_tw := create_tween()
