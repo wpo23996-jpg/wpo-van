@@ -17,16 +17,16 @@ uniform sampler2D pat : repeat_enable, filter_linear_mipmap;
 uniform vec2 view = vec2(1280.0, 720.0);
 void fragment() {
 	vec2 uv = UV;
-	// royal blue at the edges, electric blue through the middle
-	float mid = 1.0 - smoothstep(0.0, 0.75, distance(uv, vec2(0.5, 0.46)) * vec2(1.0, 1.0).x);
-	vec3 col = mix(vec3(0.07, 0.2, 0.74), vec3(0.1, 0.5, 0.98), mid);
-	col = mix(col, vec3(0.05, 0.14, 0.62), smoothstep(0.55, 1.05, uv.y) * 0.5);
+	// 照目标影片：边缘较深的天蓝，中间提亮成明亮的电光蓝
+	float mid = 1.0 - smoothstep(0.0, 0.75, distance(uv, vec2(0.5, 0.42)) * vec2(1.0, 1.0).x);
+	vec3 col = mix(vec3(0.17, 0.5, 0.81), vec3(0.37, 0.77, 0.94), mid);
+	col = mix(col, vec3(0.16, 0.48, 0.8), smoothstep(0.6, 1.05, uv.y) * 0.4);
 	// the wallpaper slides down and to the right at a steady pace
 	vec2 q = uv * view / 250.0;
 	q = mat2(vec2(0.966, 0.259), vec2(-0.259, 0.966)) * q;
 	q -= TIME * vec2(0.035, 0.022);
 	float mark = texture(pat, q).a;
-	col += vec3(0.5, 0.75, 1.0) * mark * 0.085;
+	col += vec3(0.75, 0.9, 1.0) * mark * 0.1;
 	COLOR = vec4(col, 1.0);
 }
 """
@@ -136,6 +136,14 @@ var sel_scroll: ScrollContainer
 var sel_info: Label
 var sel_cards: Array = []
 var pass_root: Control
+var pass_cards: Array = []
+var glow_tex: GradientTexture2D
+var home_trophy_lab: Label
+var home_pass_fill: Panel
+var home_pass_tag: Label
+var home_mode_sub: Label
+var buy_pill: Panel
+var board_btn: Control
 var pass_xp: int = 1740
 var team_info: Control
 var settings_info: Control
@@ -360,7 +368,8 @@ func _fx3(col: Color, add: bool) -> StandardMaterial3D:
 	return m
 
 
-func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bool = false, plain: bool = false) -> Dictionary:
+func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bool = false, plain: bool = false, lobby: bool = false) -> Dictionary:
+	# lobby: the look of the target video, no glowing floor rings, only a soft shadow, and a halo over the head
 	# A real 3D stage drawn at 768 px and shown smaller, so it stays sharp on a phone screen:
 	# a metal drum with a lit ring, a column of light, three lights, and the chef standing on it.
 	var px_size: int = 768
@@ -438,7 +447,7 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 	plate.material_override = dark
 	plate.position.y = 0.006
 	vp.add_child(plate)
-	for ring in ([[1.12, 0.022, 0.012, 1.0]] if plain else [[0.99, 0.022, 0.012, 1.0], [1.2, 0.03, -0.24, 0.55]]):
+	for ring in ([] if lobby else ([[1.12, 0.022, 0.012, 1.0]] if plain else [[0.99, 0.022, 0.012, 1.0], [1.2, 0.03, -0.24, 0.55]])):
 		var r := MeshInstance3D.new()
 		var tm := TorusMesh.new()
 		tm.outer_radius = float(ring[0])
@@ -490,7 +499,8 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 		pool.mesh = pool_m
 		pool.material_override = _fx3(Color(0.35, 0.85, 1.0, 0.22), false)
 		pool.position.y = 0.005
-		vp.add_child(pool)
+		if not lobby:
+			vp.add_child(pool)
 		cam.look_at_from_position(Vector3(0.0, 1.5, 5.9), Vector3(0.0, 0.84, 0.0), Vector3.UP)
 	var out: Dictionary = {"box": box, "vp": vp, "pivot": null, "model": null, "anim": null}
 	if with_chef:
@@ -534,10 +544,39 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 			Outfit.apply(model, skin_id)
 			Outfit.aura(model, skin_id)
 		pivot.rotation.y = 0.35
+		if lobby:
+			_halo(vp)
 		out["pivot"] = pivot
 		out["model"] = model
 		out["anim"] = anim
 	return out
+
+
+func _halo(vp: SubViewport) -> void:
+	# a glowing ring floating over the chef's head, bobbing gently
+	var h := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.21
+	tm.outer_radius = 0.255
+	tm.rings = 48
+	tm.ring_segments = 8
+	h.mesh = tm
+	h.material_override = _fx3(Color(0.35, 0.95, 1.0, 1.0), true)
+	h.position = Vector3(0.0, 2.08, 0.0)
+	h.rotation_degrees.x = 14.0
+	vp.add_child(h)
+	var glow := MeshInstance3D.new()
+	var gm := TorusMesh.new()
+	gm.inner_radius = 0.19
+	gm.outer_radius = 0.29
+	gm.rings = 48
+	gm.ring_segments = 8
+	glow.mesh = gm
+	glow.material_override = _fx3(Color(0.3, 0.85, 1.0, 0.45), true)
+	h.add_child(glow)
+	var tw := h.create_tween().set_loops()
+	tw.tween_property(h, "position:y", 2.14, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(h, "position:y", 2.08, 0.9).set_trans(Tween.TRANS_SINE)
 
 
 func _spin_kick(pivot: Node3D) -> void:
@@ -701,31 +740,39 @@ func _build_top() -> void:
 	underline.position = Vector2(0, 58)
 	underline.size = Vector2(246, 4)
 	title_box.add_child(underline)
-	var x: float = -444.0
-	for it in ["cheese", "gems"]:
+	# money along the top right, laid out as in the target video: slim dark pills with the icon on their left end
+	for it in [["cheese", -413.0, 96.0], ["gems", -253.0, 86.0]]:
 		var pill := Panel.new()
-		pill.add_theme_stylebox_override("panel", _box(Color(0.08, 0.09, 0.15, 0.95), 16, INK, 4))
+		pill.add_theme_stylebox_override("panel", _box(Color(0.12, 0.17, 0.26, 0.82), 8, Color(0.05, 0.08, 0.14, 0.6), 2))
 		pill.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		pill.position = Vector2(x + 22, 13)
-		pill.size = Vector2(148, 38)
+		pill.position = Vector2(float(it[1]), 18)
+		pill.size = Vector2(float(it[2]), 32)
+		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(pill)
-		var ic := _pic(ART + ("icon_cheese.png" if it == "cheese" else "icon_gem.png"), Vector2(-30, -8), Vector2(54, 52))
+		var ic := _pic(ART + ("icon_cheese.png" if it[0] == "cheese" else "icon_gem.png"), Vector2(-26, -5), Vector2(42, 42))
 		pill.add_child(ic)
-		var num := _label("0", 24, Color(1, 1, 1), 8)
-		num.position = Vector2(24, 0)
-		num.size = Vector2(88, 38)
+		var num := _label("0", 22, Color(1, 1, 1), 6)
+		num.position = Vector2(16, 0)
+		num.size = Vector2(float(it[2]) - 18.0, 32)
 		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		pill.add_child(num)
-		var plus := _btn("+", Vector2(34, 34), YELLOW, 22, 0.0, 4)
-		plus.position = Vector2(116, 0)
-		plus.pressed.connect(_show_page.bind("shop", false))
-		pill.add_child(plus)
-		if it == "cheese":
+		if it[0] == "cheese":
 			cheese_lab = num
 		else:
 			gem_lab = num
-		x += 190.0
+	buy_pill = Panel.new()
+	buy_pill.add_theme_stylebox_override("panel", _box(Color(0.12, 0.17, 0.26, 0.82), 8, Color(0.05, 0.08, 0.14, 0.6), 2))
+	buy_pill.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	buy_pill.position = Vector2(-153, 18)
+	buy_pill.size = Vector2(76, 32)
+	add_child(buy_pill)
+	buy_pill.add_child(_pic(ART + "icon_gem.png", Vector2(-24, -5), Vector2(42, 42)))
+	var plus := _btn("+", Vector2(30, 30), Color(0.3, 0.75, 0.3), 22, 0.0, 2)
+	plus.position = Vector2(46, 1)
+	plus.add_theme_stylebox_override("normal", _box(Color(0.3, 0.75, 0.3), 15, Color(1, 1, 1), 2))
+	plus.pressed.connect(_show_page.bind("shop", false))
+	buy_pill.add_child(plus)
 	home_tab = _btn("", Vector2(100, 66), SLATE, 20, 0.12, 6)
 	home_tab.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	home_tab.position = Vector2(-88, -8)
@@ -737,9 +784,9 @@ func _build_top() -> void:
 	help_btn.position = Vector2(-72, 8)
 	help_btn.pressed.connect(_open.bind("help"))
 	add_child(help_btn)
-	gear_btn = _tile(LOBBY + "icon_gear.png", Vector2(66, 54), 0.0)
+	gear_btn = _tile(LOBBY + "icon_gear.png", Vector2(52, 44), 0.0)
 	gear_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	gear_btn.position = Vector2(-78, 6)
+	gear_btn.position = Vector2(-64, 12)
 	gear_btn.pressed.connect(_open.bind("settings"))
 	add_child(gear_btn)
 	mute_btn = _btn("声音", Vector2(84, 50), SLATE, 20, 0.0, 6)
@@ -789,12 +836,15 @@ func _show_page(name_: String, instant: bool = false) -> void:
 	shade.color = looks[name_][1]
 	if title_lab != null:
 		title_lab.text = String(looks[name_][2])
-		title_box.visible = name_ != "home"
-		back_tab.visible = name_ != "home"
-		home_tab.visible = name_ != "home"
+		# 大厅和通行证照目标影片：通行证页自带「返回大厅」，右上是三个货币条加齿轮
+		var lobby_bar: bool = name_ == "home" or name_ == "pass"
+		title_box.visible = not lobby_bar
+		back_tab.visible = not lobby_bar
+		home_tab.visible = not lobby_bar
 		help_btn.visible = false
 		mute_btn.visible = false
-		gear_btn.visible = name_ == "home"
+		gear_btn.visible = lobby_bar
+		buy_pill.visible = lobby_bar
 	if name_ == "workshop":
 		_fill_workshop()
 	elif name_ == "shop":
@@ -850,132 +900,413 @@ func _tile(pic: String, size: Vector2, tilt: float) -> TextureButton:
 	return b
 
 
+func _corner(parent: Control, preset: int, origin: Vector2) -> Control:
+	# lay pieces out in the 1280x720 coordinates of the target video, pinned to one edge or the middle,
+	# so a wider phone only pushes the groups apart instead of stretching them
+	var a := Control.new()
+	a.set_anchors_preset(preset)
+	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(a)
+	var h := Control.new()
+	h.position = -origin
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	a.add_child(h)
+	return h
+
+
+func _red_dot(parent: Control, pos: Vector2, text: String = "!", col: Color = Color(0.93, 0.2, 0.22)) -> void:
+	var d := Panel.new()
+	d.add_theme_stylebox_override("panel", _box(col, 14, Color(1, 1, 1), 3))
+	d.position = pos
+	d.size = Vector2(28, 28)
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(d)
+	var l := _label(text, 19, Color(1, 1, 1), 4)
+	l.size = Vector2(28, 27)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	d.add_child(l)
+
+
+func _icon_tile(icon: String, text: String, size: Vector2, icon_rect: Rect2) -> Button:
+	# small dark square with the picture sticking out of its top and a name along the bottom
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.size = size
+	for sn in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(sn, _box(Color(0.13, 0.18, 0.29, 0.95) if sn != "pressed" else Color(0.09, 0.13, 0.22), 10, Color(0.04, 0.06, 0.12), 3, 3))
+	b.add_child(_pic(icon, icon_rect.position, icon_rect.size))
+	if text != "":
+		var l := _label(text, 19, Color(1, 1, 1), 6)
+		l.position = Vector2(0, size.y - 32)
+		l.size = Vector2(size.x, 26)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(l)
+	bind_juicy_button(b)
+	return b
+
+
+func _hexagon(parent: Control, center: Vector2, r: float, fill: Color, edge: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 6:
+		pts.append(center + Vector2.RIGHT.rotated(TAU * float(i) / 6.0 + PI / 6.0) * r)
+	var out := Polygon2D.new()
+	var big := PackedVector2Array()
+	for p in pts:
+		big.append(center + (p - center) * (1.0 + 4.0 / r))
+	out.polygon = big
+	out.color = edge
+	parent.add_child(out)
+	var inner := Polygon2D.new()
+	inner.polygon = pts
+	inner.color = fill
+	parent.add_child(inner)
+
+
+func _shine(card: Control, every: float) -> void:
+	# a pale streak that sweeps across a card now and then
+	card.clip_contents = true
+	var streak := Panel.new()
+	streak.add_theme_stylebox_override("panel", _box(Color(1, 1, 1, 0.45), 0, Color(0, 0, 0, 0), 0, 0, -0.5))
+	streak.size = Vector2(36, card.size.y)
+	streak.position = Vector2(-80, 0)
+	streak.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(streak)
+	var tw := streak.create_tween().set_loops()
+	tw.tween_interval(every)
+	tw.tween_property(streak, "position:x", card.size.x + 60.0, 0.55).from(-80.0).set_trans(Tween.TRANS_SINE)
+
+
+func _twinkle(parent: Control, at: Vector2, size: float, delay: float) -> void:
+	var s := _pic("res://assets/kitchen/ui3/ic_star.png", at - Vector2(size, size) * 0.5, Vector2(size, size))
+	s.pivot_offset = Vector2(size, size) * 0.5
+	s.modulate = Color(1.0, 1.0, 0.85, 0.0)
+	parent.add_child(s)
+	var tw := s.create_tween().set_loops()
+	tw.tween_interval(delay)
+	tw.tween_property(s, "modulate:a", 1.0, 0.25)
+	tw.parallel().tween_property(s, "scale", Vector2.ONE * 1.2, 0.25).from(Vector2.ONE * 0.3)
+	tw.parallel().tween_property(s, "rotation", 0.8, 0.5).from(0.0)
+	tw.tween_property(s, "modulate:a", 0.0, 0.3)
+	tw.tween_interval(1.4)
+
+
 func _build_home() -> void:
 	var root := _page_root("home")
-	# a soft shaft of light down the middle, behind the hero
-	var top := Control.new()
-	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(top)
-	for b in [[-110.0, 110.0, -250.0, 250.0, 0.12], [-60.0, 60.0, -150.0, 150.0, 0.1]]:
-		var beam := Polygon2D.new()
-		beam.polygon = PackedVector2Array([Vector2(float(b[0]), -20), Vector2(float(b[1]), -20), Vector2(float(b[3]), 640), Vector2(float(b[2]), 640)])
-		var lit := Color(0.7, 0.92, 1.0, float(b[4]))
-		var gone := Color(0.7, 0.92, 1.0, 0.0)
-		beam.vertex_colors = PackedColorArray([lit, lit, gone, gone])
-		top.add_child(beam)
-	# top left: portrait, name, level
-	var plate := Panel.new()
-	plate.add_theme_stylebox_override("panel", _box(Color(0.12, 0.17, 0.32, 0.92), 12, Color(0.05, 0.08, 0.2), 4, 4, 0.12))
-	plate.position = Vector2(92, 26)
-	plate.size = Vector2(250, 86)
-	root.add_child(plate)
-	var who := _label("实习厨神", 28, Color(1, 1, 1), 8)
-	who.position = Vector2(42, 4)
-	plate.add_child(who)
-	var track := Panel.new()
-	track.add_theme_stylebox_override("panel", _box(Color(0.05, 0.08, 0.18), 8, Color(0, 0, 0, 0), 0))
-	track.position = Vector2(42, 50)
-	track.size = Vector2(150, 18)
-	plate.add_child(track)
-	home_lv_fill = Panel.new()
-	home_lv_fill.add_theme_stylebox_override("panel", _box(Color(0.3, 0.8, 1.0), 6, Color(0, 0, 0, 0), 0))
-	home_lv_fill.position = Vector2(3, 3)
-	home_lv_fill.size = Vector2(60, 12)
-	track.add_child(home_lv_fill)
-	home_lv_lab = _label("★ 0", 18, YELLOW, 6)
-	home_lv_lab.position = Vector2(198, 44)
-	plate.add_child(home_lv_lab)
-	root.add_child(_pic(LOBBY + "avatar.png", Vector2(26, 18), Vector2(104, 104)))
+	var tl: Control = _corner(root, Control.PRESET_TOP_LEFT, Vector2(0, 0))
+	var tr: Control = _corner(root, Control.PRESET_TOP_RIGHT, Vector2(1280, 0))
+	var lc: Control = _corner(root, Control.PRESET_CENTER_LEFT, Vector2(0, 360))
+	var mid: Control = _corner(root, Control.PRESET_CENTER, Vector2(640, 360))
+	var bl: Control = _corner(root, Control.PRESET_BOTTOM_LEFT, Vector2(0, 720))
+	var br: Control = _corner(root, Control.PRESET_BOTTOM_RIGHT, Vector2(1280, 720))
 	# the hero in the middle: swipe to turn, tap to make him swing
-	var mid := Control.new()
-	mid.set_anchors_preset(Control.PRESET_CENTER)
-	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(mid)
-	var st: Dictionary = _stage(700.0, true, "classic", false, true)
+	var st: Dictionary = _stage(820.0, true, "classic", false, true, true)
 	var box: SubViewportContainer = st["box"]
-	box.position = Vector2(-350, -372)
+	box.position = Vector2(230, 0)
 	mid.add_child(box)
 	chef_pivot = st["pivot"]
 	chef_model = st["model"]
 	chef_anim = st["anim"]
 	var touch := Control.new()
-	touch.position = Vector2(-190, -280)
-	touch.size = Vector2(380, 520)
+	touch.position = Vector2(450, 110)
+	touch.size = Vector2(380, 500)
 	touch.gui_input.connect(_hero_input)
 	mid.add_child(touch)
+	# top left: portrait, rank badge, name, progress, then the chest button
+	var plate := Panel.new()
+	plate.add_theme_stylebox_override("panel", _box(Color(0.12, 0.15, 0.22, 0.96), 10, Color(0.04, 0.06, 0.1), 3, 3, -0.12))
+	plate.position = Vector2(-16, -8)
+	plate.size = Vector2(398, 104)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tl.add_child(plate)
+	var face := Panel.new()
+	face.add_theme_stylebox_override("panel", _box(Color(0.95, 0.75, 0.2), 6, Color(0.04, 0.06, 0.1), 3))
+	face.position = Vector2(10, 6)
+	face.size = Vector2(88, 84)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tl.add_child(face)
+	var av := _pic(LOBBY + "avatar.png", Vector2(3, 3), Vector2(82, 78))
+	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.add_child(av)
+	tl.add_child(_pic(A + "ui/hex_guard.png", Vector2(108, 8), Vector2(58, 58)))
+	var who := _label("实习厨神", 26, Color(1, 1, 1), 7)
+	who.position = Vector2(176, 6)
+	tl.add_child(who)
+	tl.add_child(_pic("res://assets/kitchen/ui3/ic_trophy.png", Vector2(176, 40), Vector2(20, 20)))
+	home_trophy_lab = _label("0", 15, YELLOW, 5)
+	home_trophy_lab.position = Vector2(198, 38)
+	tl.add_child(home_trophy_lab)
+	var track := Panel.new()
+	track.add_theme_stylebox_override("panel", _box(Color(0.2, 0.24, 0.32), 3, Color(0.04, 0.06, 0.1), 2))
+	track.position = Vector2(112, 64)
+	track.size = Vector2(196, 20)
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tl.add_child(track)
+	home_lv_fill = Panel.new()
+	home_lv_fill.add_theme_stylebox_override("panel", _box(Color(1.0, 0.64, 0.16), 2, Color(0, 0, 0, 0), 0))
+	home_lv_fill.position = Vector2(2, 2)
+	home_lv_fill.size = Vector2(60, 16)
+	track.add_child(home_lv_fill)
+	home_star_lab = _label("0/0", 15, Color(1, 1, 1), 5)
+	home_star_lab.position = Vector2(0, -1)
+	home_star_lab.size = Vector2(196, 20)
+	home_star_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	track.add_child(home_star_lab)
+	var coins: TextureButton = _tile(ART + "cheese_2.png", Vector2(46, 42), 0.0)
+	coins.position = Vector2(318, 42)
+	coins.pressed.connect(_show_page.bind("shop", false))
+	tl.add_child(coins)
+	var chest: Button = _icon_tile(ART + "mystery_box.png", "", Vector2(88, 90), Rect2(8, 10, 72, 66))
+	chest.position = Vector2(388, -4)
+	chest.pressed.connect(_show_page.bind("shop", false))
+	tl.add_child(chest)
+	_twinkle(tl, Vector2(468, 14), 18.0, 0.6)
+	# top right, under the money: the task board and the ranking tile
+	var board: TextureButton = _tile("res://assets/kitchen/ui3/ticket.png", Vector2(38, 52), 10.0)
+	board.position = Vector2(1204, 80)
+	board.pressed.connect(_show_page.bind("pass", false))
+	tr.add_child(board)
+	var rank: Button = _icon_tile("res://assets/kitchen/ui3/ic_trophy.png", "排行", Vector2(84, 76), Rect2(20, 4, 44, 44))
+	rank.position = Vector2(1180, 158)
+	rank.pressed.connect(_say.bind("排行榜即将开放"))
+	tr.add_child(rank)
+	_red_dot(tr, Vector2(1250, 150))
+	# left edge: chef, shop, workshop
+	var y: float = 205.0
+	for it in [[ART + "icon_hat.png", "厨师", "wardrobe", Rect2(16, -26, 68, 56), true], [ART + "shop_chest.png", "商店", "shop", Rect2(18, -16, 64, 52), false], [ART + "art_chili.png", "工坊", "workshop", Rect2(16, -20, 68, 56), true]]:
+		var t: Button = _icon_tile(String(it[0]), String(it[1]), Vector2(100, 82), it[3])
+		t.position = Vector2(18, y)
+		if it[2] == "wardrobe":
+			t.pressed.connect(_open.bind("wardrobe"))
+		else:
+			t.pressed.connect(_show_page.bind(String(it[2]), false))
+		lc.add_child(t)
+		if it[4]:
+			_red_dot(lc, Vector2(104, y - 10))
+		y += 106.0
+	# two invite slots either side of the hero
 	for side in [-1.0, 1.0]:
+		var cx: float = 640.0 + side * 282.0
+		var bubble := Button.new()
+		bubble.focus_mode = Control.FOCUS_NONE
+		for sn in ["normal", "hover", "pressed"]:
+			bubble.add_theme_stylebox_override(sn, _box(Color(1, 1, 1, 0.96), 6, Color(0.75, 0.82, 0.9), 2, 2))
+		bubble.position = Vector2(cx - 80.0, 212.0)
+		bubble.size = Vector2(160, 56)
+		bubble.text = "邀请"
+		bubble.add_theme_font_override("font", font)
+		bubble.add_theme_font_size_override("font_size", 26)
+		for fc in ["font_color", "font_hover_color", "font_pressed_color"]:
+			bubble.add_theme_color_override(fc, Color(0.12, 0.14, 0.2))
+		bind_juicy_button(bubble)
+		bubble.pressed.connect(_open.bind("team"))
+		mid.add_child(bubble)
+		var tail := Polygon2D.new()
+		tail.polygon = PackedVector2Array([Vector2(-10, 0), Vector2(10, 0), Vector2(2, 18)])
+		tail.color = Color(1, 1, 1, 0.96)
+		tail.position = Vector2(80, 54)
+		bubble.add_child(tail)
+		var flag := Panel.new()
+		flag.add_theme_stylebox_override("panel", _box(Color(0.3, 0.72, 0.3), 3, Color(0, 0, 0, 0), 0))
+		flag.position = Vector2(cx - 38.0, 194.0)
+		flag.size = Vector2(76, 20)
+		flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mid.add_child(flag)
+		var fl := _label("推荐好友", 12, Color(1, 1, 1), 3)
+		fl.size = Vector2(76, 20)
+		fl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		fl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		flag.add_child(fl)
 		var slot := Button.new()
-		slot.text = "+\n队伍"
+		slot.text = "+"
 		slot.focus_mode = Control.FOCUS_NONE
 		slot.add_theme_font_override("font", font)
-		slot.add_theme_font_size_override("font_size", 22)
-		slot.add_theme_color_override("font_color", Color(0.85, 0.93, 1.0))
+		slot.add_theme_font_size_override("font_size", 46)
+		slot.add_theme_color_override("font_color", Color(0.93, 0.96, 1.0, 0.9))
 		for sn in ["normal", "hover", "pressed"]:
-			slot.add_theme_stylebox_override(sn, _box(Color(0.1, 0.22, 0.6, 0.55), 55, Color(0.6, 0.82, 1.0, 0.6), 3))
-		slot.size = Vector2(110, 110)
-		slot.position = Vector2(side * 320.0 - 55.0, -60.0)
+			slot.add_theme_stylebox_override(sn, _box(Color(0.55, 0.65, 0.75, 0.45), 48, Color(0.85, 0.93, 1.0, 0.55), 3))
+		slot.size = Vector2(96, 96)
+		slot.position = Vector2(cx - 48.0, 302.0)
 		bind_juicy_button(slot)
 		slot.pressed.connect(_open.bind("team"))
 		mid.add_child(slot)
-	# left edge: three tilted tiles cut from the lobby painting
-	var y: float = -150.0
-	for it in [["tile_chef.png", "wardrobe"], ["tile_shop.png", "shop"], ["tile_workshop.png", "workshop"]]:
-		var t: TextureButton = _tile(LOBBY + String(it[0]), Vector2(118, 104), -4.0)
-		t.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-		t.position = Vector2(26, y)
-		if it[1] == "wardrobe":
-			t.pressed.connect(_open.bind("wardrobe"))
-		else:
-			t.pressed.connect(_show_page.bind(String(it[1]), false))
-		root.add_child(t)
-		y += 112.0
-	# bottom left: the pass banner
-	var banner: TextureButton = _tile(LOBBY + "pass_banner.png", Vector2(300, 108), 0.0)
-	banner.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	banner.position = Vector2(22, -126)
-	banner.pressed.connect(_show_page.bind("pass", false))
-	root.add_child(banner)
-	# bottom right: what the big button starts, and the big button
+	# bottom left: the pass card
+	var banner := Button.new()
+	banner.focus_mode = Control.FOCUS_NONE
+	for sn in ["normal", "hover", "pressed"]:
+		banner.add_theme_stylebox_override(sn, _box(Color(1.0, 0.79, 0.22) if sn != "pressed" else Color(0.95, 0.72, 0.18), 10, Color(0.55, 0.32, 0.06), 4, 5))
+	banner.position = Vector2(20, 574)
+	banner.size = Vector2(340, 120)
+	bind_juicy_button(banner)
+	banner.pressed.connect(_pass_banner_tap.bind(banner))
+	bl.add_child(banner)
+	_shine(banner, 2.4)
+	var ptitle := _label("厨神通行证", 28, Color(0.16, 0.12, 0.1), 0)
+	ptitle.position = Vector2(118, 22)
+	banner.add_child(ptitle)
+	var ptrack := Panel.new()
+	ptrack.add_theme_stylebox_override("panel", _box(Color(0.15, 0.17, 0.24), 4, Color(0.4, 0.24, 0.05), 2))
+	ptrack.position = Vector2(74, 76)
+	ptrack.size = Vector2(196, 26)
+	ptrack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.add_child(ptrack)
+	home_pass_fill = Panel.new()
+	home_pass_fill.add_theme_stylebox_override("panel", _box(Color(1.0, 0.6, 0.14), 3, Color(0, 0, 0, 0), 0))
+	home_pass_fill.position = Vector2(2, 2)
+	home_pass_fill.size = Vector2(60, 22)
+	ptrack.add_child(home_pass_fill)
+	home_lv_lab = _label("Lv.1", 19, Color(1, 1, 1), 5)
+	home_lv_lab.size = Vector2(196, 26)
+	home_lv_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	home_lv_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ptrack.add_child(home_lv_lab)
+	_hexagon(banner, Vector2(298, 88), 22.0, Color(0.16, 0.16, 0.2), Color(0.06, 0.06, 0.08))
+	bl.add_child(_pic("res://assets/kitchen/ui3/ic_star.png", Vector2(30, 582), Vector2(78, 78)))
+	var lvtag := Panel.new()
+	lvtag.add_theme_stylebox_override("panel", _box(Color(0.86, 0.2, 0.2), 4, Color(0.4, 0.05, 0.05), 2))
+	lvtag.position = Vector2(284, 566)
+	lvtag.size = Vector2(76, 28)
+	lvtag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bl.add_child(lvtag)
+	home_pass_tag = _label("Lv.1", 18, Color(1, 1, 1), 4)
+	home_pass_tag.size = Vector2(76, 28)
+	home_pass_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	home_pass_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lvtag.add_child(home_pass_tag)
+	_twinkle(bl, Vector2(34, 574), 22.0, 0.2)
+	_twinkle(bl, Vector2(112, 662), 16.0, 1.1)
+	# bottom right: the current mode, the pick button and the big start button
 	var cur := Button.new()
 	cur.focus_mode = Control.FOCUS_NONE
 	for sn in ["normal", "hover", "pressed"]:
-		cur.add_theme_stylebox_override(sn, _box(Color(0.1, 0.16, 0.36), 14, Color(0.05, 0.08, 0.2), 5, 6, 0.08))
-	cur.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	cur.position = Vector2(-486, -124)
-	cur.size = Vector2(196, 100)
-	cur.clip_contents = true
+		cur.add_theme_stylebox_override(sn, _box(Color(0.1, 0.12, 0.18, 0.96) if sn != "pressed" else Color(0.07, 0.09, 0.14), 6, Color(0.03, 0.04, 0.08), 3, 3))
+	cur.position = Vector2(995, 500)
+	cur.size = Vector2(272, 96)
 	bind_juicy_button(cur)
 	cur.pressed.connect(_show_page.bind("modes", false))
-	root.add_child(cur)
-	home_mode_pic = _pic(LOBBY + "thumb_guard.jpg", Vector2(8, 6), Vector2(180, 82))
-	home_mode_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	home_mode_pic.clip_contents = true
-	cur.add_child(home_mode_pic)
-	home_mode_name = _label("灶台守卫战", 22, Color(1, 1, 1), 9)
-	home_mode_name.position = Vector2(12, 58)
+	br.add_child(cur)
+	var strip := Panel.new()
+	strip.add_theme_stylebox_override("panel", _box(Color(0.04, 0.05, 0.08), 4, Color(0, 0, 0, 0), 0))
+	strip.position = Vector2(3, 3)
+	strip.size = Vector2(266, 20)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cur.add_child(strip)
+	var left_t := _label("剩余时间：14天", 13, Color(0.75, 0.78, 0.85), 0)
+	left_t.position = Vector2(120, 0)
+	left_t.size = Vector2(144, 20)
+	left_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	strip.add_child(left_t)
+	home_mode_name = _label("灶台守卫战", 24, Color(1, 1, 1), 6)
+	home_mode_name.position = Vector2(10, 28)
 	cur.add_child(home_mode_name)
-	var tag := Panel.new()
-	tag.add_theme_stylebox_override("panel", _box(Color(0.2, 0.85, 0.8), 8, Color(0.05, 0.08, 0.2), 3, 0, 0.15))
-	tag.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	tag.position = Vector2(-372, -140)
-	tag.size = Vector2(92, 30)
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(tag)
-	var tag_l := _label("单人", 17, Color(0.05, 0.12, 0.3), 0)
-	tag_l.size = Vector2(92, 28)
-	tag_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tag_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	tag.add_child(tag_l)
-	var go := _btn("开始对战", Vector2(256, 104), YELLOW, 44, 0.08, 12)
-	go.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	go.position = Vector2(-278, -128)
-	go.add_theme_color_override("font_color", Color(1, 1, 1))
-	go.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	go.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
-	go.add_theme_constant_override("outline_size", 14)
+	home_mode_sub = _label("单人", 17, YELLOW, 5)
+	home_mode_sub.position = Vector2(10, 60)
+	cur.add_child(home_mode_sub)
+	var sq := Panel.new()
+	sq.add_theme_stylebox_override("panel", _box(Color(0.22, 0.5, 0.92), 4, Color(0.03, 0.04, 0.08), 2))
+	sq.position = Vector2(192, 22)
+	sq.size = Vector2(76, 70)
+	sq.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cur.add_child(sq)
+	sq.add_child(_pic("res://assets/kitchen/ui3/ic_trophy.png", Vector2(20, 4), Vector2(36, 36)))
+	var plus45 := _label("+45", 20, Color(1, 1, 1), 5)
+	plus45.position = Vector2(0, 38)
+	plus45.size = Vector2(76, 28)
+	plus45.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sq.add_child(plus45)
+	home_mode_pic = _pic(A + "ui/hex_guard.png", Vector2(997, 484), Vector2(46, 46))
+	br.add_child(home_mode_pic)
+	var pick: Button = _icon_tile(A + "ui/pan.png", "选择", Vector2(108, 94), Rect2(26, 6, 56, 56))
+	pick.position = Vector2(860, 606)
+	pick.pressed.connect(_show_page.bind("modes", false))
+	br.add_child(pick)
+	_red_dot(br, Vector2(950, 596), "i", Color(0.2, 0.5, 0.95))
+	var go := _btn("开始对战", Vector2(280, 94), YELLOW, 40, 0.0, 8)
+	go.position = Vector2(986, 606)
+	for fc in ["font_color", "font_hover_color", "font_pressed_color"]:
+		go.add_theme_color_override(fc, Color(0.14, 0.12, 0.12))
+	go.add_theme_constant_override("outline_size", 0)
+	for sn in ["normal", "hover", "pressed"]:
+		go.add_theme_stylebox_override(sn, _box(Color(1.0, 0.8, 0.2) if sn != "pressed" else Color(0.92, 0.7, 0.14), 8, Color(0.55, 0.32, 0.04), 4, 3 if sn == "pressed" else 7))
 	go.pressed.connect(_start_battle)
-	root.add_child(go)
+	br.add_child(go)
+	_shine(go, 3.2)
+
+
+func _pass_banner_tap(banner: Control) -> void:
+	# the card flashes and throws stars before the pass slides in
+	var c: Vector2 = banner.global_position + banner.size * 0.5
+	_burst(c, 0.7)
+	_show_page("pass")
+
+
+func _glow_tex() -> GradientTexture2D:
+	if glow_tex == null:
+		var gr := Gradient.new()
+		gr.set_color(0, Color(1, 1, 1, 1))
+		gr.set_color(1, Color(1, 1, 1, 0))
+		gr.add_point(0.35, Color(1, 1, 1, 0.55))
+		glow_tex = GradientTexture2D.new()
+		glow_tex.gradient = gr
+		glow_tex.fill = GradientTexture2D.FILL_RADIAL
+		glow_tex.fill_from = Vector2(0.5, 0.5)
+		glow_tex.fill_to = Vector2(1.0, 0.5)
+		glow_tex.width = 128
+		glow_tex.height = 128
+	return glow_tex
+
+
+func _burst(at: Vector2, size: float = 1.0) -> void:
+	# a big warm flash of light and a spray of stars, as when a reward is taken in the target video
+	var flash := TextureRect.new()
+	flash.texture = _glow_tex()
+	flash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flash.modulate = Color(1.0, 0.95, 0.6, 1.0)
+	flash.size = Vector2(420, 420) * size
+	flash.pivot_offset = flash.size * 0.5
+	flash.position = at - flash.size * 0.5
+	flash.scale = Vector2(0.2, 0.2)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.z_index = 90
+	add_child(flash)
+	var tw := flash.create_tween()
+	tw.tween_property(flash, "scale", Vector2(1.2, 1.2), 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(flash, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(flash.queue_free)
+	for i in int(10 * size) + 4:
+		var s := _pic("res://assets/kitchen/ui3/ic_star.png", at - Vector2(14, 14), Vector2(28, 28))
+		s.z_index = 91
+		s.pivot_offset = Vector2(14, 14)
+		add_child(s)
+		var dir := Vector2.RIGHT.rotated(randf() * TAU)
+		var t2 := s.create_tween()
+		t2.set_parallel(true)
+		t2.tween_property(s, "position", at - Vector2(14, 14) + dir * randf_range(70.0, 160.0) * size, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t2.tween_property(s, "rotation", randf_range(-3.0, 3.0), 0.5)
+		t2.tween_property(s, "modulate:a", 0.0, 0.5).set_delay(0.2)
+		t2.chain().tween_callback(s.queue_free)
+
+
+func _confetti(at: Vector2) -> void:
+	var cols: Array = [Color(1.0, 0.82, 0.2), Color(0.3, 0.8, 1.0), Color(1.0, 0.4, 0.6), Color(0.5, 0.9, 0.4), Color(1, 1, 1)]
+	for i in 36:
+		var p := Panel.new()
+		p.add_theme_stylebox_override("panel", _box(cols[i % cols.size()], 2, Color(0, 0, 0, 0), 0))
+		p.size = Vector2(randf_range(8, 14), randf_range(12, 20))
+		p.pivot_offset = p.size * 0.5
+		p.position = at
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.z_index = 92
+		add_child(p)
+		var v := Vector2(randf_range(-320.0, 320.0), randf_range(-420.0, -160.0))
+		var tw := p.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(p, "position:x", at.x + v.x, 1.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(p, "position:y", at.y + v.y * 0.6, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(p, "position:y", at.y + 240.0, 0.75).set_delay(0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(p, "rotation", randf_range(-9.0, 9.0), 1.2)
+		tw.tween_property(p, "modulate:a", 0.0, 0.3).set_delay(0.9)
+		tw.chain().tween_callback(p.queue_free)
 
 
 func _hero_input(ev: InputEvent) -> void:
@@ -1002,9 +1333,18 @@ func _pass_level() -> int:
 func _refresh_home() -> void:
 	if home_lv_lab == null:
 		return
-	home_lv_lab.text = "Lv.%d" % _pass_level()
-	home_lv_fill.size.x = maxf(8.0, 144.0 * float(pass_xp % 100) / 100.0)
-	home_mode_pic.texture = load(LOBBY + ("thumb_soccer.jpg" if arena_mode == "soccer" else ("thumb_cheese.jpg" if arena_mode == "cheese" else "thumb_guard.jpg")))
+	var lv: int = _pass_level()
+	home_lv_lab.text = "Lv.%d" % lv
+	home_pass_tag.text = "Lv.%d" % lv
+	home_trophy_lab.text = "Lv.%d" % lv
+	home_pass_fill.size.x = maxf(6.0, 192.0 * float(pass_xp % 100) / 100.0)
+	var got: int = 0
+	for v in stars:
+		got += int(v)
+	var most: int = maxi(1, stars.size() * 3)
+	home_star_lab.text = "%d/%d" % [got, most]
+	home_lv_fill.size.x = maxf(6.0, 192.0 * float(got) / float(most))
+	home_mode_pic.texture = load(A + "ui/" + ("hex_soccer.png" if arena_mode == "soccer" else ("hex_cheese.png" if arena_mode == "cheese" else "hex_guard.png")))
 	home_mode_name.text = String(ARENA_TITLE[arena_mode])
 
 
@@ -1481,237 +1821,447 @@ func _build_pass() -> void:
 
 
 func _pass_reward(lv: int, plus: bool) -> Array:
-	# [kind, amount or skin id, label]
+	# [kind, amount or skin id, label, picture, number shown on the card]
+	# 每 5 级一轮，和目标影片 Lv.17–21 的格子一一对应
+	var r: int = lv % 5
 	if plus:
 		if lv == 10:
-			return ["skin", "flame", "烈焰主厨"]
+			return ["skin", "flame", "烈焰主厨", ART + "mystery_box.png", ""]
 		if lv == 30:
-			return ["skin", "gold", "黄金厨神"]
-		if lv % 5 == 0:
-			return ["gems", 40, "40 宝石"]
-		return ["cheese", 200 + 20 * lv, "%d 奶酪" % (200 + 20 * lv)]
-	if lv % 5 == 0:
-		return ["gems", 10, "10 宝石"]
-	return ["cheese", 80 + 10 * lv, "%d 奶酪" % (80 + 10 * lv)]
+			return ["skin", "gold", "黄金厨神", ART + "mystery_box.png", ""]
+		if r == 2 or r == 0:
+			return ["cheese", 300, "2 个奶酪宝箱（300 奶酪）", "res://assets/kitchen/ui3/ic_crate.png", "x2"]
+		if r == 3 or r == 1:
+			return ["gems", 50, "50 宝石", ART + "gem_1.png", "50"]
+		return ["box", 0, "颠勺盲盒", ART + "mystery_box.png", ""]
+	if r == 2:
+		return ["cheese", 100, "100 奶酪", ART + "cheese_1.png", "100"]
+	if r == 3:
+		return ["cheese", 150, "150 奶酪", ART + "cheese_1.png", "150"]
+	if r == 0:
+		return ["gems", 10, "10 宝石", ART + "gem_2.png", ""]
+	return ["xp", 100, "厨师帽（通行证经验 +100）", ART + "icon_hat.png", "100"]
+
+
+func _pass_card(parent: Control, pos: Vector2, n: int, plus: bool, done: bool, ready: bool) -> Button:
+	var rw: Array = _pass_reward(n, plus)
+	var milestone: bool = n % 5 == 0
+	var box_card: bool = String(rw[0]) == "box"
+	var body: Color
+	var edge: Color
+	if box_card:
+		body = Color(0.72, 0.42, 0.95)
+		edge = Color(1.0, 0.85, 0.35)
+	elif ready:
+		body = Color(0.58, 0.87, 1.0)
+		edge = Color(1, 1, 1)
+	elif milestone and not done:
+		body = Color(0.55, 0.42, 0.28) if not plus else Color(0.46, 0.44, 0.43)
+		edge = Color(0.25, 0.18, 0.1)
+	elif plus:
+		body = Color(0.33, 0.66, 0.97)
+		edge = Color(0.1, 0.25, 0.5)
+	else:
+		body = Color(1.0, 0.76, 0.26)
+		edge = Color(0.62, 0.36, 0.08)
+	if ready:
+		var halo := TextureRect.new()
+		halo.texture = _glow_tex()
+		halo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		halo.modulate = Color(1.0, 0.96, 0.7, 0.75)
+		halo.size = Vector2(250, 250)
+		halo.pivot_offset = Vector2(125, 125)
+		halo.position = pos + Vector2(67, 71) - Vector2(125, 125)
+		halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(halo)
+		var ht := halo.create_tween().set_loops()
+		ht.tween_property(halo, "modulate:a", 0.4, 0.55).set_trans(Tween.TRANS_SINE)
+		ht.tween_property(halo, "modulate:a", 0.75, 0.55).set_trans(Tween.TRANS_SINE)
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = pos
+	b.size = Vector2(135, 142)
+	for sn in ["normal", "hover", "pressed"]:
+		var sb: StyleBoxFlat = _box(body if sn != "pressed" else body.darkened(0.1), 10, edge, 4 if (ready or box_card) else 3, 3)
+		if ready:
+			sb.shadow_color = Color(1.0, 0.96, 0.62, 0.85)
+			sb.shadow_size = 16
+		b.add_theme_stylebox_override(sn, sb)
+	bind_juicy_button(b)
+	b.pressed.connect(_pass_take.bind(n, plus, b))
+	parent.add_child(b)
+	if box_card:
+		var cap := _label("颠勺盲盒", 16, YELLOW, 5)
+		cap.position = Vector2(0, 4)
+		cap.size = Vector2(135, 22)
+		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(cap)
+	var icon_r := Rect2(30, 22 if box_card else 12, 75, 70 if box_card else 72)
+	b.add_child(_pic(String(rw[3]), icon_r.position, icon_r.size))
+	var amt: String = String(rw[4])
+	if amt != "":
+		var al := _label(amt, 20, Color(1, 1, 1), 6)
+		if amt.begins_with("x"):
+			al.position = Vector2(84, 66)
+		else:
+			al.position = Vector2(0, 76)
+			al.size = Vector2(135, 26)
+			al.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(al)
+	var strip := Panel.new()
+	var sc: Color
+	if done:
+		sc = Color(0.33, 0.7, 0.22)
+	elif ready:
+		sc = Color(0.3, 0.55, 0.85) if not box_card else Color(0.5, 0.25, 0.75)
+	else:
+		sc = body.darkened(0.35)
+	strip.add_theme_stylebox_override("panel", _box(sc, 6, Color(0, 0, 0, 0), 0))
+	strip.position = Vector2(4, 104)
+	strip.size = Vector2(127, 32)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(strip)
+	var st := _label("已领取" if done else ("点击领取" if ready else "待解锁"), 18, Color(1, 1, 1), 5)
+	st.size = Vector2(127, 32)
+	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	st.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	strip.add_child(st)
+	if done:
+		b.add_child(_pic(A + "ui/opt_ok.png", Vector2(104, -10), Vector2(36, 36)))
+	elif milestone and not ready:
+		b.add_child(_pic("res://assets/kitchen/ui3/ic_lock.png", Vector2(102, 6), Vector2(26, 32)))
+	if ready:
+		# the card that can be taken breathes and glints
+		b.pivot_offset = b.size * 0.5
+		var tw := b.create_tween().set_loops()
+		tw.tween_property(b, "scale", Vector2(1.05, 1.05), 0.55).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(b, "scale", Vector2.ONE, 0.55).set_trans(Tween.TRANS_SINE)
+		_shine(b, 1.2)
+		pass_cards.append(b)
+	return b
 
 
 func _fill_pass() -> void:
 	for c in pass_root.get_children():
 		c.get_parent().remove_child(c)
 		c.queue_free()
+	pass_cards.clear()
 	var lv: int = _pass_level()
 	var plus_on: bool = bool(cfg.get_value("pass", "plus", false))
 	var free_got: Array = cfg.get_value("pass", "free", [])
-	var plus_got: Array = cfg.get_value("pass", "plus_got", [])
-
-	# --- Left Stacked Tabs: 免费奖励 (Sky-Blue) & 豪华通行证 (Warm-Gold) matching Ref #1 ---
-	var free_tab := Panel.new()
-	free_tab.add_theme_stylebox_override("panel", _box(Color(0.24, 0.72, 0.96), 18, Color(0.08, 0.14, 0.30), 4, 6))
-	free_tab.position = Vector2(18, 118)
-	free_tab.size = Vector2(148, 204)
-	pass_root.add_child(free_tab)
-	free_tab.add_child(_pic(ART + "icon_hat.png", Vector2(36, 26), Vector2(76, 76)))
-	var ft_l := _label("免费奖励", 25, Color(1, 1, 1), 8)
-	ft_l.position = Vector2(0, 126)
-	ft_l.size = Vector2(148, 38)
-	ft_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	free_tab.add_child(ft_l)
-
-	var dlx_tab := Panel.new()
-	dlx_tab.add_theme_stylebox_override("panel", _box(Color(0.98, 0.68, 0.14), 18, Color(0.32, 0.16, 0.04), 4, 6))
-	dlx_tab.position = Vector2(18, 336)
-	dlx_tab.size = Vector2(148, 204)
-	pass_root.add_child(dlx_tab)
-	dlx_tab.add_child(_pic(ART + "shop_chest.png", Vector2(34, 24), Vector2(80, 80)))
-	var dt_l := _label("豪华通行证", 23, Color(1, 1, 1), 8)
-	dt_l.position = Vector2(0, 126)
-	dt_l.size = Vector2(148, 38)
-	dt_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dlx_tab.add_child(dt_l)
-
-	# --- Middle Horizontal Dual-Track Backdrop ---
-	var track_bg := Panel.new()
-	track_bg.add_theme_stylebox_override("panel", _box(Color(0.08, 0.24, 0.66, 0.78), 18, Color(0.12, 0.36, 0.82, 0.6), 3, 0))
-	track_bg.position = Vector2(174, 118)
-	track_bg.size = Vector2(898, 422)
-	pass_root.add_child(track_bg)
-
-	# Horizontal golden/blue divider bar in the middle
-	var mid_bar := Panel.new()
-	mid_bar.add_theme_stylebox_override("panel", _box(Color(0.14, 0.26, 0.56), 6, Color(0, 0, 0, 0), 0))
-	mid_bar.position = Vector2(12, 206)
-	mid_bar.size = Vector2(874, 10)
-	track_bg.add_child(mid_bar)
-	var mid_gold := Panel.new()
-	mid_gold.add_theme_stylebox_override("panel", _box(YELLOW, 6, Color(0, 0, 0, 0), 0))
-	mid_gold.position = Vector2(12, 206)
-	mid_gold.size = Vector2(310, 10)
-	track_bg.add_child(mid_gold)
-
-	# Show 6 visible levels centered around current lv (e.g. Lv.17 .. Lv.22)
+	var plus_got: Array = cfg.get_value("pass", "plus_took", [])
+	var tl: Control = _corner(pass_root, Control.PRESET_TOP_LEFT, Vector2(0, 0))
+	var mid: Control = _corner(pass_root, Control.PRESET_CENTER, Vector2(640, 360))
+	var tr: Control = _corner(pass_root, Control.PRESET_TOP_RIGHT, Vector2(1280, 0))
+	# 返回大厅
+	var back := Button.new()
+	back.focus_mode = Control.FOCUS_NONE
+	for sn in ["normal", "hover", "pressed"]:
+		back.add_theme_stylebox_override(sn, _box(Color(0.12, 0.15, 0.22, 0.96) if sn != "pressed" else Color(0.08, 0.1, 0.16), 10, Color(0.04, 0.06, 0.1), 3, 3, -0.15))
+	back.position = Vector2(-20, -10)
+	back.size = Vector2(266, 72)
+	back.text = "  ←  返回大厅"
+	back.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	back.add_theme_font_override("font", font)
+	back.add_theme_font_size_override("font_size", 28)
+	back.add_theme_color_override("font_color", Color(1, 1, 1))
+	back.add_theme_color_override("font_outline_color", INK)
+	back.add_theme_constant_override("outline_size", 6)
+	bind_juicy_button(back)
+	back.pressed.connect(_go_home)
+	tl.add_child(back)
+	var board: TextureButton = _tile("res://assets/kitchen/ui3/ticket.png", Vector2(38, 52), 10.0)
+	board.position = Vector2(1204, 80)
+	tr.add_child(board)
+	# rank badge, title tag, level and xp
+	mid.add_child(_pic(A + "ui/hex_guard.png", Vector2(38, 80), Vector2(92, 92)))
+	var rk := _label("实习厨神", 15, Color(1.0, 0.5, 0.72), 5)
+	rk.position = Vector2(34, 164)
+	rk.size = Vector2(100, 20)
+	rk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mid.add_child(rk)
+	var tag := Panel.new()
+	tag.add_theme_stylebox_override("panel", _box(Color(1.0, 0.74, 0.26), 8, Color(0.6, 0.36, 0.08), 3, 3))
+	tag.position = Vector2(140, 100)
+	tag.size = Vector2(204, 50)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(tag)
+	var tt := _label("厨神通行证", 28, Color(0.14, 0.13, 0.2), 0)
+	tt.size = Vector2(204, 48)
+	tt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tag.add_child(tt)
+	var xbar := Panel.new()
+	xbar.add_theme_stylebox_override("panel", _box(Color(0.15, 0.18, 0.25, 0.95), 4, Color(0.05, 0.07, 0.12), 2))
+	xbar.position = Vector2(470, 112)
+	xbar.size = Vector2(386, 34)
+	xbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(xbar)
+	var xfill := Panel.new()
+	xfill.add_theme_stylebox_override("panel", _box(Color(1.0, 0.64, 0.16), 3, Color(0, 0, 0, 0), 0))
+	xfill.position = Vector2(2, 2)
+	xfill.size = Vector2(maxf(30.0, 382.0 * float(pass_xp % 100) / 100.0), 30)
+	xbar.add_child(xfill)
+	var xl := _label("Lv.%d (%d/100 XP)" % [lv, pass_xp % 100], 20, Color(1, 1, 1), 5)
+	xl.position = Vector2(80, 0)
+	xl.size = Vector2(300, 34)
+	xl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	xl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	xbar.add_child(xl)
+	_hexagon(mid, Vector2(448, 130), 27.0, Color(1.0, 0.62, 0.16), Color(0.45, 0.22, 0.04))
+	var hl := _label(str(lv), 24, Color(1, 1, 1), 6)
+	hl.position = Vector2(421, 114)
+	hl.size = Vector2(54, 32)
+	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	mid.add_child(hl)
+	# the reward track
+	var panel := Panel.new()
+	panel.add_theme_stylebox_override("panel", _box(Color(0.12, 0.25, 0.42, 0.55), 10, Color(0, 0, 0, 0), 0))
+	panel.position = Vector2(128, 180)
+	panel.size = Vector2(880, 394)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(panel)
+	var col := Panel.new()
+	col.add_theme_stylebox_override("panel", _box(Color(0.16, 0.27, 0.4, 0.75), 10, Color(0, 0, 0, 0), 0))
+	col.position = Vector2(128, 180)
+	col.size = Vector2(120, 394)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(col)
+	for row in [["免费\n奖励", 236.0], ["豪华\n通行证", 446.0]]:
+		var rl := _label(String(row[0]), 23, Color(1, 1, 1), 6)
+		rl.position = Vector2(128, float(row[1]))
+		rl.size = Vector2(120, 70)
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		mid.add_child(rl)
+	mid.add_child(_pic(A + "ui/hex_guard.png", Vector2(166, 358), Vector2(44, 44)))
+	var lane := Control.new()
+	lane.position = Vector2(250, 180)
+	lane.size = Vector2(756, 394)
+	lane.clip_contents = true
+	lane.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(lane)
+	var band := Panel.new()
+	band.add_theme_stylebox_override("panel", _box(Color(0.16, 0.2, 0.28), 2, Color(0, 0, 0, 0), 0))
+	band.position = Vector2(0, 190)
+	band.size = Vector2(756, 22)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lane.add_child(band)
 	var start_lv: int = clampi(lv - 1, 1, 25)
+	var gold := Panel.new()
+	gold.add_theme_stylebox_override("panel", _box(Color(1.0, 0.68, 0.18), 2, Color(0, 0, 0, 0), 0))
+	gold.position = Vector2(0, 190)
+	gold.size = Vector2(clampf(8.0 + 148.0 * float(lv - start_lv) + 135.0, 0.0, 756.0), 22)
+	gold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lane.add_child(gold)
 	for idx in 6:
 		var n: int = start_lv + idx
-		var cx: float = 16.0 + float(idx) * 145.0
-		# --- Free Reward Card (Sky-Blue top row) ---
-		var f_rew: Array = _pass_reward(n, false)
+		if n > 30:
+			break
+		var cx: float = 8.0 + float(idx) * 148.0
+		var top := Panel.new()
+		top.add_theme_stylebox_override("panel", _box(Color(0.2, 0.27, 0.37, 0.95), 3, Color(0, 0, 0, 0), 0))
+		top.position = Vector2(cx, 8)
+		top.size = Vector2(135, 24)
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lane.add_child(top)
+		for lab_y in [8.0, 190.0]:
+			var ll := _label("Lv.%d" % n, 16, Color(1, 1, 1), 4)
+			ll.position = Vector2(cx, lab_y)
+			ll.size = Vector2(135, 23)
+			ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			ll.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			lane.add_child(ll)
 		var f_done: bool = free_got.has(n)
-		var f_ready: bool = n <= lv and not f_done
-		var f_col: Color = Color(0.88, 0.96, 1.0) if f_ready else Color(0.20, 0.52, 0.88)
-		var f_bdr: Color = Color(1, 1, 1) if f_ready else Color(0.08, 0.20, 0.48)
-		var f_btn := Button.new()
-		f_btn.focus_mode = Control.FOCUS_NONE
-		f_btn.position = Vector2(cx, 14)
-		f_btn.size = Vector2(134, 178)
-		for sn in ["normal", "hover", "pressed"]:
-			f_btn.add_theme_stylebox_override(sn, _box(f_col, 16, f_bdr, 4, 5))
-		bind_juicy_button(f_btn)
-		f_btn.pressed.connect(_pass_take.bind(n, false))
-		track_bg.add_child(f_btn)
-		var f_icon: String = ART + ("icon_hat.png" if n % 3 == 0 else ("cheese_1.png" if f_rew[0] == "cheese" else "gem_1.png"))
-		f_btn.add_child(_pic(f_icon, Vector2(27, 16), Vector2(80, 80)))
-		var f_amt := _label("x%d" % int(f_rew[1]), 22, Color(1, 1, 1), 7)
-		f_amt.position = Vector2(0, 96)
-		f_amt.size = Vector2(134, 30)
-		f_amt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		f_btn.add_child(f_amt)
-		var f_st_txt: String = "已领取" if f_done else ("点击领取" if f_ready else "待解锁")
-		var f_st := _label(f_st_txt, 19, Color(0.10, 0.16, 0.30) if f_ready else Color(0.88, 0.94, 1.0), 0 if f_ready else 5)
-		f_st.position = Vector2(0, 138)
-		f_st.size = Vector2(134, 28)
-		f_st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		f_btn.add_child(f_st)
-
-		# --- Level Pill in Middle ---
-		var lv_pill := Panel.new()
-		var is_cur: bool = n == lv
-		lv_pill.add_theme_stylebox_override("panel", _box(YELLOW if is_cur else Color(0.14, 0.24, 0.50), 10, Color(1, 1, 1) if is_cur else Color(0.28, 0.44, 0.78), 2, 0))
-		lv_pill.position = Vector2(cx + 30, 197)
-		lv_pill.size = Vector2(74, 28)
-		track_bg.add_child(lv_pill)
-		var lv_t := _label("Lv.%d" % n, 17, Color(0.15, 0.10, 0.02) if is_cur else Color(0.92, 0.96, 1.0), 0 if is_cur else 4)
-		lv_t.size = Vector2(74, 26)
-		lv_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lv_t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lv_pill.add_child(lv_t)
-
-		# --- Deluxe Reward Card (Warm Gold-Orange bottom row matching Ref #1!) ---
-		var p_rew: Array = _pass_reward(n, true)
+		_pass_card(lane, Vector2(cx, 38), n, false, f_done, n <= lv and not f_done)
 		var p_done: bool = plus_got.has(n)
-		var p_ready: bool = plus_on and n <= lv and not p_done
-		var p_btn := Button.new()
-		p_btn.focus_mode = Control.FOCUS_NONE
-		p_btn.position = Vector2(cx, 232)
-		p_btn.size = Vector2(134, 176)
-		for sn in ["normal", "hover", "pressed"]:
-			p_btn.add_theme_stylebox_override(sn, _box(Color(0.98, 0.74, 0.22), 16, Color(0.72, 0.40, 0.05), 4, 5))
-		bind_juicy_button(p_btn)
-		p_btn.pressed.connect(_pass_take.bind(n, true))
-		track_bg.add_child(p_btn)
-		var p_icon: String = ART + ("mystery_box.png" if n % 3 == 1 else ("gem_2.png" if n % 3 == 0 else "shop_chest.png"))
-		p_btn.add_child(_pic(p_icon, Vector2(22, 18), Vector2(90, 90)))
-		var p_lbl_txt: String = "颠勺盲盒" if n % 3 == 1 else ("x%d" % int(p_rew[1]))
-		var p_amt := _label(p_lbl_txt, 22, Color(1, 1, 1), 8)
-		p_amt.position = Vector2(0, 122)
-		p_amt.size = Vector2(134, 34)
-		p_amt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		p_btn.add_child(p_amt)
-
-	# --- Right Pinned Card: 星际机甲主厨 Lv.30 终极奖励 ---
+		_pass_card(lane, Vector2(cx, 236), n, true, p_done, plus_on and n <= lv and not p_done)
+	# the top prize on the right
 	var ult := Panel.new()
-	ult.add_theme_stylebox_override("panel", _box(Color(0.98, 0.72, 0.16), 18, Color(0.98, 0.92, 0.55), 5, 6))
-	ult.position = Vector2(1082, 238)
-	ult.size = Vector2(180, 302)
-	pass_root.add_child(ult)
-	var hero_img_path: String = ART + ("hero_mech_card.jpg" if ResourceLoader.exists(ART + "hero_mech_card.jpg") else "hero_victory_group.png")
-	var hp := _pic(hero_img_path, Vector2(12, 12), Vector2(156, 206))
-	hp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	hp.clip_contents = true
-	ult.add_child(hp)
-	var unm := _label("星际机甲主厨", 22, Color(1, 1, 1), 8)
-	unm.position = Vector2(0, 222)
-	unm.size = Vector2(180, 32)
-	unm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ult.add_child(unm)
-	var usub := _label("Lv.30 终极奖励", 18, Color(1.0, 0.94, 0.65), 6)
-	usub.position = Vector2(0, 256)
-	usub.size = Vector2(180, 28)
-	usub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ult.add_child(usub)
-
-	# --- Bottom-Left Horizontal 每日任务 Bar (3 side-by-side quests matching Ref #1!) ---
-	var q_panel := Panel.new()
-	q_panel.add_theme_stylebox_override("panel", _box(Color(0.08, 0.22, 0.54, 0.88), 16, Color(0.18, 0.42, 0.82, 0.6), 3, 4))
-	q_panel.position = Vector2(24, 566)
-	q_panel.size = Vector2(820, 124)
-	pass_root.add_child(q_panel)
-	var qh := _label("每日任务", 22, Color(1, 1, 1), 6)
-	qh.position = Vector2(18, 8)
-	q_panel.add_child(qh)
+	ult.add_theme_stylebox_override("panel", _box(Color(1.0, 0.76, 0.27), 12, Color(0.62, 0.38, 0.08), 4, 4))
+	ult.position = Vector2(1035, 172)
+	ult.size = Vector2(232, 400)
+	ult.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(ult)
+	for ln in [["Lv.30", 24, 8.0], ["终极奖励", 26, 38.0]]:
+		var ul := _label(String(ln[0]), int(ln[1]), Color(0.14, 0.13, 0.2), 0)
+		ul.position = Vector2(0, float(ln[2]))
+		ul.size = Vector2(232, 32)
+		ul.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ult.add_child(ul)
+	var stg: Dictionary = _stage(360.0, true, "classic", true, true, true)
+	var sbox: SubViewportContainer = stg["box"]
+	sbox.position = Vector2(-64, 2)
+	ult.add_child(sbox)
+	var un := _label("星际机甲主厨", 21, Color(1, 1, 1), 6)
+	un.position = Vector2(0, 312)
+	un.size = Vector2(232, 30)
+	un.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ult.add_child(un)
+	var us := Panel.new()
+	us.add_theme_stylebox_override("panel", _box(Color(0.78, 0.52, 0.14), 6, Color(0, 0, 0, 0), 0))
+	us.position = Vector2(8, 348)
+	us.size = Vector2(216, 40)
+	us.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ult.add_child(us)
+	var usl := _label("终极奖励 +45", 19, Color(1, 1, 1), 5)
+	usl.size = Vector2(216, 40)
+	usl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	usl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	us.add_child(usl)
+	var arrow := _label("›", 46, Color(1, 1, 1), 6)
+	arrow.position = Vector2(206, 160)
+	ult.add_child(arrow)
+	# daily tasks along the bottom
+	var qt := Panel.new()
+	qt.add_theme_stylebox_override("panel", _box(Color(0.17, 0.23, 0.33, 0.95), 4, Color(0, 0, 0, 0), 0, 0, -0.2))
+	qt.position = Vector2(220, 585)
+	qt.size = Vector2(132, 30)
+	qt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(qt)
+	var qtl := _label("每日任务", 18, Color(1, 1, 1), 5)
+	qtl.size = Vector2(132, 30)
+	qtl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	qtl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	qt.add_child(qtl)
 	var tasks: Array = [
-		["在灶台守卫战中击败15只老鼠", mini(15, int(cfg.get_value("stats", "kills", 15))), 15, Color(0.28, 0.86, 0.36)],
-		["累计获得50块奶酪", mini(50, int(cfg.get_value("stats", "cheese_got", 32))), 50, Color(0.26, 0.74, 0.98)],
-		["放置4座防御炮塔", mini(4, int(cfg.get_value("stats", "built", 1))), 4, Color(0.26, 0.74, 0.98)]]
+		["在灶台守卫战中击败15只老鼠", mini(15, int(cfg.get_value("stats", "kills", 15))), 15],
+		["累计获得50块奶酪", mini(50, int(cfg.get_value("stats", "cheese_got", 32))), 50],
+		["放置4座防御炮塔", mini(4, int(cfg.get_value("stats", "built", 1))), 4]]
 	for i in tasks.size():
 		var t: Array = tasks[i]
-		var tx: float = 18.0 + float(i) * 266.0
-		var tl := _label(String(t[0]), 16, Color(0.92, 0.96, 1.0), 4)
-		tl.position = Vector2(tx, 46)
-		q_panel.add_child(tl)
+		var card := Panel.new()
+		card.add_theme_stylebox_override("panel", _box(Color(0.86, 0.93, 0.97, 0.95), 8, Color(0.45, 0.58, 0.7), 2, 2))
+		card.position = Vector2(215.0 + float(i) * 252.0, 614)
+		card.size = Vector2(242, 60)
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mid.add_child(card)
+		var tl2 := _label(String(t[0]), 15, Color(0.13, 0.17, 0.26), 0)
+		tl2.position = Vector2(10, 4)
+		card.add_child(tl2)
 		var bar := Panel.new()
-		bar.add_theme_stylebox_override("panel", _box(Color(0.06, 0.12, 0.28), 7, Color(0, 0, 0, 0), 0))
-		bar.position = Vector2(tx, 78)
-		bar.size = Vector2(236, 22)
-		q_panel.add_child(bar)
+		bar.add_theme_stylebox_override("panel", _box(Color(0.2, 0.24, 0.31), 3, Color(0, 0, 0, 0), 0))
+		bar.position = Vector2(8, 32)
+		bar.size = Vector2(226, 20)
+		card.add_child(bar)
 		var fill := Panel.new()
-		fill.add_theme_stylebox_override("panel", _box(t[3], 6, Color(0, 0, 0, 0), 0))
+		fill.add_theme_stylebox_override("panel", _box(Color(0.42, 0.8, 0.26), 2, Color(0, 0, 0, 0), 0))
 		fill.position = Vector2(2, 2)
-		fill.size = Vector2(maxf(8.0, 232.0 * float(t[1]) / float(t[2])), 18)
+		fill.size = Vector2(maxf(6.0, 222.0 * float(t[1]) / float(t[2])), 16)
 		bar.add_child(fill)
-		var prog := _label("%d/%d %s" % [int(t[1]), int(t[2]), "已完成" if int(t[1]) >= int(t[2]) else ""], 15, Color(1, 1, 1), 4)
-		prog.size = Vector2(236, 22)
-		prog.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		bar.add_child(prog)
+		var pg := _label("%d/%d%s" % [int(t[1]), int(t[2]), " 已完成" if int(t[1]) >= int(t[2]) else ""], 14, Color(1, 1, 1), 4)
+		pg.size = Vector2(226, 20)
+		pg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		bar.add_child(pg)
+	_red_dot(mid, Vector2(955, 600), "i", Color(0.2, 0.5, 0.95))
+	# 激活豪华版
+	var buy := Button.new()
+	buy.focus_mode = Control.FOCUS_NONE
+	for sn in ["normal", "hover", "pressed"]:
+		buy.add_theme_stylebox_override(sn, _box(Color(1.0, 0.8, 0.2) if sn != "pressed" else Color(0.92, 0.7, 0.14), 8, Color(0.55, 0.32, 0.04), 4, 3 if sn == "pressed" else 7))
+	buy.position = Vector2(995, 606)
+	buy.size = Vector2(272, 88)
+	bind_juicy_button(buy)
+	mid.add_child(buy)
+	var b1 := _label("豪华版已激活" if plus_on else "激活豪华版", 30, Color(0.14, 0.12, 0.12), 0)
+	b1.position = Vector2(0, 8)
+	b1.size = Vector2(272, 40)
+	b1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	buy.add_child(b1)
+	var b2 := _label("剩余时间：14天", 15, Color(0.3, 0.22, 0.1), 0)
+	b2.position = Vector2(0, 48)
+	b2.size = Vector2(272, 22)
+	b2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	buy.add_child(b2)
+	if not plus_on:
+		_shine(buy, 2.6)
+		buy.pressed.connect(func():
+			cfg.set_value("pass", "plus", true)
+			cfg.save(SAVE)
+			_sfx("win")
+			_burst(buy.global_position + buy.size * 0.5, 1.0)
+			_fill_pass()
+			_say("豪华通行证已激活！")
+		)
+	# a trail of sparkles sweeps over the track now and then
+	var comet := Control.new()
+	comet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(comet)
+	var ct := comet.create_tween().set_loops()
+	ct.tween_interval(1.6)
+	ct.tween_callback(_comet.bind(comet, Vector2(40, 330), Vector2(560, 160)))
+	ct.tween_interval(2.2)
+	ct.tween_callback(_comet.bind(comet, Vector2(1000, 160), Vector2(160, 420)))
 
-	# --- Bottom-Right Big Glossy Gold 激活豪华版 Button ---
-	var buy_dlx := _btn("已激活豪华版" if plus_on else "激活豪华版
-剩余时间: 14天", Vector2(360, 114), YELLOW, 30, 0.04, 10)
-	buy_dlx.position = Vector2(896, 570)
-	buy_dlx.add_theme_color_override("font_color", Color(1, 1, 1))
-	buy_dlx.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	buy_dlx.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
-	buy_dlx.add_theme_constant_override("outline_size", 10)
-	buy_dlx.disabled = plus_on
-	buy_dlx.pressed.connect(func():
-		cfg.set_value("pass", "plus", true)
-		cfg.save(SAVE)
-		_sfx("win")
-		_fill_pass()
-		_say("豪华通行证已激活！")
-	)
-	pass_root.add_child(buy_dlx)
+
+func _comet(parent: Control, from: Vector2, to: Vector2) -> void:
+	if page != "pass":
+		return
+	var bend: Vector2 = (from + to) * 0.5 + (to - from).orthogonal().normalized() * 90.0
+	for i in 14:
+		var sz: float = 26.0 - float(i) * 1.4
+		var s := _pic("res://assets/kitchen/ui3/ic_star.png", from - Vector2(sz, sz) * 0.5, Vector2(sz, sz))
+		s.modulate = Color(1.0, 0.95, 0.7, 0.0)
+		parent.add_child(s)
+		var tw := s.create_tween()
+		tw.tween_interval(0.035 * float(i))
+		tw.tween_property(s, "modulate:a", 1.0 - float(i) * 0.05, 0.05)
+		tw.tween_method(_comet_step.bind(s, from, bend, to, sz), 0.0, 1.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(s, "modulate:a", 0.0, 0.2)
+		tw.tween_callback(s.queue_free)
 
 
-func _pass_take(n: int, plus: bool) -> void:
+func _comet_step(t: float, s: Control, from: Vector2, bend: Vector2, to: Vector2, sz: float) -> void:
+	var p: Vector2 = from.lerp(bend, t).lerp(bend.lerp(to, t), t)
+	s.position = p - Vector2(sz, sz) * 0.5
+	s.rotation = t * 4.0
+
+
+func _pass_take(n: int, plus: bool, card: Control = null) -> void:
 	var key: String = "plus_took" if plus else "free"
 	var took: Array = cfg.get_value("pass", key, [])
 	if took.has(n) or n > _pass_level():
+		return
+	if plus and not bool(cfg.get_value("pass", "plus", false)):
+		_say("激活豪华版后才能领取")
 		return
 	took.append(n)
 	cfg.set_value("pass", key, took)
 	var rw: Array = _pass_reward(n, plus)
 	var was_c: int = cheese
 	var was_g: int = gems
+	var got: String = String(rw[2])
+	if rw[0] == "box":
+		# 颠勺盲盒: one of three prizes
+		var roll: int = randi() % 3
+		if roll == 0:
+			rw = ["cheese", 400]
+			got = "颠勺盲盒：400 奶酪"
+		elif roll == 1:
+			rw = ["gems", 30]
+			got = "颠勺盲盒：30 宝石"
+		else:
+			rw = ["xp", 150]
+			got = "颠勺盲盒：通行证经验 +150"
 	if rw[0] == "cheese":
 		cheese += int(rw[1])
 		_fly(ART + "icon_cheese.png", cheese_lab)
 	elif rw[0] == "gems":
 		gems += int(rw[1])
 		_fly(ART + "icon_gem.png", gem_lab)
+	elif rw[0] == "xp":
+		pass_xp += int(rw[1])
+		cfg.set_value("pass", "xp", pass_xp)
 	elif not owned.has(rw[1]):
 		owned.append(String(rw[1]))
+	if card != null and is_instance_valid(card):
+		var c: Vector2 = card.global_position + card.size * 0.5
+		_burst(c, 1.0)
+		_confetti(c)
 	_sfx("coin")
-	_say("领到：%s" % String(rw[2]))
+	_say("领到：%s" % got)
 	_store(was_c, was_g)
 	_fill_pass()
 

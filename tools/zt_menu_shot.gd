@@ -1,0 +1,55 @@
+extends SceneTree
+# 给大厅 / 通行证拍截图：打开 zt_menu.tscn，按 --page= 切到指定页面，到指定帧存 PNG。
+# --claim=帧号 会在那一帧点通行证里第一张可领取的卡，用来拍领取特效。
+# --goto=帧号:页面 在那一帧切页；--every=总帧数 每帧都存，用来合成录像。
+#   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 --fixed-fps 30 \
+#     --script res://tools/zt_menu_shot.gd -- --page=pass --shot-dir=/tmp/out --shot=pass:40
+var shots: Array = []
+var out_dir: String = "/tmp"
+var n: int = 0
+var last: int = 0
+var claim_at: int = -1
+var goto_at: int = -1
+var goto_page: String = ""
+var every: bool = false
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shot-dir="):
+			out_dir = a.substr(11)
+		elif a.begins_with("--shot="):
+			var p: PackedStringArray = a.substr(7).split(":")
+			shots.append({"name": p[0], "frame": int(p[1])})
+			last = maxi(last, int(p[1]))
+		elif a.begins_with("--goto="):
+			var g: PackedStringArray = a.substr(7).split(":")
+			goto_at = int(g[0])
+			goto_page = g[1]
+		elif a.begins_with("--every="):
+			every = true
+			last = maxi(last, int(a.substr(8)))
+		elif a.begins_with("--claim="):
+			claim_at = int(a.substr(8))
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	change_scene_to_file("res://zt_menu.tscn")
+
+func _process(_dt: float) -> bool:
+	n += 1
+	if n == claim_at and current_scene != null:
+		# 模拟点一下通行证里第一张「点击领取」的卡
+		var cards: Array = current_scene.get("pass_cards")
+		if cards != null and cards.size() > 0:
+			cards[0].emit_signal("pressed")
+	if n == goto_at and current_scene != null:
+		# 像玩家点按钮那样切页（带 0.22 秒滑动），用来录切屏
+		if goto_page == "pass":
+			current_scene.call("_pass_banner_tap", current_scene.get("home_pass_tag").get_parent())
+		else:
+			current_scene.call("_show_page", goto_page, false)
+	if every:
+		root.get_viewport().get_texture().get_image().save_png(out_dir.path_join("f_%04d.png" % n))
+	for s in shots:
+		if int(s["frame"]) == n:
+			var img: Image = root.get_viewport().get_texture().get_image()
+			img.save_png(out_dir.path_join(String(s["name"]) + ".png"))
+	return n > last
