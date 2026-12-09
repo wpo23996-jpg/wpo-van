@@ -8,6 +8,11 @@ config/icon="res://assets/zt/app_icon.png"
 run/main_scene="res://zt_menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
+[autoload]
+
+ZtScreen="*res://scripts/zt_screen.gd"
+ZtFade="*res://scripts/zt_fade.gd"
+
 [display]
 
 window/size/viewport_width=1280
@@ -15,7 +20,7 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/stretch/scale=1.0
-window/handheld/orientation=0
+window/handheld/orientation=4
 
 [input_devices]
 

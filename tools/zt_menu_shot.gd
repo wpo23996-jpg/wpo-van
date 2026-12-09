@@ -12,6 +12,7 @@ var claim_at: int = -1
 var goto_at: int = -1
 var goto_page: String = ""
 var every: bool = false
+var taps: Array = []   # --taps=帧:x,y;帧:x,y  在那一帧像手指一样按下，3 帧后抬起（走真实的点击，带按压回弹）
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -28,6 +29,11 @@ func _initialize() -> void:
 		elif a.begins_with("--every="):
 			every = true
 			last = maxi(last, int(a.substr(8)))
+		elif a.begins_with("--taps="):
+			for t in a.substr(7).split(";"):
+				var tp: PackedStringArray = t.split(":")
+				var xy: PackedStringArray = tp[1].split(",")
+				taps.append({"frame": int(tp[0]), "pos": Vector2(float(xy[0]), float(xy[1]))})
 		elif a.begins_with("--claim="):
 			claim_at = int(a.substr(8))
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -46,6 +52,15 @@ func _process(_dt: float) -> bool:
 			current_scene.call("_pass_banner_tap")
 		else:
 			current_scene.call("_show_page", goto_page, false)
+	for t in taps:
+		if int(t["frame"]) == n or int(t["frame"]) + 3 == n:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.position = t["pos"]
+			ev.global_position = t["pos"]
+			ev.pressed = int(t["frame"]) == n
+			Input.warp_mouse(t["pos"])
+			root.push_input(ev)
 	if every:
 		root.get_viewport().get_texture().get_image().save_png(out_dir.path_join("f_%04d.png" % n))
 	for s in shots:

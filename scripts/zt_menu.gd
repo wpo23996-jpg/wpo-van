@@ -379,6 +379,10 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 	# A real 3D stage drawn at 768 px and shown smaller, so it stays sharp on a phone screen:
 	# a metal drum with a lit ring, a column of light, three lights, and the chef standing on it.
 	var px_size: int = 768
+	# 手机屏幕比 1280x720 大（iPhone 横屏约 2532x1170），3D 小窗按真实屏幕倍数渲染，放大后不发糊（最多 2 倍）
+	var win: Vector2 = Vector2(get_window().size) if is_inside_tree() else Vector2(1280, 720)
+	var dpi_k: float = clampf(minf(win.x / 1280.0, win.y / 720.0), 1.0, 2.0)
+	px_size = int(round(768.0 * dpi_k))
 	var box := SubViewportContainer.new()
 	box.stretch = false
 	box.size = Vector2(px_size, px_size)
@@ -698,6 +702,11 @@ func _say(msg: String) -> void:
 	toast.visible = true
 	toast.modulate.a = 1.0
 	toast_t = 1.8
+	# 提示条弹出：从 0.7 弹到 1（TRANS_BACK），不一下子出现
+	toast.reset_size()
+	toast.pivot_offset = toast.get_combined_minimum_size() * 0.5
+	toast.scale = Vector2(0.7, 0.7)
+	toast.create_tween().tween_property(toast, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _ready() -> void:
@@ -739,11 +748,20 @@ func _ready() -> void:
 	_build_help()
 	_build_team()
 	_build_settings()
-	toast = _label("", 24, YELLOW, 10)
+	toast = _label("", 26, Color(1, 1, 1), 8)
+	# 提示条：深色圆角胶囊 + 粗黑描边，白字，放在屏幕中下方，不再是一行飘着的小黄字
+	var tsb: StyleBoxFlat = _box(Color(0.1, 0.12, 0.2, 0.94), 26, INK, 4, 5)
+	tsb.content_margin_left = 34
+	tsb.content_margin_right = 34
+	tsb.content_margin_top = 10
+	tsb.content_margin_bottom = 14
+	toast.add_theme_stylebox_override("normal", tsb)
 	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	toast.offset_top = -64
-	toast.offset_bottom = -24
+	toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	toast.offset_top = -170
+	toast.offset_bottom = -110
+	toast.z_index = 90
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.visible = false
 	add_child(toast)
@@ -763,6 +781,12 @@ func _ready() -> void:
 	_dress_home()
 	_refresh_home()
 	_show_page("home", true)
+	# 刘海 / 灵动岛 / 底部横条：按系统安全区把按钮往里收，背景仍铺满全屏；折叠屏展开合上（窗口尺寸变化）时重新算
+	get_viewport().size_changed.connect(_apply_safe)
+	var scr: Node = get_node_or_null("/root/ZtScreen")
+	if scr != null:
+		scr.connect("changed", _apply_safe)
+	_apply_safe.call_deferred()
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo":
 			# 录像演示：引导手指会真的按下去，照影片的顺序走一遍
@@ -848,6 +872,7 @@ func _build_top() -> void:
 	title_box.add_child(underline)
 	# money along the top right, as in the target video: slim dark pills, the coin / gem pictures cut from the video
 	var bar := _corner(self, Control.PRESET_TOP_RIGHT, Vector2(1280, 0))
+	top_bar = bar.get_parent()
 	for it in [["coin", 860.0, 103.0], ["gem", 985.0, 104.0]]:
 		var pill := _vpanel(bar, Rect2(float(it[1]), 18, float(it[2]), 32), Color(0.14, 0.24, 0.34, 0.72), 6)
 		var num := _vl("0", 23, Color(1, 1, 1), 4)
@@ -889,6 +914,45 @@ func _build_top() -> void:
 	add_child(mute_btn)
 
 
+var top_bar: Control
+
+
+func _safe_insets() -> Vector4:
+	# 左、上、右、下 要让开的距离（界面坐标），由全局 ZtScreen（scripts/zt_screen.gd）按系统安全区算好
+	var scr: Node = get_node_or_null("/root/ZtScreen")
+	if scr == null:
+		return Vector4.ZERO
+	return scr.get("insets")
+
+
+func _safe_shift(n: Control, dx: float, dy: float = 0.0) -> void:
+	if n == null:
+		return
+	if not n.has_meta("safe_base"):
+		n.set_meta("safe_base", n.position)
+	n.position = Vector2(n.get_meta("safe_base")) + Vector2(dx, dy)
+
+
+func _apply_safe() -> void:
+	var ins: Vector4 = _safe_insets()
+	for k in pages:
+		var pr: Control = pages[k]
+		pr.offset_left = ins.x
+		pr.offset_top = ins.y
+		pr.offset_right = -ins.z
+		pr.offset_bottom = -ins.w
+	_safe_shift(back_tab, ins.x, ins.y)
+	_safe_shift(title_box, ins.x, ins.y)
+	_safe_shift(home_tab, -ins.z, ins.y)
+	_safe_shift(help_btn, -ins.z, ins.y)
+	_safe_shift(gear_btn, -ins.z, ins.y)
+	_safe_shift(mute_btn, -ins.z, ins.y)
+	if top_bar != null:
+		_safe_shift(top_bar, -ins.z, ins.y)
+	toast.offset_bottom = -110.0 - ins.w
+	toast.offset_top = -170.0 - ins.w
+
+
 func _go_home() -> void:
 	if popup != "":
 		_close()
@@ -912,10 +976,37 @@ func _page_root(name_: String) -> Control:
 	return c
 
 
+func _fade_vis(n: Control, on: bool, soft: bool) -> void:
+	# 顶栏按钮跟着切页淡入淡出（0.16 秒），不一下子冒出来或消失
+	if n == null:
+		return
+	if n.has_meta("fade_tw"):
+		var old_tw: Tween = n.get_meta("fade_tw")
+		if old_tw != null and old_tw.is_valid():
+			old_tw.kill()
+	if not soft:
+		n.visible = on
+		n.modulate.a = 1.0
+		return
+	if on == (n.visible and n.modulate.a > 0.99):
+		return
+	var tw := n.create_tween()
+	n.set_meta("fade_tw", tw)
+	if on:
+		if not n.visible:
+			n.modulate.a = 0.0
+		n.visible = true
+		tw.tween_property(n, "modulate:a", 1.0, 0.16).set_delay(0.06)
+	else:
+		tw.tween_property(n, "modulate:a", 0.0, 0.12)
+		tw.tween_callback(n.hide)
+
+
 func _show_page(name_: String, instant: bool = false) -> void:
 	if page == name_:
 		return
 	var old: Control = pages.get(page, null)
+	var bx: float = _safe_insets().x   # 页面的基准左边距（安全区）
 	var now: Control = pages[name_]
 	page = name_
 	# 全游戏 UI 统一：高饱和宝蓝->电光蓝渐变 + 持续斜向滚动厨房暗纹（严禁不同界面配色割裂）
@@ -931,13 +1022,14 @@ func _show_page(name_: String, instant: bool = false) -> void:
 		title_lab.text = String(looks[name_][2])
 		# 大厅和通行证照目标影片：通行证页自带「返回大厅」，右上是三个货币条加齿轮
 		var lobby_bar: bool = name_ == "home" or name_ == "pass"
-		title_box.visible = not lobby_bar
-		back_tab.visible = not lobby_bar
-		home_tab.visible = not lobby_bar
+		var soft: bool = not instant
+		_fade_vis(title_box, not lobby_bar, soft)
+		_fade_vis(back_tab, not lobby_bar, soft)
+		_fade_vis(home_tab, not lobby_bar, soft)
 		help_btn.visible = false
 		mute_btn.visible = false
-		gear_btn.visible = lobby_bar
-		buy_pill.visible = lobby_bar
+		_fade_vis(gear_btn, lobby_bar, soft)
+		_fade_vis(buy_pill, lobby_bar, soft)
 	if name_ == "workshop":
 		_fill_workshop()
 	elif name_ == "shop":
@@ -954,17 +1046,17 @@ func _show_page(name_: String, instant: bool = false) -> void:
 			old.visible = false
 		now.visible = true
 		now.modulate.a = 1.0
-		now.position.x = 0.0
+		now.position.x = bx
 		return
-	if guide_hand != null and name_ != "home" and name_ != "pass":
-		guide_hand.modulate.a = 0.0
+	if name_ != "home" and name_ != "pass":
+		_hand_off()
 	if (name_ == "pass" or name_ == "home") and old != null and (old == pages.get("home") or old == pages.get("pass")):
 		# 照目标影片：旧页一下子淡出，新页从中间放大淡入（0.22 秒缩放切屏）
 		var fade := create_tween()
 		fade.tween_property(old, "modulate:a", 0.0, 0.1)
 		fade.tween_callback(old.hide)
 		now.visible = true
-		now.position.x = 0.0
+		now.position.x = bx
 		now.modulate.a = 0.0
 		now.pivot_offset = now.size * 0.5
 		now.scale = Vector2(0.9, 0.9)
@@ -973,19 +1065,22 @@ func _show_page(name_: String, instant: bool = false) -> void:
 		zin.tween_property(now, "modulate:a", 1.0, 0.16).set_delay(0.06)
 		zin.tween_property(now, "scale", Vector2.ONE, 0.22).set_delay(0.06).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		return
+	# 切页：旧页 0.08 秒快速滑走淡出，新页随后从右边滑进来带一点回弹（0.22 秒），两页不会半透明叠在一起
+	var back: bool = name_ == "home"
 	if old != null:
 		var out := create_tween()
 		out.set_parallel(true)
-		out.tween_property(old, "modulate:a", 0.0, 0.16).set_trans(Tween.TRANS_CUBIC)
-		out.tween_property(old, "position:x", -60.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		out.tween_property(old, "modulate:a", 0.0, 0.08)
+		out.tween_property(old, "position:x", bx + (80.0 if back else -80.0), 0.08).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		out.chain().tween_callback(old.hide)
+		out.chain().tween_callback(func() -> void: old.position.x = bx)
 	now.visible = true
 	now.modulate.a = 0.0
-	now.position.x = 90.0
+	now.position.x = bx + (-140.0 if back else 140.0)
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(now, "modulate:a", 1.0, 0.18).set_delay(0.06)
-	tw.tween_property(now, "position:x", 0.0, 0.22).set_delay(0.06).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(now, "modulate:a", 1.0, 0.1).set_delay(0.08)
+	tw.tween_property(now, "position:x", bx, 0.22).set_delay(0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if name_ == "modes":
 		_stagger(sel_cards, 0.1)
 	elif name_ == "workshop":
@@ -1525,6 +1620,7 @@ func _bounce_ctrl(n: Control) -> void:
 
 
 func _start_battle() -> void:
+	_hand_off()   # 引导手指不跟到加载画面上
 	# 荒野乱斗风匹配备战加载过场：展示模式大牌 + 关卡名 + 厨师就位 + 奶酪进度条，再丝滑进入 3D 战场
 	if loading != null:
 		return
@@ -1604,7 +1700,7 @@ func _start_battle() -> void:
 	tw.tween_property(loading, "modulate:a", 1.0, 0.16)
 	tw.parallel().tween_property(banner, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_method(_loading_step.bind(cap, fill, rider), 0.0, 1.0, 1.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_callback(get_tree().change_scene_to_file.bind("res://zt_arena.tscn"))
+	tw.tween_callback(_go_scene.bind("res://zt_arena.tscn"))
 
 
 func _chef_swing() -> void:
@@ -1786,7 +1882,7 @@ func _build_td_popup(parent: Control) -> void:
 	hdr.add_child(ht)
 	var close_b := _btn("✕", Vector2(58, 54), Color(0.92, 0.26, 0.24), 28, 0.0, 6)
 	close_b.position = Vector2(948, 8)
-	close_b.pressed.connect(func(): td_popup.visible = false)
+	close_b.pressed.connect(_td_close)
 	hdr.add_child(close_b)
 	sel_scroll = ScrollContainer.new()
 	sel_scroll.position = Vector2(28, 108)
@@ -1807,10 +1903,20 @@ func _build_td_popup(parent: Control) -> void:
 	go.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
 	go.add_theme_constant_override("outline_size", 12)
 	go.pressed.connect(func():
-		td_popup.visible = false
+		_td_close()
 		_start_battle()
 	)
 	box.add_child(go)
+
+
+func _td_close() -> void:
+	# 选关弹窗收起：淡出 + 卡片缩小，不硬关
+	var box: Control = td_popup.get_node("Box")
+	var tw := td_popup.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(td_popup, "modulate:a", 0.0, 0.16)
+	tw.tween_property(box, "scale", Vector2(0.88, 0.88), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(td_popup.hide)
 
 
 func _on_mode_card_click(mid: String) -> void:
@@ -1824,6 +1930,8 @@ func _on_mode_card_click(mid: String) -> void:
 		arena_stage = clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size())
 		_fill_select()
 		td_popup.visible = true
+		td_popup.modulate.a = 0.0
+		td_popup.create_tween().tween_property(td_popup, "modulate:a", 1.0, 0.14)
 		var box: Control = td_popup.get_node("Box")
 		box.scale = Vector2(0.82, 0.82)
 		var tw := box.create_tween()
@@ -2360,6 +2468,16 @@ func _hand_tap(tw: Tween, tip: Vector2, from: Vector2, press: Callable) -> void:
 	tw.tween_property(h, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+func _hand_off() -> void:
+	# 离开大厅或打开弹窗：引导手指立刻停下并淡出，不会跑到别的界面上
+	if guide_tw != null:
+		guide_tw.kill()
+		guide_tw = null
+	if guide_hand != null:
+		var tw := guide_hand.create_tween()
+		tw.tween_property(guide_hand, "modulate:a", 0.0, 0.1)
+
+
 func _guide_hand_lobby() -> void:
 	if guide_tw != null:
 		guide_tw.kill()
@@ -2532,22 +2650,56 @@ func _build_settings() -> void:
 
 
 func _fill_settings() -> void:
+	# 设置面板：一行一项的深色条（标签在左、开关在右），开关是绿/灰胶囊，圆钮滑动带回弹；下面是大号黄色按钮
 	for c in settings_info.get_children():
 		c.get_parent().remove_child(c)
 		c.queue_free()
-	var sound := _btn("声音：关" if muted else "声音：开", Vector2(300, 70), SLATE if muted else Color(0.3, 0.7, 1.0), 28)
-	sound.position = Vector2(110, 96)
-	sound.pressed.connect(_settings_mute)
-	settings_info.add_child(sound)
-	var how := _btn("玩法说明", Vector2(300, 70), CREAM, 28)
-	how.position = Vector2(110, 186)
+	var row := Panel.new()
+	row.add_theme_stylebox_override("panel", _box(SLATE, 16, INK, 4, 5))
+	row.position = Vector2(40, 84)
+	row.size = Vector2(440, 84)
+	settings_info.add_child(row)
+	var lab := _label("声音", 30, Color(1, 1, 1), 8)
+	lab.position = Vector2(28, 18)
+	row.add_child(lab)
+	var on: bool = not muted
+	var sw := Panel.new()
+	sw.add_theme_stylebox_override("panel", _box(Color(0.3, 0.82, 0.32) if on else Color(0.42, 0.44, 0.52), 26, INK, 4))
+	sw.position = Vector2(300, 16)
+	sw.size = Vector2(112, 52)
+	sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(sw)
+	var knob := Panel.new()
+	knob.add_theme_stylebox_override("panel", _box(Color(1, 1, 1), 20, INK, 3))
+	knob.size = Vector2(40, 40)
+	knob.position = Vector2(66 if on else 6, 6)
+	knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sw.add_child(knob)
+	var state := _label("开" if on else "关", 22, Color(1, 1, 1), 6)
+	state.position = Vector2(16 if on else 62, 10)
+	state.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sw.add_child(state)
+	var hit := _vgroup(settings_info, Rect2(40, 84, 440, 84))
+	_vtap(hit, _settings_mute_anim.bind(sw, knob, state))
+	var how := _btn("玩法说明", Vector2(440, 78), YELLOW, 30)
+	how.position = Vector2(40, 192)
 	how.pressed.connect(_open.bind("help"))
 	settings_info.add_child(how)
 	var ver := _label("灶台乱斗 V1 测试版", 16, Color(0.75, 0.82, 1.0), 4)
-	ver.position = Vector2(0, 286)
+	ver.position = Vector2(0, 292)
 	ver.size = Vector2(520, 24)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	settings_info.add_child(ver)
+
+
+func _settings_mute_anim(sw: Panel, knob: Panel, state: Label) -> void:
+	_toggle_mute()
+	var on: bool = not muted
+	sw.add_theme_stylebox_override("panel", _box(Color(0.3, 0.82, 0.32) if on else Color(0.42, 0.44, 0.52), 26, INK, 4))
+	state.text = "开" if on else "关"
+	state.position.x = 16 if on else 62
+	var tw := knob.create_tween()
+	tw.tween_property(knob, "position:x", 66.0 if on else 6.0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _settings_mute() -> void:
@@ -2581,8 +2733,12 @@ func _popup_root(name_: String, title: String, size: Vector2) -> Panel:
 
 func _open(name_: String) -> void:
 	if popup != "":
-		popups[popup].visible = false
+		var prev: ColorRect = popups[popup]
+		var ptw := prev.create_tween()
+		ptw.tween_property(prev, "modulate:a", 0.0, 0.12)
+		ptw.tween_callback(prev.hide)
 	popup = name_
+	_hand_off()
 	if name_ == "levels":
 		_fill_levels()
 	elif name_ == "wardrobe":
@@ -2621,6 +2777,8 @@ func _close() -> void:
 	tw.tween_property(veil, "modulate:a", 0.0, 0.16).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(card, "scale", Vector2(0.88, 0.88), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.chain().tween_callback(veil.hide)
+	if page == "home":
+		_guide_hand_lobby()
 
 
 func _build_levels() -> void:
@@ -3355,6 +3513,7 @@ func _gacha_done() -> void:
 # ---------- the loading card between the menu and a battle
 
 func _show_loading(until: float, then_go: bool) -> void:
+	_hand_off()   # 引导手指不跟到加载画面上
 	loading = Control.new()
 	loading.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(loading)
@@ -3401,7 +3560,16 @@ func _show_loading(until: float, then_go: bool) -> void:
 	tw.tween_property(loading, "modulate:a", 1.0, 0.12)
 	tw.tween_method(_loading_step.bind(cap, fill, rider), 0.0, until, 1.0 * until).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if then_go:
-		tw.tween_callback(get_tree().change_scene_to_file.bind("res://zt_game.tscn"))
+		tw.tween_callback(_go_scene.bind("res://zt_game.tscn"))
+
+
+func _go_scene(path: String) -> void:
+	# 换场景走全局光圈过场（scripts/zt_fade.gd），不硬切
+	var fade: Node = get_node_or_null("/root/ZtFade")
+	if fade != null:
+		fade.call("go", path)
+	else:
+		get_tree().change_scene_to_file(path)
 
 
 func _loading_step(v: float, cap: Label, fill: Panel, rider: Control) -> void:

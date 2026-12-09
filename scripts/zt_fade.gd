@@ -1,0 +1,128 @@
+extends CanvasLayer
+# 全局切场过场（自动加载 ZtFade）：
+# 换场景时不再硬切。圆形光圈从四周收到中间（宝蓝渐变 + 厨房暗纹 + 白色描边，和全游戏背景一致），
+# 中间一顶厨师帽弹一下，新场景加载好后光圈再从中间张开。
+# 用法：ZtFade.go("res://zt_arena.tscn")。
+# 别的脚本直接 change_scene_to_file 换场景时（比如战斗结束回大厅），也会在新场景第一帧盖住再张开，不会硬切。
+
+const OPEN_R: float = 1.12
+const CLOSE_T: float = 0.26
+const OPEN_T: float = 0.32
+
+const IRIS_SHADER = """
+shader_type canvas_item;
+uniform float r = 1.12;
+uniform vec2 view = vec2(1280.0, 720.0);
+uniform sampler2D pat : repeat_enable, filter_linear_mipmap;
+void fragment() {
+	vec2 p = (UV - 0.5) * view / view.y;
+	float d = length(p);
+	vec3 col = mix(vec3(0.36, 0.79, 0.94), vec3(0.19, 0.53, 0.82), smoothstep(0.1, 0.9, d));
+	vec2 q = UV * view / 480.0 - TIME * vec2(0.012, 0.008);
+	float mark = texture(pat, q).a;
+	col = mix(col, vec3(0.86, 0.95, 1.0), mark * 0.16);
+	float px = 1.5 / view.y;
+	float rim = (1.0 - smoothstep(0.006, 0.006 + px, abs(d - r - 0.006))) * step(0.01, r);
+	float a = smoothstep(r - px, r + px, d);
+	col = mix(col, vec3(1.0), rim);
+	COLOR = vec4(col, max(a, rim));
+}
+"""
+
+var rect: ColorRect
+var mat: ShaderMaterial
+var hat: TextureRect
+var busy: bool = false
+var seen: Node = null
+
+
+func _ready() -> void:
+	layer = 120
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	rect = ColorRect.new()
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = IRIS_SHADER
+	mat = ShaderMaterial.new()
+	mat.shader = sh
+	var pat_path: String = "res://assets/zt/ui/lobby_c/pattern_kitchen.png"
+	if ResourceLoader.exists(pat_path):
+		mat.set_shader_parameter("pat", load(pat_path))
+	rect.material = mat
+	add_child(rect)
+	hat = TextureRect.new()
+	var hat_path: String = "res://assets/zt/ui/lobby_c/chef_hat.png"
+	if ResourceLoader.exists(hat_path):
+		hat.texture = load(hat_path)
+	hat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hat.size = Vector2(150, 150)
+	hat.pivot_offset = hat.size * 0.5
+	hat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hat.modulate.a = 0.0
+	add_child(hat)
+	# 打开游戏：第一帧先盖住，等第一个场景出来再张开
+	_set_r(0.0)
+	seen = null
+
+
+func _set_r(v: float) -> void:
+	mat.set_shader_parameter("r", v)
+	rect.visible = v < OPEN_R - 0.001
+	rect.mouse_filter = Control.MOUSE_FILTER_STOP if rect.visible else Control.MOUSE_FILTER_IGNORE
+
+
+func _place_hat() -> void:
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	mat.set_shader_parameter("view", vs)
+	hat.position = vs * 0.5 - hat.size * 0.5
+
+
+func go(path: String) -> void:
+	if busy:
+		return
+	busy = true
+	_place_hat()
+	var tw := create_tween()
+	tw.tween_method(_set_r, OPEN_R, 0.0, CLOSE_T).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_hat_in)
+	tw.tween_interval(0.12)
+	tw.tween_callback(_swap.bind(path))
+
+
+func _hat_in() -> void:
+	hat.modulate.a = 1.0
+	hat.scale = Vector2(0.4, 0.4)
+	var tw := hat.create_tween()
+	tw.tween_property(hat, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _swap(path: String) -> void:
+	get_tree().change_scene_to_file(path)
+	# 新场景在这一帧结束时才挂上去：等两帧让它先画出来，再张开
+	await get_tree().process_frame
+	await get_tree().process_frame
+	seen = get_tree().current_scene
+	_reveal()
+
+
+func _reveal() -> void:
+	_place_hat()
+	_set_r(0.0)
+	hat.modulate.a = 1.0
+	hat.scale = Vector2.ONE
+	var tw := create_tween()
+	tw.tween_property(hat, "scale", Vector2(0.4, 0.4), 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(hat, "modulate:a", 0.0, 0.12)
+	tw.tween_method(_set_r, 0.0, OPEN_R, OPEN_T).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void: busy = false)
+
+
+func _process(_dt: float) -> void:
+	# 别处直接换了场景（没走 go）：新场景第一帧就盖住，再张开
+	var cur: Node = get_tree().current_scene
+	if not busy and cur != null and cur != seen:
+		seen = cur
+		busy = true
+		_reveal()
