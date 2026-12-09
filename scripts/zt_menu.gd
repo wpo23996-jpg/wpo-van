@@ -2809,18 +2809,25 @@ func _build_diff_popup(parent: Control) -> void:
 			art.position = Vector2(6, 6)
 			art.size = Vector2(198, 278)
 			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			art.show_behind_parent = false
 			b.add_child(art)
-			b.move_child(art, 0)
+			# 底部压一层项目里现成的深蓝渐变（grad_bottom.png），字放在渐变上
+			var shade := TextureRect.new()
+			shade.texture = load("res://assets/zt/ui/grad_bottom.png")
+			shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			shade.stretch_mode = TextureRect.STRETCH_SCALE
+			shade.position = Vector2(6, 120)
+			shade.size = Vector2(198, 164)
+			shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(shade)
 		var nm := _label(String(d[0]), 40, Color(1, 1, 1), 10)
 		nm.name = "Name"
-		nm.position = Vector2(0, 112)
+		nm.position = Vector2(0, 112 if not ResourceLoader.exists(art_f) else 176)
 		nm.size = Vector2(210, 60)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_child(nm)
 		var info := _label(String(d[1]), 20, Color(1, 1, 1), 7)
 		info.name = "Info"
-		info.position = Vector2(0, 196)
+		info.position = Vector2(0, 196 if not ResourceLoader.exists(art_f) else 226)
 		info.size = Vector2(210, 80)
 		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_child(info)
@@ -2837,7 +2844,7 @@ func _open_diff() -> void:
 		var locked: bool = i + 1 > open
 		b.disabled = locked
 		if b.has_node("Art"):
-			(b.get_node("Art") as CanvasItem).modulate = Color(0.45, 0.45, 0.5) if locked else Color(1, 1, 1)
+			(b.get_node("Art") as CanvasItem).modulate = Color(0.36, 0.36, 0.42) if locked else Color(1, 1, 1)
 		(b.get_node("Name") as Label).text = String(GUARD_DIFF_UI[i][0]) + ("  ✓" if i + 1 == cur else "")
 		(b.get_node("Name") as Label).modulate = Color(0.75, 0.75, 0.8) if locked else Color(1, 1, 1)
 		(b.get_node("Info") as Label).text = ("赢下「%s」解锁" % String(GUARD_DIFF_UI[i - 1][0])) if locked else String(GUARD_DIFF_UI[i][1])

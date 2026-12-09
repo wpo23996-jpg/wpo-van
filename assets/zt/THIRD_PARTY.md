@@ -29,3 +29,6 @@
 ## 英雄动作（酒桶炮手、鹰头兜帽少年）
 - Quaternius Universal Animation Library（免费版），CC0，https://quaternius.itch.io/universal-animation-library （取自 GitHub 镜像 J-Ponzo/gltf-universal-animation-library），用 tools/hero_pipeline/import_ual.py 重定向到英雄骨架。
 - Mixamo（Adobe，https://www.mixamo.com）动作：英雄 wine_cannon、hawk_hood 的动作由 Mixamo FBX 经 tools/hero_pipeline/import_mixamo.py 重定向烘焙进 GLB。Mixamo 条款允许在游戏中免费商用、无需署名，但不得分发原始动作文件，所以仓库里不放 FBX。
+
+## 守卫战难度卡（assets/zt/ui/art/diff_1..4.png）
+由项目自有的模式横幅 banner_guard.jpg、banner_endless.jpg、banner_boss.jpg 裁切而成，不含第三方素材。

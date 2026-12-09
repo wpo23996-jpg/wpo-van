@@ -300,7 +300,9 @@ var tip_t: float = 0.0
 var build_row: Control
 var build_pad: int = -1
 var up_pad: int = -1           # 守卫战：身边可以升级的炮塔
-var up_btn: Button = null
+var up_btn: TextureButton = null
+var up_lab: Label = null
+var lv_tex: Texture2D = null
 const TOWER_LV_MAX: int = 3
 var cheese_icon: Texture2D
 var fog_overlay_tex: Texture2D
@@ -3638,8 +3640,8 @@ func _pad_check() -> void:
 		up_btn.visible = up_pad != -1 and build_pad == -1 and not demo
 		if up_btn.visible:
 			var t: Dictionary = pads[up_pad]["tower"]
-			up_btn.text = "      升级 Lv%d  %d" % [int(t.get("lv", 1)) + 1, _up_cost(t)]
-			(up_btn.get_child(0) as TextureRect).texture = load(A + "ui/" + ("opt_chili.png" if String(t["kind"]) == "chili" else "opt_honey.png"))
+			up_lab.text = "Lv%d  %d" % [int(t.get("lv", 1)) + 1, _up_cost(t)]
+			up_btn.modulate = Color(1, 1, 1) if gold >= _up_cost(t) else Color(0.6, 0.6, 0.65)
 
 
 func _up_cost(t: Dictionary) -> int:
@@ -4689,28 +4691,35 @@ func _build_hud() -> void:
 		build_row.add_child(b)
 		x += 200.0
 	if mode == "guard" and big_map:
-		# 站到已建好的炮塔旁边时出现「升级」按钮（和建塔按钮同一套样式）
-		up_btn = Button.new()
+		# 站到已建好的炮塔旁边时出现「升级」按钮：用项目里现成的升级图标 opt_up.png，下面挂价格牌 tag.png
+		up_btn = TextureButton.new()
+		up_btn.texture_normal = load(A + "ui/opt_up.png")
+		up_btn.ignore_texture_size = true
+		up_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		up_btn.focus_mode = Control.FOCUS_NONE
-		up_btn.add_theme_font_override("font", font)
-		up_btn.add_theme_font_size_override("font_size", 24)
-		up_btn.add_theme_color_override("font_color", Color(1, 1, 1))
-		up_btn.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
-		up_btn.add_theme_constant_override("outline_size", 8)
-		for st in ["normal", "hover", "pressed"]:
-			var usb := _flat(Color(0.36, 0.70, 0.22), 18, Color(0.08, 0.08, 0.16), 4)
-			usb.border_width_bottom = 9
-			up_btn.add_theme_stylebox_override(st, usb)
-		up_btn.position = Vector2(-120, -110)
-		up_btn.size = Vector2(240, 70)
-		up_btn.pivot_offset = Vector2(120, 35)
-		var upic := TextureRect.new()
-		upic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		upic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		upic.position = Vector2(8, 6)
-		upic.size = Vector2(52, 52)
-		upic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		up_btn.add_child(upic)
+		up_btn.position = Vector2(-55, -190)
+		up_btn.size = Vector2(110, 110)
+		up_btn.pivot_offset = Vector2(55, 55)
+		var tag := TextureRect.new()
+		tag.texture = load(A + "ui/tag.png")
+		tag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tag.stretch_mode = TextureRect.STRETCH_SCALE
+		tag.position = Vector2(-10, 96)
+		tag.size = Vector2(130, 46)
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		up_btn.add_child(tag)
+		up_lab = Label.new()
+		up_lab.add_theme_font_override("font", font)
+		up_lab.add_theme_font_size_override("font_size", 22)
+		up_lab.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55))
+		up_lab.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.12))
+		up_lab.add_theme_constant_override("outline_size", 6)
+		up_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		up_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		up_lab.position = Vector2(-10, 96)
+		up_lab.size = Vector2(130, 44)
+		up_lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		up_btn.add_child(up_lab)
 		up_btn.button_down.connect(_squash.bind(up_btn, true))
 		up_btn.button_up.connect(_squash.bind(up_btn, false))
 		up_btn.pressed.connect(_upgrade_tower)
@@ -4772,14 +4781,17 @@ func _bar(at: Vector3, w: float, frac: float, col: Color) -> Vector2:
 
 func _lv_badge(bp: Vector2, bar_w: float, level: int, k: float, frac: float, foe: bool) -> void:
 	# 血条左边的等级小牌：深色圆角底 + 等级数字；主角的牌底下多一条金色经验进度
-	var sz: float = 24.0 * k
-	var r := Rect2(bp.x - bar_w * 1.15 * k * 0.5 - sz - 6.0 * k, bp.y - 6.0 * k, sz, sz)
-	hud.draw_style_box(_flat(Color(0.86, 0.24, 0.20) if foe else Color(0.16, 0.36, 0.86), int(6.0 * k), Color(0.05, 0.06, 0.14), int(maxf(2.0, 2.5 * k))), r)
-	var tp := Vector2(r.position.x, r.position.y + sz * 0.78)
-	hud.draw_string_outline(font, tp, str(level), HORIZONTAL_ALIGNMENT_CENTER, sz, int(17.0 * k), int(4.0 * k), Color(0.05, 0.06, 0.14))
-	hud.draw_string(font, tp, str(level), HORIZONTAL_ALIGNMENT_CENTER, sz, int(17.0 * k), Color(1, 1, 1))
+	var sz: float = 36.0 * k
+	var r := Rect2(bp.x - bar_w * 1.15 * k * 0.5 - sz - 2.0 * k, bp.y - 13.0 * k, sz, sz * 80.0 / 75.0)
+	if lv_tex == null:
+		lv_tex = load(A + "ui/lobby_c/lv_hex.png")   # 大厅用的金色六角等级牌（正式美术）
+	# 对手的牌偏红，自己和队友用原色
+	hud.draw_texture_rect(lv_tex, r, false, Color(1.0, 0.62, 0.62) if foe else Color(1, 1, 1))
+	var tp := Vector2(r.position.x, r.position.y + r.size.y * 0.70)
+	hud.draw_string_outline(font, tp, str(level), HORIZONTAL_ALIGNMENT_CENTER, sz, int(21.0 * k), int(5.0 * k), Color(0.05, 0.06, 0.14))
+	hud.draw_string(font, tp, str(level), HORIZONTAL_ALIGNMENT_CENTER, sz, int(21.0 * k), Color(1, 1, 1))
 	if frac >= 0.0:
-		var xr := Rect2(r.position.x, r.end.y + 3.0 * k, sz, 4.0 * k)
+		var xr := Rect2(r.position.x + 2.0 * k, r.end.y + 2.0 * k, sz - 4.0 * k, 4.0 * k)
 		hud.draw_rect(xr.grow(1.5 * k), Color(0.05, 0.06, 0.14, 0.9))
 		hud.draw_rect(Rect2(xr.position, Vector2(sz * clampf(frac, 0.0, 1.0), xr.size.y)), Color(1.0, 0.82, 0.20))
 
