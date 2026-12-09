@@ -142,6 +142,14 @@ var allies: Array = []
 var bots: Array = []          # 3v3 人机（队友 team 0、对手 team 1），见 _spawn_bots
 var held_e: int = 0           # 奶酪争霸：对手队伍手里的奶酪
 var count_e: float = -1.0
+const HP_SHOW: float = 32.0   # 头顶血量和伤害数字的显示倍数（100 血显示成 3200，照新影片的数字量级；实际数值不变）
+var me_k: int = 0
+var me_d: int = 0
+var me_dmg: float = 0.0
+var atk_src: Dictionary = {}   # 正在出手的人机，用来记伤害和击倒
+var win_cam: bool = false
+var start_t: float = 0.0
+var end_at: float = 0.0        # --endat=秒：测试用，到点直接判胜，用来检查结算画面
 var chef_stride: Dictionary = {}   # 主角模型一个走/跑循环迈出的距离（模型单位），用来让步频跟随移动速度
 var team_ai_count: int = 1
 var soccer_ball: Node3D = null
@@ -540,6 +548,8 @@ func _ready() -> void:
 		elif a.begins_with("--camdist="):
 			cam_dist = clampf(float(a.substr(10)), 1.0, 1.6)
 			cam_dist_set = true
+		elif a.begins_with("--endat="):
+			end_at = float(a.substr(8))
 		elif a.begins_with("--cam="):
 			cam_mode = a.substr(6)
 	if mode != "cheese" and mode != "soccer":
@@ -584,6 +594,23 @@ func _ready() -> void:
 	_make_chef()
 	_spawn_allies()
 	_spawn_bots()
+	if not bots.is_empty():
+		# 照新影片：开场弹出「开始！」；一局时长比荒野乱斗对应模式（2:30）多 1 分钟
+		# 开场倒计时 3、2、1，再弹「开始！」，倒计时期间双方都不能动
+		# 从大厅匹配进来时，菜单那边已经在最上层播规则横幅和 3、2、1（期间整棵树暂停），这里就不再重复
+		var menu_intro: bool = get_tree().paused
+		start_t = 0.0 if menu_intro else 1.5
+		for si in (0 if menu_intro else 3):
+			var st_tw := create_tween()
+			st_tw.tween_interval(0.5 * float(si) + 0.01)
+			st_tw.tween_callback(_count_num.bind(str(3 - si)))
+		if not menu_intro:
+			var go_tw := create_tween()
+			go_tw.tween_interval(1.5)
+			go_tw.tween_callback(_big_banner.bind("开始！", Color(1.0, 0.86, 0.22), 250.0, 120))
+		match_t = 210.0
+		if mode == "soccer":
+			soccer_t = 210.0
 	if mode == "soccer":
 		_setup_soccer()
 	_build_hud()
@@ -603,8 +630,9 @@ func _ready() -> void:
 		pass
 	else:
 		var pot_p: Vector3 = _cell_pos(pot_cell)
-		for ci in 6:
-			var ang: float = TAU * float(ci) / 6.0
+		var n0: int = 6 if bots.is_empty() else 2   # 3v3：开场只有左右各一块，两队离金锅一样远，公平开抢
+		for ci in n0:
+			var ang: float = TAU * float(ci) / float(n0)
 			_drop_cheese(pot_p, pot_p + Vector3(cos(ang) * 2.1, 0.0, sin(ang) * 1.9))
 		pass
 	cam_at = chef["pos"]
@@ -2566,7 +2594,17 @@ func _process(dt: float) -> void:
 		if tip_t <= 0.6:
 			tip_lab.modulate.a = maxf(0.0, tip_t / 0.6)
 	hud.queue_redraw()
+	if over and win_cam:
+		_camera(real)
 	if over or paused:
+		return
+	if start_t > 0.0:
+		start_t -= real
+		_camera(real)
+		_hud_text()
+		return
+	if end_at > 0.0 and clock >= end_at:
+		_finish(true)
 		return
 	if hitstop > 0.0:
 		hitstop -= real
@@ -2607,7 +2645,10 @@ func _camera(real: float) -> void:
 		want = Vector3(clampf(chef["pos"].x, -7.2, 7.2), 0.0, clampf(chef["pos"].z, -3.2, 3.6))
 	# 奶酪争霸 3D：近距离平滑阻尼跟随主角（俯角、fov 与其它玩法相同，只是离得近），焦点到地图边缘就停住
 	var c3_follow: bool = _c3() and not follow and cam_test == "" and not cam_dist_set and chef.has("pos")
-	if c3_follow:
+	if win_cam and c3_follow:
+		# 胜利特写：同一俯角和 fov，只是推近并对准主厨
+		want = chef["pos"] + Vector3(0.0, 0.0, -1.5)
+	elif c3_follow:
 		want = Vector3(C3_CAM_CX + clampf(chef["pos"].x - C3_CAM_CX, -C3_CAM_X, C3_CAM_X), 0.0, clampf(chef["pos"].z, C3_CAM_Z0, C3_CAM_Z1))
 	cam_at = cam_at.lerp(want, minf(1.0, real * (3.2 if follow else (4.0 if c3_follow else 6.5))))
 	var off := Vector3.ZERO
@@ -2795,8 +2836,11 @@ func _chef(dt: float) -> void:
 			anim.speed_scale = 1.0
 		chef["yaw_show"] = lerp_angle(float(chef.get("yaw_show", chef["yaw"])), float(chef["yaw"]), 1.0 - exp(-dt * 13.0))
 		holder.position = chef["pos"]
-		turn_n.rotation = Vector3(0.0, float(chef["yaw_show"]), 0.0)
-		turn_n.scale = Vector3.ONE
+		if _c3():
+			_lively(chef, turn_n, dt, spd, float(chef["yaw_show"]), (float(chef["t"]) / 0.36) if chef["state"] == "attack" and not bool(chef.get("ult_end", false)) else -1.0)
+		else:
+			turn_n.rotation = Vector3(0.0, float(chef["yaw_show"]), 0.0)
+			turn_n.scale = Vector3.ONE
 	elif chef["state"] == "attack":
 		# 爆发式 180° 挥锅转身 + 前倾冲刺动作
 		var prog: float = clampf(float(chef["t"]) / 0.36, 0.0, 1.0)
@@ -2926,9 +2970,13 @@ func _swing_lands(ult: bool) -> void:
 
 func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	r["hp"] -= dmg
+	if by_chef:
+		me_dmg += dmg
+	elif not atk_src.is_empty():
+		atk_src["dmg"] = float(atk_src.get("dmg", 0.0)) + dmg
 	r["push"] = push
 	if _c3() and by_chef:
-		_pop_dmg(r["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg)))
+		_pop_dmg(r["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg * (HP_SHOW if not bots.is_empty() else 1.0))))
 		_hit_star(r["pos"] + Vector3(0.0, 0.8, 0.0) - push.normalized() * 0.3, 1.7 if dmg < 60.0 else 2.2)
 		_fx_parts("spark", r["pos"] + Vector3(0.0, 0.8, 0.0), 7, 9.0, 0.9, 0.22, 0.0, 180.0, 0.0)
 	else:
@@ -3217,6 +3265,9 @@ func _chef_hurt(dmg: float) -> void:
 	_pop(chef["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg)), Color(1.0, 0.4, 0.35), false)
 	if float(chef["hp"]) <= 0.0:
 		chef["down"] = 3.0
+		me_d += 1
+		if not atk_src.is_empty():
+			atk_src["k"] = int(atk_src.get("k", 0)) + 1
 		var die_an: AnimationPlayer = chef["anim"]
 		if not art_legacy and die_an != null and die_an.has_animation("die"):
 			# 倒地动画约 1.9 秒，这里放快到 1.1 秒内播完，之后 _chef() 再把角色隐藏
@@ -3464,7 +3515,7 @@ func _cheese_rules(dt: float) -> void:
 	match_t -= dt
 	pot_t -= dt
 	if pot_t <= 0.0 and cheeses.size() < 9:
-		pot_t = 3.2 if bots.is_empty() else 5.5   # 3v3 时六个人一起捡，金锅吐得慢一些，一局才不会太快结束
+		pot_t = 3.2 if bots.is_empty() else 7.0   # 3v3 时六个人一起捡，金锅吐得慢一些，一局才不会太快结束
 		var from: Vector3 = _cell_pos(pot_cell)
 		for tries in 12:
 			var c := Vector2i(pot_cell.x + randi_range(-3, 3), pot_cell.y + randi_range(-2, 2))
@@ -3498,8 +3549,8 @@ func _cheese_rules(dt: float) -> void:
 			_chef_hurt(7.0)
 	if held >= 10:
 		if count_t < 0.0:
-			count_t = 12.0
-			_say("够 10 块了！撑住 12 秒")
+			count_t = 12.0 if bots.is_empty() else 15.0
+			_say("够 10 块了！撑住 %d 秒" % int(count_t))
 		count_t -= dt
 		if count_t <= 0.0:
 			_finish(true)
@@ -3508,7 +3559,7 @@ func _cheese_rules(dt: float) -> void:
 	# 对手队伍（人机）同样规则：攒够 10 块并守住 12 秒就算他们赢
 	if held_e >= 10:
 		if count_e < 0.0:
-			count_e = 12.0
+			count_e = 15.0
 			_say("对手攒够 10 块了！快把他们放倒")
 		count_e -= dt
 		if count_e <= 0.0:
@@ -4301,8 +4352,8 @@ func _hud_text() -> void:
 		top_lab.text = "      %d / 10" % held
 		var left: int = int(ceil(maxf(match_t, 0.0)))
 		sub_lab.text = ("撑住 %d 秒！" % int(ceil(count_t))) if count_t >= 0.0 else ("%d:%02d" % [left / 60, left % 60])
-		if not bots.is_empty():
-			sub_lab.text += "   对手 %d/10" % held_e
+		if count_e >= 0.0:
+			sub_lab.text += "   对手还差 %d 秒" % int(ceil(count_e))
 
 
 func _bar(at: Vector3, w: float, frac: float, col: Color) -> Vector2:
@@ -4325,6 +4376,14 @@ func _bar(at: Vector3, w: float, frac: float, col: Color) -> Vector2:
 	return p
 
 
+func _hp_num(bp: Vector2, v: int, k: float) -> void:
+	# 血条上的血量数字（照新影片）
+	var fs: int = int(14.0 * k)
+	var p := Vector2(bp.x - 60.0 * k, bp.y + 11.5 * k)
+	hud.draw_string_outline(font, p, str(v), HORIZONTAL_ALIGNMENT_CENTER, 120.0 * k, fs, int(4.0 * k), Color(0.05, 0.06, 0.14))
+	hud.draw_string(font, p, str(v), HORIZONTAL_ALIGNMENT_CENTER, 120.0 * k, fs, Color(1, 1, 1))
+
+
 func _draw_hud() -> void:
 	if cam == null or chef.is_empty():
 		return
@@ -4344,8 +4403,20 @@ func _draw_hud() -> void:
 			var np2 := Vector2(bp.x - 90.0 * kb, bp.y - 7.0 * kb)
 			hud.draw_string_outline(font, np2, String(b["name"]), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, int(5.0 * kb), Color(0.06, 0.07, 0.16))
 			hud.draw_string(font, np2, String(b["name"]), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, Color(1.0, 0.62, 0.58) if foe_b else Color(0.70, 0.86, 1.0))
+			_hp_num(bp, int(maxf(0.0, float(b["hp"])) * HP_SHOW * 100.0 / BOT_HP * 1.72), kb)
+	if not bots.is_empty() and mode == "cheese":
+		# 顶部对手队奶酪数：红色小牌，贴在我方计数右边
+		var kt: float = get_viewport().get_visible_rect().size.y / 720.0
+		var vsz: Vector2 = get_viewport().get_visible_rect().size
+		var pr := Rect2(vsz.x * 0.5 + 138.0 * kt, (22.0 + ins4.y) * kt if false else 22.0 * kt + ins4.y, 118.0 * kt, 46.0 * kt)
+		hud.draw_style_box(_flat(Color(0.86, 0.22, 0.18, 0.96), int(14.0 * kt), Color(0.06, 0.05, 0.12), int(3.0 * kt)), pr)
+		var pt := Vector2(pr.position.x, pr.position.y + 33.0 * kt)
+		hud.draw_string_outline(font, pt, "%d / 10" % held_e, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), int(6.0 * kt), Color(0.10, 0.05, 0.08))
+		hud.draw_string(font, pt, "%d / 10" % held_e, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), Color(1, 1, 1))
 	if chef["down"] <= 0.0:
 		var p: Vector2 = _bar(chef["pos"] + Vector3(0, (_hero_h() + 1.1) if _c3() else 2.8, 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
+		if not bots.is_empty():
+			_hp_num(p, int(maxf(0.0, float(chef["hp"])) * HP_SHOW), get_viewport().get_visible_rect().size.y / 720.0)
 		for i in 3:
 			if _c3():
 				var k2: float = get_viewport().get_visible_rect().size.y / 720.0
@@ -4441,7 +4512,20 @@ func _finish(win: bool) -> void:
 	won = win
 	Engine.time_scale = 1.0
 	if not art_legacy:
-		if win and _c3():
+		if win and _c3() and not bots.is_empty():
+			# 照新影片：镜头推近主厨，欢呼、烟花、「胜利！VICTORY」
+			win_cam = true
+			var zt := create_tween()
+			zt.tween_property(self, "cam_dist", 0.52, 0.8).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_big_banner("胜利！", Color(1.0, 0.86, 0.22), 70.0, 100, "victory")   # 放在上方，不挡主厨
+			for hn in [hud, top_lab, sub_lab]:
+				var ht := create_tween()
+				ht.tween_property(hn, "modulate:a", 0.0, 0.22)
+			_fireworks()
+			var fw2 := create_tween()
+			fw2.tween_interval(0.7)
+			fw2.tween_callback(_fireworks)
+		elif win and _c3():
 			_big_banner("VICTORY!", Color(1.0, 0.86, 0.22), 112.0, 104, "victory")
 			_fireworks()
 			if chef.has("pos"):
@@ -4460,7 +4544,7 @@ func _finish(win: bool) -> void:
 		if mode == "guard":
 			stars_n = 3 if lives >= 18 else (2 if lives >= 10 else 1)
 		else:
-			stars_n = 3 if match_t >= 80.0 else (2 if match_t >= 40.0 else 1)
+			stars_n = 3 if match_t >= (140.0 if not bots.is_empty() else 80.0) else (2 if match_t >= (100.0 if not bots.is_empty() else 40.0) else 1)
 	var reward: int = (60 + 30 * stars_n) if win else 15
 	print("ZTARENA mode=", mode, " stage=", stage, " ", "WON" if win else "LOST", " stars=", stars_n, " clock=", int(clock), " kills=", kills, " lives=", lives, " held=", held)
 	if not demo:
@@ -4487,6 +4571,13 @@ func _finish(win: bool) -> void:
 		cfg.set_value("tasks", "cheese", int(cfg.get_value("tasks", "cheese", 0)) + held)
 		cfg.save(SAVE)
 	_sfx("win" if win else "boom")
+	if _c3() and not bots.is_empty():
+		_result_board(win, reward, 2.8 if win else 1.2)
+		if demo:
+			var bye2 := create_tween()
+			bye2.tween_interval(5.0)
+			bye2.tween_callback(get_tree().quit)
+		return
 	var shade := ColorRect.new()
 	shade.color = Color(0.06, 0.16, 0.5, 0.0)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -4767,12 +4858,21 @@ func _spawn_bots() -> void:
 		return
 	var names: Array = BOT_NAMES.duplicate()
 	names.shuffle()
+	# 匹配界面定下的这局名单（第 0 个是玩家），有就用它，头顶名字和匹配时看到的一致
+	var mn: Array = Engine.get_meta("zt_match_names", []) if Engine.has_meta("zt_match_names") else []
+	if mn.size() >= 6 or (mode == "guard" and mn.size() >= 4):
+		names = mn.slice(1)
 	var cp: Vector3 = chef["pos"]
 	var hw: float = float(COLS) * CELL * 0.5
 	var ally_home: Array = [cp + Vector3(-1.6, 0, -2.6), cp + Vector3(-1.6, 0, 2.6), cp + Vector3(-3.4, 0, 0)]
 	var enemy_home: Array = [Vector3(hw - 5.0, 0, 0), Vector3(hw - 3.4, 0, -2.6), Vector3(hw - 3.4, 0, 2.6)]
 	var n_ally: int = 2
 	var n_enemy: int = 3
+	if mode == "cheese":
+		# 对手出生点和我方关于金锅对称
+		var pp: Vector3 = _cell_pos(pot_cell)
+		var dx: float = maxf(3.0, pp.x - cp.x)
+		enemy_home = [pp + Vector3(dx, 0, 0), pp + Vector3(dx + 1.6, 0, -2.6), pp + Vector3(dx + 1.6, 0, 2.6)]
 	if mode == "guard":
 		# 守卫战是合作打老鼠（4 人一队），没有对手厨师
 		n_ally = 3
@@ -4911,7 +5011,20 @@ func _bots(dt: float) -> void:
 		var pos: Vector3 = b["pos"]
 		var goal: Vector3 = _bot_goal(b)
 		var stop_r: float = 0.5
+		var hunt_b: bool = mode == "cheese" and int(b["team"]) == 1 and count_t >= 0.0 and float(chef["down"]) <= 0.0
+		if hunt_b:
+			# 我方进入倒计时：对手全队来抢人（放倒主厨会掉一半奶酪）
+			goal = chef["pos"]
+			stop_r = 1.7
 		var foe: Dictionary = _bot_foe(b, 5.0 if mode == "guard" else (2.6 if mode == "soccer" else 3.2))
+		if foe.is_empty() and (goal - pos).length() < 3.0 and not hunt_b and not (mode == "soccer" and goal.distance_to(ball_pos) < 1.6):
+			# 没事做的时候不呆站：在站位附近小范围来回走动
+			b["wob_t"] = float(b.get("wob_t", 0.0)) - dt
+			if float(b["wob_t"]) <= 0.0:
+				b["wob_t"] = randf_range(0.9, 2.0)
+				var wa: float = randf() * TAU
+				b["wob"] = Vector3(cos(wa), 0.0, sin(wa)) * randf_range(0.6, 1.8)
+			goal += b.get("wob", Vector3.ZERO)
 		if not foe.is_empty():
 			var fd: float = pos.distance_to(foe["pos"])
 			if fd < 2.3 and float(b["cd"]) <= 0.0:
@@ -4969,7 +5082,8 @@ func _bots(dt: float) -> void:
 		pos = _push_out(pos, 0.55)
 		b["pos"] = pos
 		b["node"].position = pos
-		b["turn"].rotation.y = float(b["yaw"])
+		b["yaw_show"] = lerp_angle(float(b.get("yaw_show", b["yaw"])), float(b["yaw"]), 1.0 - exp(-dt * 13.0))
+		_lively(b, b["turn"], dt, BOT_SPEED if moving else 0.0, float(b["yaw_show"]), (1.0 - float(b["atk_t"]) / ATTACK_TIME) if float(b["atk_t"]) > 0.0 else -1.0)
 		if float(b["atk_t"]) <= 0.0:
 			_bot_anim(b, "walk" if moving else "idle", BOT_SPEED)
 		if mode == "cheese":
@@ -4996,13 +5110,17 @@ func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
 	b["turn"].rotation.y = float(b["yaw"])
 	_bot_anim(b, "attack", 0.0)
 	var kind: String = String(foe["kind"])
+	atk_src = b
 	if kind == "chef":
-		_chef_hurt(6.0)
+		var hunt: bool = mode == "cheese" and count_t >= 0.0
+		b["dmg"] = float(b.get("dmg", 0.0)) + (9.0 if hunt else 6.0)
+		_chef_hurt(9.0 if hunt else 6.0)
 		_hit_star(chef["pos"] + Vector3(0.0, 1.0, 0.0), 1.2)
 	elif kind == "rat":
 		_hurt(foe["ref"], 22.0, dir * 5.0, false)
 	else:
 		_bot_hurt(foe["ref"], 20.0, dir * 4.0, false)
+	atk_src = {}
 
 
 func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
@@ -5012,7 +5130,11 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	b["push"] = push
 	var pos: Vector3 = b["pos"]
 	if by_chef:
-		_pop_dmg(pos + Vector3(0, 1.6, 0), "-" + str(int(dmg)))
+		me_dmg += dmg
+	elif not atk_src.is_empty():
+		atk_src["dmg"] = float(atk_src.get("dmg", 0.0)) + dmg
+	if by_chef:
+		_pop_dmg(pos + Vector3(0, 1.6, 0), "-" + str(int(dmg * HP_SHOW)))
 		_hit_star(pos + Vector3(0.0, 1.0, 0.0) - push.normalized() * 0.3, 1.7 if dmg < 60.0 else 2.2)
 		_fx_parts("spark", pos + Vector3(0.0, 1.0, 0.0), 7, 9.0, 0.9, 0.22, 0.0, 180.0, 0.0)
 	else:
@@ -5036,7 +5158,12 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 		return
 	# 被放倒：倒地、掉出身上的奶酪，4 秒后在自家出生点回场
 	b["down"] = 4.0
+	b["d"] = int(b.get("d", 0)) + 1
+	_say("%s 击倒了 %s" % ["你" if by_chef else (String(atk_src.get("name", "队友")) if not atk_src.is_empty() else "队友"), String(b["name"])])
+	if not by_chef and not atk_src.is_empty():
+		atk_src["k"] = int(atk_src.get("k", 0)) + 1
 	if by_chef:
+		me_k += 1
 		kills += 1
 		_ko_badge(pos)
 	_fx_parts("smoke", pos + Vector3(0.0, 0.5, 0.0), 6, 3.2, 1.3, 0.5, 1.0, 180.0, 0.3)
@@ -5074,6 +5201,187 @@ func _bot_anim(b: Dictionary, want: String, speed: float) -> void:
 		an.speed_scale = clampf(speed / maxf(0.01, cycle_v), 0.45, 1.7)
 	else:
 		an.speed_scale = 1.0
+
+
+# ---------- 更生动的身体动态（2026-12-09 用户反馈"机械"）：跑动前倾、转弯侧倾、急停下蹲回弹、出手前冲。骨骼动作照常播放，这里只动外层节点
+
+func _count_num(txt: String) -> void:
+	# 开场倒计时的大数字：砸下来再淡出
+	var l := _text(190, Color(1.0, 0.86, 0.22), 30)
+	l.text = txt
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ui.add_child(l)
+	l.pivot_offset = get_viewport().get_visible_rect().size * 0.5
+	l.scale = Vector2(1.8, 1.8)
+	l.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "modulate:a", 1.0, 0.08)
+	tw.tween_interval(0.16)
+	tw.tween_property(l, "modulate:a", 0.0, 0.14)
+	tw.tween_callback(l.queue_free)
+	_sfx_k("confirmation", -16.0)
+
+
+func _lively(d: Dictionary, turn_n: Node3D, dt: float, spd: float, yaw: float, atk: float) -> void:
+	var yr: float = angle_difference(float(d.get("j_yaw", yaw)), yaw) / maxf(dt, 0.001)
+	d["j_yaw"] = yaw
+	d["j_lean"] = lerpf(float(d.get("j_lean", 0.0)), clampf(spd / 6.2, 0.0, 1.0) * 0.17, 1.0 - exp(-dt * 9.0))
+	d["j_bank"] = lerpf(float(d.get("j_bank", 0.0)), clampf(-yr * 0.04, -0.24, 0.24), 1.0 - exp(-dt * 8.0))
+	var was: float = float(d.get("j_spd", 0.0))
+	d["j_spd"] = spd
+	if was > 2.6 and spd <= 2.6:
+		d["j_sq"] = 1.0
+	elif was < 1.0 and spd >= 1.0:
+		d["j_go"] = 1.0
+	d["j_sq"] = maxf(0.0, float(d.get("j_sq", 0.0)) - dt * 5.0)
+	d["j_go"] = maxf(0.0, float(d.get("j_go", 0.0)) - dt * 6.0)
+	var sq: float = sin(float(d["j_sq"]) * PI) * 0.07 - sin(float(d["j_go"]) * PI) * 0.05
+	var lunge: float = sin(clampf(atk, 0.0, 1.0) * PI) if atk >= 0.0 else 0.0
+	turn_n.rotation = Vector3(float(d["j_lean"]) + lunge * 0.20 - sin(float(d["j_sq"]) * PI) * 0.10, yaw, float(d["j_bank"]))
+	turn_n.scale = Vector3(1.0 + sq + lunge * 0.05, 1.0 - sq - lunge * 0.05, 1.0 + sq + lunge * 0.05)
+	turn_n.position = Vector3(sin(yaw), 0.0, cos(yaw)) * lunge * 0.45
+
+
+# ---------- 3v3 结算：胜利特写之后是两队战绩页（结构参考组队对战手游的结算：左我方右对方、每人击倒/倒地/伤害、MVP、再来一场/继续；美术全部自绘）
+
+func _stat_rows() -> Array:
+	var rows: Array = [{"name": "我", "team": 0, "k": me_k, "d": me_d, "dmg": me_dmg, "me": true}]
+	for b in bots:
+		rows.append({"name": String(b["name"]), "team": int(b["team"]), "k": int(b.get("k", 0)), "d": int(b.get("d", 0)), "dmg": float(b.get("dmg", 0.0)), "me": false})
+	return rows
+
+
+func _result_board(win: bool, reward: int, delay: float) -> void:
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var sr: Rect2 = _safe()
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.modulate.a = 0.0
+	ui.add_child(root)
+	var rows: Array = _stat_rows()
+	var mine: Array = rows.filter(func(r): return int(r["team"]) == 0)
+	var foes: Array = rows.filter(func(r): return int(r["team"]) == 1)
+	var blue := ColorRect.new()
+	blue.color = Color(0.13, 0.36, 0.86)
+	blue.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(blue)
+	if not foes.is_empty():
+		var red := Polygon2D.new()
+		red.color = Color(0.86, 0.20, 0.16)
+		red.polygon = PackedVector2Array([Vector2(vs.x * 0.55, 0), Vector2(vs.x, 0), Vector2(vs.x, vs.y), Vector2(vs.x * 0.45, vs.y)])
+		root.add_child(red)
+	var dark := ColorRect.new()
+	dark.color = Color(0.03, 0.05, 0.14, 0.28)
+	dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(dark)
+	var head := _text(72, Color(1.0, 0.86, 0.25) if win else Color(1.0, 0.52, 0.30), 18)
+	head.text = "胜利" if win else "战败"
+	head.position = sr.position + Vector2(36, 14)
+	head.size = Vector2(360, 90)
+	root.add_child(head)
+	var pay := _text(30, Color(1.0, 0.92, 0.45), 9)
+	pay.text = "奶酪 +%d" % reward
+	pay.position = sr.position + Vector2(40, 100)
+	pay.size = Vector2(360, 40)
+	root.add_child(pay)
+	# MVP：胜方里伤害最高的人
+	var win_team: int = 0 if win else 1
+	var mvp: Dictionary = {}
+	var top_k: Dictionary = {}
+	for r in rows:
+		if int(r["team"]) == win_team and (mvp.is_empty() or float(r["dmg"]) > float(mvp["dmg"])):
+			mvp = r
+		if top_k.is_empty() or int(r["k"]) > int(top_k["k"]):
+			top_k = r
+	var cw: float = 168.0
+	var gap: float = 14.0
+	var y0: float = sr.position.y + sr.size.y * 0.5 - 150.0
+	var tw := create_tween()
+	tw.tween_interval(delay)
+	tw.tween_property(root, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_CUBIC)
+	var groups: Array = [[mine, sr.position.x + 40.0 if not foes.is_empty() else sr.position.x + (sr.size.x - (cw + gap) * float(mine.size())) * 0.5, 0]]
+	if not foes.is_empty():
+		groups.append([foes, sr.end.x - 40.0 - (cw + gap) * float(foes.size()) + gap, 1])
+	var portrait: Texture2D = load("res://assets/zt/ui/art/avatar_chef.png") if ResourceLoader.exists("res://assets/zt/ui/art/avatar_chef.png") else null
+	var n_card: int = 0
+	for g in groups:
+		var x: float = float(g[1])
+		for r in g[0]:
+			var foe: bool = int(g[2]) == 1
+			var card := Panel.new()
+			card.add_theme_stylebox_override("panel", _flat(Color(0.10, 0.13, 0.26, 0.94), 18, Color(1.0, 0.86, 0.25) if bool(r["me"]) else Color(0.03, 0.04, 0.10), 5))
+			card.position = Vector2(x, y0 + 60.0)
+			card.size = Vector2(cw, 300.0)
+			card.rotation_degrees = -4.0 if n_card % 2 == 0 else -2.0
+			card.pivot_offset = Vector2(cw * 0.5, 150.0)
+			card.modulate.a = 0.0
+			root.add_child(card)
+			tw.tween_property(card, "position:y", y0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.03)
+			tw.parallel().tween_property(card, "modulate:a", 1.0, 0.12)
+			var pic := ColorRect.new()
+			pic.color = Color(0.80, 0.26, 0.22) if foe else Color(0.22, 0.52, 0.95)
+			pic.position = Vector2(10, 10)
+			pic.size = Vector2(cw - 20.0, 130.0)
+			card.add_child(pic)
+			if portrait != null:
+				var tr := TextureRect.new()
+				tr.texture = portrait
+				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				tr.position = Vector2(4, 4)
+				tr.size = pic.size - Vector2(8, 8)
+				if foe:
+					tr.modulate = Color(1.0, 0.72, 0.68)
+				pic.add_child(tr)
+			var nm := _text(22, Color(1.0, 0.92, 0.45) if bool(r["me"]) else Color(1, 1, 1), 7)
+			nm.text = String(r["name"]) + ("" if bool(r["me"]) else "  AI")
+			nm.position = Vector2(0, 144)
+			nm.size = Vector2(cw, 30)
+			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			card.add_child(nm)
+			var st := _text(20, Color(0.86, 0.92, 1.0), 6)
+			st.text = "击倒 %d    倒地 %d\n伤害 %d" % [int(r["k"]), int(r["d"]), int(float(r["dmg"]) * HP_SHOW)]
+			st.position = Vector2(0, 178)
+			st.size = Vector2(cw, 60)
+			st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			card.add_child(st)
+			var tag_txt: String = "MVP" if is_same(r, mvp) else ("击倒最多" if is_same(r, top_k) and int(r["k"]) > 0 else "")
+			if tag_txt != "":
+				var tag := _text(22 if tag_txt == "MVP" else 18, Color(0.16, 0.10, 0.02), 0)
+				tag.text = tag_txt
+				tag.add_theme_stylebox_override("normal", _flat(Color(1.0, 0.82, 0.20), 10, Color(0.06, 0.05, 0.02), 3))
+				tag.position = Vector2(cw * 0.5 - 56.0, 250)
+				tag.size = Vector2(112, 34)
+				tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				card.add_child(tag)
+			x += cw + gap
+			n_card += 1
+	var bx: float = sr.end.x - 40.0 - 250.0 * 2.0 - 16.0
+	for it in [["再来一场", Color(1.0, 0.78, 0.16), "again"], ["继续", Color(0.25, 0.62, 0.98), "home"]]:
+		var b := Button.new()
+		b.text = String(it[0])
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_override("font", font)
+		b.add_theme_font_size_override("font_size", 30)
+		b.add_theme_color_override("font_color", Color(1, 1, 1))
+		b.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
+		b.add_theme_constant_override("outline_size", 10)
+		for stn in ["normal", "hover", "pressed"]:
+			var sb := _flat(it[1], 18, Color(0.06, 0.08, 0.16), 5)
+			sb.border_width_bottom = 11
+			b.add_theme_stylebox_override(stn, sb)
+		b.position = Vector2(bx, sr.end.y - 100.0)
+		b.size = Vector2(250, 78)
+		b.pivot_offset = Vector2(125, 39)
+		b.button_down.connect(_squash.bind(b, true))
+		b.button_up.connect(_squash.bind(b, false))
+		b.pressed.connect(_after.bind(String(it[2])))
+		root.add_child(b)
+		bx += 266.0
 
 
 func _setup_soccer() -> void:
