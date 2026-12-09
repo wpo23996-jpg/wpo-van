@@ -6228,14 +6228,16 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 		var dn: String = String(_gd(diff)["name"])
 		head.text = ("「%s」已完成！" % dn) if win else ("「%s」失败" % dn)
 		head.add_theme_font_size_override("font_size", 50)
+		head.add_theme_color_override("font_color", Color(1, 1, 1))   # 它的标题是白字黑边
 		head.size = Vector2(760, 90)
 		if win and diff < _diff_max():
-			var nxt := _text(34, Color(1, 1, 1), 10)
-			nxt.text = "下一档：" + String(_gd(diff + 1)["name"])
-			nxt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-			nxt.position = Vector2(-640, -150)
-			nxt.size = Vector2(560, 48)
-			nxt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			# 它在左下角用大号白字写「AND NOW INSANE 16」
+			var nxt := _text(46, Color(1, 1, 1), 12)
+			nxt.text = "接下来：" + String(_gd(diff + 1)["name"])
+			nxt.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+			nxt.position = Vector2(sr.position.x + 40, -120)
+			nxt.size = Vector2(620, 60)
+			nxt.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			root.add_child(nxt)
 	var pay := _text(30, Color(1.0, 0.92, 0.45), 9)
 	pay.text = "奶酪 +%d" % reward

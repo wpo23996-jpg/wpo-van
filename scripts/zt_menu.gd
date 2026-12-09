@@ -157,6 +157,8 @@ var home_mode_sub: Label
 var home_go_lab: Label
 var home_go_diff: Label
 var home_arr_l: TextureButton
+var home_diff_bar: Control
+var home_diff_name: Label
 var home_arr_r: TextureButton
 var buy_pill: Control
 var board_btn: Control
@@ -1470,6 +1472,8 @@ func _build_home() -> void:
 	_vlab(mg, "+45", 21, Rect2(1190, 566, 76, 28))
 	home_mode_pic = _vs(mg, "mode_badge")
 	_vtap(mg, _show_page.bind("modes", false))
+	# 照荒野乱斗旧版大厅：活动卡往上让位，对战按钮正上方是一条 ◀ 难度 ▶ 黑条
+	mg.position.y -= 38.0
 	var pick := _vgroup(br, Rect2(864, 584, 124, 118))
 	_vpanel(pick, Rect2(867, 605, 103, 95), Color(0.22, 0.26, 0.35), 6, Color(0.08, 0.1, 0.14), 2, 3, -0.04)
 	_vs(pick, "swords")
@@ -1477,24 +1481,33 @@ func _build_home() -> void:
 	_vs(pick, "info")
 	_vtap(pick, _show_page.bind("modes", false))
 	var go := _vgroup(br, Rect2(985, 605, 274, 95))
-	# 照荒野乱斗大厅的对战按钮：上面黄色大字（黑字），下面一条黑底，写「难度：疯狂」，黑条两头是 ◀ ▶ 切难度
+	# 照荒野乱斗大厅的对战按钮：黄底、白字粗黑边、左边一个奖励图标，底部一条黑底，靠右写「难度：疯狂」
 	var gp := _vgrad(go, Rect2(985, 605, 274, 95), Color(1.0, 0.88, 0.22), Color(0.98, 0.78, 0.10), 6, Color(0.05, 0.05, 0.07), 3)
-	_vpanel(gp, Rect2(3, 64, 268, 28), Color(0.06, 0.06, 0.08), 3)
-	home_go_lab = _vlab(go, "开始对战", 44, Rect2(985, 607, 274, 62), HORIZONTAL_ALIGNMENT_CENTER, Color(0.08, 0.07, 0.06), 0)
-	home_go_diff = _vlab(go, "", 19, Rect2(1015, 669, 214, 28), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 0)
+	_vpanel(gp, Rect2(3, 66, 268, 26), Color(0.06, 0.06, 0.08), 3)
+	go.add_child(_pic(LC + "cheese.png", Vector2(10, 8), Vector2(58, 54)))
+	home_go_lab = _vlab(go, "开始对战", 42, Rect2(1047, 605, 206, 62), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 10)
+	home_go_diff = _vlab(go, "", 18, Rect2(995, 671, 252, 26), HORIZONTAL_ALIGNMENT_RIGHT, Color(0.92, 0.92, 0.95), 0)
 	_shine(gp, 3.2)
 	_vtap(go, _start_battle)
+	# 按钮正上方的难度条：黑底，两头蓝方块白箭头，中间金字写难度
+	home_diff_bar = _vgroup(br, Rect2(985, 566, 274, 36))
+	_vpanel(home_diff_bar, Rect2(985, 568, 274, 34), Color(0.06, 0.06, 0.08, 0.96), 4)
+	home_diff_name = _vlab(home_diff_bar, "", 21, Rect2(1029, 568, 186, 34), HORIZONTAL_ALIGNMENT_CENTER, Color(1.0, 0.76, 0.16), 0)
 	for k in 2:
+		var bx := _vpanel(home_diff_bar, Rect2(987 + (0 if k == 0 else 228), 568, 42, 34), Color(0.10, 0.34, 0.78), 4, Color(0.03, 0.08, 0.2), 2)
+		bx.pivot_offset = Vector2(21, 17)
 		var ar := TextureButton.new()
-		ar.texture_normal = load("res://assets/zt/ui/lobby_c/arrow.png")
+		ar.texture_normal = load(LC + "arrow.png")
 		ar.ignore_texture_size = true
 		ar.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		ar.flip_h = k == 0
-		ar.position = Vector2(4 if k == 0 else 242, 66)
-		ar.size = Vector2(28, 26)
+		ar.position = Vector2(4, 3)
+		ar.size = Vector2(34, 28)
 		ar.focus_mode = Control.FOCUS_NONE
+		ar.button_down.connect(_press_scale.bind(bx, true))
+		ar.button_up.connect(_press_scale.bind(bx, false))
 		ar.pressed.connect(_step_diff.bind(-1 if k == 0 else 1))
-		go.add_child(ar)
+		bx.add_child(ar)
 		if k == 0:
 			home_arr_l = ar
 		else:
@@ -2794,17 +2807,23 @@ func _diff_info(n: int) -> String:
 
 
 func _fill_diff_strip() -> void:
-	# 大厅对战按钮底部黑条：守卫战写「难度：xx」并显示 ◀ ▶；其他模式写「3v3 对战」、不显示箭头
+	# 大厅：对战按钮上方的 ◀ 难度 ▶ 条只在守卫战出现（淡入淡出）；按钮底部黑条守卫战写「难度：xx」，其他模式写「3v3 对战」
 	if home_go_diff == null:
 		return
 	var g: bool = arena_mode == "guard"
 	var open: int = clampi(int(cfg.get_value("arena", "guard_diff_open", 1)), 1, 14)
 	var cur: int = clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, open)
 	home_go_diff.text = ("难度：" + _diff_name(cur)) if g else "3v3 对战"
-	home_arr_l.visible = g
-	home_arr_r.visible = g
-	home_arr_l.modulate = Color(1, 1, 1) if cur > 1 else Color(0.35, 0.35, 0.4, 0.7)
-	home_arr_r.modulate = Color(1, 1, 1) if cur < open else Color(0.35, 0.35, 0.4, 0.7)
+	home_diff_name.text = _diff_name(cur)
+	# 大厅入场动画会把整组的透明度拉回 1，所以淡入淡出做在组里的每一块上
+	var want: float = 1.0 if g else 0.0
+	for c in home_diff_bar.get_children():
+		if c is CanvasItem and not is_equal_approx((c as CanvasItem).modulate.a, want):
+			c.create_tween().tween_property(c, "modulate:a", want, 0.22)
+	home_arr_l.disabled = not g
+	home_arr_r.disabled = not g
+	home_arr_l.modulate = Color(1, 1, 1) if cur > 1 else Color(0.45, 0.45, 0.5, 0.6)
+	home_arr_r.modulate = Color(1, 1, 1) if cur < open else Color(0.45, 0.45, 0.5, 0.6)
 
 
 func _step_diff(step: int) -> void:
@@ -2819,7 +2838,7 @@ func _step_diff(step: int) -> void:
 	cfg.set_value("arena", "guard_diff", nxt)
 	cfg.save(SAVE)
 	Engine.set_meta("zt_guard_diff", nxt)
-	_bounce_ctrl(home_go_diff)
+	_bounce_ctrl(home_diff_name)
 	_refresh_home()
 
 
