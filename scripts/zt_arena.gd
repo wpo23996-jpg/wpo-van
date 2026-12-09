@@ -38,11 +38,11 @@ const CHEESE_MAPS_3D: Array = [
 const HERO_V2: String = "hero_chef_v2.glb"   # 正式主厨（带骨骼和六段动画），目前只在奶酪争霸 3D 启用
 const C3_HERO_H: float = 3.3      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
 const C3_RAT_H: float = 1.9      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
-const C3_CAM_DIST: float = 1.26   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
+const C3_CAM_DIST: float = 1.06   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
 const C3_CAM_CX: float = 1.0      # 奶酪争霸 3D：镜头以金锅所在的列为中心（金锅在第 6 列，比地图正中偏右 1 米），四张岛台左右对称
-const C3_CAM_X: float = 0.5       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
-const C3_CAM_Z0: float = -0.6
-const C3_CAM_Z1: float = 0.9
+const C3_CAM_X: float = 2.4       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
+const C3_CAM_Z0: float = -1.8
+const C3_CAM_Z1: float = 2.0
 const C3_TOP: float = 1.30        # 奶酪争霸 3D：厨房台面高度
 const PROP_DIR: String = "props/" # 台面道具的正式模型放在 assets/zt/props/<名字>.glb，有文件就自动摆上
 const SOCCER_MAPS: Array = [
@@ -1845,7 +1845,8 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 		_polish_pbr(inst, 1.02, 0.22, 0.38)
 		if _c3():
 			# 第三轮：金锅放大到 1.4 倍，坐在发光的金色圆台上，圆台一圈摆奶酪块（有正式模型时）
-			_fit(inst, 0.98)
+			# 对齐目标影片：金锅约占一格多一点，不再比主厨还大
+			_fit(inst, 0.76)
 			inst.position.y = 0.26
 			# 金锅的金属质感：提亮成暖金色，中等金属度加清晰高光，再带一点自发光，在没有环境反射的 Mobile 渲染器里也不会发乌
 			for gm in inst.find_children("*", "MeshInstance3D", true, false):
