@@ -35,7 +35,8 @@ const CHEESE_MAPS_3D: Array = [
 	[".....CT.....", "...II...II..", "..C.......C.", "....H.O.....", "............", "...II...IIC.", ".....CC....."],
 	["............", "..CII...II..", "............", "....H.O.....", "..........C.", "...II...IIC.", "....CC......"],
 	["....C.......", "...II...IIC.", "............", "....H.O.....", "............", ".CCII...II..", ".........C.."]]
-const HERO_V2: String = "hero_chef_v2.glb"   # 正式主厨（带骨骼和六段动画），目前只在奶酪争霸 3D 启用
+const HERO_V2: String = "hero_chef_v2.glb"
+const HERO_V3: String = "hero_chef_v3.glb"   # 同一个机甲主厨模型和骨骼，动作换成 KayKit（CC0）动作重定向的版本   # 正式主厨（带骨骼和六段动画），目前只在奶酪争霸 3D 启用
 const C3_HERO_H: float = 3.3      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
 const C3_RAT_YAW: float = 0.0     # 新老鼠模型的朝向修正（度）
 const C3_RAT_NEW_H: float = 1.15  # 新老鼠模型的身高（米）：趴姿，比旧模型矮但更长
@@ -2191,7 +2192,7 @@ func _make_chef() -> void:
 		file = "chef.glb"
 	if _c3() and ResourceLoader.exists(A + HERO_V2):
 		# 奶酪争霸 3D：正式主厨（机甲主厨减面 + 骨骼 + idle / walk / run / attack / hit / die，平底锅挂在右手骨骼上）。守卫战和足球不变
-		file = HERO_V2
+		file = HERO_V3 if ResourceLoader.exists(A + HERO_V3) else HERO_V2
 	var inst: Node3D = load(A + file).instantiate()
 	turn.add_child(inst)
 	_fit(inst, 0.98 if art_legacy else _hero_h())
@@ -2209,7 +2210,7 @@ func _make_chef() -> void:
 	if anim != null:
 		for an in anim.get_animation_list():
 			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle" or an == "run") else Animation.LOOP_NONE
-	if file == HERO_V2:
+	if file == HERO_V2 or file == HERO_V3:
 		# 机甲保持原贴图的蓝色：不做金属反光（金属度 0、粗糙度 0.7、高光压低），白色高光就不会把蓝甲洗白；贴图颜色不改
 		_polish_pbr(inst, 0.94, 0.0, 0.70)
 		for hm in inst.find_children("*", "MeshInstance3D", true, false):
@@ -2219,6 +2220,9 @@ func _make_chef() -> void:
 				if hmat is StandardMaterial3D:
 					(hmat as StandardMaterial3D).metallic_specular = 0.18
 		chef_stride = {"walk": 0.49, "run": 0.75}
+		if file == HERO_V3:
+			# 重定向后的动作实测步幅（模型单位，一个循环两步）
+			chef_stride = {"walk": 0.505, "run": 0.673}
 	if file == "chef.glb":
 		Outfit.apply(inst, skin)
 		Outfit.aura(inst, skin)
@@ -3660,6 +3664,13 @@ func _victory_hop() -> void:
 	if not chef.has("inst"):
 		return
 	var inst: Node3D = chef["inst"]
+	var v_an: AnimationPlayer = chef.get("anim")
+	if v_an != null and v_an.has_animation("cheer"):
+		# 有正式的欢呼动作就播它，不再用整体跳跃代替
+		v_an.speed_scale = 1.0
+		v_an.get_animation("cheer").loop_mode = Animation.LOOP_LINEAR
+		v_an.play("cheer", 0.1)
+		return
 	var y0: float = inst.position.y
 	var tw := inst.create_tween()
 	for k in 3:
