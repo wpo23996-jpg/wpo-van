@@ -585,6 +585,14 @@ func _ready() -> void:
 	sf.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "sans-serif"])
 	sf.font_weight = 900
 	font = sf
+	# 战斗里的字和菜单统一用同一套美术字（数字英文 Lilita One，中文站酷快乐体，SIL OFL），字库没有的字退回系统字体
+	var f_en: String = "res://assets/fonts/LilitaOne-Regular.ttf"
+	var f_cn: String = "res://assets/fonts/ZCOOLKuaiLe-Regular.ttf"
+	if ResourceLoader.exists(f_en) and ResourceLoader.exists(f_cn):
+		var mix := FontVariation.new()
+		mix.base_font = load(f_en)
+		mix.fallbacks = [load(f_cn), sf]
+		font = mix
 	get_viewport().msaa_3d = Viewport.MSAA_2X   # 4X 在本机软件渲染器 + 远镜头下会崩溃（实测），2X 稳定，手机上也更省
 	for n in ["click", "upgrade", "swing", "hit", "coin", "boom", "win"]:
 		var path: String = A + "sfx/sfx_%s.wav" % n
@@ -5564,6 +5572,16 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 		red.color = Color(0.86, 0.20, 0.16)
 		red.polygon = PackedVector2Array([Vector2(vs.x * 0.55, 0), Vector2(vs.x, 0), Vector2(vs.x, vs.y), Vector2(vs.x * 0.45, vs.y)])
 		root.add_child(red)
+	# 背景换成用户认可的正式美术图（菜单线程入库的 Gemini 出图），没有图时才用上面的纯色
+	var art_bg: String = "res://assets/zt/ui/art/bg_versus.jpg" if not foes.is_empty() else "res://assets/zt/ui/art/vs_rays_blue.jpg"
+	if ResourceLoader.exists(art_bg):
+		var bg_tr := TextureRect.new()
+		bg_tr.texture = load(art_bg)
+		bg_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg_tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(bg_tr)
 	var dark := ColorRect.new()
 	dark.color = Color(0.03, 0.05, 0.14, 0.28)
 	dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
