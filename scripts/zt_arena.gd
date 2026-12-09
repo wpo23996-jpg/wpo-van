@@ -36,6 +36,8 @@ const CHEESE_MAPS_3D: Array = [
 	["............", "..CII...II..", "............", "....H.O.....", "..........C.", "...II...IIC.", "....CC......"],
 	["....C.......", "...II...IIC.", "............", "....H.O.....", "............", ".CCII...II..", ".........C.."]]
 const HERO_V2: String = "hero_chef_v2.glb"
+const RAT_V2: String = "c3_rat_v2.glb"
+const RAT_V2_H: float = 1.05      # 新老鼠是四脚趴姿，按身高 0.9 米缩放（身长约 1.9 米，影片里老鼠身长约为主厨身高的 0.6）
 const HERO_V4: String = "hero_chef_v4.glb"   # 同 v3，走/跑/待机时手臂收回身侧（用户反馈"两只手张着"），待机时右手把锅端在身前
 const HERO_V3: String = "hero_chef_v3.glb"   # 同一个机甲主厨模型和骨骼，动作换成 KayKit（CC0）动作重定向的版本   # 正式主厨（带骨骼和六段动画），目前只在奶酪争霸 3D 启用
 const C3_HERO_H: float = 3.1      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
@@ -2939,7 +2941,11 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 	if not art_legacy and not rat_static and ResourceLoader.exists(A + "rat.glb"):
 		# 阶段 A：带骨骼的老鼠，有 walk / attack / die 动画（没有 idle）
 		rat_f = "rat.glb"
-	var c3_rat: bool = C3_NEW_RAT and _c3() and ResourceLoader.exists(A + "c3_rat.glb")
+	# 2026-12-09：用户用 TRELLIS.2 出的灰色四脚卡通鼠（sample 44），已绑骨骼并做了 idle/walk/attack/die（tools 见提交说明）；有它就用它
+	var rat_v2: bool = _c3() and not rat_static and ResourceLoader.exists(A + RAT_V2)
+	if rat_v2:
+		rat_f = RAT_V2
+	var c3_rat: bool = C3_NEW_RAT and not rat_v2 and _c3() and ResourceLoader.exists(A + "c3_rat.glb")
 	var inst: Node3D
 	if c3_rat:
 		# 用户按目标图用 TRELLIS.2 生成的卡通老鼠（静态模型）：外面包一层节点，走路、扑咬、倒地动作由 _c3_rat_anims 做成动画
@@ -2974,6 +2980,9 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 		_polish_pbr(inst, 1.08, 0.04, 0.52)
 	elif art_legacy:
 		inst.scale = Vector3.ONE * RAT_SCALE
+	elif rat_v2:
+		_fit(inst, RAT_V2_H)
+		_polish_pbr(inst, 1.22, 0.0, 0.70)
 	else:
 		_fit(inst, C3_RAT_H if _c3() else RAT_H)
 		if _c3():
@@ -3633,7 +3642,10 @@ func _slash_fade(v: float, m: ShaderMaterial) -> void:
 
 func _fx_tex(n: String) -> Texture2D:
 	if not fx_tex.has(n):
-		var p: String = "res://assets/zt/fx/fx_" + n + ".svg"
+		# 有手绘质感的 PNG 版就优先用（柔边、渐变、内发光），没有再用矢量版
+		var p: String = "res://assets/zt/fx/fx_" + n + ".png"
+		if not ResourceLoader.exists(p):
+			p = "res://assets/zt/fx/fx_" + n + ".svg"
 		fx_tex[n] = load(p) if ResourceLoader.exists(p) else null
 	return fx_tex[n]
 
@@ -4218,7 +4230,7 @@ func _draw_hud() -> void:
 	# bars over heads, drawn flat so they stay crisp
 	for r in rats:
 		if not r["dead"]:
-			_bar(r["pos"] + Vector3(0, (C3_RAT_H + 1.0) if _c3() else 1.85, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
+			_bar(r["pos"] + Vector3(0, ((RAT_V2_H + 1.0) if ResourceLoader.exists(A + RAT_V2) else (C3_RAT_H + 1.0)) if _c3() else 1.85, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
 	if chef["down"] <= 0.0:
 		var p: Vector2 = _bar(chef["pos"] + Vector3(0, (_hero_h() + 1.1) if _c3() else 2.8, 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
 		for i in 3:
