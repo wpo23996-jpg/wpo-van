@@ -798,6 +798,7 @@ func _ready() -> void:
 	if scr != null:
 		scr.connect("changed", _apply_safe)
 	_apply_safe.call_deferred()
+	_home_enter_start.call_deferred()
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo":
 			# 录像演示：引导手指会真的按下去，照影片的顺序走一遍
@@ -1762,6 +1763,54 @@ func _matchmaking() -> void:
 		match_tw.tween_callback(_match_tick)
 	match_tw.tween_interval(0.3)
 	match_tw.tween_callback(_match_done)
+
+
+func _home_enter(wait: float = 0.0) -> void:
+	# 进大厅的入场动画：左边的按钮从左滑入、右边的从右、下面的从下，依次错开；人物弹一下；顶栏从上落下
+	var home_root: Control = pages.get("home", null)
+	if home_root == null or page != "home":
+		return
+	var i: int = 0
+	for a in home_root.get_children():
+		for h in a.get_children():
+			for g in h.get_children():
+				if not (g is Control):
+					continue
+				var c: Control = g
+				var tw := c.create_tween()
+				tw.set_parallel(true)
+				if c is SubViewportContainer:
+					c.modulate.a = 0.0
+					tw.tween_property(c, "modulate:a", 1.0, 0.18).set_delay(wait)
+					continue
+				var mid: Vector2 = c.global_position + c.size * 0.5
+				var off := Vector2(0, 220)
+				if mid.x < 420.0:
+					off = Vector2(-320, 0)
+				elif mid.x > 860.0 and mid.y < 500.0:
+					off = Vector2(320, 0)
+				var p0: Vector2 = c.position
+				var d: float = wait + 0.05 + 0.035 * float(i % 8)
+				c.position = p0 + off
+				c.modulate.a = 0.0
+				tw.tween_property(c, "position", p0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(d)
+				tw.tween_property(c, "modulate:a", 1.0, 0.14).set_delay(d)
+				i += 1
+	if top_bar != null:
+		var ty: float = top_bar.position.y
+		top_bar.position.y = ty - 90.0
+		top_bar.create_tween().tween_property(top_bar, "position:y", ty, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(wait + 0.08)
+
+
+func _home_enter_start() -> void:
+	# 有启动动画时等它播完再入场，否则（比如打完一局回来）直接入场
+	var fade: Node = get_node_or_null("/root/ZtFade")
+	if fade != null and bool(fade.get("splash_on")):
+		await fade.splash_done
+		# 启动图还在淡出，等它淡得差不多再让按钮滑进来，不然看不到
+		_home_enter(0.24)
+		return
+	_home_enter()
 
 
 func _lobby_ui_fade(show: bool) -> void:

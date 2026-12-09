@@ -68,22 +68,83 @@ func _ready() -> void:
 	_splash()
 
 
+signal splash_done
+var splash_on: bool = false
+
+const TIPS: Array = ["蜂蜜加辣椒，触发焦糖炙烤暴击！", "奶酪争霸：抢到 10 块奶酪并守住就获胜。", "被击倒会掉落身上的奶酪，小心行事。", "大招攒满后再放，一口气扭转战局。"]
+
+
+func _splash_font() -> Font:
+	var f_en: String = "res://assets/fonts/LilitaOne-Regular.ttf"
+	var f_cn: String = "res://assets/fonts/ZCOOLKuaiLe-Regular.ttf"
+	if not (ResourceLoader.exists(f_en) and ResourceLoader.exists(f_cn)):
+		return null
+	var mix := FontVariation.new()
+	mix.base_font = load(f_en)
+	mix.fallbacks = [load(f_cn)]
+	return mix
+
+
+func _splash_label(text: String, size: int, col: Color, outline: int, font: Font) -> Label:
+	var l := Label.new()
+	l.text = text
+	if font != null:
+		l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.06, 0.12))
+	l.add_theme_constant_override("outline_size", outline)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
 func _splash() -> void:
-	# 打开游戏时的加载大图（手绘插画）+ 奶酪色进度条；第一个场景好了、进度走满再淡出
+	# 启动动画（打开游戏）：加载插画缓慢推近 → 游戏名从左上弹出 → 进度条和百分比走满、底部一句小提示
+	# → 整张图放大淡出，大厅的按钮再从四边滑进来（zt_menu._home_enter）
 	var path: String = "res://assets/zt/ui/art/loading_art.jpg"
 	if not ResourceLoader.exists(path) or OS.get_cmdline_user_args().has("--nosplash"):
 		return
+	splash_on = true
+	var font: Font = _splash_font()
 	var sp := Control.new()
 	sp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sp.mouse_filter = Control.MOUSE_FILTER_STOP
+	sp.clip_contents = true
 	add_child(sp)
+	var vs: Vector2 = get_viewport().get_visible_rect().size
 	var pic := TextureRect.new()
 	pic.texture = load(path)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.pivot_offset = vs * 0.5
 	sp.add_child(pic)
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.05, 0.14, 0.0)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sp.add_child(shade)
+	# 游戏名：有手绘标题图（assets/zt/ui/art/logo.png）就用图，没有先用美术字
+	var logo: Control
+	var logo_path: String = "res://assets/zt/ui/art/logo.png"
+	if ResourceLoader.exists(logo_path):
+		var lt := TextureRect.new()
+		lt.texture = load(logo_path)
+		lt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		lt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		lt.size = Vector2(420, 210)
+		logo = lt
+	else:
+		var ll := _splash_label("灶台乱斗", 92, Color(1.0, 0.84, 0.18), 22, font)
+		ll.size = Vector2(420, 120)
+		logo = ll
+	logo.position = Vector2(36, 22)
+	logo.pivot_offset = logo.size * 0.5
+	logo.rotation_degrees = -4.0
+	logo.scale = Vector2.ZERO
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sp.add_child(logo)
 	var slot := Panel.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.05, 0.06, 0.12, 0.85)
@@ -97,8 +158,8 @@ func _splash() -> void:
 	slot.anchor_bottom = 1.0
 	slot.offset_left = -230.0
 	slot.offset_right = 230.0
-	slot.offset_top = -78.0
-	slot.offset_bottom = -46.0
+	slot.offset_top = -96.0
+	slot.offset_bottom = -64.0
 	sp.add_child(slot)
 	var fill := Panel.new()
 	var fb := StyleBoxFlat.new()
@@ -108,11 +169,31 @@ func _splash() -> void:
 	fill.position = Vector2(5, 5)
 	fill.size = Vector2(0, 22)
 	slot.add_child(fill)
+	var pct := _splash_label("0%", 26, Color(1, 1, 1), 8, font)
+	pct.position = Vector2(0, -40)
+	pct.size = Vector2(460, 34)
+	pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	slot.add_child(pct)
+	var tip := _splash_label(String(TIPS[randi() % TIPS.size()]), 20, Color(1, 1, 1), 6, font)
+	tip.position = Vector2(-170, 38)
+	tip.size = Vector2(800, 28)
+	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	slot.add_child(tip)
+	slot.modulate.a = 0.0
 	var tw := create_tween()
-	tw.tween_property(fill, "size:x", 450.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_interval(0.15)
-	tw.tween_property(sp, "modulate:a", 0.0, 0.3)
-	tw.tween_callback(sp.queue_free)
+	tw.set_parallel(true)
+	tw.tween_property(pic, "scale", Vector2(1.07, 1.07), 2.15).from(Vector2.ONE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(logo, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.25)
+	tw.tween_property(slot, "modulate:a", 1.0, 0.2).set_delay(0.5)
+	tw.tween_property(fill, "size:x", 450.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
+	tw.tween_method(func(v: float) -> void: pct.text = "%d%%" % int(v), 0.0, 100.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
+	tw.chain().tween_interval(0.2)
+	tw.chain().tween_callback(func() -> void:
+		splash_on = false
+		splash_done.emit())
+	tw.chain().tween_property(sp, "modulate:a", 0.0, 0.32)
+	tw.parallel().tween_property(pic, "scale", Vector2(1.25, 1.25), 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(sp.queue_free)
 
 
 func _set_r(v: float) -> void:
