@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcspnioaumsux"
-path="res://.godot/imported/wine_cannon_wine_body_tex.png-fea85b3008a6ded48cd3c1c9956e9cd3.ctex"
+uid="uid://cfu4etcr51pfa"
+path="res://.godot/imported/wine_cannon_tex_open.png-4dfc63973fd92c63046b58a9a8db82a9.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "003b07fdfa0c4ddaafc50d0f6c3d3609"
+"md5": "1928d2481f983f7a675c029ef2044caf"
 }
 
 [deps]
 
-source_file="res://assets/zt/heroes/wine_cannon/wine_cannon_wine_body_tex.png"
-dest_files=["res://.godot/imported/wine_cannon_wine_body_tex.png-fea85b3008a6ded48cd3c1c9956e9cd3.ctex"]
+source_file="res://assets/zt/heroes/wine_cannon/wine_cannon_tex_open.png"
+dest_files=["res://.godot/imported/wine_cannon_tex_open.png-4dfc63973fd92c63046b58a9a8db82a9.ctex"]
 
 [params]
 

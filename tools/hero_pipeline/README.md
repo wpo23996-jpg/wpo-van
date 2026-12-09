@@ -33,6 +33,8 @@
 5. **组合动作** `compose.py` + `<英雄>_clips.json`：每段动作由若干层组成（整身层、只换手臂的持枪层、叠加层、关键帧微调 proc），可以拼接成长段（大厅专属动作）；可放大摆腿（amp）；逐帧算网格最低点贴地（pin/nosink）；武器按持枪姿势放进右手（刚性绑 handslot.r），左手用 IK 托住武器（ik_clips）；加 `muzzle`（炮口）和 `lgrip` 骨骼；贴图替换和限尺寸。
    - 必须有的动作名：idle、walk、run、attack、hit、die、cheer、lobby_idle（大厅专属）。战斗和大厅代码按这些名字找动作。
 6. **道具** `prop.py`：弹道道具原点放中心、贴图 1024。
+6b. **表情（眨眼、眯一只眼）**：原画只有一种表情时，从原画本身补出其他表情（例如 `wine_cannon_face_variants.py`：把睁着的那只眼镜像到眨着的那只眼，得到"两眼睁开"和"两眼闭上"两张原画），再用 `ART_VARIANTS=变体.png:输出.png,...` 跑 `project_art.py`，得到只有五官不同的几张贴图。脸部加 `FLOW_ZERO_BOX`（脸部不用光流，免得五官被扭）和 `FULL_W_BOX`（脸部侧面也全用原画）。默认脸用 compose 的 `tex_replace` 烘进 GLB，其他脸放英雄目录，在 hero.json 写 `faces`、`face_events`、`blink_every`，`ZtHero.spawn()` 会自动挂 `zt_hero_face.gd` 切换。
+   - 原地走路动作加 `"even": true`：按着地脚后蹬距离重新分配时间，脚速度不均匀度从 71% 降到 25%（跑步别加，会把腾空段拉长）。
 7. **写 hero.json**（参考 assets/zt/heroes/wine_cannon/hero.json）：动作名、发射时刻、炮口骨骼、弹道参数、大厅展示朝向、着色参数。
    - 英雄页字段（每个英雄都要带）：`"price"`（宝石，0 = 免费直接拥有）、`"rarity"`（0 精良 / 1 史诗 / 2 传说）、`"about"`（一句介绍）、`"attack_label"`（展示录像里普攻的名字）。
    - 近战英雄不写 `projectile`，写 `"style": "melee"`。

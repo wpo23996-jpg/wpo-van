@@ -71,13 +71,7 @@ def blend(p1, p2, w):
     return {b: (p1[b][0].slerp(p2[b][0], w), p1[b][1].lerp(p2[b][1], w)) for b in BONES}
 def smooth(x): return x * x * (3 - 2 * x)
 for pb in arm.pose.bones: pb.rotation_mode = 'QUATERNION'
-def key_clip(name, frames, fn, amp=None):
-    act = bpy.data.actions.new(name)
-    arm.animation_data.action = act
-    try:
-        sl = act.slots.new(id_type='OBJECT', name=name); arm.animation_data.action_slot = sl
-    except Exception: pass
-    PS = [fn(float(f)) for f in range(frames + 1)]
+def do_amp(PS, amp):
     for b, k in (amp or {}).items():
         # 以整段平均姿势为中心放大摆幅（腿迈得更远，脚不打滑）
         qs = [P[b][0] for P in PS]
@@ -87,6 +81,40 @@ def key_clip(name, frames, fn, amp=None):
             if q.dot(mean) < 0: q = -q
             ax, ang = (mean.inverted() @ q).to_axis_angle()
             P[b] = (mean @ Quaternion(ax, ang * k), P[b][1])
+    return PS
+FEET = [b for b in ('foot.l', 'foot.r') if b in [x.name for x in ad.bones]]
+def feet_xyz(P):
+    for b in BONES:
+        pb = arm.pose.bones[b]; pb.rotation_quaternion = P[b][0]; pb.location = P[b][1] * K
+    bpy.context.view_layer.update()
+    return [arm.pose.bones[b].head.copy() for b in FEET]
+def even_stride(PSf, frames):
+    """按着地脚的后蹬距离重新分配时间：每一输出帧着地脚走过的距离相同（原地走跑动作的脚速度变均匀，配步频不打滑）"""
+    F = [feet_xyz(P) for P in PSf]
+    s = [0.0]
+    for i in range(len(F) - 1):
+        a, b = F[i], F[i + 1]
+        k = 0 if a[0].z <= a[1].z else 1   # 低的那只脚是着地脚
+        d = b[k] - a[k]; s.append(s[-1] + (d.x ** 2 + d.y ** 2) ** 0.5 + 1e-5)
+    s = np.array(s); n = len(PSf) - 1; out = []
+    for f in range(frames + 1):
+        tgt = s[-1] * f / frames; j = int(np.clip(np.searchsorted(s, tgt) - 1, 0, n - 1))
+        x = (tgt - s[j]) / max(1e-9, s[j + 1] - s[j]); x = min(1.0, max(0.0, x))
+        out.append(blend(PSf[j], PSf[j + 1], x))
+    print('EVEN', 'stride path', round(float(s[-1]), 3))
+    return out
+def key_clip(name, frames, fn, amp=None, even=False):
+    act = bpy.data.actions.new(name)
+    arm.animation_data.action = act
+    try:
+        sl = act.slots.new(id_type='OBJECT', name=name); arm.animation_data.action_slot = sl
+    except Exception: pass
+    if even:
+        SUB = 6; PSf = do_amp([fn(f / SUB) for f in range(frames * SUB + 1)], amp)
+        PS = even_stride(PSf, frames)
+        arm.animation_data.action = act
+    else:
+        PS = do_amp([fn(float(f)) for f in range(frames + 1)], amp)
     for f, P in enumerate(PS):
         for b in BONES:
             pb = arm.pose.bones[b]; q, l = P[b]
@@ -121,7 +149,7 @@ for name, spec in C['clips'].items():
     else:
         L = spec['layers']; fr = spec.get('frames') or int(round(length(L[0]['src']) / L[0].get('speed', 1.0)))
         FR[0] = fr
-        act = key_clip(name, fr, lambda f, L=L, pr=spec.get('proc', []): apply_proc(pose_at(L, f), pr, f), spec.get('amp'))
+        act = key_clip(name, fr, lambda f, L=L, pr=spec.get('proc', []): apply_proc(pose_at(L, f), pr, f), spec.get('amp'), spec.get('even', False))
     made.append(act); print('CLIP', name, int(act.frame_range[1]))
 # ---- 贴地：逐帧算变形后网格的最低点，pin=最低点始终贴地（走、待机），nosink=只把陷进地面的部分抬起来（跑、跳）
 GR = C.get('ground', {})

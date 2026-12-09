@@ -65,7 +65,8 @@
     "upperleg.r": 1.2,
     "lowerleg.l": 1.1,
     "lowerleg.r": 1.1
-   }
+   },
+   "even": true
   },
   "run": {
    "frames": 19,
@@ -252,11 +253,50 @@
    ]
   },
   "cheer": {
-   "frames": 40,
+   "frames": 56,
    "layers": [
     {
-     "src": "Cheer",
+     "src": "Idle",
      "fit": 1
+    },
+    {
+     "src": "Cheer",
+     "fit": 1,
+     "bones": [
+      "upperarm.r",
+      "lowerarm.r",
+      "wrist.r",
+      "hand.r",
+      "handslot.r"
+     ]
+    }
+   ],
+   "proc": [
+    {
+     "bone": "head",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       10,
+       8
+      ],
+      [
+       46,
+       8
+      ],
+      [
+       56,
+       0
+      ]
+     ]
     }
    ]
   },
@@ -264,51 +304,51 @@
    "loop_back": true,
    "seq": [
     {
-     "frames": 36,
+     "frames": 50,
      "layers": [
-      {
-       "src": "2H_Ranged_Aiming",
-       "at": 20
-      },
       {
        "src": "Idle",
-       "bones": [
-        "hips",
-        "spine",
-        "chest",
-        "head"
-       ],
-       "add": true,
        "fit": 1
+      },
+      {
+       "src": "1H_Ranged_Aiming",
+       "at": 0,
+       "bones": [
+        "upperarm.r",
+        "lowerarm.r",
+        "wrist.r",
+        "hand.r",
+        "handslot.r"
+       ]
       }
      ]
     },
     {
-     "frames": 40,
-     "xf": 8,
+     "frames": 12,
+     "xf": 9,
      "layers": [
       {
-       "src": "2H_Ranged_Reload",
-       "fit": 1,
-       "loop": false
-      }
-     ]
-    },
-    {
-     "frames": 34,
-     "xf": 8,
-     "layers": [
+       "src": "Idle",
+       "fit": 1
+      },
       {
-       "src": "2H_Ranged_Aiming",
-       "at": 20
+       "src": "1H_Ranged_Aiming",
+       "at": 20,
+       "bones": [
+        "upperarm.r",
+        "lowerarm.r",
+        "wrist.r",
+        "hand.r",
+        "handslot.r"
+       ]
       }
      ],
      "proc": [
       {
-       "bone": "chest",
+       "bone": "spine",
        "axis": [
-        1,
         0,
+        1,
         0
        ],
        "keys": [
@@ -317,36 +357,16 @@
          0
         ],
         [
-         8,
-         -28
-        ],
-        [
          12,
-         -28
-        ],
-        [
-         13,
-         -40
-        ],
-        [
-         18,
-         -34
-        ],
-        [
-         28,
-         -10
-        ],
-        [
-         34,
-         0
+         30
         ]
        ]
       },
       {
-       "bone": "head",
+       "bone": "chest",
        "axis": [
-        1,
         0,
+        1,
         0
        ],
        "keys": [
@@ -355,20 +375,8 @@
          0
         ],
         [
-         8,
-         6
-        ],
-        [
-         13,
-         14
-        ],
-        [
-         22,
-         8
-        ],
-        [
-         34,
-         0
+         12,
+         15
         ]
        ]
       },
@@ -385,19 +393,110 @@
          0
         ],
         [
-         18,
+         12,
+         8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "frames": 28,
+     "xf": 2,
+     "layers": [
+      {
+       "src": "Idle",
+       "fit": 1
+      },
+      {
+       "src": "1H_Ranged_Aiming",
+       "at": 20,
+       "bones": [
+        "upperarm.r",
+        "lowerarm.r",
+        "wrist.r",
+        "hand.r",
+        "handslot.r"
+       ]
+      }
+     ],
+     "proc": [
+      {
+       "bone": "spine",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "keys": [
+        [
+         0,
+         30
+        ],
+        [
+         28,
+         30
+        ]
+       ]
+      },
+      {
+       "bone": "chest",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "keys": [
+        [
+         0,
+         15
+        ],
+        [
+         28,
+         15
+        ]
+       ]
+      },
+      {
+       "bone": "head",
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "keys": [
+        [
+         0,
+         8
+        ],
+        [
+         28,
+         8
+        ]
+       ]
+      },
+      {
+       "bone": "upperarm.r",
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "keys": [
+        [
+         0,
          0
         ],
         [
-         24,
-         12
+         9,
+         0
         ],
         [
-         30,
-         12
+         10,
+         14
         ],
         [
-         34,
+         18,
          0
         ]
        ]
@@ -416,19 +515,15 @@
          0
         ],
         [
-         12,
-         -0.03
+         9,
+         0
         ],
         [
-         13,
-         0.06
+         10,
+         -0.02
         ],
         [
-         20,
-         0.02
-        ],
-        [
-         34,
+         18,
          0
         ]
        ]
@@ -436,23 +531,23 @@
      ]
     },
     {
-     "frames": 20,
-     "xf": 8,
+     "frames": 40,
+     "xf": 12,
      "layers": [
       {
-       "src": "2H_Ranged_Aiming",
-       "at": 20
+       "src": "Idle",
+       "fit": 1
       },
       {
-       "src": "Idle",
+       "src": "1H_Ranged_Aiming",
+       "at": 0,
        "bones": [
-        "hips",
-        "spine",
-        "chest",
-        "head"
-       ],
-       "add": true,
-       "fit": 1
+        "upperarm.r",
+        "lowerarm.r",
+        "wrist.r",
+        "hand.r",
+        "handslot.r"
+       ]
       }
      ]
     }
@@ -464,44 +559,20 @@
   "walk",
   "run",
   "attack",
-  "hit",
-  "lobby_idle"
+  "hit"
  ],
  "tex_replace": {
-  "HeroBodyMat": "/tmp/hero/wine_body_tex.png"
+  "HeroBodyMat": "/tmp/wink/out/tex_open.png"
  },
- "ik_keys": {
-  "lobby_idle": [
-   [
-    0,
-    1
-   ],
-   [
-    36,
-    1
-   ],
-   [
-    42,
-    0
-   ],
-   [
-    74,
-    0
-   ],
-   [
-    82,
-    1
-   ]
-  ]
- },
+ "ik_keys": {},
  "ground": {
   "idle": "pin",
   "walk": "pin",
   "run": "nosink",
   "attack": "pin",
   "hit": "nosink",
-  "lobby_idle": "nosink",
-  "cheer": "nosink",
+  "lobby_idle": "pin",
+  "cheer": "pin",
   "die": "nosink"
  }
 }

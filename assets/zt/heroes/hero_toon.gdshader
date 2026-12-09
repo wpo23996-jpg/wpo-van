@@ -13,8 +13,15 @@ uniform float rim_power : hint_range(0.5, 8.0) = 3.0;
 uniform float saturation : hint_range(0.0, 2.0) = 0.92;    // 场景后期会再提饱和度，这里先略收
 uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float flash : hint_range(0.0, 1.0) = 0.0;          // 受击闪白
+// 表情：0 = 用 tex（平时的脸），1 = tex_face1（如眨一只眼），2 = tex_face2（如闭眼）。由 zt_hero_face.gd 切换
+uniform int face = 0;
+uniform sampler2D tex_face1 : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tex_face2 : source_color, filter_linear_mipmap, repeat_disable;
 void fragment() {
-	vec3 c = texture(tex, UV).rgb;
+	vec3 c;
+	if (face == 1) { c = texture(tex_face1, UV).rgb; }
+	else if (face == 2) { c = texture(tex_face2, UV).rgb; }
+	else { c = texture(tex, UV).rgb; }
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(vec3(l), c, saturation);
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);

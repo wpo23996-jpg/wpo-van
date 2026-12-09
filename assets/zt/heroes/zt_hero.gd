@@ -4,6 +4,7 @@ extends RefCounted
 # 战斗和大厅都只需要：var h := ZtHero.load_def(path); var inst := ZtHero.spawn(h); ZtHero.muzzle(inst, h)
 
 const TOON_SHADER: String = "res://assets/zt/heroes/hero_toon.gdshader"
+const FACE_SCRIPT: String = "res://assets/zt/heroes/zt_hero_face.gd"
 
 
 static func load_def(path: String) -> Dictionary:
@@ -27,6 +28,11 @@ static func spawn(def: Dictionary) -> Node3D:
 			var nm: String = String(anims.get(key, ""))
 			if an.has_animation(nm):
 				an.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
+	if def.has("faces"):
+		var fd: Node = load(FACE_SCRIPT).new()
+		fd.name = "HeroFace"
+		inst.add_child(fd)
+		fd.setup(inst, def)
 	return inst
 
 
@@ -44,6 +50,7 @@ static func apply_toon(inst: Node, params: Dictionary) -> void:
 			if m0 is StandardMaterial3D and (m0 as StandardMaterial3D).albedo_texture != null:
 				var sm := ShaderMaterial.new()
 				sm.shader = sh
+				sm.resource_name = m0.resource_name
 				sm.set_shader_parameter("tex", (m0 as StandardMaterial3D).albedo_texture)
 				for k in params:
 					sm.set_shader_parameter(k, params[k])
