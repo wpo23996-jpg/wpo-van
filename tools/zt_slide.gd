@@ -8,6 +8,9 @@ extends SceneTree
 var n: int = 0
 var acts: Dictionary = {}
 var after: int = 0
+var ov_frames: int = 0
+var ov_frames_all: int = 0
+var ov_max: float = 0.0
 
 
 func _initialize() -> void:
@@ -104,6 +107,22 @@ func _process(dt: float) -> bool:
 		if not is_instance_valid(b.get("inst")):
 			continue
 		_track("bot%d" % i, "%s人机%d %s" % ["队友" if int(b.get("team", 0)) == 0 else "对手", i, String((b["inst"] as Node).scene_file_path).get_file()], b["inst"], b.get("anim"), b["pos"], float(b.get("yaw_show", b.get("yaw", 0.0))), dt, float(b.get("down", 0.0)) > 0.0 or float(b.get("dead_t", 0.0)) > 0.0, (b.get("push", Vector3.ZERO) as Vector3).length() > 0.6)
+	# 角色互相重叠：任意两个站着的角色中心距小于 1.4 米算重叠，记帧数和最深重叠量
+	var ps: Array = []
+	if float(chef.get("down", 0.0)) <= 0.0:
+		ps.append(chef["pos"])
+	for b2 in bots:
+		if float((b2 as Dictionary).get("down", 0.0)) <= 0.0:
+			ps.append(b2["pos"])
+	var worst: float = 0.0
+	for i in ps.size():
+		for j in range(i + 1, ps.size()):
+			var d: float = Vector2(ps[i].x - ps[j].x, ps[i].z - ps[j].z).length()
+			worst = maxf(worst, 1.4 - d)
+	ov_frames_all += 1
+	if worst > 0.15:
+		ov_frames += 1
+	ov_max = maxf(ov_max, worst)
 	if bool(sc.get("over")):
 		after += 1
 	if after == 2 or n == 30 * 280:
@@ -115,5 +134,6 @@ func _process(dt: float) -> bool:
 				if float(e["travel"]) > 1.0:
 					parts.append("%s 走了%.1f米 打滑%.1f米(%.0f%%) 平均速度%.2f 平均步频倍率%.2f" % [nm, e["travel"], e["slip"], 100.0 * float(e["slip"]) / float(e["travel"]), float(e["vsum"]) / int(e["frames"]), float(e["sc"]) / int(e["frames"])])
 			print("ZTSLIDE ", a["label"], " | ", " ; ".join(parts), " | 速度突变 %d 次（另有被击退 %d 次不算） 朝向突变 %d 次 / %d 帧" % [a["jerk"], int(a.get("kb", 0)), a["snap"], a["frames"]])
+		print("ZTOVERLAP 重叠超过 0.15 米的帧 %d / %d，最深重叠 %.2f 米（角色半径 0.7 米）" % [ov_frames, ov_frames_all, ov_max])
 		return true
 	return false

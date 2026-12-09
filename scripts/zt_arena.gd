@@ -139,6 +139,7 @@ var cam_mode: String = "full"
 var shadow_mat: StandardMaterial3D = null
 var prop_cast: bool = true
 var floor_mat3d: ShaderMaterial = null
+var floor_dim: float = 1.0   # 地面亮度倍数（--floor=0.8 试压暗版：参考影片地面比人物暗，人物更突出；默认 1.0 不变，等用户选）
 var kit: Dictionary = {}
 var rbox_cache: Dictionary = {}
 var cam_dist: float = 1.3      # --camdist=：3D 关卡里固定镜头沿视线后退的倍数，俯角不变
@@ -564,6 +565,8 @@ func _ready() -> void:
 		elif a.begins_with("--camdist="):
 			cam_dist = clampf(float(a.substr(10)), 1.0, 1.6)
 			cam_dist_set = true
+		elif a.begins_with("--floor="):
+			floor_dim = float(a.substr(8))
 		elif a.begins_with("--endat="):
 			end_at = float(a.substr(8))
 		elif a.begins_with("--cam="):
@@ -823,6 +826,11 @@ func _build_world() -> void:
 				fm.set_shader_parameter("color_cream2", Color(0.96, 0.90, 0.79))
 				fm.set_shader_parameter("color_sky", Color(0.62, 0.84, 0.94))
 				fm.set_shader_parameter("color_grout", Color(0.97, 0.85, 0.71))
+				if floor_dim < 0.999:
+					fm.set_shader_parameter("color_cream", Color(0.97, 0.93, 0.83) * Color(floor_dim, floor_dim * 0.97, floor_dim * 0.92))
+					fm.set_shader_parameter("color_cream2", Color(0.96, 0.90, 0.79) * Color(floor_dim, floor_dim * 0.97, floor_dim * 0.92))
+					fm.set_shader_parameter("color_sky", Color(0.62, 0.84, 0.94) * Color(floor_dim * 0.82, floor_dim * 0.90, floor_dim))
+					fm.set_shader_parameter("color_grout", Color(0.97, 0.85, 0.71) * Color(floor_dim, floor_dim, floor_dim))
 				fm.set_shader_parameter("grout_width", 0.016)
 				fm.set_shader_parameter("counter_front", -7.05)
 				fm.set_shader_parameter("side_counter_x", 12.05)
@@ -4487,10 +4495,10 @@ func _draw_hud() -> void:
 					break
 				lift += 0.85
 			used.append(cam.unproject_position(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift, 0)))
-			var bp: Vector2 = _bar(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift, 0), 78.0, float(b["hp"]) / BOT_HP, Color(0.95, 0.25, 0.25) if foe_b else Color(0.30, 0.62, 1.0))
+			var bp: Vector2 = _bar(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift, 0), 64.0, float(b["hp"]) / BOT_HP, Color(0.95, 0.25, 0.25) if foe_b else Color(0.30, 0.62, 1.0))
 			var kb: float = get_viewport().get_visible_rect().size.y / 720.0
-			var fs: int = int(17.0 * kb)
-			var np2 := Vector2(bp.x - 90.0 * kb, bp.y - 7.0 * kb)
+			var fs: int = int(13.0 * kb)   # 照参考影片：别人头顶的名字和血条都很小，不抢人物
+			var np2 := Vector2(bp.x - 90.0 * kb, bp.y - 6.0 * kb)
 			hud.draw_string_outline(font, np2, String(b["name"]), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, int(5.0 * kb), Color(0.06, 0.07, 0.16))
 			hud.draw_string(font, np2, String(b["name"]), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, Color(1.0, 0.62, 0.58) if foe_b else Color(0.70, 0.86, 1.0))
 			_hp_num(bp, int(maxf(0.0, float(b["hp"])) * HP_SHOW * 100.0 / BOT_HP * 1.72), kb)
@@ -4939,6 +4947,7 @@ const BOT_HP: float = 120.0
 const BOT_ALLY_MODELS: Array = ["res://assets/zt/hero_flame.glb", "res://assets/zt/bots/cat.glb", "res://assets/zt/bots/chef_apron.glb", "res://assets/zt/bots/chef_toon.glb"]
 const BOT_ENEMY_MODELS: Array = ["res://assets/zt/bots/king.glb", "res://assets/zt/bots/bomber.glb", "res://assets/zt/bots/shield.glb"]
 const BOT_SPEED: float = 4.3
+const BODY_GAP: float = 1.4   # 两个角色中心的最小距离
 const BOT_RED := "shader_type spatial;\nuniform sampler2D tex : source_color, filter_linear_mipmap;\nvoid fragment() {\n\tvec3 c = texture(tex, UV).rgb;\n\tfloat sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));\n\tALBEDO = vec3(c.b, c.g * mix(1.0, 0.55, clamp(sat * 2.0, 0.0, 1.0)), c.r) * 0.94;\n\tROUGHNESS = 0.7;\n\tMETALLIC = 0.0;\n\tSPECULAR = 0.18;\n}\n"
 var bot_red: Shader = null
 
@@ -5207,17 +5216,25 @@ func _bots(dt: float) -> void:
 		moving = v_now > 0.8
 		pos += b["push"] * dt
 		b["push"] = (b["push"] as Vector3).lerp(Vector3.ZERO, 1.0 - exp(-dt * 9.0))
-		# 互相不重叠：和主厨、其他人机保持一个身位
+		# 角色之间有边界（用户要求：碰到不能叠在一起、不能粘住）。每个角色半径 0.7 米，中心距不小于 1.4 米；
+		# 人机之间各让一半，人机和主厨之间人机让七成、主厨让三成（主厨也不能穿过人机）；每帧最多推 0.3 米，避免瞬移
 		var cg: Vector3 = pos - chef["pos"]
 		cg.y = 0.0
-		if cg.length() < 1.2 and cg.length() > 0.001:
-			pos += cg.normalized() * (1.2 - cg.length()) * minf(1.0, dt * 9.0)
+		if float(chef.get("down", 0.0)) <= 0.0 and cg.length() < BODY_GAP:
+			var cn: Vector3 = cg.normalized() if cg.length() > 0.001 else Vector3(1, 0, 0).rotated(Vector3.UP, float(b["idx"]) * 2.1 + float(b["team"]))
+			var ov: float = minf(BODY_GAP - cg.length(), 0.3)
+			pos += cn * ov * 0.7
+			chef["pos"] = _push_out(chef["pos"] - cn * ov * 0.3, 0.6)
 		for o in bots:
 			if not is_same(o, b) and float(o["down"]) <= 0.0:
 				var gap: Vector3 = pos - o["pos"]
 				gap.y = 0.0
-				if gap.length() < 1.2 and gap.length() > 0.001:
-					pos += gap.normalized() * (1.2 - gap.length()) * minf(1.0, dt * 7.0)
+				if gap.length() < BODY_GAP:
+					var gn: Vector3 = gap.normalized() if gap.length() > 0.001 else Vector3(1, 0, 0).rotated(Vector3.UP, float(b["idx"]) * 2.1 + float(b["team"]))
+					var ov2: float = minf(BODY_GAP - gap.length(), 0.3)
+					pos += gn * ov2 * 0.5
+					o["pos"] = _push_out((o["pos"] as Vector3) - gn * ov2 * 0.5, 0.55)
+					(o["node"] as Node3D).position = o["pos"]
 		pos = _push_out(pos, 0.55)
 		b["pos"] = pos
 		b["node"].position = pos
@@ -5546,10 +5563,54 @@ func _lively(d: Dictionary, turn_n: Node3D, dt: float, spd: float, yaw: float, a
 
 # ---------- 3v3 结算：胜利特写之后是两队战绩页（结构参考组队对战手游的结算：左我方右对方、每人击倒/倒地/伤害、MVP、再来一场/继续；美术全部自绘）
 
+func _card_model(path: String, cheer: bool, sz: Vector2, at: Vector2) -> Control:
+	var box := SubViewportContainer.new()
+	box.stretch = true
+	box.position = at
+	box.size = sz
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_2X
+	vp.size = Vector2i(int(sz.x * 2.0), int(sz.y * 2.0))
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	box.add_child(vp)
+	var we := WorldEnvironment.new()
+	var en := Environment.new()
+	en.background_mode = Environment.BG_COLOR
+	en.background_color = Color(0, 0, 0, 0)
+	en.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	en.ambient_light_color = Color(0.58, 0.66, 0.94)
+	en.ambient_light_energy = 0.85
+	we.environment = en
+	vp.add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
+	sun.light_energy = 1.15
+	vp.add_child(sun)
+	var inst: Node3D = load(path).instantiate()
+	vp.add_child(inst)
+	_fit(inst, 2.0)
+	inst.rotation.y = deg_to_rad(-14.0)
+	var an: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
+	if an != null:
+		var nm: String = "cheer" if cheer and an.has_animation("cheer") else ("idle" if an.has_animation("idle") else "")
+		if nm != "":
+			an.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
+			an.play(nm)
+	var c3 := Camera3D.new()
+	c3.fov = 30.0
+	c3.position = Vector3(0.0, 1.15, 5.2)
+	c3.rotation_degrees.x = -1.2
+	vp.add_child(c3)
+	return box
+
+
 func _stat_rows() -> Array:
-	var rows: Array = [{"name": "我", "team": 0, "k": me_k, "d": me_d, "dmg": me_dmg, "me": true}]
+	var rows: Array = [{"name": "我", "team": 0, "k": me_k, "d": me_d, "dmg": me_dmg, "me": true, "model": String((chef["inst"] as Node).scene_file_path) if not chef.is_empty() else ""}]
 	for b in bots:
-		rows.append({"name": String(b["name"]), "team": int(b["team"]), "k": int(b.get("k", 0)), "d": int(b.get("d", 0)), "dmg": float(b.get("dmg", 0.0)), "me": false})
+		rows.append({"name": String(b["name"]), "team": int(b["team"]), "k": int(b.get("k", 0)), "d": int(b.get("d", 0)), "dmg": float(b.get("dmg", 0.0)), "me": false, "model": String((b["inst"] as Node).scene_file_path)})
 	return rows
 
 
@@ -5607,7 +5668,7 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 			top_k = r
 	var cw: float = 168.0
 	var gap: float = 14.0
-	var y0: float = sr.position.y + sr.size.y * 0.5 - 150.0
+	var y0: float = sr.position.y + sr.size.y * 0.5 - 118.0
 	var tw := create_tween()
 	tw.tween_interval(delay)
 	tw.tween_property(root, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_CUBIC)
@@ -5635,7 +5696,12 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 			pic.position = Vector2(10, 10)
 			pic.size = Vector2(cw - 20.0, 130.0)
 			card.add_child(pic)
-			if portrait != null:
+			# 照参考影片的结算页：卡片上站的是这局真正上场的 3D 角色（赢的一方欢呼，输的一方站着），不是同一张头像
+			var mdl: String = String(r.get("model", ""))
+			if mdl != "" and ResourceLoader.exists(mdl):
+				pic.color.a = 0.0
+				card.add_child(_card_model(mdl, (foe != win) or (not foe and win), Vector2(cw + 40.0, 250.0), Vector2(-20.0, -108.0)))
+			elif portrait != null:
 				var tr := TextureRect.new()
 				tr.texture = portrait
 				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
