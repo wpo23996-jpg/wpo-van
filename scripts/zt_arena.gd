@@ -37,6 +37,8 @@ const CHEESE_MAPS_3D: Array = [
 	["....C.......", "...II...IIC.", "............", "....H.O.....", "............", ".CCII...II..", ".........C.."]]
 const HERO_V2: String = "hero_chef_v2.glb"   # 正式主厨（带骨骼和六段动画），目前只在奶酪争霸 3D 启用
 const C3_HERO_H: float = 3.3      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
+const C3_RAT_YAW: float = 0.0     # 新老鼠模型的朝向修正（度）
+const C3_RAT_NEW_H: float = 1.15  # 新老鼠模型的身高（米）：趴姿，比旧模型矮但更长
 const C3_RAT_H: float = 1.9      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
 const C3_CAM_DIST: float = 1.06   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
 const C3_CAM_CX: float = 1.0      # 奶酪争霸 3D：镜头以金锅所在的列为中心（金锅在第 6 列，比地图正中偏右 1 米），四张岛台左右对称
@@ -2771,9 +2773,36 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 	if not art_legacy and not rat_static and ResourceLoader.exists(A + "rat.glb"):
 		# 阶段 A：带骨骼的老鼠，有 walk / attack / die 动画（没有 idle）
 		rat_f = "rat.glb"
-	var inst: Node3D = load(A + rat_f).instantiate()
-	turn.add_child(inst)
-	if rat_f == "rat_enemy.glb":
+	var c3_rat: bool = _c3() and ResourceLoader.exists(A + "c3_rat.glb")
+	var inst: Node3D
+	if c3_rat:
+		# 用户按目标图用 TRELLIS.2 生成的卡通老鼠（静态模型）：外面包一层节点，走路、扑咬、倒地动作由 _c3_rat_anims 做成动画
+		rat_f = "c3_rat.glb"
+		inst = Node3D.new()
+		var body: Node3D = load(A + rat_f).instantiate()
+		body.name = "body"
+		var pivot := Node3D.new()
+		pivot.name = "body_pivot"
+		inst.add_child(pivot)
+		pivot.add_child(body)
+		turn.add_child(inst)
+		# 模型原点在身体中心：按整体高度缩放到 1，再把脚底抬到地面
+		var rb: Array = [AABB(), false]
+		_tree_box(body, Transform3D.IDENTITY, rb)
+		var rbox: AABB = rb[0]
+		var rk: float = 1.0 / maxf(rbox.size.y, 0.001)
+		body.scale = Vector3.ONE * rk
+		body.position.y = -rbox.position.y * rk
+		body.rotation_degrees.y = C3_RAT_YAW
+		_polish_pbr(body, 0.82, 0.0, 0.70)
+		inst.add_child(_c3_rat_anims())
+		inst.scale = Vector3.ONE * C3_RAT_NEW_H
+	else:
+		inst = load(A + rat_f).instantiate()
+		turn.add_child(inst)
+	if c3_rat:
+		pass
+	elif rat_f == "rat_enemy.glb":
 		_fit(inst, 0.50)
 		inst.rotation_degrees.y = 180.0
 		_polish_pbr(inst, 1.08, 0.04, 0.52)
@@ -3642,6 +3671,33 @@ func _victory_hop() -> void:
 func _exit_tree() -> void:
 	if c3_msaa_prev >= 0 and get_viewport() != null:
 		get_viewport().msaa_3d = c3_msaa_prev as Viewport.MSAA
+
+
+func _c3_rat_anims() -> AnimationPlayer:
+	# 新老鼠是没有骨骼的整体模型：用整体的起伏、前后俯仰、左右摇摆和压扁拉伸做 walk / attack / die
+	var ap := AnimationPlayer.new()
+	ap.name = "AnimationPlayer"
+	var lib := AnimationLibrary.new()
+	var defs: Dictionary = {
+		"walk": [0.36, [[0.0, Vector3(0, 0.0, 0), Vector3(0.05, 0, 0.07), Vector3(1.04, 0.94, 1.04)], [0.09, Vector3(0, 0.16, 0), Vector3(-0.10, 0, 0.0), Vector3(0.95, 1.10, 0.95)], [0.18, Vector3(0, 0.0, 0), Vector3(0.05, 0, -0.07), Vector3(1.04, 0.94, 1.04)], [0.27, Vector3(0, 0.16, 0), Vector3(-0.10, 0, 0.0), Vector3(0.95, 1.10, 0.95)], [0.36, Vector3(0, 0.0, 0), Vector3(0.05, 0, 0.07), Vector3(1.04, 0.94, 1.04)]]],
+		"attack": [0.40, [[0.0, Vector3.ZERO, Vector3.ZERO, Vector3.ONE], [0.12, Vector3(0, 0.10, -0.28), Vector3(-0.35, 0, 0), Vector3(1.08, 0.88, 0.92)], [0.20, Vector3(0, 0.34, 0.55), Vector3(0.30, 0, 0), Vector3(0.90, 1.05, 1.22)], [0.28, Vector3(0, 0.05, 0.30), Vector3(0.12, 0, 0), Vector3(1.08, 0.90, 1.0)], [0.40, Vector3.ZERO, Vector3.ZERO, Vector3.ONE]]],
+		"die": [0.50, [[0.0, Vector3.ZERO, Vector3.ZERO, Vector3.ONE], [0.14, Vector3(0, 0.70, -0.25), Vector3(-0.9, 0, 0.5), Vector3(0.92, 1.15, 0.92)], [0.32, Vector3(0, 0.30, -0.45), Vector3(-2.6, 0, 1.2), Vector3.ONE], [0.42, Vector3(0, 0.34, -0.5), Vector3(-3.14, 0, 1.57), Vector3(1.15, 0.75, 1.15)], [0.50, Vector3(0, 0.36, -0.5), Vector3(-3.14, 0, 1.57), Vector3.ONE]]]}
+	for an in defs.keys():
+		var a := Animation.new()
+		a.length = float(defs[an][0])
+		var tp: int = a.add_track(Animation.TYPE_VALUE)
+		a.track_set_path(tp, "body_pivot:position")
+		var tr: int = a.add_track(Animation.TYPE_VALUE)
+		a.track_set_path(tr, "body_pivot:rotation")
+		var ts: int = a.add_track(Animation.TYPE_VALUE)
+		a.track_set_path(ts, "body_pivot:scale")
+		for k in defs[an][1]:
+			a.track_insert_key(tp, float(k[0]), k[1])
+			a.track_insert_key(tr, float(k[0]), k[2])
+			a.track_insert_key(ts, float(k[0]), k[3])
+		lib.add_animation(an, a)
+	ap.add_animation_library("", lib)
+	return ap
 
 
 # ---------- touch
