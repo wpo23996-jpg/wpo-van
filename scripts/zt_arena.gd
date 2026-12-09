@@ -908,6 +908,26 @@ func _cheese_room_3d(arena_w: float, arena_d: float) -> void:
 		u = _c3_run(sb, sx, u, "", 3.4 if sx < 0.0 else 2.8, ["door2", "drawer", "door2"], [])
 		u = _c3_run(sb, sx, u, "counter_stove.glb" if sx < 0.0 else "counter_sink.glb", 0.0, [], [])
 		u = _c3_run(sb, sx, u, "", run_len - u, ["door2", "door2", "drawer"], [])
+	# 照目标影片：右侧一台冰箱，三面台面上摆锅、盘、砧板等（KayKit Restaurant Bits，CC0）。全在可走范围之外，不参与碰撞
+	var cz: float = back_front - 0.68
+	var cx: float = side_front + 0.68
+	var dress: Array = [
+		["kk/pot_A_stew.gltf", Vector3(-8.6, C3_TOP, cz), 0.62, 20.0], ["kk/dishrack_plates.gltf", Vector3(-3.4, C3_TOP, cz), 0.55, 0.0],
+		["kk/cuttingboard.gltf", Vector3(0.6, C3_TOP, cz), 0.10, 12.0], ["kk/knife.gltf", Vector3(1.3, C3_TOP + 0.02, cz + 0.1), 0.06, 70.0],
+		["kk/jar_A_medium.gltf", Vector3(5.2, C3_TOP, cz), 0.55, 0.0], ["kk/pot_B.gltf", Vector3(9.3, C3_TOP, cz), 0.55, -15.0],
+		["kk/plate.gltf", Vector3(-cx, C3_TOP, -4.4), 0.10, 0.0], ["kk/bowl.gltf", Vector3(-cx, C3_TOP, 1.4), 0.30, 0.0],
+		["kk/pan_A.gltf", Vector3(-cx, C3_TOP, 4.6), 0.22, 110.0], ["kk/pot_A_stew.gltf", Vector3(cx, C3_TOP, 3.9), 0.60, -30.0],
+		["kk/plate.gltf", Vector3(cx, C3_TOP, 1.2), 0.10, 0.0], ["kk/cuttingboard.gltf", Vector3(cx, C3_TOP, -0.4), 0.10, 95.0],
+		["kk/fridge_A_decorated.gltf", Vector3(cx + 0.05, 0.0, -4.9), 3.3, -90.0]]
+	for d in dress:
+		if not ResourceLoader.exists(A + String(d[0])):
+			continue
+		var dh := Node3D.new()
+		add_child(dh)
+		dh.position = d[1]
+		var dp := _c3_model(dh, String(d[0]), Vector3(0.0, float(d[2]), 0.0), Vector3.ZERO, float(d[3]))
+		if dp != null:
+			_no_shadow(dp)
 	_deco_commit()
 	var wall_sh: Shader = load("res://shaders/cheese_wall3d.gdshader")
 	var over: Dictionary = {}
@@ -1146,7 +1166,8 @@ const C3_GRADE: Dictionary = {
 	"block_crate.glb": [1.40, Color(1.06, 1.0, 0.92)], "block_island.glb": [1.40, Color(1.03, 1.0, 0.95)],
 	"soup_pot.glb": [1.05, Color(1.0, 1.0, 1.0)], "turret_honey.glb": [1.30, Color(1.03, 1.0, 0.95)],
 	"block_bush.glb": [1.05, Color(1.0, 1.0, 1.0)],
-	"c3_island.glb": [1.05, Color(1.50, 1.66, 1.38)], "c3_crate.glb": [1.62, Color(1.04, 1.0, 0.92)]}
+	"c3_island.glb": [1.05, Color(1.50, 1.66, 1.38)], "c3_crate.glb": [1.62, Color(1.04, 1.0, 0.92)],
+	"fridge_A_decorated.gltf": [1.05, Color(1.35, 0.95, 1.55)]}
 
 
 func _c3_grade(sm: StandardMaterial3D, file: String) -> void:
