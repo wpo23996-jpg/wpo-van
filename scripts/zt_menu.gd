@@ -1870,8 +1870,20 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 		band.rotation_degrees = 24.0
 		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		glow.add_child(band)
-	var view: SubViewportContainer = _vs_model(String(hero[0]), String(hero[5]), Vector2(176, 186), 18.0 if blue else -18.0)
-	glow.add_child(view)
+	# 机甲主厨有手绘立绘就用立绘（蓝队用蓝甲、红队用红甲），其他英雄还没有立绘，先用 3D 模型
+	var art_path: String = ART + ("vs_hero_blue.png" if blue else "vs_hero_red.png")
+	if String(hero[0]) == "hero_mech_chef" and ResourceLoader.exists(art_path):
+		var pic := TextureRect.new()
+		pic.texture = load(art_path)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_SCALE
+		pic.size = Vector2(250, 250)
+		pic.position = Vector2(-37, -14)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		glow.add_child(pic)
+	else:
+		var view: SubViewportContainer = _vs_model(String(hero[0]), String(hero[5]), Vector2(176, 186), 18.0 if blue else -18.0)
+		glow.add_child(view)
 	var plate := Panel.new()
 	plate.add_theme_stylebox_override("panel", _box(Color(0.06, 0.07, 0.12), 10, INK, 0))
 	plate.position = Vector2(8, 198)
@@ -1990,16 +2002,19 @@ const VS_PANEL_SHADER = """
 shader_type canvas_item;
 uniform vec4 c1 : source_color = vec4(0.16, 0.5, 1.0, 1.0);
 uniform vec4 c2 : source_color = vec4(0.05, 0.22, 0.66, 1.0);
+uniform sampler2D rays : filter_linear;
+uniform float use_rays = 0.0;
 void fragment() {
-	// 队伍色斜条纹（按屏幕像素算，滑动时条纹跟着走）
+	// 有手绘放射光芒底图就铺底图（按屏幕位置取样），没有就用队伍色斜条纹
 	float stripe = step(0.5, fract((FRAGCOORD.x + FRAGCOORD.y) / 70.0 - TIME * 0.35));
 	vec3 col = mix(c2.rgb, c1.rgb, 0.55 + 0.45 * stripe);
-	COLOR = vec4(col, 1.0);
+	vec3 art = texture(rays, SCREEN_UV).rgb;
+	COLOR = vec4(mix(col, art, use_rays), 1.0);
 }
 """
 
 
-func _vs_panel(parent: Control, pts: PackedVector2Array, edge: PackedVector2Array, c1: Color, c2: Color) -> Control:
+func _vs_panel(parent: Control, pts: PackedVector2Array, edge: PackedVector2Array, c1: Color, c2: Color, art: String = "") -> Control:
 	# 一块斜切队伍色面板：多边形 + 条纹 + 沿闪电边的白亮描边
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2012,6 +2027,9 @@ func _vs_panel(parent: Control, pts: PackedVector2Array, edge: PackedVector2Arra
 	mat.shader = sh
 	mat.set_shader_parameter("c1", c1)
 	mat.set_shader_parameter("c2", c2)
+	if art != "" and ResourceLoader.exists(ART + art):
+		mat.set_shader_parameter("rays", load(ART + art))
+		mat.set_shader_parameter("use_rays", 1.0)
 	poly.material = mat
 	holder.add_child(poly)
 	var glow := Line2D.new()
@@ -2054,11 +2072,11 @@ func _vs_show() -> void:
 	var blue := _vs_panel(mid,
 		PackedVector2Array([Vector2(-700, -400), Vector2(1110, -400), Vector2(865, 0), Vector2(790, 120), Vector2(812, 132), Vector2(722, 248), Vector2(744, 258), Vector2(650, 348), Vector2(-700, 238)]),
 		PackedVector2Array([Vector2(1110, -400), Vector2(865, 0), Vector2(790, 120), Vector2(812, 132), Vector2(722, 248), Vector2(744, 258), Vector2(650, 348), Vector2(-700, 238)]),
-		Color(0.2, 0.55, 1.0), Color(0.07, 0.27, 0.75))
+		Color(0.2, 0.55, 1.0), Color(0.07, 0.27, 0.75), "vs_rays_blue.jpg")
 	var red := _vs_panel(mid,
 		PackedVector2Array([Vector2(720, 368), Vector2(1980, 486), Vector2(1980, 1120), Vector2(80, 1120), Vector2(420, 720), Vector2(520, 600), Vector2(497, 590), Vector2(600, 470), Vector2(578, 460), Vector2(720, 368)]),
 		PackedVector2Array([Vector2(80, 1120), Vector2(420, 720), Vector2(520, 600), Vector2(497, 590), Vector2(600, 470), Vector2(578, 460), Vector2(720, 368), Vector2(1980, 486)]),
-		Color(0.98, 0.3, 0.28) if match_total == 6 else Color(0.16, 0.74, 0.86), Color(0.72, 0.1, 0.14) if match_total == 6 else Color(0.05, 0.42, 0.62))
+		Color(0.98, 0.3, 0.28) if match_total == 6 else Color(0.16, 0.74, 0.86), Color(0.72, 0.1, 0.14) if match_total == 6 else Color(0.05, 0.42, 0.62), "vs_rays_red.jpg" if match_total == 6 else "vs_rays_blue.jpg")
 	var head := Panel.new()
 	head.add_theme_stylebox_override("panel", _box(Color(0.06, 0.07, 0.12, 0.92), 16, INK, 4, 6))
 	head.position = Vector2(440, 8)

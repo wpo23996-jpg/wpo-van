@@ -65,6 +65,54 @@ func _ready() -> void:
 	# 打开游戏：第一帧先盖住，等第一个场景出来再张开
 	_set_r(0.0)
 	seen = null
+	_splash()
+
+
+func _splash() -> void:
+	# 打开游戏时的加载大图（手绘插画）+ 奶酪色进度条；第一个场景好了、进度走满再淡出
+	var path: String = "res://assets/zt/ui/art/loading_art.jpg"
+	if not ResourceLoader.exists(path) or OS.get_cmdline_user_args().has("--nosplash"):
+		return
+	var sp := Control.new()
+	sp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sp.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(sp)
+	var pic := TextureRect.new()
+	pic.texture = load(path)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sp.add_child(pic)
+	var slot := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.06, 0.12, 0.85)
+	sb.set_corner_radius_all(14)
+	sb.set_border_width_all(4)
+	sb.border_color = Color(0.05, 0.06, 0.12)
+	slot.add_theme_stylebox_override("panel", sb)
+	slot.anchor_left = 0.5
+	slot.anchor_right = 0.5
+	slot.anchor_top = 1.0
+	slot.anchor_bottom = 1.0
+	slot.offset_left = -230.0
+	slot.offset_right = 230.0
+	slot.offset_top = -78.0
+	slot.offset_bottom = -46.0
+	sp.add_child(slot)
+	var fill := Panel.new()
+	var fb := StyleBoxFlat.new()
+	fb.bg_color = Color(1.0, 0.8, 0.16)
+	fb.set_corner_radius_all(10)
+	fill.add_theme_stylebox_override("panel", fb)
+	fill.position = Vector2(5, 5)
+	fill.size = Vector2(0, 22)
+	slot.add_child(fill)
+	var tw := create_tween()
+	tw.tween_property(fill, "size:x", 450.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_interval(0.15)
+	tw.tween_property(sp, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(sp.queue_free)
 
 
 func _set_r(v: float) -> void:
