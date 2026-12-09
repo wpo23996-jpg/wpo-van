@@ -119,6 +119,58 @@ func _reveal() -> void:
 	tw.tween_callback(func() -> void: busy = false)
 
 
+func carry(box: Control, parts: Array, path: String) -> void:
+	# 匹配 VS → 战斗：不走光圈、不进加载页。VS 面板整块搬到这一层（换场景时不会被释放），
+	# 后台线程加载战场，加载好就换场景，再把两块面板往两角退开、VS 淡出，露出战场。
+	# parts: [[节点, 退开时的位移], ...]；位移为零的节点只淡出。
+	if busy:
+		return
+	busy = true
+	var gp: Vector2 = box.global_position
+	box.get_parent().remove_child(box)
+	add_child(box)
+	box.global_position = gp
+	box.mouse_filter = Control.MOUSE_FILTER_STOP   # 盖着的时候不让点到下面
+	move_child(rect, -1)
+	move_child(hat, -1)
+	var t0: int = Time.get_ticks_msec()
+	var ok: bool = ResourceLoader.load_threaded_request(path) == OK
+	var packed: PackedScene = null
+	if ok:
+		while true:
+			var st: int = ResourceLoader.load_threaded_get_status(path)
+			if st == ResourceLoader.THREAD_LOAD_LOADED:
+				packed = ResourceLoader.load_threaded_get(path) as PackedScene
+				break
+			if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				break
+			await get_tree().process_frame
+	# VS 至少再停 0.25 秒，太快会像闪一下
+	while Time.get_ticks_msec() - t0 < 250:
+		await get_tree().process_frame
+	if packed != null:
+		get_tree().change_scene_to_packed(packed)
+	else:
+		get_tree().change_scene_to_file(path)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	seen = get_tree().current_scene
+	var tw := create_tween()
+	tw.set_parallel(true)
+	for pr in parts:
+		var n: Control = pr[0]
+		var off: Vector2 = pr[1]
+		if n == null or not is_instance_valid(n):
+			continue
+		if off == Vector2.ZERO:
+			tw.tween_property(n, "modulate:a", 0.0, 0.16)
+		else:
+			tw.tween_property(n, "position", n.position + off, 0.36).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN).set_delay(0.08)
+	tw.chain().tween_callback(func() -> void:
+		box.queue_free()
+		busy = false)
+
+
 func _process(_dt: float) -> void:
 	# 别处直接换了场景（没走 go）：新场景第一帧就盖住，再张开
 	var cur: Node = get_tree().current_scene

@@ -1965,96 +1965,187 @@ func _vs_model(hid: String, skin: String, sz: Vector2) -> SubViewportContainer:
 	return box
 
 
+const VS_PANEL_SHADER = """
+shader_type canvas_item;
+uniform vec4 c1 : source_color = vec4(0.16, 0.5, 1.0, 1.0);
+uniform vec4 c2 : source_color = vec4(0.05, 0.22, 0.66, 1.0);
+void fragment() {
+	// 队伍色斜条纹（按屏幕像素算，滑动时条纹跟着走）
+	float stripe = step(0.5, fract((FRAGCOORD.x + FRAGCOORD.y) / 70.0 - TIME * 0.35));
+	vec3 col = mix(c2.rgb, c1.rgb, 0.55 + 0.45 * stripe);
+	COLOR = vec4(col, 1.0);
+}
+"""
+
+
+func _vs_panel(parent: Control, pts: PackedVector2Array, edge: PackedVector2Array, c1: Color, c2: Color) -> Control:
+	# 一块斜切队伍色面板：多边形 + 条纹 + 沿闪电边的白亮描边
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(holder)
+	var poly := Polygon2D.new()
+	poly.polygon = pts
+	var sh := Shader.new()
+	sh.code = VS_PANEL_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("c1", c1)
+	mat.set_shader_parameter("c2", c2)
+	poly.material = mat
+	holder.add_child(poly)
+	var glow := Line2D.new()
+	glow.points = edge
+	glow.width = 22.0
+	glow.default_color = Color(1, 1, 1, 0.25)
+	glow.joint_mode = Line2D.LINE_JOINT_SHARP
+	holder.add_child(glow)
+	var line := Line2D.new()
+	line.points = edge
+	line.width = 8.0
+	line.default_color = Color(1, 1, 1)
+	line.joint_mode = Line2D.LINE_JOINT_SHARP
+	holder.add_child(line)
+	return holder
+
+
+func _commit_match() -> void:
+	# 把这一局的模式、地图、对局名单交给战斗场景
+	cfg.set_value("ui", "arena_mode", arena_mode)
+	cfg.set_value("ui", "arena_stage", arena_stage)
+	cfg.save(SAVE)
+	Engine.set_meta("zt_arena_mode", arena_mode)
+	Engine.set_meta("zt_arena_stage", arena_stage)
+	Engine.set_meta("zt_match_names", match_names.duplicate())
+
+
 func _vs_show() -> void:
-	# VS 亮相：斜切的上蓝下红背景，蓝队卡从左滑入、红队卡从右滑入，VS 从大砸到小，顶部模式和地图名
+	# 照用户给的参考影片：大厅还在，左上蓝色斜面板、右下红色斜面板（闪电白边）从两角插进来，
+	# 巨大的 VS 先出现再砸到中间迸火花，蓝队卡从左、红队卡从右飞入，「我」的卡金光扫过；
+	# 停一下后直接切战斗，两块面板往两角退开露出战场（战场自己的 3 / 开始！倒计时接着播）
 	if match_box != null:
 		match_box.queue_free()
 		match_box = null
 	vs_box = Control.new()
 	vs_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	vs_box.z_index = 88
+	vs_box.z_index = 96
 	add_child(vs_box)
-	var bgr := ColorRect.new()
-	bgr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var sh := Shader.new()
-	sh.code = VS_SHADER
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	mat.set_shader_parameter("view", get_viewport_rect().size)
-	bgr.material = mat
-	vs_box.add_child(bgr)
 	var mid: Control = _corner(vs_box, Control.PRESET_CENTER, Vector2(640, 360))
+	var blue := _vs_panel(mid,
+		PackedVector2Array([Vector2(-700, -400), Vector2(1110, -400), Vector2(865, 0), Vector2(790, 120), Vector2(812, 132), Vector2(722, 248), Vector2(744, 258), Vector2(650, 348), Vector2(-700, 238)]),
+		PackedVector2Array([Vector2(1110, -400), Vector2(865, 0), Vector2(790, 120), Vector2(812, 132), Vector2(722, 248), Vector2(744, 258), Vector2(650, 348), Vector2(-700, 238)]),
+		Color(0.2, 0.55, 1.0), Color(0.07, 0.27, 0.75))
+	var red := _vs_panel(mid,
+		PackedVector2Array([Vector2(720, 368), Vector2(1980, 486), Vector2(1980, 1120), Vector2(80, 1120), Vector2(420, 720), Vector2(520, 600), Vector2(497, 590), Vector2(600, 470), Vector2(578, 460), Vector2(720, 368)]),
+		PackedVector2Array([Vector2(80, 1120), Vector2(420, 720), Vector2(520, 600), Vector2(497, 590), Vector2(600, 470), Vector2(578, 460), Vector2(720, 368), Vector2(1980, 486)]),
+		Color(0.98, 0.3, 0.28) if match_total == 6 else Color(0.16, 0.74, 0.86), Color(0.72, 0.1, 0.14) if match_total == 6 else Color(0.05, 0.42, 0.62))
 	var head := Panel.new()
-	head.add_theme_stylebox_override("panel", _box(Color(0.06, 0.07, 0.12, 0.9), 16, INK, 4, 6))
+	head.add_theme_stylebox_override("panel", _box(Color(0.06, 0.07, 0.12, 0.92), 16, INK, 4, 6))
 	head.position = Vector2(440, 8)
 	head.size = Vector2(400, 64)
-	mid.add_child(head)
+	blue.add_child(head)
 	var ht := _vl("%s · %s" % [String(ARENA_TITLE[arena_mode]), String(ARENA_NAMES[arena_mode][arena_stage - 1])], 26, YELLOW, 8)
 	ht.size = head.size
 	ht.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ht.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	head.add_child(ht)
 	var cards: Array = []
+	var me_card: Control = null
 	if match_total == 6:
 		for i in 3:
-			cards.append([_vs_card(mid, Vector2(70.0 + i * 200.0, 64.0 + i * 6.0), true, i == 0, i), -1])
+			var cb := _vs_card(blue, Vector2(70.0 + i * 200.0, 64.0 + i * 6.0), true, i == 0, i)
+			cards.append([cb, -1])
+			if i == 0:
+				me_card = cb
 		for i in 3:
-			cards.append([_vs_card(mid, Vector2(650.0 + i * 200.0, 446.0 + i * 6.0), false, false, 3 + i), 1])
+			cards.append([_vs_card(red, Vector2(650.0 + i * 200.0, 446.0 + i * 6.0), false, false, 3 + i), 1])
 	else:
 		for i in 4:
-			cards.append([_vs_card(mid, Vector2(116.0 + i * 270.0, 236.0 + (i % 2) * 14.0), true, i == 0, i), -1 if i < 2 else 1])
-	var t0: float = 0.0
+			var cb4 := _vs_card(blue if i < 2 else red, Vector2(116.0 + i * 270.0, 236.0 + (i % 2) * 14.0), true, i == 0, i)
+			cards.append([cb4, -1 if i < 2 else 1])
+			if i == 0:
+				me_card = cb4
+	if top_bar != null:
+		_fade_vis(top_bar, false, true)
+	# 两块面板从两角插进来
+	blue.position = Vector2(-900, -520)
+	red.position = Vector2(900, 520)
+	var ptw := vs_box.create_tween()
+	ptw.set_parallel(true)
+	ptw.tween_property(blue, "position", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	ptw.tween_property(red, "position", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# 卡片：蓝队从左、红队从右依次飞入
+	var t0: float = 0.32
 	for c in cards:
 		var cc: Control = c[0]
 		var side: int = c[1]
-		var x0: float = cc.position.x
-		cc.position.x = x0 + 900.0 * side
+		var p0: Vector2 = cc.position
+		cc.position = p0 + Vector2(700.0 * side, 0.0)
+		cc.modulate.a = 0.0
 		var tw := cc.create_tween()
-		tw.tween_property(cc, "position:x", x0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(t0)
+		tw.set_parallel(true)
+		tw.tween_property(cc, "position", p0, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(t0)
+		tw.tween_property(cc, "modulate:a", 1.0, 0.1).set_delay(t0)
 		t0 += 0.07
-	var vs := _vl("VS", 110, Color(1.0, 0.86, 0.2), 22)
-	vs.position = Vector2(540, 312 if match_total == 6 else 70)
-	vs.size = Vector2(200, 150)
+	# VS：先在右上方巨大出现，再砸到中间
+	var vs := _vl("VS" if match_total == 6 else "出发！", 120, Color(1.0, 0.86, 0.2), 24)
+	vs.size = Vector2(420, 170)
+	vs.position = Vector2(430, 296)
 	vs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vs.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	vs.pivot_offset = vs.size * 0.5
-	vs.scale = Vector2(3.5, 3.5)
+	vs.scale = Vector2(2.6, 2.6)
+	vs.position += Vector2(260, -220)
 	vs.modulate.a = 0.0
-	if match_total == 4:
-		vs.text = "出发！"
-		vs.size = Vector2(400, 150)
-		vs.position.x = 440
-		vs.pivot_offset = vs.size * 0.5
 	mid.add_child(vs)
 	var vtw := vs.create_tween()
-	vtw.tween_interval(0.42)
-	vtw.tween_property(vs, "modulate:a", 1.0, 0.05)
-	vtw.parallel().tween_property(vs, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	vtw.tween_callback(func() -> void:
-		_burst(vs.global_position + vs.size * 0.5, 2.2)
-		_sfx("upgrade")
-		# 砸下来时整屏轻轻一震
-		var base: Vector2 = mid.position
-		var sk := mid.create_tween()
-		for j in 4:
-			sk.tween_property(mid, "position", base + Vector2(randf_range(-8, 8), randf_range(-6, 6)), 0.03)
-		sk.tween_property(mid, "position", base, 0.04))
-	vs_box.modulate.a = 0.0
+	vtw.tween_property(vs, "modulate:a", 1.0, 0.06)
+	vtw.tween_interval(0.12)
+	vtw.tween_property(vs, "position", Vector2(430, 296), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	vtw.parallel().tween_property(vs, "scale", Vector2(0.9, 0.9), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	vtw.tween_property(vs, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	vtw.tween_callback(_vs_slam.bind(vs, mid))
+	if me_card != null:
+		_vs_shine(me_card, 1.0)
+	vs_box.set_meta("blue", blue)
+	vs_box.set_meta("red", red)
+	vs_box.set_meta("vs", vs)
 	var ftw := vs_box.create_tween()
-	ftw.tween_property(vs_box, "modulate:a", 1.0, 0.12)
-	ftw.tween_interval(2.3)
+	ftw.tween_interval(2.0)
 	ftw.tween_callback(_vs_done)
 
 
+func _vs_slam(vs: Control, mid: Control) -> void:
+	_burst(vs.global_position + vs.size * 0.5, 2.4)
+	_sparks(vs.global_position + vs.size * 0.5)
+	_sfx("upgrade")
+	var base: Vector2 = mid.position
+	var sk := mid.create_tween()
+	for j in 4:
+		sk.tween_property(mid, "position", base + Vector2(randf_range(-9, 9), randf_range(-7, 7)), 0.03)
+	sk.tween_property(mid, "position", base, 0.04)
+
+
+func _vs_shine(card: Control, delay: float) -> void:
+	# 「我」的卡：金光闪一下并弹一下
+	var g := card.create_tween()
+	g.tween_interval(delay)
+	g.tween_property(card, "scale", card.scale * 1.08, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	g.parallel().tween_property(card, "modulate", Color(1.7, 1.5, 0.9), 0.12)
+	g.tween_property(card, "scale", card.scale, 0.18)
+	g.parallel().tween_property(card, "modulate", Color(1, 1, 1), 0.22)
+
+
 func _vs_done() -> void:
-	_start_loading(true)
-	var old: Control = vs_box
+	# 不再进加载页：VS 面板留在最上层（交给全局 ZtFade），后台加载战场，好了以后两块面板往两角退开
+	_commit_match()
+	var box: Control = vs_box
 	vs_box = null
-	if old != null:
-		var tw := old.create_tween()
-		tw.tween_interval(0.2)
-		tw.tween_property(old, "modulate:a", 0.0, 0.2)
-		tw.tween_callback(old.queue_free)
+	var fade: Node = get_node_or_null("/root/ZtFade")
+	if fade != null and box != null and fade.has_method("carry"):
+		var vs: Control = box.get_meta("vs")
+		fade.call("carry", box, [[box.get_meta("blue"), Vector2(-1100, -640)], [box.get_meta("red"), Vector2(1100, 640)], [vs, Vector2(0, 0)]], "res://zt_arena.tscn")
+	else:
+		_start_loading(true)
 
 
 func _start_loading(keep_stage: bool = false) -> void:
