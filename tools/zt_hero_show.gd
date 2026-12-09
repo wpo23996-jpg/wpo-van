@@ -85,7 +85,7 @@ func _initialize() -> void:
 		["待机", "game", 2.2, A["idle"], 0.0],
 		["走", "game", 3.0, A["walk"], speeds["walk"]],
 		["跑", "game", 3.0, A["run"], speeds["run"]],
-		["攻击：发射酒瓶", "game", 2.6, A["attack"], 0.0],
+		["攻击：" + String(def.get("attack_label", "普攻")), "game", 2.6, A["attack"], 0.0],
 		["受击", "game", 1.6, A["hit"], 0.0],
 		["倒地", "game", 2.0, A["die"], 0.0],
 		["欢呼", "game", 3.2, A["cheer"], 0.0],
@@ -182,7 +182,8 @@ func _flash() -> void:
 
 func _fire() -> void:
 	var p: Dictionary = def.get("projectile", {})
-	var ps: PackedScene = load(String(p.get("model", "")))
+	if not p.has("model") or not ResourceLoader.exists(String(p["model"])): return
+	var ps: PackedScene = load(String(p["model"]))
 	if ps == null: return
 	var b: Node3D = ps.instantiate(); world.add_child(b)
 	ZtHeroC.apply_toon(b, {})

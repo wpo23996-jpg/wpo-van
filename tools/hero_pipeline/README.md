@@ -34,6 +34,9 @@
    - 必须有的动作名：idle、walk、run、attack、hit、die、cheer、lobby_idle（大厅专属）。战斗和大厅代码按这些名字找动作。
 6. **道具** `prop.py`：弹道道具原点放中心、贴图 1024。
 7. **写 hero.json**（参考 assets/zt/heroes/wine_cannon/hero.json）：动作名、发射时刻、炮口骨骼、弹道参数、大厅展示朝向、着色参数。
+   - 英雄页字段（每个英雄都要带）：`"price"`（宝石，0 = 免费直接拥有）、`"rarity"`（0 精良 / 1 史诗 / 2 传说）、`"about"`（一句介绍）、`"attack_label"`（展示录像里普攻的名字）。
+   - 近战英雄不写 `projectile`，写 `"style": "melee"`。
+   - 交付后把 hero.json 路径交给菜单线程，由它加进 scripts/zt_menu.gd 的 HERO_DEFS；战斗线程读 Engine meta `zt_hero_json`。
 8. **自查**：
    - `godot --path . --write-movie x.avi --fixed-fps 30 --script res://tools/zt_hero_show.gd -- --hero=res://assets/zt/heroes/<id>/hero.json`，转 mp4 时保留声音：`ffmpeg -i x.avi -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k x.mp4`
    - 脚底打滑：项目文件 zt_cheese_r7/tools/zt_stride.gd（seek 后要加 `sk.force_update_all_bone_transforms()`）看 walk/run 的不均匀度，跑步应在 30% 以内

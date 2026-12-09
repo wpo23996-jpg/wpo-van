@@ -1,0 +1,317 @@
+{
+ "tex_replace": {
+  "HeroBodyMat": "/tmp/hero/h2_tex.png"
+ },
+ "tex_default": 2048,
+ "clips": {
+  "idle": {
+   "frames": 26,
+   "layers": [
+    {
+     "src": "Unarmed_Idle",
+     "fit": 1
+    }
+   ],
+   "proc": [
+    {
+     "bone": "hips",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "loc": true,
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       6,
+       0.035
+      ],
+      [
+       13,
+       0
+      ],
+      [
+       19,
+       0.035
+      ],
+      [
+       26,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  "walk": {
+   "frames": 26,
+   "layers": [
+    {
+     "src": "Walking_A",
+     "fit": 1
+    }
+   ],
+   "amp": {
+    "upperleg.l": 1.2,
+    "upperleg.r": 1.2,
+    "lowerleg.l": 1.1,
+    "lowerleg.r": 1.1
+   }
+  },
+  "run": {
+   "frames": 19,
+   "layers": [
+    {
+     "src": "Running_A",
+     "fit": 1
+    }
+   ],
+   "amp": {
+    "upperleg.l": 1.4,
+    "upperleg.r": 1.4,
+    "lowerleg.l": 1.2,
+    "lowerleg.r": 1.2
+   }
+  },
+  "attack": {
+   "frames": 22,
+   "layers": [
+    {
+     "src": "Unarmed_Melee_Attack_Punch_A",
+     "speed": 1.6,
+     "loop": false
+    }
+   ]
+  },
+  "hit": {
+   "frames": 16,
+   "layers": [
+    {
+     "src": "Hit_A",
+     "loop": false
+    }
+   ]
+  },
+  "die": {
+   "frames": 19,
+   "layers": [
+    {
+     "src": "Death_A",
+     "loop": false
+    }
+   ]
+  },
+  "cheer": {
+   "frames": 40,
+   "layers": [
+    {
+     "src": "Cheer",
+     "fit": 1
+    }
+   ]
+  },
+  "lobby_idle": {
+   "loop_back": true,
+   "seq": [
+    {
+     "frames": 26,
+     "layers": [
+      {
+       "src": "Unarmed_Idle",
+       "fit": 1
+      }
+     ],
+     "proc": [
+      {
+       "bone": "hips",
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "loc": true,
+       "keys": [
+        [
+         0,
+         0
+        ],
+        [
+         6,
+         0.035
+        ],
+        [
+         13,
+         0
+        ],
+        [
+         19,
+         0.035
+        ],
+        [
+         26,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "frames": 28,
+     "xf": 6,
+     "layers": [
+      {
+       "src": "Jump_Full_Short",
+       "fit": 1,
+       "loop": false
+      }
+     ],
+     "proc": [
+      {
+       "bone": "hips",
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "loc": true,
+       "keys": [
+        [
+         0,
+         0
+        ],
+        [
+         6,
+         -0.03
+        ],
+        [
+         9,
+         0.12
+        ],
+        [
+         14,
+         0.28
+        ],
+        [
+         19,
+         0.1
+        ],
+        [
+         22,
+         -0.04
+        ],
+        [
+         28,
+         0
+        ]
+       ]
+      },
+      {
+       "bone": "hips",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "keys": [
+        [
+         0,
+         0
+        ],
+        [
+         9,
+         0
+        ],
+        [
+         19,
+         360
+        ],
+        [
+         28,
+         360
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "frames": 22,
+     "xf": 6,
+     "layers": [
+      {
+       "src": "Unarmed_Melee_Attack_Kick",
+       "fit": 1,
+       "loop": false
+      }
+     ]
+    },
+    {
+     "frames": 40,
+     "xf": 6,
+     "layers": [
+      {
+       "src": "Unarmed_Melee_Attack_Punch_B",
+       "fit": 1,
+       "loop": false
+      }
+     ]
+    },
+    {
+     "frames": 20,
+     "xf": 8,
+     "layers": [
+      {
+       "src": "Unarmed_Idle",
+       "fit": 1
+      }
+     ],
+     "proc": [
+      {
+       "bone": "hips",
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "loc": true,
+       "keys": [
+        [
+         0,
+         0
+        ],
+        [
+         6,
+         0.035
+        ],
+        [
+         13,
+         0
+        ],
+        [
+         19,
+         0.035
+        ],
+        [
+         26,
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "ground": {
+  "idle": "nosink",
+  "walk": "pin",
+  "run": "nosink",
+  "attack": "pin",
+  "hit": "nosink",
+  "die": "nosink",
+  "cheer": "nosink",
+  "lobby_idle": "nosink"
+ }
+}

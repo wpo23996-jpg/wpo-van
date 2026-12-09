@@ -1,0 +1,30 @@
+{
+  "id": "hawk_hood",
+  "name": "鹰头兜帽少年（暂名）",
+  "model": "res://assets/zt/heroes/hawk_hood/hawk_hood.glb",
+  "height_m": 1.0,
+  "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "run",
+    "attack": "attack",
+    "hit": "hit",
+    "die": "die",
+    "cheer": "cheer",
+    "lobby": "lobby_idle"
+  },
+  "attack_fire_s": 0.3,
+  "style": "melee",
+  "lobby_yaw_deg": 20.0,
+  "toon": {
+    "shadow_level": 0.8,
+    "lit_level": 1.04,
+    "wrap_soft": 0.55,
+    "rim_strength": 0.22,
+    "saturation": 0.92
+  },
+  "attack_label": "弹簧连拳",
+  "price": 0,
+  "rarity": 1,
+  "about": "戴鹰头兜帽、穿弹簧靴的少年，空手近战，弹跳灵活。"
+}

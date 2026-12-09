@@ -3,11 +3,37 @@
   "name": "酒桶炮手（暂名）",
   "model": "res://assets/zt/heroes/wine_cannon/wine_cannon.glb",
   "height_m": 1.0,
-  "anims": {"idle": "idle", "walk": "walk", "run": "run", "attack": "attack", "hit": "hit", "die": "die", "cheer": "cheer", "lobby": "lobby_idle"},
+  "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "run",
+    "attack": "attack",
+    "hit": "hit",
+    "die": "die",
+    "cheer": "cheer",
+    "lobby": "lobby_idle"
+  },
   "attack_fire_s": 0.125,
   "weapon_bone": "handslot.r",
   "muzzle_bone": "muzzle",
-  "projectile": {"model": "res://assets/zt/heroes/wine_cannon/bottle.glb", "size_m": 0.9, "speed": 13.0, "range": 7.0, "arc_h": 0.5, "spin_deg": 900.0},
+  "projectile": {
+    "model": "res://assets/zt/heroes/wine_cannon/bottle.glb",
+    "size_m": 0.9,
+    "speed": 13.0,
+    "range": 7.0,
+    "arc_h": 0.5,
+    "spin_deg": 900.0
+  },
   "lobby_yaw_deg": 35.0,
-  "toon": {"shadow_level": 0.80, "lit_level": 1.04, "wrap_soft": 0.55, "rim_strength": 0.22, "saturation": 0.92}
+  "toon": {
+    "shadow_level": 0.8,
+    "lit_level": 1.04,
+    "wrap_soft": 0.55,
+    "rim_strength": 0.22,
+    "saturation": 0.92
+  },
+  "attack_label": "发射酒瓶",
+  "price": 0,
+  "rarity": 1,
+  "about": "扛着酒桶大炮的炮手，远程抛出酒瓶轰炸。"
 }
