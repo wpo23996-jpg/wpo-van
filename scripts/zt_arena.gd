@@ -79,12 +79,32 @@ const GUARD_MAP_BIG: Array = [
 	"3.......P.........P.......",
 	"...BL.......T.......LB....",
 	".........................."]
-# 守卫战难度：名字、鼠洞数、老鼠血量倍数、老鼠速度倍数、波数、奶酪台血量、开局奶酪币
+# 守卫战难度（2026-12-10 照荒野乱斗打机器人/打首领那类模式的难度阶梯）：普通 → 困难 → 专家 → 大师 → 疯狂 I … 疯狂 X，
+# 赢下当前最高一档才开下一档。前四档鼠洞 1、2、3、4 个；疯狂每升一级老鼠血量 +12%、速度 +1%（鼠洞保持 4 个）
 const GUARD_DIFFS: Array = [
-	{"name": "简单", "holes": 1, "hp": 0.80, "spd": 0.95, "waves": 5, "cheese": 60, "gold": 200},
-	{"name": "普通", "holes": 2, "hp": 1.00, "spd": 1.00, "waves": 6, "cheese": 80, "gold": 240},
-	{"name": "困难", "holes": 3, "hp": 1.25, "spd": 1.06, "waves": 7, "cheese": 100, "gold": 280},
-	{"name": "噩梦", "holes": 4, "hp": 1.55, "spd": 1.12, "waves": 8, "cheese": 120, "gold": 320}]
+	{"name": "普通", "holes": 1, "hp": 0.80, "spd": 0.95, "waves": 5, "cheese": 60, "gold": 200},
+	{"name": "困难", "holes": 2, "hp": 1.00, "spd": 1.00, "waves": 6, "cheese": 80, "gold": 240},
+	{"name": "专家", "holes": 3, "hp": 1.25, "spd": 1.06, "waves": 7, "cheese": 100, "gold": 280},
+	{"name": "大师", "holes": 4, "hp": 1.55, "spd": 1.12, "waves": 8, "cheese": 120, "gold": 320}]
+const GUARD_INSANE_N: int = 10
+const ROMAN: Array = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+
+
+func _gd(d: int) -> Dictionary:
+	if d <= GUARD_DIFFS.size():
+		return GUARD_DIFFS[d - 1]
+	var k: int = d - GUARD_DIFFS.size()   # 疯狂 k
+	var g: Dictionary = (GUARD_DIFFS[GUARD_DIFFS.size() - 1] as Dictionary).duplicate()
+	g["name"] = "疯狂 " + String(ROMAN[k - 1])
+	g["hp"] = float(g["hp"]) * (1.0 + 0.12 * float(k))
+	g["spd"] = minf(1.30, float(g["spd"]) + 0.01 * float(k))
+	return g
+
+
+func _diff_max() -> int:
+	return GUARD_DIFFS.size() + GUARD_INSANE_N
+
+
 var diff: int = 1             # 守卫战难度 1..4（菜单存档 arena/guard_diff，或 Engine meta zt_guard_diff，或 --diff=）
 var lives_max: int = 20
 # 局内英雄等级（2026-12-10 用户选了"局内升级"）：每局从 1 级开始，打老鼠、打对手、抢奶酪、进球攒经验，最高 10 级。
@@ -645,7 +665,7 @@ func _ready() -> void:
 			diff = int(Engine.get_meta("zt_guard_diff"))
 		elif not demo and cfg.load(SAVE) == OK:
 			diff = int(cfg.get_value("arena", "guard_diff", 1))
-	diff = clampi(diff, 1, GUARD_DIFFS.size())
+	diff = clampi(diff, 1, _diff_max())
 	if not demo and cfg.load(SAVE) == OK:
 		skin = String(cfg.get_value("chef", "skin", "classic"))
 		hero_id = String(cfg.get_value("chef", "hero_id", "hero_mech_chef"))
@@ -721,7 +741,7 @@ func _ready() -> void:
 		waves_n = 5
 		gold = 180
 		if big_map:
-			var gd: Dictionary = GUARD_DIFFS[diff - 1]
+			var gd: Dictionary = _gd(diff)
 			waves_n = int(gd["waves"])
 			lives_max = int(gd["cheese"])
 			lives = lives_max
@@ -739,7 +759,7 @@ func _ready() -> void:
 			if not big_map:
 				gold = 130
 		if big_map:
-			_say("难度：%s · %d 个鼠洞 · %d 波" % [String(GUARD_DIFFS[diff - 1]["name"]), spawns.size(), waves_n])
+			_say("难度：%s · %d 个鼠洞 · %d 波" % [String(_gd(diff)["name"]), spawns.size(), waves_n])
 	elif mode == "soccer":
 		pass
 	else:
@@ -2492,7 +2512,7 @@ func _build_map() -> void:
 				spawns.append(cell)
 			elif mode == "guard" and "1234".contains(ch):
 				# 鼠洞按难度开：难度 2 开两个洞，难度 4 四个洞全开
-				if int(ch) <= int(GUARD_DIFFS[diff - 1]["holes"]):
+				if int(ch) <= int(_gd(diff)["holes"]):
 					spawns.append(cell)
 					_guard_hole(cell)
 			elif ch == "G":
@@ -3613,7 +3633,7 @@ func _waves(dt: float) -> void:
 		spawn_t -= dt
 		if spawn_t <= 0.0:
 			spawn_t = maxf(0.45, 1.1 - 0.08 * float(wave))
-			var gd: Dictionary = GUARD_DIFFS[diff - 1]
+			var gd: Dictionary = _gd(diff)
 			var hp_k: float = float(gd["hp"]) if big_map else 1.0
 			var sp_k: float = float(gd["spd"]) if big_map else 1.0
 			# 大地图：每个开着的鼠洞同时各出一只（难度越高洞越多，鼠潮越密）；小地图照旧随机一个洞
@@ -5012,7 +5032,10 @@ func _finish(win: bool) -> void:
 		cfg.set_value("wallet", "cheese", int(cfg.get_value("wallet", "cheese", 300)) + reward)
 		if win and mode == "guard" and big_map:
 			# 赢下这一档难度，解锁下一档（菜单的选难度弹窗读这个）
-			cfg.set_value("arena", "guard_diff_open", maxi(int(cfg.get_value("arena", "guard_diff_open", 1)), mini(diff + 1, GUARD_DIFFS.size())))
+			cfg.set_value("arena", "guard_diff_open", maxi(int(cfg.get_value("arena", "guard_diff_open", 1)), mini(diff + 1, _diff_max())))
+			# 和荒野乱斗一样：赢了自动升到下一档（玩家可以在选模式卡上用左右箭头调回去）
+			if diff >= int(cfg.get_value("arena", "guard_diff", 1)):
+				cfg.set_value("arena", "guard_diff", mini(diff + 1, _diff_max()))
 		var key: String = mode + "_stars"
 		var got: Array = cfg.get_value("arena", key, [])
 		while got.size() < STAGE_NAMES[mode].size():
