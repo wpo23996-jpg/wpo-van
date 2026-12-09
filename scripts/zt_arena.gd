@@ -37,10 +37,11 @@ const CHEESE_MAPS_3D: Array = [
 	["....C.......", "...II...IIC.", "............", "....H.O.....", "............", ".CCII...II..", ".........C.."]]
 const HERO_V2: String = "hero_chef_v2.glb"
 const HERO_V3: String = "hero_chef_v3.glb"   # 同一个机甲主厨模型和骨骼，动作换成 KayKit（CC0）动作重定向的版本   # 正式主厨（带骨骼和六段动画），目前只在奶酪争霸 3D 启用
-const C3_HERO_H: float = 3.3      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
+const C3_HERO_H: float = 2.7      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
 const C3_RAT_YAW: float = 0.0     # 新老鼠模型的朝向修正（度）
 const C3_RAT_NEW_H: float = 1.15  # 新老鼠模型的身高（米）：趴姿，比旧模型矮但更长
-const C3_RAT_H: float = 1.9      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
+const C3_NEW_RAT: bool = false    # 新老鼠是无骨骼模型，只能做形变动作（用户否决）；绑好骨骼前用回有骨骼动画的老鼠
+const C3_RAT_H: float = 1.5      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
 const C3_CAM_DIST: float = 1.06   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
 const C3_CAM_CX: float = 1.0      # 奶酪争霸 3D：镜头以金锅所在的列为中心（金锅在第 6 列，比地图正中偏右 1 米），四张岛台左右对称
 const C3_CAM_X: float = 2.4       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
@@ -2552,7 +2553,7 @@ func _chef(dt: float) -> void:
 		if _c3():
 			# 普通攻击的范围提示：出手瞬间在地上亮一下扇形（和实际判定一致：半径 REACH，左右各 60°）
 			_ground_fx(chef["pos"], chef["yaw"], REACH + 0.4, PI / 3.0, Color(1.0, 0.95, 0.70, 0.42), 0.26)
-			_fx_crescent(chef["pos"], chef["yaw"], REACH + 0.6, 1.25, 0.20)
+			_fx_crescent(chef["pos"], chef["yaw"], (REACH + 0.6) * 0.68, 1.05, 0.18)
 		if demo:
 			print("ZTEVENT swing frame=", Engine.get_process_frames())
 	atk_buf = maxf(0.0, atk_buf - dt)
@@ -2581,7 +2582,7 @@ func _chef(dt: float) -> void:
 		if (cur == "walk" or cur == "run") and chef_stride.has(cur):
 			# 步频跟着实际移动速度走：一个循环迈出的距离 = 模型里的步幅 × 模型缩放，脚就不会在地上滑
 			var cyc: float = float(chef_stride[cur]) * (chef["inst"] as Node3D).scale.x / anim.get_animation(cur).length
-			anim.speed_scale = clampf(spd / maxf(0.01, cyc), 0.5, 2.2)
+			anim.speed_scale = clampf(spd / maxf(0.01, cyc), 0.5, 1.7)
 		elif cur == "walk":
 			var cycle_v: float = CHEF_STRIDE * (chef["inst"] as Node3D).scale.x / anim.get_animation("walk").length
 			anim.speed_scale = clampf(spd / maxf(0.01, cycle_v), 0.45, 3.2)
@@ -2646,8 +2647,9 @@ func _swing_lands(ult: bool) -> void:
 	var reach: float = 5.6 if ult else REACH
 	var hit_any: bool = false
 	if ult:
-		_slash(chef["pos"], chef["yaw"], Color(1.0, 0.4, 0.1), 5.6)
-		_slash(chef["pos"], chef["yaw"] + PI, Color(1.0, 0.4, 0.1), 5.6)
+		if not _c3():
+			_slash(chef["pos"], chef["yaw"], Color(1.0, 0.4, 0.1), 5.6)
+			_slash(chef["pos"], chef["yaw"] + PI, Color(1.0, 0.4, 0.1), 5.6)
 		_wave_ring(chef["pos"], Color(1.0, 0.55, 0.15), 5.6)
 		if _c3():
 			_ult_fx(chef["pos"], 5.6)
@@ -2706,7 +2708,7 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	r["push"] = push
 	if _c3() and by_chef:
 		_pop_dmg(r["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg)))
-		_hit_star(r["pos"] + Vector3(0.0, 0.9, 0.0) - push.normalized() * 0.3, 2.6 if dmg < 60.0 else 3.4)
+		_hit_star(r["pos"] + Vector3(0.0, 0.8, 0.0) - push.normalized() * 0.3, 1.7 if dmg < 60.0 else 2.2)
 		_fx_parts("spark", r["pos"] + Vector3(0.0, 0.8, 0.0), 7, 9.0, 0.9, 0.22, 0.0, 180.0, 0.0)
 	else:
 		_pop(r["pos"] + Vector3(0, 1.6, 0), str(int(dmg)), Color(1.0, 0.85, 0.3) if by_chef else Color(1, 1, 1), by_chef)
@@ -2777,7 +2779,7 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 	if not art_legacy and not rat_static and ResourceLoader.exists(A + "rat.glb"):
 		# 阶段 A：带骨骼的老鼠，有 walk / attack / die 动画（没有 idle）
 		rat_f = "rat.glb"
-	var c3_rat: bool = _c3() and ResourceLoader.exists(A + "c3_rat.glb")
+	var c3_rat: bool = C3_NEW_RAT and _c3() and ResourceLoader.exists(A + "c3_rat.glb")
 	var inst: Node3D
 	if c3_rat:
 		# 用户按目标图用 TRELLIS.2 生成的卡通老鼠（静态模型）：外面包一层节点，走路、扑咬、倒地动作由 _c3_rat_anims 做成动画
@@ -3206,9 +3208,24 @@ func _drop_cheese(from: Vector3, to: Vector3) -> void:
 	cheeses.append(ch)
 	var mid: Vector3 = (from + to) * 0.5 + Vector3(0, 3.2, 0)
 	var tw := node.create_tween()
+	if _c3():
+		# 平滑抛物线 + 空中翻转，落地压扁回弹；不再是折线先上后下
+		var p0: Vector3 = node.position
+		tw.tween_method(_cheese_arc.bind(node, p0, to), 0.0, 1.0, 0.50)
+		tw.tween_callback(_cheese_landed.bind(ch))
+		tw.tween_property(node, "scale", Vector3(1.25, 0.70, 1.25), 0.06)
+		tw.tween_property(node, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		return
 	tw.tween_property(node, "position", mid, 0.25).set_ease(Tween.EASE_OUT)
 	tw.tween_property(node, "position", to, 0.28).set_ease(Tween.EASE_IN)
 	tw.tween_callback(_cheese_landed.bind(ch))
+
+
+func _cheese_arc(t: float, node: Node3D, p0: Vector3, to: Vector3) -> void:
+	if not is_instance_valid(node):
+		return
+	node.position = p0.lerp(to, t) + Vector3(0.0, 4.0 * 1.5 * t * (1.0 - t), 0.0)
+	node.rotation.y = t * TAU
 
 
 func _cheese_landed(ch: Dictionary) -> void:
@@ -3398,8 +3415,8 @@ func _big_banner(txt: String, col: Color) -> void:
 
 
 func _slash(at: Vector3, yaw: float, col: Color, reach: float) -> void:
-	if not art_legacy:
-		# 普攻范围提示：每次真实挥砍时在地面显示一个扇形
+	if not art_legacy and not _c3():
+		# 普攻范围提示：每次真实挥砍时在地面显示一个扇形（奶酪争霸 3D 另有更轻的提示，不叠这层红色大扇形）
 		_ground_fx(at, yaw, reach, 0.95, Color(1.0, 0.22, 0.18, 0.36), 0.30)
 	if slash_mesh == null:
 		var st := SurfaceTool.new()
@@ -3574,15 +3591,15 @@ func _ko_badge(p: Vector3) -> void:
 	# 漫画爆炸框 + K.O.! 字样：只在敌人真正被打到 0 血时出现
 	var root := Node3D.new()
 	add_child(root)
-	root.position = p + Vector3(0.0, 2.2, 0.0)
-	var q: MeshInstance3D = _fx_quad("badge", Vector2(3.2, 2.4), false)
+	root.position = p + Vector3(0.0, 1.9, 0.0)
+	var q: MeshInstance3D = _fx_quad("badge", Vector2(2.2, 1.65), false)
 	remove_child(q)
 	root.add_child(q)
 	(q.material_override as StandardMaterial3D).render_priority = 4
 	var l := Label3D.new()
 	l.text = "K.O.!"
 	l.font = font
-	l.font_size = 78
+	l.font_size = 52
 	l.pixel_size = 0.0085
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
@@ -3603,27 +3620,28 @@ func _ko_badge(p: Vector3) -> void:
 
 func _ult_fx(at: Vector3, radius: float) -> void:
 	# 大招：整圈月牙刀光 + 地面熔岩裂纹（范围与实际伤害半径一致）+ 火苗 + 外扩烟圈
-	var crack: MeshInstance3D = _fx_quad("crack", Vector2(radius * 2.1, radius * 2.1), true)
+	var crack: MeshInstance3D = _fx_quad("crack", Vector2(5.0, 5.0), true)
 	crack.position = Vector3(at.x, 0.07, at.z)
 	crack.rotation.y = randf() * TAU
 	crack.scale = Vector3.ONE * 0.25
 	var cm: StandardMaterial3D = crack.material_override
 	var tw := create_tween()
 	tw.tween_property(crack, "scale", Vector3.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(0.55)
-	tw.tween_property(cm, "albedo_color:a", 0.0, 0.55)
+	tw.tween_interval(0.25)
+	tw.tween_property(cm, "albedo_color:a", 0.0, 0.35)
 	tw.tween_callback(crack.queue_free)
 	for k in 2:
-		var q: MeshInstance3D = _fx_quad("slash", Vector2(radius * 2.0, radius * 2.0), true)
-		q.position = at + Vector3(0.0, 1.2 + 0.25 * float(k), 0.0)
+		var q: MeshInstance3D = _fx_quad("slash", Vector2(5.6, 5.6), true)
+		q.position = at + Vector3(0.0, 1.0 + 0.2 * float(k), 0.0)
 		q.rotation.y = float(chef["yaw"]) + PI * float(k)
 		var qm: StandardMaterial3D = q.material_override
 		var t2 := create_tween()
 		t2.tween_property(q, "rotation:y", q.rotation.y + TAU * 0.9, 0.34).set_ease(Tween.EASE_OUT)
 		t2.parallel().tween_property(qm, "albedo_color:a", 0.0, 0.34).set_ease(Tween.EASE_IN)
 		t2.tween_callback(q.queue_free)
-	_fx_parts("flame", at + Vector3(0.0, 0.4, 0.0), 22, 2.5, 1.5, 0.7, 5.0, 25.0, radius * 0.8)
-	_fx_parts("smoke", at + Vector3(0.0, 0.5, 0.0), 18, radius * 2.2, 1.7, 0.6, 0.6, 90.0, 0.0)
+	# 用户反馈：一大片火太夸张、会挡人。火和裂纹只留主厨身边一小圈，实际伤害范围只用一圈细光环示意
+	_fx_parts("flame", at + Vector3(0.0, 0.4, 0.0), 7, 2.0, 0.9, 0.5, 5.0, 25.0, 1.6)
+	_fx_parts("smoke", at + Vector3(0.0, 0.4, 0.0), 6, 4.0, 0.9, 0.45, 0.6, 90.0, 0.0)
 	_wave_ring(at, Color(1.0, 1.0, 0.9), radius)
 
 
@@ -3898,6 +3916,18 @@ func _hud_text() -> void:
 
 func _bar(at: Vector3, w: float, frac: float, col: Color) -> Vector2:
 	var p: Vector2 = cam.unproject_position(at)
+	if _c3():
+		# 原图样式：深色圆角描边底 + 圆角填充 + 顶部一道高光，尺寸随屏幕高度缩放
+		var k: float = get_viewport().get_visible_rect().size.y / 720.0
+		var bw: float = w * 1.15 * k
+		var bh: float = 13.0 * k
+		var rr := Rect2(p.x - bw * 0.5, p.y, bw, bh)
+		hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), int(6.0 * k), Color(0.05, 0.06, 0.14, 1.0), int(maxf(2.0, 2.5 * k))), rr.grow(3.0 * k))
+		var fw: float = bw * clampf(frac, 0.0, 1.0)
+		if fw > 2.0:
+			hud.draw_style_box(_flat(col, int(4.0 * k), Color(0, 0, 0, 0), 0), Rect2(rr.position, Vector2(fw, bh)))
+			hud.draw_style_box(_flat(Color(1, 1, 1, 0.38), int(3.0 * k), Color(0, 0, 0, 0), 0), Rect2(rr.position + Vector2(2.0 * k, 1.5 * k), Vector2(maxf(0.0, fw - 4.0 * k), bh * 0.32)))
+		return p
 	var r := Rect2(p.x - w * 0.5, p.y, w, 11.0)
 	hud.draw_rect(r.grow(2.5), Color(0.1, 0.12, 0.22, 0.9))
 	hud.draw_rect(Rect2(r.position, Vector2(w * clampf(frac, 0.0, 1.0), r.size.y)), col)
@@ -3914,6 +3944,15 @@ func _draw_hud() -> void:
 	if chef["down"] <= 0.0:
 		var p: Vector2 = _bar(chef["pos"] + Vector3(0, (_hero_h() + 1.1) if _c3() else 2.8, 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
 		for i in 3:
+			if _c3():
+				var k2: float = get_viewport().get_visible_rect().size.y / 720.0
+				var sw: float = 31.0 * k2
+				var sg := Rect2(p.x - 53.0 * k2 + (sw + 6.5 * k2) * float(i), p.y + 21.0 * k2, sw, 8.0 * k2)
+				hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), int(4.0 * k2), Color(0.05, 0.06, 0.14, 1.0), int(maxf(2.0, 2.0 * k2))), sg.grow(2.5 * k2))
+				var fl: float = clampf(float(chef["ammo"]) - float(i), 0.0, 1.0)
+				if fl > 0.05:
+					hud.draw_style_box(_flat(Color(1.0, 0.62, 0.16), int(3.0 * k2), Color(0, 0, 0, 0), 0), Rect2(sg.position, Vector2(sw * fl, sg.size.y)))
+				continue
 			var seg := Rect2(p.x - 46.0 + 32.0 * float(i), p.y + 16.0, 28.0, 8.0)
 			hud.draw_rect(seg.grow(2.0), Color(0.1, 0.12, 0.22, 0.9))
 			var fill: float = clampf(float(chef["ammo"]) - float(i), 0.0, 1.0)
