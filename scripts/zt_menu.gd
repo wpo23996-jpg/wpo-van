@@ -1861,7 +1861,16 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 				hero = h
 	else:
 		hero = HEROES[randi() % HEROES.size()]
-	var view: SubViewportContainer = _vs_model(String(hero[0]), String(hero[5]), Vector2(176, 186))
+	# 卡底两道斜向亮带，人物后面不再是一块平色
+	for bi in 2:
+		var band := ColorRect.new()
+		band.color = Color(1, 1, 1, 0.16 - bi * 0.06)
+		band.size = Vector2(46.0 - bi * 20.0, 320)
+		band.position = Vector2(40.0 + bi * 70.0, -60)
+		band.rotation_degrees = 24.0
+		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		glow.add_child(band)
+	var view: SubViewportContainer = _vs_model(String(hero[0]), String(hero[5]), Vector2(176, 186), 18.0 if blue else -18.0)
 	glow.add_child(view)
 	var plate := Panel.new()
 	plate.add_theme_stylebox_override("panel", _box(Color(0.06, 0.07, 0.12), 10, INK, 0))
@@ -1895,7 +1904,7 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 	return hold
 
 
-func _vs_model(hid: String, skin: String, sz: Vector2) -> SubViewportContainer:
+func _vs_model(hid: String, skin: String, sz: Vector2, face: float = 18.0) -> SubViewportContainer:
 	# 卡里的 3D 人物：有这个英雄自己的模型就用（assets/zt/<英雄>.glb），没有就用厨师模型换对应配色
 	var k: float = clampf(float(get_window().size.y) / 720.0, 1.0, 2.0)
 	var box := SubViewportContainer.new()
@@ -1930,7 +1939,8 @@ func _vs_model(hid: String, skin: String, sz: Vector2) -> SubViewportContainer:
 	var cam := Camera3D.new()
 	cam.fov = 30.0
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0.0, 1.25, 4.6), Vector3(0.0, 0.95, 0.0), Vector3.UP)
+	# 半身特写：人物撑满卡片（腰以上），不是小小一个全身
+	cam.look_at_from_position(Vector3(0.0, 1.48, 2.75), Vector3(0.0, 1.30, 0.0), Vector3.UP)
 	cam.current = true
 	var file: String = A + hid + ".glb"
 	var own: bool = ResourceLoader.exists(file)
@@ -1961,10 +1971,10 @@ func _vs_model(hid: String, skin: String, sz: Vector2) -> SubViewportContainer:
 			model.rotation_degrees.y = -90.0
 	else:
 		Outfit.apply(model, skin)
-	model.rotation_degrees.y += 18.0
+	model.rotation_degrees.y += face
 	if file == A + LOBBY_HERO:
-		# 机甲主厨右手端锅伸在身侧：人往右挪一点，锅才完整在卡里
-		model.position.x += 0.32
+		# 机甲主厨右手端锅伸在身侧：人往右挪一点
+		model.position.x += 0.12
 	var anim: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
 	if anim != null:
 		for an in ["lobby_idle", "idle"]:
