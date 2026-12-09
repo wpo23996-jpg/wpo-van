@@ -4064,14 +4064,37 @@ func _c3_rat_anims() -> AnimationPlayer:
 
 # ---------- touch
 
-func _stick_home(left: bool) -> Vector2:
+func _ins() -> Vector4:
+	# 刘海、灵动岛、底部横条要让开的距离（左、上、右、下，界面坐标），由全局 ZtScreen 算好；没有它时为 0
+	var scr: Node = get_node_or_null("/root/ZtScreen")
+	return scr.get("insets") if scr != null else Vector4.ZERO
+
+
+func _safe() -> Rect2:
 	var vs: Vector2 = get_viewport().get_visible_rect().size
-	return Vector2(vs.x * 0.126, vs.y * 0.775) if left else Vector2(vs.x * 0.865, vs.y * 0.688)
+	var i4: Vector4 = _ins()
+	return Rect2(i4.x, i4.y, vs.x - i4.x - i4.z, vs.y - i4.y - i4.w)
+
+
+func _hud_fit() -> void:
+	# HUD 整体收进安全区：角落的血条、退出按钮、标题不被刘海挡住
+	if hud == null:
+		return
+	var i4: Vector4 = _ins()
+	hud.offset_left = i4.x
+	hud.offset_top = i4.y
+	hud.offset_right = -i4.z
+	hud.offset_bottom = -i4.w
+
+
+func _stick_home(left: bool) -> Vector2:
+	var sr: Rect2 = _safe()
+	return sr.position + (Vector2(sr.size.x * 0.126, sr.size.y * 0.775) if left else Vector2(sr.size.x * 0.865, sr.size.y * 0.688))
 
 
 func _ult_home() -> Vector2:
-	var vs: Vector2 = get_viewport().get_visible_rect().size
-	return Vector2(vs.x * 0.720, vs.y * 0.780)
+	var sr: Rect2 = _safe()
+	return sr.position + Vector2(sr.size.x * 0.720, sr.size.y * 0.780)
 
 
 func _input(ev: InputEvent) -> void:
@@ -4125,6 +4148,10 @@ func _build_hud() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(hud)
 	hud.draw.connect(_draw_hud)
+	_hud_fit()
+	var scr0: Node = get_node_or_null("/root/ZtScreen")
+	if scr0 != null and scr0.has_signal("changed"):
+		scr0.connect("changed", _hud_fit)
 	top_lab = _text(46, Color(1, 1, 1), 14)
 	top_lab.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	top_lab.position = Vector2(-300, 14)
@@ -4270,6 +4297,9 @@ func _bar(at: Vector3, w: float, frac: float, col: Color) -> Vector2:
 func _draw_hud() -> void:
 	if cam == null or chef.is_empty():
 		return
+	# hud 节点本身已收进安全区；这里的绘制仍用整屏坐标（头顶血条要跟着 3D 位置），所以把节点的偏移抵消掉
+	hud.draw_set_transform(-hud.position, 0.0, Vector2.ONE)
+	var ins4: Vector4 = _ins()
 	# bars over heads, drawn flat so they stay crisp
 	for r in rats:
 		if not r["dead"]:
@@ -4298,14 +4328,14 @@ func _draw_hud() -> void:
 			# 奶酪争霸 3D：毒雾边框放大一些，只压住四个角（和目标图一样），不盖住岛台和木箱
 			var f_sz: Vector2 = vs0 * pulse_s * (1.26 if _c3() else 1.0)
 			hud.draw_texture_rect(fog_overlay_tex, Rect2((vs0 - f_sz) * 0.5, f_sz), false)
-		var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0, 260.0, 62.0)
+		var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0 + ins4.y, 260.0, 62.0)
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 18, Color(0.08, 0.1, 0.16), 3), pill)
 		hud.draw_texture_rect(cheese_icon, Rect2(pill.position + Vector2(22, 6), Vector2(54, 50)), false)
 	elif mode == "soccer":
 		# Dark rounded score & timer pill matching Target #1!
-		var sp1 := Rect2(vs0.x * 0.5 - 128.0, 10.0, 256.0, 58.0)
+		var sp1 := Rect2(vs0.x * 0.5 - 128.0, 10.0 + ins4.y, 256.0, 58.0)
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 22, Color(0.06, 0.08, 0.14), 3), sp1)
-		var sp2 := Rect2(vs0.x * 0.5 - 66.0, 68.0, 132.0, 38.0)
+		var sp2 := Rect2(vs0.x * 0.5 - 66.0, 68.0 + ins4.y, 132.0, 38.0)
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 16, Color(0.06, 0.08, 0.14), 3), sp2)
 		# Translucent yellow directional arrow in front of chef matching Target #1!
 		var cp2: Vector2 = cam.unproject_position(chef["pos"] + Vector3(1.1, 0.2, 0.0))
@@ -4317,7 +4347,7 @@ func _draw_hud() -> void:
 		hud.draw_polyline(arr + PackedVector2Array([arr[0]]), Color(1.0, 0.98, 0.86, 0.92), 4.0, true)
 	if _c3() and mode != "guard" and chef.has("hp"):
 		# 照目标影片：左上角奶酪图标 + 绿色血条（主厨生命，满值显示 20/20）
-		var hb := Rect2(62.0, 22.0, 190.0, 32.0)
+		var hb := Rect2(62.0 + ins4.x, 22.0 + ins4.y, 190.0, 32.0)
 		hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), 9, Color(0.05, 0.06, 0.14), 3), hb.grow(3.0))
 		var hf: float = clampf(float(chef["hp"]) / 100.0, 0.0, 1.0)
 		if hf > 0.02:
@@ -4326,7 +4356,7 @@ func _draw_hud() -> void:
 		var ht: String = "%d/20" % int(ceil(hf * 20.0))
 		hud.draw_string_outline(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, 6, Color(0.08, 0.10, 0.18))
 		hud.draw_string(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, Color(1, 1, 1))
-		hud.draw_texture_rect(cheese_icon, Rect2(Vector2(10, 6), Vector2(66, 60)), false)
+		hud.draw_texture_rect(cheese_icon, Rect2(Vector2(10 + ins4.x, 6 + ins4.y), Vector2(66, 60)), false)
 	# 1:1 原图精裁高清单件按键 + 精确比例外环（坐标与半径按原图 2150x1201 像素对齐）
 	var lh: Vector2 = move_from if move_id != -1 else _stick_home(true)
 	if tex_joy_bg != null:
