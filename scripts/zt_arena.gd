@@ -32,18 +32,68 @@ const CHEESE_MAPS: Array = [
 # 出生点和金锅周围一格留空。不再使用花坛、矮墙、蜂蜜罐（J/L/B 的搭建代码保留，地图里不出现）。
 # 2D 回退（--map=2d）的底图上画的是原来的障碍物，所以 2D 仍用上面的 CHEESE_MAPS。
 # 2026-12-09 照参考影片：3v3 的地图比一屏大，镜头跟着主角走。20 × 11 格，金锅在正中（第 10 列第 5 行），两队出生点左右对称
+# 2026-12-10 用户要求 3v3 地图再变大：奶酪争霸 20 × 11 → 24 × 13（金锅仍在 x = 1 米，两队关于金锅对称）
 const CHEESE_MAP_BIG: Array = [
-	"....BB....T....BB...",
-	"....B.....C.....B...",
-	".C.....II...II.....C",
-	"...CC..........CC...",
-	"....................",
-	"......H...O.........",
-	"....................",
-	"...CC..........CC...",
-	".C.....II...II.....C",
-	"....B.....C.....B...",
-	"....BB....T....BB..."]
+	"........................",
+	"......BB....T....BB.....",
+	"......B.....C.....B.....",
+	".C........II.II........C",
+	"....CC.............CC...",
+	"..B...................B.",
+	".......H....O...........",
+	"..B...................B.",
+	"....CC.............CC...",
+	".C........II.II........C",
+	"......B.....C.....B.....",
+	"......BB....T....BB.....",
+	"........................"]
+# 奶酪足球 3v3 大地图 24 × 13：两边球门在左右墙正中，障碍物关于场地中心点对称（两队公平）
+const SOCCER_MAP_BIG: Array = [
+	"........................",
+	"...BL....T....T....BL...",
+	"...BL..............BL...",
+	".........II..II.........",
+	"......C..........C......",
+	"........................",
+	"........H...............",
+	"........................",
+	"......C..........C......",
+	".........II..II.........",
+	"...LB..............LB...",
+	"...LB....T....T....LB...",
+	"........................"]
+# 守卫战大地图 26 × 15：数字是鼠洞，难度 ≥ 这个数字时才开（1 左中、2 左上、3 左下、4 后墙）；G 奶酪台；P 炮塔位
+const GUARD_MAP_BIG: Array = [
+	"........4.................",
+	"...BL.......T.......LB....",
+	"2.......P.........P.......",
+	"....C.....II.....C........",
+	"...............II....P....",
+	"......P..C..............B.",
+	"..........................",
+	"1.......H..........P.....G",
+	"..........................",
+	"......P..C..............B.",
+	"...............II....P....",
+	"....C.....II.....C........",
+	"3.......P.........P.......",
+	"...BL.......T.......LB....",
+	".........................."]
+# 守卫战难度：名字、鼠洞数、老鼠血量倍数、老鼠速度倍数、波数、奶酪台血量、开局奶酪币
+const GUARD_DIFFS: Array = [
+	{"name": "简单", "holes": 1, "hp": 0.80, "spd": 0.95, "waves": 5, "cheese": 60, "gold": 200},
+	{"name": "普通", "holes": 2, "hp": 1.00, "spd": 1.00, "waves": 6, "cheese": 80, "gold": 240},
+	{"name": "困难", "holes": 3, "hp": 1.25, "spd": 1.06, "waves": 7, "cheese": 100, "gold": 280},
+	{"name": "噩梦", "holes": 4, "hp": 1.55, "spd": 1.12, "waves": 8, "cheese": 120, "gold": 320}]
+var diff: int = 1             # 守卫战难度 1..4（菜单存档 arena/guard_diff，或 Engine meta zt_guard_diff，或 --diff=）
+var lives_max: int = 20
+# 局内英雄等级（2026-12-10 用户选了"局内升级"）：每局从 1 级开始，打老鼠、打对手、抢奶酪、进球攒经验，最高 10 级。
+# 攻击伤害按等级乘倍数：1 级约六成，10 级略高于原来的满额。队友和对手人机同样按等级算，保持公平
+const LV_MAX: int = 10
+const LV_NEED: Array = [0, 60, 90, 120, 150, 180, 210, 240, 270, 300]   # 从 n 级升到 n+1 级要的经验
+const LV_DMG: Array = [0.0, 0.58, 0.64, 0.70, 0.76, 0.82, 0.88, 0.94, 1.00, 1.06, 1.12]
+var lv: int = 1
+var xp: float = 0.0
 var big_map: bool = false
 const CHEESE_MAPS_3D: Array = [
 	[".....CT.....", "...II...II..", "..C.......C.", "....H.O.....", "............", "...II...IIC.", ".....CC....."],
@@ -61,6 +111,7 @@ const C3_RAT_NEW_H: float = 1.15  # 新老鼠模型的身高（米）：趴姿�
 const C3_NEW_RAT: bool = false    # 新老鼠是无骨骼模型，只能做形变动作（用户否决）；绑好骨骼前用回有骨骼动画的老鼠
 const C3_RAT_H: float = 1.40      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
 const C3_CAM_DIST: float = 1.03   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
+const C3_CAM_BIG: float = 1.55   # 大地图的镜头距离倍数
 const C3_CAM_CX: float = 1.0      # 奶酪争霸 3D：镜头以金锅所在的列为中心（金锅在第 6 列，比地图正中偏右 1 米），四张岛台左右对称
 const C3_CAM_X: float = 2.6       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
 const C3_CAM_Z0: float = -2.1
@@ -248,6 +299,9 @@ var tip_lab: Label
 var tip_t: float = 0.0
 var build_row: Control
 var build_pad: int = -1
+var up_pad: int = -1           # 守卫战：身边可以升级的炮塔
+var up_btn: Button = null
+const TOWER_LV_MAX: int = 3
 var cheese_icon: Texture2D
 var fog_overlay_tex: Texture2D
 var toy_shader: Shader
@@ -573,6 +627,8 @@ func _ready() -> void:
 			floor_dim = float(a.substr(8))
 		elif a.begins_with("--endat="):
 			end_at = float(a.substr(8))
+		elif a.begins_with("--diff="):
+			diff = int(a.substr(7))
 		elif a.begins_with("--cam="):
 			cam_mode = a.substr(6)
 	if mode != "cheese" and mode != "soccer":
@@ -581,6 +637,13 @@ func _ready() -> void:
 		cam_dist = C3_CAM_DIST
 	stage = clampi(stage, 1, STAGE_NAMES[mode].size())
 	var cfg := ConfigFile.new()
+	var diff_cmd: bool = diff != 1
+	if not diff_cmd:
+		if Engine.has_meta("zt_guard_diff"):
+			diff = int(Engine.get_meta("zt_guard_diff"))
+		elif not demo and cfg.load(SAVE) == OK:
+			diff = int(cfg.get_value("arena", "guard_diff", 1))
+	diff = clampi(diff, 1, GUARD_DIFFS.size())
 	if not demo and cfg.load(SAVE) == OK:
 		skin = String(cfg.get_value("chef", "skin", "classic"))
 		hero_id = String(cfg.get_value("chef", "hero_id", "hero_mech_chef"))
@@ -655,14 +718,26 @@ func _ready() -> void:
 	if mode == "guard":
 		waves_n = 5
 		gold = 180
-		if stage == 1 and pads.size() >= 2:
-			build_pad = 0
+		if big_map:
+			var gd: Dictionary = GUARD_DIFFS[diff - 1]
+			waves_n = int(gd["waves"])
+			lives_max = int(gd["cheese"])
+			lives = lives_max
+			gold = int(gd["gold"]) + 110   # 下面先送的两座炮塔花掉 110
+		if stage == 1 and pads.size() >= 2 or big_map:
+			# 先送两座炮塔：放在离主厨出生点最近的两个炮塔位
+			var order: Array = range(pads.size())
+			var sp0: Vector3 = _cell_pos(start_cell)
+			order.sort_custom(func(a, b): return (pads[a]["pos"] as Vector3).distance_to(sp0) < (pads[b]["pos"] as Vector3).distance_to(sp0))
+			build_pad = int(order[0]) if big_map else 0
 			_build("chili")
-			build_pad = 1
+			build_pad = int(order[1]) if big_map else 1
 			_build("honey")
 			build_pad = -1
-			gold = 130
-		pass
+			if not big_map:
+				gold = 130
+		if big_map:
+			_say("难度：%s · %d 个鼠洞 · %d 波" % [String(GUARD_DIFFS[diff - 1]["name"]), spawns.size(), waves_n])
 	elif mode == "soccer":
 		pass
 	else:
@@ -784,12 +859,13 @@ func _build_world() -> void:
 	add_child(cam)
 	cam.current = true
 	cam.look_at_from_position(Vector3(0.0, 16.2, 11.4), Vector3(0.0, 0.2, 0.4), Vector3.UP)
-	if _c3() and mode == "cheese":
+	if _c3():
+		# 三个模式的 3D 都用大地图，镜头跟着主角走：奶酪争霸、足球 24 × 13，守卫战 26 × 15
 		big_map = true
-		COLS = 20
-		ROWS = 11
+		COLS = 26 if mode == "guard" else 24
+		ROWS = 15 if mode == "guard" else 13
 		if not cam_dist_set:
-			cam_dist = 1.22   # 大地图：镜头略拉远（俯角和 fov 不变），人物约占屏高一成，接近参考影片
+			cam_dist = C3_CAM_BIG   # 2026-12-10 用户：地图变大了视野也要变大，镜头从 1.22 拉远到这里（俯角、fov 不变）   # 大地图：镜头略拉远（俯角和 fov 不变），人物约占屏高一成，接近参考影片
 	var arena_w: float = float(COLS) * CELL
 	var arena_d: float = float(ROWS) * CELL
 	# 透明接影地板：受光处 100% 透出 2.5D 商业底图，被 3D 角色/老鼠/炮塔遮挡处投射柔和浅蓝紫真实 3D 阴影
@@ -837,9 +913,13 @@ func _build_world() -> void:
 					fm.set_shader_parameter("color_sky", Color(0.62, 0.84, 0.94) * Color(floor_dim * 0.82, floor_dim * 0.90, floor_dim))
 					fm.set_shader_parameter("color_grout", Color(0.97, 0.85, 0.71) * Color(floor_dim, floor_dim, floor_dim))
 				fm.set_shader_parameter("grout_width", 0.016)
-				fm.set_shader_parameter("counter_front", -7.05)
-				fm.set_shader_parameter("side_counter_x", 12.05)
-				fm.set_shader_parameter("side_counter_z", Vector2(-9.0, 8.0))
+				fm.set_shader_parameter("counter_front", -arena_d * 0.5 - 0.05)
+				fm.set_shader_parameter("side_counter_x", arena_w * 0.5 + 0.05)
+				fm.set_shader_parameter("side_counter_z", Vector2(-arena_d * 0.5 - 2.0, arena_d * 0.5 + 1.0))
+				# 地图放大后：可走范围、墙脚暗角、蓝砖条带都跟着地图尺寸走（之前固定在 12 × 7，大地图外圈成了另一种颜色）
+				fm.set_shader_parameter("arena_half", Vector2(arena_w * 0.5, arena_d * 0.5))
+				fm.set_shader_parameter("wall_x", arena_w * 0.5 + 1.38)
+				fm.set_shader_parameter("pattern_offset", Vector2(float(COLS - 12) * 0.5, float(ROWS - 7) * 0.5).floor())
 				floor_mat3d = fm
 	floor_mesh.material_override = fm
 	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1766,6 +1846,28 @@ func _kitchen_3d(arena_w: float, arena_d: float) -> void:
 
 
 var td_hole_z: float = 0.04
+
+
+func _guard_hole(cell: Vector2i) -> void:
+	# 守卫战大地图的鼠洞：嵌在墙脚地柜正面的拱形黑洞 + 一圈石块（和原来 2D 守卫战 3D 厨房里的鼠洞同一种搭法）。
+	# 左墙的洞朝右开，后墙的洞朝前开；本地坐标 x 指向场内，z 沿着墙
+	var hw: float = float(COLS) * CELL * 0.5
+	var hd: float = float(ROWS) * CELL * 0.5
+	var p: Vector3 = _cell_pos(cell)
+	var xf: Transform3D
+	if cell.y == 0 and cell.x > 0:
+		xf = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(p.x, 0.0, -hd))
+	else:
+		xf = Transform3D(Basis.IDENTITY, Vector3(-hw, 0.0, p.z))
+	_kb("hole", 0.14, 1.25, 1.50, 0.02, 0.0, 0.0, xf, 0.02)
+	_kp("hole", _k_cyl(0.75, 0.14, 20), 0.02, 1.25, 0.0, xf, Basis(Vector3.FORWARD, PI * 0.5))
+	for k in 7:
+		var ang: float = PI * float(k) / 6.0
+		var stone_xf := Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - ang), Vector3(0.10, 1.25 + sin(ang) * 0.80, cos(ang) * 0.80))
+		_kb("stone", 0.22, 0.36, 0.44, 0.0, 0.0, 0.0, xf * stone_xf, 0.06)
+	for sd in [-1.0, 1.0]:
+		for k in 2:
+			_kb("stone", 0.22, 0.60, 0.40, 0.10, float(k) * 0.62, sd * 0.98, xf, 0.06)
 var td_goal_z: float = 0.34
 
 
@@ -2300,7 +2402,7 @@ func _uv_to_world(u: float, v: float) -> Vector3:
 	return Vector3(ro.x + rd.x * t, 0.0, ro.z + rd.z * t)
 
 func _build_map() -> void:
-	if mode == "guard":
+	if mode == "guard" and not big_map:
 		# 像素级精准对齐全新 S 型厨房塔防地图（左鼠洞 -> 双 S 石板路 -> 右金奶酪库 + 4 个金色圆形炮塔位）
 		var path_uvs: Array = [
 			Vector2(0.055, 0.485), Vector2(0.165, 0.485), Vector2(0.205, 0.310), Vector2(0.295, 0.255),
@@ -2342,7 +2444,7 @@ func _build_map() -> void:
 	var maps: Array = (GUARD_MAPS_3D if _c3() else GUARD_MAPS) if mode == "guard" else ((SOCCER_MAPS_3D if _c3() else SOCCER_MAPS) if mode == "soccer" else (CHEESE_MAPS_3D if _use_3d() else CHEESE_MAPS))
 	var rows: Array = maps[(stage - 1) % maps.size()]
 	if big_map:
-		rows = CHEESE_MAP_BIG
+		rows = GUARD_MAP_BIG if mode == "guard" else (SOCCER_MAP_BIG if mode == "soccer" else CHEESE_MAP_BIG)
 	c3_rows = rows
 	for r in ROWS:
 		var line: String = rows[r]
@@ -2375,12 +2477,22 @@ func _build_map() -> void:
 				var pad := Node3D.new()
 				pad.position = _cell_pos(cell)
 				add_child(pad)
-				pad.add_child(_disc(Color(1, 1, 1, 0.22), 0.85))
-				pad.add_child(_ring(Color(1, 1, 1, 0.9), 0.9, 0.1))
+				if _c3():
+					# 和原来守卫战 3D 的炮塔位同一个样子：淡金色圈 + 红色小圆台
+					pad.add_child(_ring(Color(1.0, 0.94, 0.62, 0.75), 0.78, 0.08))
+					_kp("red", _k_cyl(0.82, 0.16, 28), pad.position.x, 0.08, pad.position.z)
+				else:
+					pad.add_child(_disc(Color(1, 1, 1, 0.22), 0.85))
+					pad.add_child(_ring(Color(1, 1, 1, 0.9), 0.9, 0.1))
 				pads.append({"cell": cell, "pos": pad.position, "node": pad, "tower": null})
 				solid[cell] = "pad"
 			elif ch == "S":
 				spawns.append(cell)
+			elif mode == "guard" and "1234".contains(ch):
+				# 鼠洞按难度开：难度 2 开两个洞，难度 4 四个洞全开
+				if int(ch) <= int(GUARD_DIFFS[diff - 1]["holes"]):
+					spawns.append(cell)
+					_guard_hole(cell)
 			elif ch == "G":
 				goals.append(cell)
 			elif ch == "H":
@@ -2389,6 +2501,10 @@ func _build_map() -> void:
 				pot_cell = cell
 				blocks[cell] = _block("pot", cell)
 				solid[cell] = "pot"
+	if mode == "guard" and big_map:
+		for g in goals:
+			# 奶酪台：现有模型（altar.glb），靠右墙放
+			_prop3("altar.glb", _cell_pos(g) + Vector3(0.1, 0.0, 0.0), 1.8, -90.0, 2.6)
 	if _c3():
 		# 矮墙、花坛砖等代码搭的结构件合成一次绘制；锅边的奶酪块等台面道具用 MultiMesh
 		_kit_commit()
@@ -2422,6 +2538,11 @@ func _build_map() -> void:
 		fog.position.y = 1.7
 		fog.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(fog)
+		if mode == "soccer":
+			# 足球没有缩圈：毒雾只在场外，地图放大后不能盖进球场
+			fog_mat.set_shader_parameter("safe", Vector2(float(COLS), float(ROWS)).length() * CELL * 0.5 + 2.0)
+		elif big_map:
+			fog_mat.set_shader_parameter("safe", 30.0)
 
 
 func _cheese_mesh(parent: Node3D, size: float) -> Node3D:
@@ -2691,6 +2812,11 @@ func _process(dt: float) -> void:
 		hitstop -= real
 		return
 	clock += dt
+	if _c3():
+		# 局内等级：每秒都有一点经验（谁都能慢慢升），打怪、打人、抢奶酪、进球升得更快
+		_xp_add(true, dt * 0.6)
+		for b in bots:
+			_bot_xp(b, dt * (0.6 if mode != "soccer" else 1.0))
 	if demo:
 		_demo(dt)
 	_keys()
@@ -2733,9 +2859,7 @@ func _camera(real: float) -> void:
 	elif c3_follow and intro_on:
 		want = cam_at
 	elif c3_follow:
-		var ex: float = float(COLS - 12) * CELL * 0.5   # 大地图时镜头能跟出去的额外范围
-		var ez: float = float(ROWS - 7) * CELL * 0.5
-		want = Vector3(C3_CAM_CX + clampf(chef["pos"].x - C3_CAM_CX, -C3_CAM_X - ex, C3_CAM_X + ex), 0.0, clampf(chef["pos"].z, C3_CAM_Z0 - ez, C3_CAM_Z1 + ez))
+		want = _cam_clamp(chef["pos"])
 	cam_at = cam_at.lerp(want, minf(1.0, real * (3.2 if follow else (4.0 if c3_follow else 6.5))))
 	var off := Vector3.ZERO
 	if shake > 0.005:
@@ -2980,6 +3104,7 @@ func _chef(dt: float) -> void:
 				ch["node"].queue_free()
 				cheeses.erase(ch)
 				held += 1
+				_xp_add(true, 4.0)
 				_sfx("coin")
 				_pop(chef["pos"], "+1", Color(1.0, 0.9, 0.3), false)
 				if _c3():
@@ -2996,6 +3121,7 @@ func _swing_lands(ult: bool) -> void:
 		if to_b.length() < REACH + 1.2:
 			var fwd := Vector3(sin(float(chef["yaw"])), 0.0, cos(float(chef["yaw"])))
 			ball_vel = fwd * (24.0 if ult else 16.5)
+			_xp_add(true, 4.0)   # 足球里打怪少：挥锅踢到球也给经验
 			_sfx("hit")
 			_burst(ball_pos + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.2), 10, 5.0)
 	var fw := Vector3(sin(chef["yaw"]), 0.0, cos(chef["yaw"]))
@@ -3077,6 +3203,8 @@ func _swing_lands(ult: bool) -> void:
 
 
 func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
+	dmg *= _atk_k(by_chef)
+	_xp_hit(by_chef, dmg)
 	r["hp"] -= dmg
 	if by_chef:
 		me_dmg += dmg
@@ -3111,6 +3239,7 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	if r["hp"] <= 0.0 and not r["dead"]:
 		r["dead"] = true
 		kills += 1
+		_xp_add(by_chef, 8.0)
 		if not art_legacy:
 			# 击倒表现：只在敌人真正被打到 0 血的这一刻触发
 			if _c3():
@@ -3136,6 +3265,61 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 		tw.tween_interval(0.35)
 		tw.tween_property(node, "scale", Vector3.ONE * 0.05, 0.2)
 		tw.tween_callback(node.queue_free)
+
+
+# ---------- 局内等级（攻击伤害随等级上涨）
+
+func _atk_k(by_chef: bool) -> float:
+	if not _c3():
+		return 1.0
+	if by_chef:
+		return float(LV_DMG[lv])
+	if not atk_src.is_empty():
+		return float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)])
+	return 1.0   # 炮塔不吃英雄等级
+
+
+func _xp_hit(by_chef: bool, dmg: float) -> void:
+	_xp_add(by_chef, dmg * 0.08)
+
+
+func _xp_add(by_chef: bool, amt: float) -> void:
+	if not _c3():
+		return
+	if by_chef:
+		if lv >= LV_MAX:
+			return
+		xp += amt
+		while lv < LV_MAX and xp >= float(LV_NEED[lv]):
+			xp -= float(LV_NEED[lv])
+			lv += 1
+			_level_up()
+	elif not atk_src.is_empty():
+		_bot_xp(atk_src, amt)
+
+
+func _bot_xp(b: Dictionary, amt: float) -> void:
+	var blv: int = int(b.get("lv", 1))
+	if blv >= LV_MAX:
+		return
+	var bx: float = float(b.get("xp", 0.0)) + amt
+	while blv < LV_MAX and bx >= float(LV_NEED[blv]):
+		bx -= float(LV_NEED[blv])
+		blv += 1
+	b["lv"] = blv
+	b["xp"] = bx
+
+
+func _level_up() -> void:
+	if chef.is_empty():
+		return
+	chef["hp"] = minf(100.0, float(chef["hp"]) + 15.0)   # 升级回一点血
+	_sfx("upgrade")
+	_pop(chef["pos"] + Vector3(0, _hero_h() + 1.6, 0), "升级！Lv%d" % lv, Color(1.0, 0.86, 0.22), true)
+	_wave_ring(chef["pos"], Color(1.0, 0.86, 0.30), 2.2)
+	_fx_parts("spark", chef["pos"] + Vector3(0.0, 1.0, 0.0), 12, 6.0, 0.8, 0.3, 2.0, 180.0, 0.0)
+	if demo:
+		print("ZTEVENT levelup lv=", lv, " t=", int(clock))
 
 
 func _unflash(lit: Array) -> void:
@@ -3365,6 +3549,8 @@ func _ensure_idle(anim: AnimationPlayer) -> void:
 
 
 func _chef_hurt(dmg: float) -> void:
+	if _c3() and not atk_src.is_empty():
+		dmg *= float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)])
 	chef["hp"] = float(chef["hp"]) - dmg
 	var h_an: AnimationPlayer = chef.get("anim")
 	if h_an != null and h_an.has_animation("hit") and chef["state"] != "attack" and dmg >= 1.0:
@@ -3404,9 +3590,18 @@ func _waves(dt: float) -> void:
 		spawn_t -= dt
 		if spawn_t <= 0.0:
 			spawn_t = maxf(0.45, 1.1 - 0.08 * float(wave))
-			to_spawn -= 1
-			var s: Vector2i = spawns[randi() % spawns.size()]
-			_spawn_rat(_cell_pos(s) + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), 52.0 + 16.0 * float(wave) + 10.0 * float(stage), 2.3 + 0.12 * float(wave))
+			var gd: Dictionary = GUARD_DIFFS[diff - 1]
+			var hp_k: float = float(gd["hp"]) if big_map else 1.0
+			var sp_k: float = float(gd["spd"]) if big_map else 1.0
+			# 大地图：每个开着的鼠洞同时各出一只（难度越高洞越多，鼠潮越密）；小地图照旧随机一个洞
+			var from: Array = spawns.duplicate() if big_map else [spawns[randi() % spawns.size()]]
+			if big_map:
+				spawn_t *= 1.25
+			for s in from:
+				if to_spawn <= 0:
+					break
+				to_spawn -= 1
+				_spawn_rat(_cell_pos(s) + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), (52.0 + 16.0 * float(wave) + 10.0 * float(stage)) * hp_k, (2.3 + 0.12 * float(wave)) * sp_k)
 	elif rats.is_empty():
 		if wave >= waves_n:
 			_finish(true)
@@ -3415,6 +3610,11 @@ func _waves(dt: float) -> void:
 		if gap_t <= 0.0:
 			wave += 1
 			to_spawn = 5 + wave * 2 + stage
+			if big_map:
+				# 每个洞每波出的数量和原来一个洞差不多，洞多了总数跟着涨
+				to_spawn = (4 + wave * 2 + stage / 2) * spawns.size()
+				if wave > 1:
+					_say("第 %d 波来了！" % wave)
 			spawn_t = 0.3
 			gap_t = 4.0
 			if wave > 1:
@@ -3426,11 +3626,50 @@ func _waves(dt: float) -> void:
 
 func _pad_check() -> void:
 	build_pad = -1
+	up_pad = -1
 	for i in pads.size():
 		var p: Dictionary = pads[i]
 		if p["tower"] == null and p["pos"].distance_to(chef["pos"]) < 2.3:
 			build_pad = i
+		elif big_map and p["tower"] != null and int(p["tower"].get("lv", 1)) < TOWER_LV_MAX and p["pos"].distance_to(chef["pos"]) < 2.3:
+			up_pad = i
 	build_row.visible = build_pad != -1 and not demo
+	if up_btn != null:
+		up_btn.visible = up_pad != -1 and build_pad == -1 and not demo
+		if up_btn.visible:
+			var t: Dictionary = pads[up_pad]["tower"]
+			up_btn.text = "      升级 Lv%d  %d" % [int(t.get("lv", 1)) + 1, _up_cost(t)]
+			(up_btn.get_child(0) as TextureRect).texture = load(A + "ui/" + ("opt_chili.png" if String(t["kind"]) == "chili" else "opt_honey.png"))
+
+
+func _up_cost(t: Dictionary) -> int:
+	return 80 * int(t.get("lv", 1))
+
+
+func _upgrade_tower() -> void:
+	# 炮塔升级（守卫战大地图）：最多 3 级，每级伤害 +60%、出手快 15%、射程 +0.6 米，模型放大一点并亮一圈金光
+	if up_pad < 0 or up_pad >= pads.size() or pads[up_pad]["tower"] == null:
+		return
+	var p: Dictionary = pads[up_pad]
+	var t: Dictionary = p["tower"]
+	var cost: int = _up_cost(t)
+	if gold < cost:
+		_say("奶酪币不够，打老鼠能赚")
+		return
+	gold -= cost
+	t["lv"] = int(t.get("lv", 1)) + 1
+	t["reach"] = float(t["reach"]) + 0.6
+	var inst: Node3D = t["inst"]
+	var full: Vector3 = inst.scale * 1.10
+	inst.scale = full * 0.8
+	var tw := inst.create_tween()
+	tw.tween_property(inst, "scale", full, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	(p["node"] as Node3D).add_child(_ring(Color(1.0, 0.85, 0.22, 0.95), 0.95 + 0.12 * float(t["lv"]), 0.10))
+	_sfx("upgrade")
+	_wave_ring(p["pos"], Color(1.0, 0.86, 0.30), 2.4)
+	_pop(p["pos"] + Vector3(0, 2.4, 0), "炮塔 Lv%d" % int(t["lv"]), Color(1.0, 0.86, 0.22), true)
+	if demo:
+		print("ZTEVENT upgrade ", t["kind"], " lv=", t["lv"], " t=", int(clock))
 
 
 func _turret_model(kind: String) -> Node3D:
@@ -3530,7 +3769,7 @@ func _towers(dt: float) -> void:
 				target = r
 		if target.is_empty():
 			continue
-		t["cd"] = 0.55 if t["kind"] == "chili" else 1.2
+		t["cd"] = (0.55 if t["kind"] == "chili" else 1.2) * pow(0.85, float(int(t.get("lv", 1)) - 1))
 		var s := MeshInstance3D.new()
 		var sm := SphereMesh.new()
 		sm.radius = 0.2
@@ -3549,7 +3788,7 @@ func _towers(dt: float) -> void:
 		s.add_child(glow)
 		add_child(s)
 		s.position = p["pos"] + Vector3(0, 1.5, 0)
-		shots.append({"node": s, "rat": target, "kind": t["kind"], "col": col})
+		shots.append({"node": s, "rat": target, "kind": t["kind"], "col": col, "mult": 1.0 + 0.6 * float(int(t.get("lv", 1)) - 1)})
 		var inst: Node3D = t["inst"]
 		inst.look_at(Vector3(target["pos"].x, inst.global_position.y, target["pos"].z), Vector3.UP, true)
 
@@ -3565,11 +3804,12 @@ func _shots(dt: float) -> void:
 		var goal: Vector3 = r["pos"] + Vector3(0, 0.5, 0)
 		var step: float = 16.0 * dt
 		if node.position.distance_to(goal) <= step:
+			var sm_k: float = float(s.get("mult", 1.0))
 			if s["kind"] == "chili":
-				_hurt(r, 13.0, Vector3.ZERO, false)
+				_hurt(r, 13.0 * sm_k, Vector3.ZERO, false)
 			else:
 				r["slow"] = 2.2
-				_hurt(r, 6.0, Vector3.ZERO, false)
+				_hurt(r, 6.0 * sm_k, Vector3.ZERO, false)
 			_burst(goal, s["col"], 8, 3.5)
 			_wave_ring(r["pos"], s["col"], 0.9)
 			node.queue_free()
@@ -3653,7 +3893,7 @@ func _cheese_rules(dt: float) -> void:
 		if not solid.has(_pos_cell(at)):
 			_spawn_rat(at, 60.0 + 8.0 * float(stage), 2.9)
 	# the fog closes from 18.5 down to 7.5 over the first hundred seconds
-	safe_r = lerpf(27.0, 10.0, clampf(clock / 150.0, 0.0, 1.0)) if big_map else lerpf(18.5, 7.5, clampf(clock / 100.0, 0.0, 1.0))
+	safe_r = lerpf(30.0, 11.0, clampf(clock / 150.0, 0.0, 1.0)) if big_map else lerpf(18.5, 7.5, clampf(clock / 100.0, 0.0, 1.0))
 	fog_mat.set_shader_parameter("safe", safe_r)
 	if chef["down"] <= 0.0 and Vector2(chef["pos"].x, chef["pos"].z).length() > safe_r:
 		chef["fog"] = float(chef.get("fog", 0.0)) + dt
@@ -4448,6 +4688,38 @@ func _build_hud() -> void:
 		b.pressed.connect(_build.bind(String(it[0])))
 		build_row.add_child(b)
 		x += 200.0
+	if mode == "guard" and big_map:
+		# 站到已建好的炮塔旁边时出现「升级」按钮（和建塔按钮同一套样式）
+		up_btn = Button.new()
+		up_btn.focus_mode = Control.FOCUS_NONE
+		up_btn.add_theme_font_override("font", font)
+		up_btn.add_theme_font_size_override("font_size", 24)
+		up_btn.add_theme_color_override("font_color", Color(1, 1, 1))
+		up_btn.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
+		up_btn.add_theme_constant_override("outline_size", 8)
+		for st in ["normal", "hover", "pressed"]:
+			var usb := _flat(Color(0.36, 0.70, 0.22), 18, Color(0.08, 0.08, 0.16), 4)
+			usb.border_width_bottom = 9
+			up_btn.add_theme_stylebox_override(st, usb)
+		up_btn.position = Vector2(-120, -110)
+		up_btn.size = Vector2(240, 70)
+		up_btn.pivot_offset = Vector2(120, 35)
+		var upic := TextureRect.new()
+		upic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		upic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		upic.position = Vector2(8, 6)
+		upic.size = Vector2(52, 52)
+		upic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		up_btn.add_child(upic)
+		up_btn.button_down.connect(_squash.bind(up_btn, true))
+		up_btn.button_up.connect(_squash.bind(up_btn, false))
+		up_btn.pressed.connect(_upgrade_tower)
+		up_btn.visible = false
+		var up_row := Control.new()
+		up_row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		up_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui.add_child(up_row)
+		up_row.add_child(up_btn)
 
 
 func _squash(b: Control, down: bool) -> void:
@@ -4463,8 +4735,8 @@ func _hud_text() -> void:
 	if mode == "guard":
 		top_lab.text = "第 %d/%d 波" % [maxi(wave, 1), waves_n]
 		sub_lab.text = ""
-		life_lab.text = "%d/20" % maxi(lives, 0)
-		life_fill.size.x = 220.0 * clampf(float(lives) / 20.0, 0.0, 1.0)
+		life_lab.text = "%d/%d" % [maxi(lives, 0), lives_max]
+		life_fill.size.x = 220.0 * clampf(float(lives) / float(lives_max), 0.0, 1.0)
 		gold_lab.text = "奶酪币 %d" % gold
 	elif mode == "soccer":
 		top_lab.text = "%d  -  %d" % [score_p, score_e]
@@ -4496,6 +4768,20 @@ func _bar(at: Vector3, w: float, frac: float, col: Color) -> Vector2:
 	hud.draw_rect(r.grow(2.5), Color(0.1, 0.12, 0.22, 0.9))
 	hud.draw_rect(Rect2(r.position, Vector2(w * clampf(frac, 0.0, 1.0), r.size.y)), col)
 	return p
+
+
+func _lv_badge(bp: Vector2, bar_w: float, level: int, k: float, frac: float, foe: bool) -> void:
+	# 血条左边的等级小牌：深色圆角底 + 等级数字；主角的牌底下多一条金色经验进度
+	var sz: float = 24.0 * k
+	var r := Rect2(bp.x - bar_w * 1.15 * k * 0.5 - sz - 6.0 * k, bp.y - 6.0 * k, sz, sz)
+	hud.draw_style_box(_flat(Color(0.86, 0.24, 0.20) if foe else Color(0.16, 0.36, 0.86), int(6.0 * k), Color(0.05, 0.06, 0.14), int(maxf(2.0, 2.5 * k))), r)
+	var tp := Vector2(r.position.x, r.position.y + sz * 0.78)
+	hud.draw_string_outline(font, tp, str(level), HORIZONTAL_ALIGNMENT_CENTER, sz, int(17.0 * k), int(4.0 * k), Color(0.05, 0.06, 0.14))
+	hud.draw_string(font, tp, str(level), HORIZONTAL_ALIGNMENT_CENTER, sz, int(17.0 * k), Color(1, 1, 1))
+	if frac >= 0.0:
+		var xr := Rect2(r.position.x, r.end.y + 3.0 * k, sz, 4.0 * k)
+		hud.draw_rect(xr.grow(1.5 * k), Color(0.05, 0.06, 0.14, 0.9))
+		hud.draw_rect(Rect2(xr.position, Vector2(sz * clampf(frac, 0.0, 1.0), xr.size.y)), Color(1.0, 0.82, 0.20))
 
 
 func _hp_num(bp: Vector2, v: int, k: float) -> void:
@@ -4541,6 +4827,7 @@ func _draw_hud() -> void:
 			hud.draw_string_outline(font, np2, String(b["name"]), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, int(5.0 * kb), Color(0.06, 0.07, 0.16))
 			hud.draw_string(font, np2, String(b["name"]), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, Color(1.0, 0.62, 0.58) if foe_b else Color(0.70, 0.86, 1.0))
 			_hp_num(bp, int(maxf(0.0, float(b["hp"])) * HP_SHOW * 100.0 / BOT_HP * 1.72), kb)
+			_lv_badge(bp, 80.0, int(b.get("lv", 1)), kb * 0.8, -1.0, foe_b)   # 牌缩小到 0.8，条宽按 64 / 0.8 换算
 	if not bots.is_empty() and mode == "cheese":
 		# 顶部对手队奶酪数：红色小牌，贴在我方计数右边
 		var kt: float = get_viewport().get_visible_rect().size.y / 720.0
@@ -4552,6 +4839,8 @@ func _draw_hud() -> void:
 		hud.draw_string(font, pt, "%d / 10" % held_e, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), Color(1, 1, 1))
 	if chef["down"] <= 0.0:
 		var p: Vector2 = _bar(chef["pos"] + Vector3(0, (_hero_h() + 1.1) if _c3() else 2.8, 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
+		if _c3():
+			_lv_badge(p, 92.0, lv, get_viewport().get_visible_rect().size.y / 720.0, 1.0 if lv >= LV_MAX else xp / float(LV_NEED[lv]), false)
 		if not bots.is_empty():
 			_hp_num(p, int(maxf(0.0, float(chef["hp"])) * HP_SHOW), get_viewport().get_visible_rect().size.y / 720.0)
 		for i in 3:
@@ -4679,7 +4968,7 @@ func _finish(win: bool) -> void:
 	if win:
 		stars_n = 1
 		if mode == "guard":
-			stars_n = 3 if lives >= 18 else (2 if lives >= 10 else 1)
+			stars_n = 3 if lives * 10 >= lives_max * 9 else (2 if lives * 2 >= lives_max else 1)
 		else:
 			stars_n = 3 if match_t >= (140.0 if not bots.is_empty() else 80.0) else (2 if match_t >= (100.0 if not bots.is_empty() else 40.0) else 1)
 	var reward: int = (60 + 30 * stars_n) if win else 15
@@ -4688,6 +4977,9 @@ func _finish(win: bool) -> void:
 		var cfg := ConfigFile.new()
 		cfg.load(SAVE)
 		cfg.set_value("wallet", "cheese", int(cfg.get_value("wallet", "cheese", 300)) + reward)
+		if win and mode == "guard" and big_map:
+			# 赢下这一档难度，解锁下一档（菜单的选难度弹窗读这个）
+			cfg.set_value("arena", "guard_diff_open", maxi(int(cfg.get_value("arena", "guard_diff_open", 1)), mini(diff + 1, GUARD_DIFFS.size())))
 		var key: String = mode + "_stars"
 		var got: Array = cfg.get_value("arena", key, [])
 		while got.size() < STAGE_NAMES[mode].size():
@@ -4754,7 +5046,7 @@ func _finish(win: bool) -> void:
 		tw.tween_property(star, "modulate:a", 1.0, 0.05).set_delay(0.12)
 		tw.parallel().tween_property(star, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var info := _text(28, Color(1, 1, 1), 8)
-	info.text = ("守住了 %d/20 · 击退 %d 只" % [maxi(lives, 0), kills]) if mode == "guard" else ("奶酪 %d 块 · 击退 %d 只" % [held, kills])
+	info.text = ("守住了 %d/%d · 击退 %d 只" % [maxi(lives, 0), lives_max, kills]) if mode == "guard" else ("奶酪 %d 块 · 击退 %d 只" % [held, kills])
 	info.position = Vector2(0, 214)
 	info.size = Vector2(580, 40)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -4825,12 +5117,30 @@ func _demo(_dt: float) -> void:
 			if pads[i]["tower"] == null and pads[i]["pos"].distance_to(here) < best:
 				best = pads[i]["pos"].distance_to(here)
 				want_pad = i
-		if want_pad != -1 and gold >= 60 and (fight.is_empty() or fight["pos"].distance_to(here) > 5.0):
+		# 大地图上老鼠几乎一直在附近：钱够两座塔就先去建，不再等到身边没老鼠
+		if want_pad != -1 and gold >= 60 and (fight.is_empty() or fight["pos"].distance_to(here) > 5.0 or (big_map and gold >= 120)):
 			goal = pads[want_pad]["pos"]
 			stop = 1.9
 			if best < 2.25:
 				build_pad = want_pad
 				_build("chili" if want_pad % 2 == 0 else "honey")
+		elif want_pad == -1 and big_map and (fight.is_empty() or fight["pos"].distance_to(here) > 4.0):
+			# 炮塔位都建满了：钱够就去升级最近的一座
+			var up_i: int = -1
+			var up_d: float = 999.0
+			for i in pads.size():
+				var tt = pads[i]["tower"]
+				if tt != null and int(tt.get("lv", 1)) < TOWER_LV_MAX and gold >= _up_cost(tt) and pads[i]["pos"].distance_to(here) < up_d:
+					up_d = pads[i]["pos"].distance_to(here)
+					up_i = i
+			if up_i != -1:
+				goal = pads[up_i]["pos"]
+				stop = 1.9
+				if up_d < 2.25:
+					up_pad = up_i
+					_upgrade_tower()
+			elif not fight.is_empty():
+				goal = fight["pos"]
 		elif not fight.is_empty():
 			goal = fight["pos"]
 	else:
@@ -5029,6 +5339,9 @@ func _spawn_bots() -> void:
 		n_ally = 3
 		n_enemy = 0
 		ally_home = [Vector3(-3.0, 0, -1.6), Vector3(1.0, 0, 3.0), Vector3(6.0, 0, 0.4)]
+		if big_map:
+			# 大地图：三个队友分守上路、下路和奶酪台前
+			ally_home = [Vector3(-13.0, 0, -7.0), Vector3(-13.0, 0, 7.0), Vector3(14.0, 0, 0.0)]
 	elif mode == "soccer":
 		ally_home = [Vector3(-3.0, 0, -2.4), Vector3(-hw + 4.0, 0, 1.0), Vector3(-5.0, 0, 2.4)]
 		enemy_home = [Vector3(3.0, 0, 2.4), Vector3(5.5, 0, -2.4), Vector3(hw - 3.2, 0, 0.0)]
@@ -5165,7 +5478,7 @@ func _bot_goal(b: Dictionary) -> Vector3:
 					best = ch["pos"]
 		return best
 	# 守卫战：追最近的老鼠，没有老鼠就回自己的站位
-	var nr: Dictionary = _nearest_rat(pos, 11.0)
+	var nr: Dictionary = _nearest_rat(pos, 15.0 if big_map else 11.0)
 	return nr["pos"] if not nr.is_empty() else b["home"]
 
 
@@ -5344,6 +5657,8 @@ func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
 func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	if float(b["down"]) > 0.0 or float(b["safe"]) > 0.0:
 		return
+	dmg *= _atk_k(by_chef)
+	_xp_hit(by_chef, dmg)
 	b["hp"] = float(b["hp"]) - dmg
 	b["push"] = push
 	var pos: Vector3 = b["pos"]
@@ -5377,6 +5692,7 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	# 被放倒：倒地、掉出身上的奶酪，4 秒后在自家出生点回场
 	b["down"] = 4.0
 	b["d"] = int(b.get("d", 0)) + 1
+	_xp_add(by_chef, 30.0)
 	_say("%s 击倒了 %s" % ["你" if by_chef else (String(atk_src.get("name", "队友")) if not atk_src.is_empty() else "队友"), String(b["name"])])
 	if not by_chef and not atk_src.is_empty():
 		atk_src["k"] = int(atk_src.get("k", 0)) + 1
@@ -5735,6 +6051,17 @@ func _card_model(path: String, cheer: bool, sz: Vector2, at: Vector2) -> Control
 	return box
 
 
+func _cam_clamp(p: Vector3) -> Vector3:
+	# 镜头焦点的跟随范围：焦点走到离墙还剩半屏时停住，画面不露出墙外。
+	# 半屏宽、半屏深按镜头距离倍数换算（1.03 倍时约 9.6 米宽、6.2 米深，和原来 12 × 7 地图的跟随范围一致）
+	var hw: float = float(COLS) * CELL * 0.5
+	var hd: float = float(ROWS) * CELL * 0.5
+	var lx: float = maxf(0.0, hw + 1.6 - 9.6 * cam_dist / 1.03)
+	var lz0: float = maxf(0.0, hd + 1.4 - 6.2 * cam_dist / 1.03)
+	var lz1: float = maxf(0.0, hd + 1.0 - 6.2 * cam_dist / 1.03)
+	return Vector3(clampf(p.x, -lx, lx), 0.0, clampf(p.z, -lz0, lz1))
+
+
 func _intro_start() -> void:
 	# 开场镜头巡游：从对手出生点（守卫战从地图另一头）经地图中心飞回主角，约 2.8 秒。
 	# 用暂停时也照常走的补间来驱动，这样菜单过场把树暂停着倒数时镜头也在动；俯角和 fov 不变，只移动焦点
@@ -5749,11 +6076,9 @@ func _intro_start() -> void:
 			n_e += 1
 	if n_e > 0:
 		far = sum / float(n_e)
-	var ex: float = float(COLS - 12) * CELL * 0.5
-	var ez: float = float(ROWS - 7) * CELL * 0.5
 	intro_pts = []
 	for p in [far, (far + chef["pos"]) * 0.5 + Vector3(0.0, 0.0, -1.2), chef["pos"]]:
-		intro_pts.append(Vector3(C3_CAM_CX + clampf((p as Vector3).x - C3_CAM_CX, -C3_CAM_X - ex, C3_CAM_X + ex), 0.0, clampf((p as Vector3).z, C3_CAM_Z0 - ez, C3_CAM_Z1 + ez)))
+		intro_pts.append(_cam_clamp(p))
 	if (intro_pts[0] as Vector3).distance_to(intro_pts[2]) < 2.0:
 		return
 	intro_on = true
@@ -5990,6 +6315,7 @@ func _soccer_rules(dt: float) -> void:
 		ball_vel.z = -ball_vel.z * 0.82
 	if ball_pos.x > lim_x and absf(ball_pos.z) < 2.8:
 		score_p += 1
+		_xp_add(true, 25.0)
 		_sfx("win")
 		_say("漂亮破门！ %d - %d" % [score_p, score_e])
 		if _c3():

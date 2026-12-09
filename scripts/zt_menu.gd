@@ -1720,7 +1720,7 @@ func _refresh_home() -> void:
 	home_lv_fill.size.x = maxf(6.0, 194.0 * float(got) / float(most))
 	home_mode_name.text = String(ARENA_TITLE[arena_mode])
 	if home_mode_sub != null:
-		home_mode_sub.text = "4人合作" if arena_mode == "guard" else "3v3 对战"
+		home_mode_sub.text = ("4人合作 · " + String(GUARD_DIFF_UI[clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 4) - 1][0])) if arena_mode == "guard" else "3v3 对战"
 
 
 func _start_current() -> void:
@@ -2251,6 +2251,7 @@ func _commit_match() -> void:
 	cfg.save(SAVE)
 	Engine.set_meta("zt_arena_mode", arena_mode)
 	Engine.set_meta("zt_arena_stage", arena_stage)
+	Engine.set_meta("zt_guard_diff", clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 4))
 	Engine.set_meta("zt_match_names", match_names.duplicate())
 	# 玩家选的英雄：新英雄给出 hero.json 路径，战斗场景可据此换上场模型
 	Engine.set_meta("zt_hero_id", hero_id)
@@ -2466,6 +2467,7 @@ func _start_loading(keep_stage: bool = false) -> void:
 	cfg.save(SAVE)
 	Engine.set_meta("zt_arena_mode", arena_mode)
 	Engine.set_meta("zt_arena_stage", arena_stage)
+	Engine.set_meta("zt_guard_diff", clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 4))
 	loading = Control.new()
 	loading.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	loading.z_index = 90
@@ -2552,6 +2554,13 @@ func _chef_swing() -> void:
 # ---------- modes: two wide cards over three narrow ones
 
 var td_popup: Control = null
+var diff_popup: Control = null
+# 守卫战难度（和 zt_arena.gd 的 GUARD_DIFFS 一一对应）：赢下一档才解锁下一档，存档 arena/guard_diff、arena/guard_diff_open
+const GUARD_DIFF_UI: Array = [
+	["简单", "1 个鼠洞 · 5 波\n奶酪台 60 血", Color(0.30, 0.74, 0.30)],
+	["普通", "2 个鼠洞 · 6 波\n奶酪台 80 血", Color(0.16, 0.52, 0.92)],
+	["困难", "3 个鼠洞 · 7 波\n奶酪台 100 血", Color(0.94, 0.50, 0.12)],
+	["噩梦", "4 个鼠洞 · 8 波\n奶酪台 120 血", Color(0.78, 0.18, 0.30)]]
 var guard_star_lab: Label = null
 
 func _build_modes() -> void:
@@ -2692,6 +2701,7 @@ func _build_modes() -> void:
 		sel_tabs[mid] = card
 	# 构建「塔防主线」6关战役选关浮层
 	_build_td_popup(root)
+	_build_diff_popup(root)
 
 
 func _build_td_popup(parent: Control) -> void:
@@ -2748,6 +2758,121 @@ func _build_td_popup(parent: Control) -> void:
 	box.add_child(go)
 
 
+func _build_diff_popup(parent: Control) -> void:
+	# 守卫战选难度：和选关弹窗同一套样式（深蓝底黄边、橙色标题条），四张难度卡，锁住的压暗并写解锁条件
+	diff_popup = Control.new()
+	diff_popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	diff_popup.visible = false
+	diff_popup.z_index = 40
+	parent.add_child(diff_popup)
+	var veil_bg := ColorRect.new()
+	veil_bg.color = Color(0.03, 0.08, 0.24, 0.72)
+	veil_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	diff_popup.add_child(veil_bg)
+	var box := Panel.new()
+	box.name = "Box"
+	box.add_theme_stylebox_override("panel", _box(Color(0.07, 0.20, 0.56, 0.98), 24, YELLOW, 6, 12))
+	box.position = Vector2(160, 130)
+	box.size = Vector2(960, 460)
+	box.pivot_offset = Vector2(480, 230)
+	diff_popup.add_child(box)
+	var hdr := Panel.new()
+	hdr.add_theme_stylebox_override("panel", _box(Color(1.0, 0.70, 0.08), 18, INK, 4, 5))
+	hdr.position = Vector2(20, 16)
+	hdr.size = Vector2(920, 74)
+	box.add_child(hdr)
+	var ht := _label("灶台守卫战 · 选择难度", 34, Color(1, 1, 1), 11)
+	ht.position = Vector2(24, 12)
+	hdr.add_child(ht)
+	var close_b := _btn("✕", Vector2(58, 54), Color(0.92, 0.26, 0.24), 28, 0.0, 6)
+	close_b.position = Vector2(850, 8)
+	close_b.pressed.connect(_diff_close)
+	hdr.add_child(close_b)
+	var row := HBoxContainer.new()
+	row.name = "Row"
+	row.position = Vector2(30, 116)
+	row.add_theme_constant_override("separation", 20)
+	box.add_child(row)
+	for i in GUARD_DIFF_UI.size():
+		var d: Array = GUARD_DIFF_UI[i]
+		var b := _btn("", Vector2(210, 300), d[2], 40, 0.0, 10)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		# 难度卡底图：assets/zt/ui/art/diff_<1..4>.png 有就铺上（正式美术，用户出图），没有就是纯色卡
+		var art_f: String = "res://assets/zt/ui/art/diff_%d.png" % (i + 1)
+		if ResourceLoader.exists(art_f):
+			var art := TextureRect.new()
+			art.name = "Art"
+			art.texture = load(art_f)
+			art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			art.position = Vector2(6, 6)
+			art.size = Vector2(198, 278)
+			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			art.show_behind_parent = false
+			b.add_child(art)
+			b.move_child(art, 0)
+		var nm := _label(String(d[0]), 40, Color(1, 1, 1), 10)
+		nm.name = "Name"
+		nm.position = Vector2(0, 112)
+		nm.size = Vector2(210, 60)
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(nm)
+		var info := _label(String(d[1]), 20, Color(1, 1, 1), 7)
+		info.name = "Info"
+		info.position = Vector2(0, 196)
+		info.size = Vector2(210, 80)
+		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(info)
+		b.pressed.connect(_pick_diff.bind(i + 1))
+		row.add_child(b)
+
+
+func _open_diff() -> void:
+	var open: int = clampi(int(cfg.get_value("arena", "guard_diff_open", 1)), 1, GUARD_DIFF_UI.size())
+	var cur: int = clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, open)
+	var row: Node = diff_popup.get_node("Box/Row")
+	for i in row.get_child_count():
+		var b: Button = row.get_child(i)
+		var locked: bool = i + 1 > open
+		b.disabled = locked
+		if b.has_node("Art"):
+			(b.get_node("Art") as CanvasItem).modulate = Color(0.45, 0.45, 0.5) if locked else Color(1, 1, 1)
+		(b.get_node("Name") as Label).text = String(GUARD_DIFF_UI[i][0]) + ("  ✓" if i + 1 == cur else "")
+		(b.get_node("Name") as Label).modulate = Color(0.75, 0.75, 0.8) if locked else Color(1, 1, 1)
+		(b.get_node("Info") as Label).text = ("赢下「%s」解锁" % String(GUARD_DIFF_UI[i - 1][0])) if locked else String(GUARD_DIFF_UI[i][1])
+	diff_popup.modulate.a = 0.0
+	diff_popup.show()
+	var box: Control = diff_popup.get_node("Box")
+	box.scale = Vector2(0.88, 0.88)
+	var tw := diff_popup.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(diff_popup, "modulate:a", 1.0, 0.22)
+	tw.tween_property(box, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _diff_close() -> void:
+	var box: Control = diff_popup.get_node("Box")
+	var tw := diff_popup.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(diff_popup, "modulate:a", 0.0, 0.16)
+	tw.tween_property(box, "scale", Vector2(0.88, 0.88), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(diff_popup.hide)
+
+
+func _pick_diff(n: int) -> void:
+	_sfx("click")
+	cfg.set_value("arena", "guard_diff", n)
+	arena_mode = "guard"
+	cfg.set_value("ui", "arena_mode", arena_mode)
+	cfg.save(SAVE)
+	Engine.set_meta("zt_guard_diff", n)
+	_diff_close()
+	_refresh_home()
+	_show_page("home", false)
+	_say("已选择：灶台守卫战 · " + String(GUARD_DIFF_UI[n - 1][0]))
+
+
 func _td_close() -> void:
 	# 选关弹窗收起：淡出 + 卡片缩小，不硬关
 	var box: Control = td_popup.get_node("Box")
@@ -2764,7 +2889,10 @@ func _on_mode_card_click(mid: String) -> void:
 		_bounce_ctrl(tb)
 		_tap_ripple(tb.global_position + tb.size * 0.5)
 	_sfx("click")
-	if mid == "guard" or mid == "cheese" or mid == "soccer":
+	if mid == "guard" and diff_popup != null:
+		# 守卫战先选难度，选好再回大厅
+		_open_diff()
+	elif mid == "guard" or mid == "cheese" or mid == "soccer":
 		# 荒野乱斗的做法：选好模式就回大厅，大厅右下显示这个模式，点「开始对战」去匹配；不选关卡
 		arena_mode = mid
 		cfg.set_value("ui", "arena_mode", arena_mode)

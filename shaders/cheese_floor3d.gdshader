@@ -21,6 +21,8 @@ uniform vec2 side_counter_z = vec2(-6.95, -2.9);
 uniform bool c3_pattern = false;
 // 蓝砖图案按玩法格（pattern_size 米）决定，砖本身可以更小（tile_size）：一格里铺 2×2 块小砖
 uniform float pattern_size = 2.0;
+// 大地图：蓝砖条带按原来 12 × 7 的图案平铺到整张图（偏移让原图案仍在正中）
+uniform vec2 pattern_offset = vec2(0.0, 0.0);
 
 varying vec3 wp;
 
@@ -69,7 +71,7 @@ void fragment() {
 	if (c3_pattern) {
 		dp = vec2(9.0);
 		vec2 pcell = floor(vec2((wp.x + arena_half.x) / pattern_size, (wp.z + arena_half.y) / pattern_size));
-		if (inside && c3_blue(pcell)) {
+		if (inside && c3_blue(mod(pcell - pattern_offset, vec2(12.0, 7.0)))) {
 			base = color_sky.rgb * mix(0.97, 1.03, checker);
 		}
 	}
