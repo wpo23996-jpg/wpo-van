@@ -3313,7 +3313,12 @@ func _chef_hurt(dmg: float) -> void:
 	chef["hp"] = float(chef["hp"]) - dmg
 	var h_an: AnimationPlayer = chef.get("anim")
 	if h_an != null and h_an.has_animation("hit") and chef["state"] != "attack" and dmg >= 1.0:
-		chef["hit_t"] = h_an.get_animation("hit").length
+		# 整局实测：受击动作占了主厨四分之一的时间，而且边跑边播受击动作时脚完全不动地滑。
+		# 改成：站着挨打才播受击动作（截短到 0.32 秒），跑动中挨打不打断跑步，只保留闪白、数字和震屏
+		if not _c3():
+			chef["hit_t"] = h_an.get_animation("hit").length
+		elif (chef["vel"] as Vector3).length() < 1.5:
+			chef["hit_t"] = minf(0.32, h_an.get_animation("hit").length)
 	shake = maxf(shake, 0.18)
 	_pop(chef["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg)), Color(1.0, 0.4, 0.35), false)
 	if float(chef["hp"]) <= 0.0:
@@ -4456,10 +4461,25 @@ func _draw_hud() -> void:
 	for r in rats:
 		if not r["dead"]:
 			_bar(r["pos"] + Vector3(0, ((RAT_V2_H + 1.0) if ResourceLoader.exists(A + RAT_V2) else (C3_RAT_H + 1.0)) if _c3() else 1.85, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
+	# 几个人挤在一起时头顶的名字和血条会叠成一团看不清：后画的往上错开一层
+	var kb0: float = get_viewport().get_visible_rect().size.y / 720.0
+	var used: Array = [cam.unproject_position(chef["pos"] + Vector3(0, _hero_h() + 1.1, 0))]
 	for b in bots:
 		if float(b["down"]) <= 0.0:
 			var foe_b: bool = int(b["team"]) == 1
-			var bp: Vector2 = _bar(b["pos"] + Vector3(0, _hero_h() + 0.9, 0), 78.0, float(b["hp"]) / BOT_HP, Color(0.95, 0.25, 0.25) if foe_b else Color(0.30, 0.62, 1.0))
+			var lift: float = 0.0
+			for try in 3:
+				var sp: Vector2 = cam.unproject_position(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift, 0))
+				var clash: bool = false
+				for u in used:
+					if absf((u as Vector2).x - sp.x) < 96.0 * kb0 and absf((u as Vector2).y - sp.y) < 40.0 * kb0:
+						clash = true
+						break
+				if not clash:
+					break
+				lift += 0.85
+			used.append(cam.unproject_position(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift, 0)))
+			var bp: Vector2 = _bar(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift, 0), 78.0, float(b["hp"]) / BOT_HP, Color(0.95, 0.25, 0.25) if foe_b else Color(0.30, 0.62, 1.0))
 			var kb: float = get_viewport().get_visible_rect().size.y / 720.0
 			var fs: int = int(17.0 * kb)
 			var np2 := Vector2(bp.x - 90.0 * kb, bp.y - 7.0 * kb)
@@ -5658,7 +5678,8 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 func _setup_soccer() -> void:
 	score_p = 0
 	score_e = 0
-	soccer_t = 105.0
+	# 新 3D 足球一局 3 分 30 秒（之前这里把上面设的 210 又改回了 105，实际只有 1 分 45 秒）
+	soccer_t = 210.0 if _c3() else 105.0
 	ball_pos = Vector3(-1.8, 0.0, 0.0)
 	ball_vel = Vector3.ZERO
 	soccer_ball = Node3D.new()
