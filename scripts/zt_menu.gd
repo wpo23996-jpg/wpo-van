@@ -339,6 +339,12 @@ func _sfx_setup() -> void:
 		var path: String = "res://assets/zt/sfx/sfx_%s.wav" % n
 		if ResourceLoader.exists(path):
 			sfx_streams[n] = load(path)
+	# 界面音效（Kenney Interface Sounds / Music Jingles，CC0）：匹配、VS、切页用
+	var ui: Dictionary = {"join": "select_003.wav", "found": "jingle_found.ogg", "card": "drop_002.wav", "whoosh": "maximize_006.wav", "page": "switch_002.wav", "open": "open_001.wav", "pop": "pluck_002.wav"}
+	for k in ui:
+		var up: String = "res://assets/zt/sfx/ui/" + String(ui[k])
+		if ResourceLoader.exists(up):
+			sfx_streams[k] = load(up)
 	for i in 6:
 		var pl := AudioStreamPlayer.new()
 		add_child(pl)
@@ -1020,6 +1026,8 @@ func _fade_vis(n: Control, on: bool, soft: bool) -> void:
 func _show_page(name_: String, instant: bool = false) -> void:
 	if page == name_:
 		return
+	if not instant:
+		_sfx("page")
 	var old: Control = pages.get(page, null)
 	var bx: float = _safe_insets().x   # 页面的基准左边距（安全区）
 	var now: Control = pages[name_]
@@ -1770,6 +1778,7 @@ func _home_enter(wait: float = 0.0) -> void:
 	var home_root: Control = pages.get("home", null)
 	if home_root == null or page != "home":
 		return
+	get_tree().create_timer(wait + 0.05).timeout.connect(_sfx.bind("whoosh"))
 	var i: int = 0
 	for a in home_root.get_children():
 		for h in a.get_children():
@@ -1838,13 +1847,14 @@ func _match_tick() -> void:
 	_match_count()
 	match_count_lab.scale = Vector2(1.35, 1.35)
 	match_count_lab.create_tween().tween_property(match_count_lab, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_sfx("click")
+	_sfx("join")
 
 
 func _match_done() -> void:
 	if match_box == null:
 		return
 	match_lab.text = "匹配成功！"
+	_sfx("found")
 	match_lab.add_theme_color_override("font_color", Color(0.5, 1.0, 0.45))
 	match_count_lab.add_theme_color_override("font_color", Color(0.5, 1.0, 0.45))
 	if match_cancel_btn != null:
@@ -2170,6 +2180,7 @@ func _vs_show() -> void:
 	if top_bar != null:
 		_fade_vis(top_bar, false, true)
 	# 两块面板从两角插进来
+	_sfx("whoosh")
 	blue.position = Vector2(-900, -520)
 	red.position = Vector2(900, 520)
 	var ptw := vs_box.create_tween()
@@ -2188,6 +2199,7 @@ func _vs_show() -> void:
 		tw.set_parallel(true)
 		tw.tween_property(cc, "position", p0, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(t0)
 		tw.tween_property(cc, "modulate:a", 1.0, 0.1).set_delay(t0)
+		tw.tween_callback(_sfx.bind("card")).set_delay(t0)
 		t0 += 0.07
 	# VS：先在右上方巨大出现，再砸到中间
 	var vs := _vl("VS" if match_total == 6 else "出发！", 120, Color(1.0, 0.86, 0.2), 24)

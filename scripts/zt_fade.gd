@@ -74,6 +74,34 @@ var splash_on: bool = false
 const TIPS: Array = ["蜂蜜加辣椒，触发焦糖炙烤暴击！", "奶酪争霸：抢到 10 块奶酪并守住就获胜。", "被击倒会掉落身上的奶酪，小心行事。", "大招攒满后再放，一口气扭转战局。"]
 
 
+var snd: Dictionary = {}
+var snd_players: Array = []
+
+
+func _snd(n: String) -> void:
+	# 过场层自己的音效（启动、倒数、开战）；设置里关了声音就不响
+	if snd_players.is_empty():
+		var files: Dictionary = {"pop": "pluck_002.wav", "open": "open_001.wav", "count": "bong_001.wav", "tick": "tick_002.wav", "go": "jingle_go.ogg", "whoosh": "maximize_006.wav"}
+		for k in files:
+			var fp: String = "res://assets/zt/sfx/ui/" + String(files[k])
+			if ResourceLoader.exists(fp):
+				snd[k] = load(fp)
+		for i in 4:
+			var pl := AudioStreamPlayer.new()
+			add_child(pl)
+			snd_players.append(pl)
+	if not snd.has(n):
+		return
+	var cf := ConfigFile.new()
+	if cf.load("user://zt_save.cfg") == OK and bool(cf.get_value("settings", "mute", false)):
+		return
+	for pl in snd_players:
+		if not pl.playing:
+			pl.stream = snd[n]
+			pl.play()
+			return
+
+
 func _splash_font() -> Font:
 	var f_en: String = "res://assets/fonts/LilitaOne-Regular.ttf"
 	var f_cn: String = "res://assets/fonts/ZCOOLKuaiLe-Regular.ttf"
@@ -188,8 +216,10 @@ func _splash() -> void:
 	tw.tween_property(fill, "size:x", 450.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
 	tw.tween_method(func(v: float) -> void: pct.text = "%d%%" % int(v), 0.0, 100.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
 	tw.chain().tween_interval(0.2)
+	tw.tween_callback(_snd.bind("pop")).set_delay(0.25)
 	tw.chain().tween_callback(func() -> void:
 		splash_on = false
+		_snd("open")
 		splash_done.emit())
 	tw.chain().tween_property(sp, "modulate:a", 0.0, 0.32)
 	tw.parallel().tween_property(pic, "scale", Vector2(1.25, 1.25), 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
@@ -284,6 +314,7 @@ func carry(box: Control, parts: Array, path: String, intro: Dictionary = {}) -> 
 	await get_tree().process_frame
 	await get_tree().process_frame
 	seen = get_tree().current_scene
+	_snd("whoosh")
 	var tw := create_tween()
 	tw.set_parallel(true)
 	for pr in parts:
@@ -329,6 +360,7 @@ func carry(box: Control, parts: Array, path: String, intro: Dictionary = {}) -> 
 
 func _count_pop(num: Label, text: String, col: Color) -> void:
 	# 数字 / 开战：从大到小砸下来再回弹
+	_snd("count" if text.length() == 1 else "go")
 	num.text = text
 	num.add_theme_color_override("font_color", col)
 	num.modulate.a = 1.0

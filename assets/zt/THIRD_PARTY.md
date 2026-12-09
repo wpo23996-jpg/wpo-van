@@ -15,3 +15,7 @@
 
 - assets/zt/hero_chef_v5.glb：同 hero_chef_v4，run 动作腿部摆幅放大 1.55 倍（脚本 amp_run.py）。hero_flame.glb 同样处理。
 - assets/zt/bots/*.glb：assets/kitchen/m/ 下 8 个角色（cat_walk、chef_walk、zt_chef、king_walk、bomber_walk、shield_walk、fat_walk、zt_king）的副本，保留原有 walk/attack/die，补了从 hero_chef_v5.glb（KayKit CC0 动作）重定向来的 run/idle/hit/cheer。脚本 retarget_bots.py。原文件未改。
+
+- assets/zt/sfx/ui/：界面音效取自 Kenney Interface Sounds 1.0（Kenney.nl，CC0，可商用），经 github.com/Calinou/kenney-interface-sounds 下载；jingle_found.ogg、jingle_go.ogg 取自 Kenney Music Jingles（CC0），经 github.com/Boyquotes/kenney-music-jingles-for-godot 下载（原名 jingles_hit_3、jingles_hit_5）。原样使用。
+- assets/fonts/：Lilita One、ZCOOL KuaiLe（SIL OFL 1.1，可商用），取自 github.com/google/fonts，授权文件同目录。
+- assets/zt/ui/art/ 下 vs_hero_blue.png、vs_hero_red.png、vs_rays_*.jpg、bg_versus.jpg、loading_art.jpg：用户用 Gemini 生成的本项目原创图。
