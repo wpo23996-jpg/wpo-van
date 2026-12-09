@@ -2853,7 +2853,10 @@ func _chef(dt: float) -> void:
 	var skel: bool = not art_legacy and anim != null and anim.has_animation("walk")
 	if chef["state"] != "attack" and anim != null:
 		var want_anim: String = "walk" if chef["vel"].length() > (0.9 if skel else 1.2) else "idle"
-		if want_anim == "walk" and anim.has_animation("run") and chef["vel"].length() > 3.4:
+		var run_v: float = 3.4
+		if _c3() and chef_stride.has("run"):
+			run_v = _run_at(chef_stride, anim, (chef["inst"] as Node3D).scale.x) * (0.85 if String(anim.current_animation) == "run" else 1.1)
+		if want_anim == "walk" and anim.has_animation("run") and chef["vel"].length() > run_v:
 			want_anim = "run"
 		# 受击动作（有 hit 动画的角色）：播完之前不被走跑动作打断
 		if float(chef.get("hit_t", 0.0)) > 0.0:
@@ -2876,7 +2879,7 @@ func _chef(dt: float) -> void:
 		if (cur == "walk" or cur == "run") and chef_stride.has(cur):
 			# 步频跟着实际移动速度走：一个循环迈出的距离 = 模型里的步幅 × 模型缩放，脚就不会在地上滑
 			var cyc: float = float(chef_stride[cur]) * (chef["inst"] as Node3D).scale.x / anim.get_animation(cur).length
-			anim.speed_scale = clampf(spd / maxf(0.01, cyc), 0.5, 2.0)
+			anim.speed_scale = clampf(spd / maxf(0.01, cyc), 0.55, 2.0 if cur == "run" else 2.4)
 		elif cur == "walk":
 			var cycle_v: float = CHEF_STRIDE * (chef["inst"] as Node3D).scale.x / anim.get_animation("walk").length
 			anim.speed_scale = clampf(spd / maxf(0.01, cycle_v), 0.45, 3.2)
@@ -4904,8 +4907,9 @@ func _ally_anim(al: Dictionary, want: String, speed: float) -> void:
 const BOT_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿"]
 const BOT_HP: float = 120.0
 # 2026-12-10 用户提醒：交接 ZIP 里本来就有另外几个带骨骼的角色（walk / attack / die）。队友用厨师一方，对手用老鼠一方；文件缺了就退回机甲主厨
-const BOT_ALLY_MODELS: Array = ["res://assets/zt/hero_flame.glb", "res://assets/kitchen/m/cat_walk.glb", "res://assets/kitchen/m/chef_walk.glb", "res://assets/kitchen/m/zt_chef.glb"]
-const BOT_ENEMY_MODELS: Array = ["res://assets/kitchen/m/king_walk.glb", "res://assets/kitchen/m/bomber_walk.glb", "res://assets/kitchen/m/shield_walk.glb"]
+# 2026-12-10：kitchen/m 的角色原来只有走路动作，跑起来脚底打滑 50–88%。assets/zt/bots/ 是同一批模型补了 run/idle/hit/cheer 的新文件（旧文件保留）
+const BOT_ALLY_MODELS: Array = ["res://assets/zt/hero_flame.glb", "res://assets/zt/bots/cat.glb", "res://assets/zt/bots/chef_apron.glb", "res://assets/zt/bots/chef_toon.glb"]
+const BOT_ENEMY_MODELS: Array = ["res://assets/zt/bots/king.glb", "res://assets/zt/bots/bomber.glb", "res://assets/zt/bots/shield.glb"]
 const BOT_SPEED: float = 4.3
 const BOT_RED := "shader_type spatial;\nuniform sampler2D tex : source_color, filter_linear_mipmap;\nvoid fragment() {\n\tvec3 c = texture(tex, UV).rgb;\n\tfloat sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));\n\tALBEDO = vec3(c.b, c.g * mix(1.0, 0.55, clamp(sat * 2.0, 0.0, 1.0)), c.r) * 0.94;\n\tROUGHNESS = 0.7;\n\tMETALLIC = 0.0;\n\tSPECULAR = 0.18;\n}\n"
 var bot_red: Shader = null
@@ -4956,6 +4960,12 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 	holder.add_child(turn)
 	var pool: Array = BOT_ALLY_MODELS if team == 0 else BOT_ENEMY_MODELS
 	var own: String = String(pool[idx % pool.size()])
+	# 菜单 VS 界面可以指定这局每个位置用哪个模型：Engine meta zt_match_roster = [{name, model}, …]，
+	# 第 0 项是玩家，接着是队友，再接着是对手；model 写 res:// 路径，没写或文件不存在就用默认顺序
+	var ro: Array = Engine.get_meta("zt_match_roster", []) if Engine.has_meta("zt_match_roster") else []
+	var ri: int = 1 + idx + (0 if team == 0 else (3 if mode == "guard" else 2))
+	if ri < ro.size() and ro[ri] is Dictionary and ResourceLoader.exists(String((ro[ri] as Dictionary).get("model", ""))):
+		own = String((ro[ri] as Dictionary)["model"])
 	var has_own: bool = ResourceLoader.exists(own)
 	var inst: Node3D = load(own if has_own else A + file).instantiate()
 	turn.add_child(inst)
@@ -5129,13 +5139,20 @@ func _bots(dt: float) -> void:
 		var to: Vector3 = goal - pos
 		to.y = 0.0
 		var moving: bool = false
-		if to.length() > stop_r and float(b["atk_t"]) <= 0.0:
+		if to.length() > stop_r:
 			var dir: Vector3 = to.normalized()
 			if float(b["side_t"]) > 0.0:
 				b["side_t"] = float(b["side_t"]) - dt
 				dir = (dir * 0.4 + b["side"]).normalized()
-			# 起步有加速，不是一下子满速
-			b["v"] = lerpf(float(b.get("v", 0.0)), BOT_SPEED, 1.0 - exp(-dt * 7.0))
+			# 起步有加速，不是一下子满速；出手时不急停，只是慢下来边走边打
+			var v_want: float = BOT_SPEED * (0.4 if float(b["atk_t"]) > 0.0 else 1.0)
+			# 换方向是拐弯过去，不是瞬间折线；掉头时先减速
+			var old_dir: Vector3 = b.get("vdir", dir)
+			if old_dir.dot(dir) < -0.2:
+				v_want *= 0.35
+			var steer: Vector3 = old_dir.lerp(dir, 1.0 - exp(-dt * (9.0 if float(b.get("v", 0.0)) > 1.5 else 30.0)))
+			dir = steer.normalized() if steer.length() > 0.05 else dir
+			b["v"] = lerpf(float(b.get("v", 0.0)), v_want, 1.0 - exp(-dt * 7.0))
 			b["vdir"] = dir
 			var spd: float = maxf(0.6, float(b["v"]))
 			var np: Vector3 = _push_out(pos + dir * spd * dt, 0.55)
@@ -5150,12 +5167,13 @@ func _bots(dt: float) -> void:
 			else:
 				b["stuck"] = maxf(0.0, float(b["stuck"]) - dt)
 			pos = np
-			b["yaw"] = lerp_angle(float(b["yaw"]), atan2(dir.x, dir.z), 1.0 - exp(-dt * 12.0))
+			if float(b["atk_t"]) <= 0.0:
+				b["yaw"] = lerp_angle(float(b["yaw"]), atan2(dir.x, dir.z), 1.0 - exp(-dt * 12.0))
 			moving = true
 		else:
 			# 停下有减速：顺着原方向滑一小段再站住
 			b["v"] = lerpf(float(b.get("v", 0.0)), 0.0, 1.0 - exp(-dt * 10.0))
-			if float(b["v"]) > 0.3 and float(b["atk_t"]) <= 0.0:
+			if float(b["v"]) > 0.3:
 				pos = _push_out(pos + (b.get("vdir", Vector3.ZERO) as Vector3) * float(b["v"]) * dt, 0.55)
 		var v_now: float = float(b.get("v", 0.0))
 		moving = v_now > 0.8
@@ -5165,13 +5183,13 @@ func _bots(dt: float) -> void:
 		var cg: Vector3 = pos - chef["pos"]
 		cg.y = 0.0
 		if cg.length() < 1.2 and cg.length() > 0.001:
-			pos += cg.normalized() * (1.2 - cg.length()) * 0.7
+			pos += cg.normalized() * (1.2 - cg.length()) * minf(1.0, dt * 9.0)
 		for o in bots:
 			if not is_same(o, b) and float(o["down"]) <= 0.0:
 				var gap: Vector3 = pos - o["pos"]
 				gap.y = 0.0
 				if gap.length() < 1.2 and gap.length() > 0.001:
-					pos += gap.normalized() * (1.2 - gap.length()) * 0.5
+					pos += gap.normalized() * (1.2 - gap.length()) * minf(1.0, dt * 7.0)
 		pos = _push_out(pos, 0.55)
 		b["pos"] = pos
 		b["node"].position = pos
@@ -5287,21 +5305,34 @@ func _bot_anim(b: Dictionary, want: String, speed: float) -> void:
 		an.speed_scale = an.get_animation("attack").length / ATTACK_TIME
 		an.play("attack", 0.05)
 		return
-	if want == "walk" and speed > 3.6 and an.has_animation("run"):
-		want = "run"
+	if want == "walk" and an.has_animation("run"):
+		# 走还是跑：哪个动作按原速播更接近现在的移动速度就用哪个（带一点回差，免得在临界速度来回切）
+		var cur_run: bool = String(an.current_animation) == "run"
+		if speed > _run_at(b.get("stride", {}), an, 1.0) * (0.85 if cur_run else 1.1):
+			want = "run"
 	if String(an.current_animation) != want:
 		an.play(want, 0.2)
 	if want == "walk" or want == "run":
 		# 步频跟着实际速度走：每个角色的步幅是开场时从它自己的动作里量出来的，脚才不会在地上滑
 		var strides: Dictionary = b.get("stride", {})
 		var st_w: float = float(strides.get(want, float(chef_stride.get(want, 0.5)) * (b["inst"] as Node3D).scale.x))
-		an.speed_scale = clampf(speed / maxf(0.01, st_w / an.get_animation(want).length), 0.5, 2.0 if want == "run" else 2.6)
+		an.speed_scale = clampf(speed / maxf(0.01, st_w / an.get_animation(want).length), 0.55, 2.0 if want == "run" else 2.4)
 	else:
 		an.speed_scale = 1.0
 
 
+func _run_at(strides: Dictionary, an: AnimationPlayer, k: float) -> float:
+	# 走和跑两个动作原速时各自对应的移动速度，取几何平均作为切换速度；strides 是每循环前进距离（乘 k 换成世界单位）
+	if an == null or not strides.has("walk") or not strides.has("run") or not an.has_animation("walk") or not an.has_animation("run"):
+		return 3.5
+	var vw: float = float(strides["walk"]) * k / an.get_animation("walk").length
+	var vr: float = float(strides["run"]) * k / an.get_animation("run").length
+	return sqrt(maxf(0.01, vw * vr))
+
+
 func _measure_stride(inst: Node3D, an: AnimationPlayer) -> Dictionary:
-	# 量出一个走/跑循环里脚在地面上前后摆动的幅度（世界单位），一个循环前进的距离约等于幅度的两倍
+	# 量出走/跑动作里"踩在地上的那只脚"向后蹬的速度（世界单位/秒），乘动作时长 = 一个循环身体该前进的距离。
+	# 按这个距离配步频，着地脚相对地面才是静止的（带腾空的跑步动作也量得准，光量摆幅会偏小）
 	var out: Dictionary = {}
 	var sk: Skeleton3D = null
 	for n in inst.find_children("*", "Skeleton3D", true, false):
@@ -5309,34 +5340,48 @@ func _measure_stride(inst: Node3D, an: AnimationPlayer) -> Dictionary:
 		break
 	if sk == null or an == null:
 		return out
-	var foot: int = -1
-	for key in ["foot", "toe", "ankle", "shin", "leg"]:
+	var feet: Array = []
+	for key in ["toe", "foot", "ankle", "shin", "leg"]:
+		feet = []
 		for bi in sk.get_bone_count():
 			if sk.get_bone_name(bi).to_lower().contains(key):
-				foot = bi
-				break
-		if foot >= 0:
+				feet.append(bi)
+		if feet.size() >= 2:
 			break
-	if foot < 0:
+	if feet.size() < 2:
 		return out
 	var k: float = sk.global_transform.basis.get_scale().x
+	var steps: int = 48
 	for nm in ["walk", "run"]:
 		if not an.has_animation(nm):
 			continue
 		var ln: float = an.get_animation(nm).length
-		var lo := Vector3(1e9, 0, 1e9)
-		var hi := Vector3(-1e9, 0, -1e9)
+		var pts: Array = []
+		var y_lo: float = 1e9
+		var y_hi: float = -1e9
 		an.play(nm)
-		for i in 12:
-			an.seek(ln * float(i) / 12.0, true)
-			var p: Vector3 = sk.get_bone_global_pose(foot).origin
-			lo.x = minf(lo.x, p.x)
-			lo.z = minf(lo.z, p.z)
-			hi.x = maxf(hi.x, p.x)
-			hi.z = maxf(hi.z, p.z)
-		var rng: float = maxf(hi.x - lo.x, hi.z - lo.z) * k
-		if rng > 0.05:
-			out[nm] = rng * 2.0
+		for i in steps + 1:
+			an.seek(ln * float(i % steps) / float(steps), true)
+			var pa: Vector3 = sk.get_bone_global_pose(feet[0]).origin
+			var pb: Vector3 = sk.get_bone_global_pose(feet[1]).origin
+			pts.append([pa, pb])
+			y_lo = minf(y_lo, minf(pa.y, pb.y))
+			y_hi = maxf(y_hi, maxf(pa.y, pb.y))
+		var near: float = y_lo + maxf(0.02 / maxf(0.001, k), (y_hi - y_lo) * 0.35)
+		var dist: float = 0.0
+		var cnt: int = 0
+		for i in steps:
+			var f0: int = 0 if (pts[i][0] as Vector3).y <= (pts[i][1] as Vector3).y else 1
+			var f1: int = 0 if (pts[i + 1][0] as Vector3).y <= (pts[i + 1][1] as Vector3).y else 1
+			if f0 != f1 or (pts[i][f0] as Vector3).y > near:
+				continue
+			var d: Vector3 = (pts[i + 1][f0] as Vector3) - (pts[i][f0] as Vector3)
+			dist += Vector2(d.x, d.z).length()
+			cnt += 1
+		if cnt >= 6:
+			var per_cycle: float = dist / float(cnt) * float(steps) * k
+			if per_cycle > 0.1:
+				out[nm] = per_cycle
 	return out
 
 
