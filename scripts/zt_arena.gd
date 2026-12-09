@@ -2660,11 +2660,14 @@ func _chef(dt: float) -> void:
 	# a press is remembered for 0.12 s, so one made just before a swing ends still comes out
 	if chef["state"] == "attack":
 		chef["t"] += dt
-		if chef["t"] >= 0.1 and not chef["hit"]:
+		var ult_now: bool = bool(chef.get("ult", false))
+		if chef["t"] >= (0.34 if ult_now else 0.1) and not chef["hit"]:
 			chef["hit"] = true
-			_swing_lands(false)
-		if chef["t"] >= 0.36:
+			chef["ult"] = false
+			_swing_lands(ult_now)
+		if chef["t"] >= (0.60 if ult_now or bool(chef.get("ult_end", false)) else 0.36):
 			chef["state"] = "idle"
+			chef["ult_end"] = false
 	if want_ult:
 		want_ult = false
 		if float(chef["energy"]) >= 100.0 and chef["state"] != "attack":
@@ -2674,7 +2677,14 @@ func _chef(dt: float) -> void:
 			chef["hit"] = true
 			if anim != null and anim.has_animation("attack"):
 				anim.play("attack", 0.03)
-			_swing_lands(true)
+			if _c3():
+				# 照影片 B：先跳起、脚下亮出金色法阵，0.34 秒后落地砸下才结算伤害
+				chef["hit"] = false
+				chef["ult"] = true
+				chef["ult_end"] = true
+				_ult_windup(chef["pos"])
+			else:
+				_swing_lands(true)
 	if atk_buf > 0.0 and chef["state"] != "attack" and float(chef["ammo"]) >= 1.0:
 		atk_buf = 0.0
 		chef["ammo"] = float(chef["ammo"]) - 1.0
@@ -2792,6 +2802,7 @@ func _swing_lands(ult: bool) -> void:
 	var fw := Vector3(sin(chef["yaw"]), 0.0, cos(chef["yaw"]))
 	var reach: float = 5.6 if ult else REACH
 	var hit_any: bool = false
+	var kills0: int = kills
 	if ult:
 		if not _c3():
 			_slash(chef["pos"], chef["yaw"], Color(1.0, 0.4, 0.1), 5.6)
@@ -2838,6 +2849,8 @@ func _swing_lands(ult: bool) -> void:
 				if mode == "guard":
 					gold += 20
 					_pop(_cell_pos(c), "+20", Color(1.0, 0.9, 0.3), false)
+	if ult and _c3() and kills > kills0:
+		_ko_banner()
 	if hit_any:
 		hitstop = 0.07 if ult else 0.035
 		shake = 0.5 if ult else 0.22
@@ -3532,7 +3545,7 @@ func _flame_ring(at: Vector3, radius: float) -> void:
 			tw.parallel().tween_callback(_burst.bind(fp, Color(1.0, 0.50 + 0.3 * float(k % 2), 0.10), 7, 5.5))
 
 
-func _big_banner(txt: String, col: Color, top: float = 14.0, fsize: int = 132) -> void:
+func _big_banner(txt: String, col: Color, top: float = 14.0, fsize: int = 132, badge: String = "") -> void:
 	# 结算大字：在战斗真正结束的那一刻弹出，停留后淡出
 	var layer := CanvasLayer.new()
 	layer.layer = 60
@@ -3549,6 +3562,16 @@ func _big_banner(txt: String, col: Color, top: float = 14.0, fsize: int = 132) -
 	l.offset_top = top
 	l.offset_bottom = top + 166.0
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if badge != "" and _fx_tex(badge) != null:
+		# 照影片 A：VICTORY 字后面的金翼徽章（跟着字一起弹出）
+		var bt := TextureRect.new()
+		bt.texture = _fx_tex(badge)
+		bt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bt.size = Vector2(700, 262)
+		bt.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 350.0, float(fsize) * 0.62 - 131.0)
+		bt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bt.show_behind_parent = true
+		l.add_child(bt)
 	layer.add_child(l)
 	l.pivot_offset = Vector2(get_viewport().get_visible_rect().size.x * 0.5, 80.0)
 	l.scale = Vector2(0.2, 0.2)
@@ -3764,6 +3787,111 @@ func _ko_badge(p: Vector3) -> void:
 	tw.tween_callback(root.queue_free)
 
 
+func _ult_windup(at: Vector3) -> void:
+	# 照影片 B：金色法阵在脚下旋转展开，主厨跳起，身边两道金色旋风
+	var rune: MeshInstance3D = _fx_quad("rune", Vector2(7.4, 7.4), true)
+	rune.position = Vector3(at.x, 0.08, at.z)
+	rune.scale = Vector3.ONE * 0.3
+	var rm: StandardMaterial3D = rune.material_override
+	var tw := create_tween()
+	tw.tween_property(rune, "scale", Vector3.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(rune, "rotation:y", 1.6, 0.95)
+	tw.parallel().tween_property(rm, "albedo_color:a", 0.0, 0.40).set_delay(0.55)
+	tw.tween_callback(rune.queue_free)
+	for k in 2:
+		var q: MeshInstance3D = _fx_quad("slash", Vector2(4.4, 4.4), true)
+		q.position = at + Vector3(0.0, 1.2 + 1.0 * float(k), 0.0)
+		q.rotation.y = PI * float(k)
+		var qm: StandardMaterial3D = q.material_override
+		var t2 := create_tween()
+		t2.tween_property(q, "rotation:y", q.rotation.y + TAU * 1.2, 0.40)
+		t2.parallel().tween_property(qm, "albedo_color:a", 0.0, 0.40).set_ease(Tween.EASE_IN)
+		t2.tween_callback(q.queue_free)
+	if chef.has("inst"):
+		var inst: Node3D = chef["inst"]
+		var y0: float = inst.position.y
+		var hop := inst.create_tween()
+		hop.tween_property(inst, "position:y", y0 + 2.2, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		hop.tween_property(inst, "position:y", y0, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+func _ko_banner() -> void:
+	# 照影片 B：大招击倒时屏幕右侧弹出带火焰底的 K.O.!!
+	var layer := CanvasLayer.new()
+	layer.layer = 59
+	add_child(layer)
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var root := Control.new()
+	root.position = Vector2(vs.x * 0.80, vs.y * 0.52)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	var bg := TextureRect.new()
+	bg.texture = _fx_tex("koflame")
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.size = Vector2(400, 234)
+	bg.position = -bg.size * 0.5
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bg)
+	var l := Label.new()
+	l.text = "K.O.!!"
+	l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", 92)
+	l.add_theme_color_override("font_color", Color(1.0, 0.80, 0.16))
+	l.add_theme_color_override("font_outline_color", Color(0.22, 0.07, 0.02))
+	l.add_theme_constant_override("outline_size", 22)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(400, 120)
+	l.position = Vector2(-200, -62)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(l)
+	root.rotation = -0.10
+	root.scale = Vector2(0.2, 0.2)
+	var tw := create_tween()
+	tw.tween_property(root, "scale", Vector2(1.15, 1.15), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.08)
+	tw.tween_interval(1.1)
+	tw.tween_property(root, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(layer.queue_free)
+
+
+func _fireworks() -> void:
+	# 照影片 A：胜利时屏幕上方几朵烟花
+	var layer := CanvasLayer.new()
+	layer.layer = 57
+	add_child(layer)
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var spots: Array = [Vector2(0.72, 0.16), Vector2(0.14, 0.20), Vector2(0.88, 0.30), Vector2(0.30, 0.10)]
+	var cols: Array = [Color(1.0, 0.55, 0.45), Color(1.0, 0.86, 0.30), Color(0.55, 0.90, 1.0), Color(1.0, 0.62, 0.86)]
+	for i in spots.size():
+		var ps := CPUParticles2D.new()
+		ps.position = Vector2(vs.x * (spots[i] as Vector2).x, vs.y * (spots[i] as Vector2).y)
+		ps.amount = 44
+		ps.lifetime = 0.9
+		ps.one_shot = true
+		ps.explosiveness = 1.0
+		ps.spread = 180.0
+		ps.gravity = Vector2(0, 90)
+		ps.initial_velocity_min = 120.0
+		ps.initial_velocity_max = 230.0
+		ps.damping_min = 120.0
+		ps.damping_max = 160.0
+		ps.scale_amount_min = 3.0
+		ps.scale_amount_max = 6.0
+		ps.color = cols[i]
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		ps.color_ramp = g
+		ps.emitting = false
+		layer.add_child(ps)
+		var st := create_tween()
+		st.tween_interval(0.15 + 0.38 * float(i))
+		st.tween_callback(ps.set_emitting.bind(true))
+	var tw := create_tween()
+	tw.tween_interval(3.2)
+	tw.tween_callback(layer.queue_free)
+
+
 func _ult_fx(at: Vector3, radius: float) -> void:
 	# 大招：整圈月牙刀光 + 地面熔岩裂纹（范围与实际伤害半径一致）+ 火苗 + 外扩烟圈
 	var crack: MeshInstance3D = _fx_quad("crack", Vector2(5.0, 5.0), true)
@@ -3786,8 +3914,11 @@ func _ult_fx(at: Vector3, radius: float) -> void:
 		t2.parallel().tween_property(qm, "albedo_color:a", 0.0, 0.34).set_ease(Tween.EASE_IN)
 		t2.tween_callback(q.queue_free)
 	# 用户反馈：一大片火太夸张、会挡人。火和裂纹只留主厨身边一小圈，实际伤害范围只用一圈细光环示意
+	# 照影片 B：落地一瞬间黄白色大星爆，随后一圈烟团、金币四溅
+	_hit_star(at + Vector3(0.0, 1.0, 0.0), 6.5)
 	_fx_parts("flame", at + Vector3(0.0, 0.4, 0.0), 7, 2.0, 0.9, 0.5, 5.0, 25.0, 1.6)
-	_fx_parts("smoke", at + Vector3(0.0, 0.4, 0.0), 6, 4.0, 0.9, 0.45, 0.6, 90.0, 0.0)
+	_fx_parts("smoke", at + Vector3(0.0, 0.6, 0.0), 12, 6.5, 1.7, 0.75, 0.8, 90.0, 0.4)
+	_fx_parts("coin", at + Vector3(0.0, 0.8, 0.0), 10, 8.0, 0.55, 1.0, -16.0, 60.0, 0.3)
 	_wave_ring(at, Color(1.0, 1.0, 0.9), radius)
 
 
@@ -4177,7 +4308,13 @@ func _finish(win: bool) -> void:
 	won = win
 	Engine.time_scale = 1.0
 	if not art_legacy:
-		_big_banner("VICTORY!" if win else "失败", Color(1.0, 0.82, 0.18) if win else Color(0.85, 0.88, 0.95))
+		if win and _c3():
+			_big_banner("VICTORY!", Color(1.0, 0.86, 0.22), 112.0, 104, "victory")
+			_fireworks()
+			if chef.has("pos"):
+				_fx_parts("coin", chef["pos"] + Vector3(0.0, 1.0, 0.0), 16, 8.5, 0.6, 1.4, -14.0, 70.0, 0.5)
+		else:
+			_big_banner("VICTORY!" if win else "失败", Color(1.0, 0.82, 0.18) if win else Color(0.85, 0.88, 0.95))
 		if win and _c3():
 			_confetti()
 			_victory_hop()
