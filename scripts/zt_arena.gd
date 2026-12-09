@@ -139,7 +139,7 @@ var cam_mode: String = "full"
 var shadow_mat: StandardMaterial3D = null
 var prop_cast: bool = true
 var floor_mat3d: ShaderMaterial = null
-var floor_dim: float = 1.0   # 地面亮度倍数（--floor=0.8 试压暗版：参考影片地面比人物暗，人物更突出；默认 1.0 不变，等用户选）
+var floor_dim: float = 0.78   # 地面亮度倍数。2026-12-10 用户在对比图里选了压暗版（参考影片地面比人物暗，人物更突出）；--floor=1.0 可看原来的亮度
 var kit: Dictionary = {}
 var rbox_cache: Dictionary = {}
 var cam_dist: float = 1.3      # --camdist=：3D 关卡里固定镜头沿视线后退的倍数，俯角不变
