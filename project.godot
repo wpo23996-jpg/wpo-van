@@ -5,6 +5,10 @@ config_version=5
 
 config/name="灶台乱斗"
 config/icon="res://assets/zt/app_icon.png"
+boot_splash/bg_color=Color(0.0196, 0.0235, 0.1059, 1)
+boot_splash/image="res://assets/zt/shell/splash_boot.png"
+boot_splash/fullsize=true
+boot_splash/use_filter=true
 run/main_scene="res://zt_menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 

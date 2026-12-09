@@ -1,55 +1,139 @@
+# 灶台乱斗 iOS 打包（只能手动触发，不会在推送时自动跑）
+# 每次都会出一个未签名的 IPA（可以用 Sideloadly / 爱思助手等工具用自己的 Apple ID 签名后装到手机上）。
+# 如果仓库里配好了下面四个密钥，还会自动签名并上传到 TestFlight：
+#   APPLE_TEAM_ID       苹果开发者账号的 Team ID（10 位字母数字）
+#   ASC_KEY_ID          App Store Connect API 密钥的 Key ID
+#   ASC_ISSUER_ID       App Store Connect API 密钥的 Issuer ID
+#   ASC_KEY_P8          下载的 AuthKey_xxx.p8 文件的全部内容
 name: zt-ios
 on:
   workflow_dispatch:
+    inputs:
+      upload_testflight:
+        description: '密钥齐全时签名并上传 TestFlight'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
 
 jobs:
   ipa:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
+    env:
+      GODOT_VER: 4.3-stable
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Cache Godot and the iOS export template
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            Godot.app
+            ~/Library/Application Support/Godot/export_templates/4.3.stable
+          key: godot-4.3-stable-macos-ios-v1
+
       - name: Download Godot 4.3 and the iOS export template
+        if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
-          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_macos.universal.zip
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_macos.universal.zip
           unzip -q godot.zip && rm godot.zip
-          curl -sSL -o tpl.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          curl -sSL -o tpl.tpz https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz
           T="$HOME/Library/Application Support/Godot/export_templates/4.3.stable"
           mkdir -p "$T"
           unzip -q -j tpl.tpz templates/ios.zip templates/version.txt -d "$T"
           rm tpl.tpz
-          ls -la "$T"
+
+      - name: Build number and team id
+        run: |
+          # 每次打包的内部版本号 = 这次运行的序号，TestFlight 要求每次递增
+          sed -i '' "s/^application\/version=.*/application\/version=\"${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
+          if [ -n "$TEAM_ID" ]; then
+            sed -i '' "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"${TEAM_ID}\"/" export_presets.cfg
+          fi
+          grep -E "^application/(version|short_version|bundle_identifier)=" export_presets.cfg
+          echo "COMMIT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "COMMIT_TIME=$(git log -1 --format=%cI)" >> $GITHUB_ENV
+
       - name: Import and export the Xcode project
         run: |
           G="$PWD/Godot.app/Contents/MacOS/Godot"
-          mkdir -p build/ios
-          "$G" --headless --path . --import > import_log.txt 2>&1 || true
-          tail -n 20 import_log.txt
-          "$G" --headless --path . --export-release "iOS" build/ios/zaotai.ipa 2>&1 | tee export_log.txt | tail -n 60 || true
+          mkdir -p build/ios logs
+          "$G" --headless --path . --import > logs/import_log.txt 2>&1 || true
+          "$G" --headless --path . --export-release "iOS" build/ios/zaotai.ipa > logs/export_log.txt 2>&1 || true
+          tail -n 30 logs/export_log.txt
+          test -d build/ios/zaotai.xcodeproj
           ls -la build/ios
-      - name: Build without signing
+
+      - name: Build the unsigned IPA
         run: |
           cd build/ios
+          set -o pipefail
           xcodebuild -project zaotai.xcodeproj -scheme zaotai -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -archivePath "$PWD/zaotai.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" 2>&1 | tee ../../xcode_log.txt | tail -n 40
+            -archivePath "$PWD/unsigned.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            2>&1 | tee ../../logs/xcode_unsigned.txt | tail -n 30
           rm -rf Payload && mkdir Payload
-          cp -R zaotai.xcarchive/Products/Applications/*.app Payload/
-          zip -q -r -y ../../ZaotaiBrawl-unsigned.ipa Payload
-          ls -la ../../ZaotaiBrawl-unsigned.ipa
-      - name: Keep the logs
+          cp -R unsigned.xcarchive/Products/Applications/*.app Payload/
+          mkdir -p ../../out
+          zip -q -r -y "../../out/ZaotaiBrawl-${COMMIT}-unsigned.ipa" Payload
+          rm -rf Payload unsigned.xcarchive
+          ls -la ../../out
+
+      - name: Sign and upload to TestFlight
+        if: env.TEAM_ID != '' && env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_KEY_P8 != '' && inputs.upload_testflight != 'false'
+        run: |
+          set -o pipefail
+          KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          cd build/ios
+          xcodebuild -project zaotai.xcodeproj -scheme zaotai -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/signed.xcarchive" archive "${AUTH[@]}" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" \
+            2>&1 | tee ../../logs/xcode_signed.txt | tail -n 30
+          cat > export.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><false/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$PWD/signed.xcarchive" -exportOptionsPlist export.plist -exportPath "$PWD/export" "${AUTH[@]}" \
+            2>&1 | tee ../../logs/xcode_upload.txt | tail -n 30
+          rm -f "$KEY"
+
+      - name: Notes
+        if: always()
+        run: |
+          mkdir -p out
+          {
+            echo "commit: ${COMMIT}"
+            echo "commit time: ${COMMIT_TIME}"
+            echo "build number: ${GITHUB_RUN_NUMBER}"
+            echo "testflight: $([ -n "$TEAM_ID" ] && [ -n "$ASC_KEY_ID" ] && echo attempted || echo skipped-no-secrets)"
+          } > out/build_info.txt
+          cat out/build_info.txt
+
+      - name: Keep the IPA and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: zt-ios-logs
+          name: zt-ios-${{ github.run_number }}
           path: |
-            import_log.txt
-            export_log.txt
-            xcode_log.txt
-      - name: Publish the IPA as a release file
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release view zaotai-ipa >/dev/null 2>&1 || gh release create zaotai-ipa --title "灶台乱斗 unsigned test build" --notes "Unsigned IPA and Xcode project built from the zaotai branch." --prerelease --target zaotai
-          gh release upload zaotai-ipa ZaotaiBrawl-unsigned.ipa --clobber
-          ( cd build/ios && rm -rf zaotai.xcarchive Payload && zip -q -r -y ../../ZaotaiBrawl-xcode-project.zip . ) || true
-          ls -la ZaotaiBrawl-xcode-project.zip || true
-          gh release upload zaotai-ipa ZaotaiBrawl-xcode-project.zip --clobber || echo "xcode project upload skipped"
+            out
+            logs
+          retention-days: 30
