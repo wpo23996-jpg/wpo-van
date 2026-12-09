@@ -156,6 +156,8 @@ var home_pass_tag: Label
 var home_mode_sub: Label
 var home_go_lab: Label
 var home_go_diff: Label
+var home_arr_l: TextureButton
+var home_arr_r: TextureButton
 var buy_pill: Control
 var board_btn: Control
 var pass_xp: int = 1740
@@ -1475,13 +1477,29 @@ func _build_home() -> void:
 	_vs(pick, "info")
 	_vtap(pick, _show_page.bind("modes", false))
 	var go := _vgroup(br, Rect2(985, 605, 274, 95))
-	var gp := _vgrad(go, Rect2(985, 605, 274, 95), Color(0.98, 0.82, 0.3), Color(0.93, 0.74, 0.2), 6, Color(0.42, 0.28, 0.08), 2)
-	_vpanel(gp, Rect2(2, 80, 270, 13), Color(0.84, 0.59, 0.2), 4)
-	home_go_lab = _vlab(go, "开始对战", 42, Rect2(985, 605, 274, 86), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 8)
-	# 照荒野乱斗打机器人模式：开始按钮下方一行「难度：疯狂」
-	home_go_diff = _vlab(go, "", 19, Rect2(985, 660, 274, 26), HORIZONTAL_ALIGNMENT_CENTER, Color(0.2, 0.12, 0.02), 0)
+	# 照荒野乱斗大厅的对战按钮：上面黄色大字（黑字），下面一条黑底，写「难度：疯狂」，黑条两头是 ◀ ▶ 切难度
+	var gp := _vgrad(go, Rect2(985, 605, 274, 95), Color(1.0, 0.88, 0.22), Color(0.98, 0.78, 0.10), 6, Color(0.05, 0.05, 0.07), 3)
+	_vpanel(gp, Rect2(3, 64, 268, 28), Color(0.06, 0.06, 0.08), 3)
+	home_go_lab = _vlab(go, "开始对战", 44, Rect2(985, 607, 274, 62), HORIZONTAL_ALIGNMENT_CENTER, Color(0.08, 0.07, 0.06), 0)
+	home_go_diff = _vlab(go, "", 19, Rect2(1015, 669, 214, 28), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 0)
 	_shine(gp, 3.2)
 	_vtap(go, _start_battle)
+	for k in 2:
+		var ar := TextureButton.new()
+		ar.texture_normal = load("res://assets/zt/ui/lobby_c/arrow.png")
+		ar.ignore_texture_size = true
+		ar.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		ar.flip_h = k == 0
+		ar.position = Vector2(4 if k == 0 else 242, 66)
+		ar.size = Vector2(28, 26)
+		ar.focus_mode = Control.FOCUS_NONE
+		ar.pressed.connect(_step_diff.bind(-1 if k == 0 else 1))
+		go.add_child(ar)
+		if k == 0:
+			home_arr_l = ar
+		else:
+			home_arr_r = ar
+	_fill_diff_strip()
 	_guide_hand_lobby()
 
 
@@ -1726,10 +1744,7 @@ func _refresh_home() -> void:
 	home_mode_name.text = String(ARENA_TITLE[arena_mode])
 	if home_mode_sub != null:
 		home_mode_sub.text = ("4人合作 · " + _diff_name(clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 14))) if arena_mode == "guard" else "3v3 对战"
-	if home_go_diff != null:
-		var g: bool = arena_mode == "guard"
-		home_go_diff.text = ("难度：" + _diff_name(clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 14))) if g else ""
-		home_go_lab.size.y = 70.0 if g else 86.0
+	_fill_diff_strip()
 
 
 func _start_current() -> void:
@@ -2563,7 +2578,6 @@ func _chef_swing() -> void:
 # ---------- modes: two wide cards over three narrow ones
 
 var td_popup: Control = null
-var diff_strip: Control = null
 var guard_star_lab: Label = null
 
 func _build_modes() -> void:
@@ -2702,8 +2716,6 @@ func _build_modes() -> void:
 		nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		npill.add_child(nl)
 		sel_tabs[mid] = card
-		if mid == "guard":
-			_build_diff_strip(card, sz)
 	# 构建「塔防主线」6关战役选关浮层
 	_build_td_popup(root)
 
@@ -2781,58 +2793,18 @@ func _diff_info(n: int) -> String:
 	return "%d 个鼠洞 · %d 波" % [holes, waves] if n <= 4 else "4 个鼠洞 · 老鼠更强"
 
 
-func _build_diff_strip(card: Control, sz: Vector2) -> void:
-	# 照荒野乱斗打机器人 / 打首领那类模式：难度直接写在模式卡底部，左右箭头切换已解锁的难度，不另弹窗
-	var strip := Control.new()
-	strip.name = "DiffStrip"
-	strip.position = Vector2(16, sz.y - 70)
-	strip.size = Vector2(330, 60)
-	card.add_child(strip)
-	var pill := Panel.new()
-	pill.name = "Pill"
-	pill.position = Vector2(52, 4)
-	pill.size = Vector2(226, 50)
-	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	strip.add_child(pill)
-	var nm := _label("", 30, Color(1, 1, 1), 10)
-	nm.name = "Name"
-	nm.size = Vector2(226, 46)
-	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	pill.add_child(nm)
-	for k in 2:
-		var ar := TextureButton.new()
-		ar.name = "L" if k == 0 else "R"
-		ar.texture_normal = load("res://assets/zt/ui/lobby_c/arrow.png")
-		ar.ignore_texture_size = true
-		ar.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		ar.flip_h = k == 0
-		ar.position = Vector2(0 if k == 0 else 282, 0)
-		ar.size = Vector2(48, 58)
-		ar.focus_mode = Control.FOCUS_NONE
-		bind_juicy_button(ar)
-		ar.pressed.connect(_step_diff.bind(-1 if k == 0 else 1))
-		strip.add_child(ar)
-	var info := _label("", 17, Color(1, 1, 1), 6)
-	info.name = "Info"
-	info.position = Vector2(52, -26)
-	info.size = Vector2(226, 26)
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	strip.add_child(info)
-	diff_strip = strip
-	_fill_diff_strip()
-
-
 func _fill_diff_strip() -> void:
-	if diff_strip == null:
+	# 大厅对战按钮底部黑条：守卫战写「难度：xx」并显示 ◀ ▶；其他模式写「3v3 对战」、不显示箭头
+	if home_go_diff == null:
 		return
+	var g: bool = arena_mode == "guard"
 	var open: int = clampi(int(cfg.get_value("arena", "guard_diff_open", 1)), 1, 14)
 	var cur: int = clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, open)
-	(diff_strip.get_node("Pill") as Panel).add_theme_stylebox_override("panel", _box(_diff_col(cur), 12, INK, 4, 5, -0.10))
-	(diff_strip.get_node("Pill/Name") as Label).text = _diff_name(cur)
-	(diff_strip.get_node("Info") as Label).text = _diff_info(cur)
-	(diff_strip.get_node("L") as CanvasItem).modulate = Color(1, 1, 1) if cur > 1 else Color(0.45, 0.45, 0.5, 0.8)
-	(diff_strip.get_node("R") as CanvasItem).modulate = Color(1, 1, 1) if cur < open else Color(0.45, 0.45, 0.5, 0.8)
+	home_go_diff.text = ("难度：" + _diff_name(cur)) if g else "3v3 对战"
+	home_arr_l.visible = g
+	home_arr_r.visible = g
+	home_arr_l.modulate = Color(1, 1, 1) if cur > 1 else Color(0.35, 0.35, 0.4, 0.7)
+	home_arr_r.modulate = Color(1, 1, 1) if cur < open else Color(0.35, 0.35, 0.4, 0.7)
 
 
 func _step_diff(step: int) -> void:
@@ -2847,10 +2819,8 @@ func _step_diff(step: int) -> void:
 	cfg.set_value("arena", "guard_diff", nxt)
 	cfg.save(SAVE)
 	Engine.set_meta("zt_guard_diff", nxt)
-	_fill_diff_strip()
-	_bounce_ctrl(diff_strip.get_node("Pill"))
-	if home_mode_sub != null and arena_mode == "guard":
-		_refresh_home()
+	_bounce_ctrl(home_go_diff)
+	_refresh_home()
 
 
 func _td_close() -> void:
