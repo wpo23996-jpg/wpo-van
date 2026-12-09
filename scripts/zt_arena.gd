@@ -1124,7 +1124,8 @@ const C3_GRADE: Dictionary = {
 	"counter_fridge.glb": [1.06, Color(1.0, 0.93, 1.06)], "goal_oven.glb": [1.0, Color(1.0, 1.0, 1.0)],
 	"block_crate.glb": [1.40, Color(1.06, 1.0, 0.92)], "block_island.glb": [1.40, Color(1.03, 1.0, 0.95)],
 	"soup_pot.glb": [1.05, Color(1.0, 1.0, 1.0)], "turret_honey.glb": [1.30, Color(1.03, 1.0, 0.95)],
-	"block_bush.glb": [1.05, Color(1.0, 1.0, 1.0)]}
+	"block_bush.glb": [1.05, Color(1.0, 1.0, 1.0)],
+	"c3_island.glb": [1.30, Color(1.10, 1.0, 0.84)], "c3_crate.glb": [1.35, Color(1.05, 1.0, 0.94)]}
 
 
 func _c3_grade(sm: StandardMaterial3D, file: String) -> void:
@@ -1903,14 +1904,14 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 			return   # 两格岛台的右半格：画面由左半格一起画
 		var pair: bool = c.x + 1 < COLS and row.substr(c.x + 1, 1) == "I"
 		var len_x: float = (CELL * 2.0 - 0.30) if pair else (CELL - 0.22)
-		var piv := _c3_model(holder, "block_island.glb", Vector3(len_x, 0.95, 1.55), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
+		var piv := _c3_model(holder, _c3_file("c3_island.glb", "block_island.glb"), Vector3(len_x, 1.05, 1.62), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
 		if piv != null:
 			_lod_bias(piv, C3_BLOCK_LOD_BIAS)
 		_c3_shadow(holder, Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), Vector2(len_x + 0.5, 2.0))
 	elif kind == "crate":
 		# 成对的大小木箱：大箱靠左后，小箱靠右前，转角各差几度
-		var a := _c3_model(holder, "block_crate.glb", Vector3(1.2, 1.2, 1.2), Vector3(-0.36, 0.0, -0.12), jit * 2.0)
-		var b := _c3_model(holder, "block_crate.glb", Vector3(0.78, 0.78, 0.78), Vector3(0.56, 0.0, 0.42), 18.0 - jit * 3.0)
+		var a := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.2, 1.2, 1.2), Vector3(-0.36, 0.0, -0.12), jit * 2.0)
+		var b := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(0.78, 0.78, 0.78), Vector3(0.56, 0.0, 0.42), 18.0 - jit * 3.0)
 		for n in [a, b]:
 			if n != null:
 				_lod_bias(n, C3_BLOCK_LOD_BIAS)
@@ -1919,8 +1920,8 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		_contact_shadow(holder, 2.3)
 	elif kind == "stack":
 		# 双层叠箱：只放后排，大箱上压一只转了角的小箱，总高约与主角相同
-		var a2 := _c3_model(holder, "block_crate.glb", Vector3(1.25, 1.25, 1.25), Vector3(0.0, 0.0, 0.0), jit * 2.0)
-		var b2 := _c3_model(holder, "block_crate.glb", Vector3(0.86, 0.86, 0.86), Vector3(0.08, 1.25, 0.04), 21.0 + jit)
+		var a2 := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.25, 1.25, 1.25), Vector3(0.0, 0.0, 0.0), jit * 2.0)
+		var b2 := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(0.86, 0.86, 0.86), Vector3(0.08, 1.25, 0.04), 21.0 + jit)
 		for n in [a2, b2]:
 			if n != null:
 				_lod_bias(n, C3_BLOCK_LOD_BIAS)
@@ -1947,6 +1948,11 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 			_kb("c3brick_d", 0.92, 0.20, 0.92, sp.x, 0.0, sp.z, Transform3D.IDENTITY, 0.12)
 			_kst("r_c3brick").append_from(_rbox(0.95, hh - 0.16, 0.95, 0.10, true), 0, Transform3D(Basis(), Vector3(sp.x, 0.16, sp.z)))
 		_c3_shadow(holder, Vector3.ZERO, Vector2(1.6, 1.6))
+
+
+func _c3_file(new_file: String, old_file: String) -> String:
+	# 用户按目标图用 TRELLIS.2 生成的新模型存在时优先用；旧的正式模型不删不改，新文件缺失时自动回退
+	return new_file if ResourceLoader.exists(A + new_file) else old_file
 
 
 func _c3_model(holder: Node3D, file: String, size: Vector3, offset: Vector3, yaw: float) -> Node3D:
