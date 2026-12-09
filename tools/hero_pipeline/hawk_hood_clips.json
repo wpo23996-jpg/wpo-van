@@ -5,71 +5,33 @@
  "tex_default": 2048,
  "clips": {
   "idle": {
-   "frames": 26,
    "layers": [
     {
-     "src": "Unarmed_Idle",
-     "fit": 1
-    }
-   ],
-   "proc": [
-    {
-     "bone": "hips",
-     "axis": [
-      0,
-      0,
-      1
-     ],
-     "loc": true,
-     "keys": [
-      [
-       0,
-       0
-      ],
-      [
-       6,
-       0.022
-      ],
-      [
-       13,
-       0
-      ],
-      [
-       19,
-       0.022
-      ],
-      [
-       26,
-       0
-      ]
-     ]
+     "src": "ual:Idle"
     }
    ]
   },
   "walk": {
-   "frames": 26,
    "layers": [
     {
-     "src": "Walking_A",
-     "fit": 1
+     "src": "ual:Walk"
     }
    ],
+   "even": true,
    "amp": {
-    "upperleg.l": 1.2,
-    "upperleg.r": 1.2,
-    "lowerleg.l": 1.1,
-    "lowerleg.r": 1.1
-   },
-   "even": true
+    "upperleg.l": 1.5,
+    "upperleg.r": 1.5,
+    "lowerleg.l": 1.2,
+    "lowerleg.r": 1.2
+   }
   },
   "run": {
-   "frames": 19,
    "layers": [
     {
-     "src": "Running_A",
-     "fit": 1
+     "src": "ual:Jog_Fwd"
     }
    ],
+   "even": true,
    "amp": {
     "upperleg.l": 1.4,
     "upperleg.r": 1.4,
@@ -78,39 +40,39 @@
    }
   },
   "attack": {
-   "frames": 22,
+   "frames": 18,
    "layers": [
     {
-     "src": "Unarmed_Melee_Attack_Punch_A",
-     "speed": 1.6,
+     "src": "ual:Punch_Cross",
+     "fit": 1,
      "loop": false
     }
    ]
   },
   "hit": {
-   "frames": 16,
+   "frames": 12,
    "layers": [
     {
-     "src": "Hit_A",
+     "src": "ual:Hit_Chest",
+     "fit": 1,
      "loop": false
     }
    ]
   },
   "die": {
-   "frames": 19,
    "layers": [
     {
-     "src": "Death_A",
+     "src": "ual:Death01",
      "loop": false
     }
    ]
   },
   "cheer": {
-   "frames": 40,
+   "frames": 48,
    "layers": [
     {
-     "src": "Cheer",
-     "fit": 1
+     "src": "ual:Dance",
+     "speed": 1.0
     }
    ]
   },
@@ -118,242 +80,49 @@
    "loop_back": true,
    "seq": [
     {
-     "frames": 52,
+     "frames": 70,
      "layers": [
       {
-       "src": "Unarmed_Idle",
-       "fit": 1
-      }
-     ],
-     "proc": [
-      {
-       "bone": "hips",
-       "axis": [
-        0,
-        0,
-        1
-       ],
-       "loc": true,
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         6,
-         0.022
-        ],
-        [
-         13,
-         0
-        ],
-        [
-         19,
-         0.022
-        ],
-        [
-         26,
-         0
-        ],
-        [
-         32,
-         0.022
-        ],
-        [
-         39,
-         0
-        ],
-        [
-         45,
-         0.022
-        ],
-        [
-         52,
-         0
-        ]
-       ]
+       "src": "ual:Idle_Talking"
       }
      ]
     },
     {
-     "frames": 22,
-     "xf": 6,
+     "frames": 20,
+     "xf": 10,
      "layers": [
       {
-       "src": "Unarmed_Melee_Attack_Kick",
-       "fit": 1,
+       "src": "ual:Punch_Enter",
        "loop": false
       }
-     ],
-     "proc": [
+     ]
+    },
+    {
+     "frames": 20,
+     "xf": 4,
+     "layers": [
       {
-       "bone": "hips",
-       "axis": [
-        0,
-        0,
-        1
-       ],
-       "loc": true,
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         4,
-         -0.02
-        ],
-        [
-         8,
-         0.07
-        ],
-        [
-         14,
-         0.05
-        ],
-        [
-         19,
-         0
-        ],
-        [
-         22,
-         0
-        ]
-       ]
+       "src": "ual:Punch_Jab",
+       "loop": false
       }
      ]
     },
     {
-     "frames": 34,
-     "xf": 8,
+     "frames": 24,
+     "xf": 4,
      "layers": [
       {
-       "src": "Unarmed_Idle",
-       "fit": 1
-      }
-     ],
-     "proc": [
-      {
-       "bone": "head",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         8,
-         -10
-        ],
-        [
-         26,
-         -10
-        ],
-        [
-         34,
-         0
-        ]
-       ]
-      },
-      {
-       "bone": "head",
-       "axis": [
-        0,
-        0,
-        1
-       ],
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         8,
-         7
-        ],
-        [
-         26,
-         7
-        ],
-        [
-         34,
-         0
-        ]
-       ]
-      },
-      {
-       "bone": "hips",
-       "axis": [
-        0,
-        0,
-        1
-       ],
-       "loc": true,
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         5,
-         -0.025
-        ],
-        [
-         12,
-         0
-        ],
-        [
-         34,
-         0
-        ]
-       ]
+       "src": "ual:Punch_Cross",
+       "loop": false
       }
      ]
     },
     {
-     "frames": 26,
-     "xf": 8,
+     "frames": 40,
+     "xf": 12,
      "layers": [
       {
-       "src": "Unarmed_Idle",
-       "fit": 1
-      }
-     ],
-     "proc": [
-      {
-       "bone": "hips",
-       "axis": [
-        0,
-        0,
-        1
-       ],
-       "loc": true,
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         6,
-         0.022
-        ],
-        [
-         13,
-         0
-        ],
-        [
-         19,
-         0.022
-        ],
-        [
-         26,
-         0
-        ]
-       ]
+       "src": "ual:Idle"
       }
      ]
     }
@@ -361,13 +130,15 @@
   }
  },
  "ground": {
-  "idle": "nosink",
+  "idle": "pin",
   "walk": "pin",
   "run": "nosink",
   "attack": "pin",
-  "hit": "nosink",
+  "hit": "pin",
   "die": "nosink",
   "cheer": "nosink",
-  "lobby_idle": "nosink"
- }
+  "lobby_idle": "pin"
+ },
+ "ik_clips": [],
+ "ik_keys": {}
 }

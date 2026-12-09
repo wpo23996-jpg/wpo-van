@@ -25,3 +25,6 @@
 ## heroes/hawk_hood（鹰头兜帽少年，暂名）
 - 模型和原画：用户提供（sample 49.glb、IMG_7934）。脸部和正面贴图由原画投影生成。
 - 骨架和动作：KayKit Character Pack: Adventures（Rogue），CC0，https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+
+## 英雄动作（酒桶炮手、鹰头兜帽少年）
+- Quaternius Universal Animation Library（免费版），CC0，https://quaternius.itch.io/universal-animation-library （取自 GitHub 镜像 J-Ponzo/gltf-universal-animation-library），用 tools/hero_pipeline/import_ual.py 重定向到英雄骨架。

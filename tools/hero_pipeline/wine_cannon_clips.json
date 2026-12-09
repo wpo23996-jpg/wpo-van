@@ -19,77 +19,61 @@
  },
  "clips": {
   "idle": {
-   "frames": 26,
    "layers": [
     {
-     "src": "2H_Ranged_Aiming",
-     "at": 20
-    },
-    {
-     "src": "Idle",
-     "bones": [
-      "hips",
-      "spine",
-      "chest",
-      "head"
-     ],
-     "add": true,
-     "fit": 1
+     "src": "ual:Pistol_Idle"
     }
    ]
   },
   "walk": {
-   "frames": 26,
+   "frames": 32,
    "layers": [
     {
-     "src": "Walking_A",
-     "fit": 1
+     "src": "ual:Walk"
     },
     {
-     "src": "2H_Ranged_Aiming",
-     "bones": "arms",
-     "at": 20
+     "src": "ual:Pistol_Idle",
+     "bones": "arms"
     },
     {
-     "src": "2H_Ranged_Aiming",
+     "src": "ual:Pistol_Idle",
      "bones": [
       "spine",
-      "chest"
+      "chest",
+      "head"
      ],
-     "at": 20,
-     "w": 0.65
+     "w": 0.6
     }
    ],
+   "even": true,
    "amp": {
-    "upperleg.l": 1.2,
-    "upperleg.r": 1.2,
-    "lowerleg.l": 1.1,
-    "lowerleg.r": 1.1
-   },
-   "even": true
+    "upperleg.l": 1.5,
+    "upperleg.r": 1.5,
+    "lowerleg.l": 1.2,
+    "lowerleg.r": 1.2
+   }
   },
   "run": {
-   "frames": 19,
+   "frames": 22,
    "layers": [
     {
-     "src": "Running_A",
-     "fit": 1
+     "src": "ual:Jog_Fwd"
     },
     {
-     "src": "2H_Ranged_Aiming",
-     "bones": "arms",
-     "at": 20
+     "src": "ual:Pistol_Idle",
+     "bones": "arms"
     },
     {
-     "src": "2H_Ranged_Aiming",
+     "src": "ual:Pistol_Idle",
      "bones": [
       "spine",
-      "chest"
+      "chest",
+      "head"
      ],
-     "at": 20,
-     "w": 0.65
+     "w": 0.6
     }
    ],
+   "even": true,
    "amp": {
     "upperleg.l": 1.4,
     "upperleg.r": 1.4,
@@ -98,205 +82,41 @@
    }
   },
   "attack": {
-   "frames": 14,
+   "frames": 15,
    "layers": [
     {
-     "src": "2H_Ranged_Aiming",
-     "at": 20
-    }
-   ],
-   "proc": [
-    {
-     "bone": "chest",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       0
-      ],
-      [
-       2,
-       6
-      ],
-      [
-       3,
-       -22
-      ],
-      [
-       5,
-       -18
-      ],
-      [
-       14,
-       0
-      ]
-     ]
-    },
-    {
-     "bone": "spine",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       0
-      ],
-      [
-       2,
-       3
-      ],
-      [
-       3,
-       -8
-      ],
-      [
-       5,
-       -6
-      ],
-      [
-       14,
-       0
-      ]
-     ]
-    },
-    {
-     "bone": "head",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       0
-      ],
-      [
-       2,
-       -4
-      ],
-      [
-       3,
-       14
-      ],
-      [
-       5,
-       10
-      ],
-      [
-       14,
-       0
-      ]
-     ]
-    },
-    {
-     "bone": "hips",
-     "axis": [
-      0,
-      0,
-      1
-     ],
-     "loc": true,
-     "keys": [
-      [
-       0,
-       0
-      ],
-      [
-       2,
-       0.0
-      ],
-      [
-       3,
-       0.05
-      ],
-      [
-       6,
-       0.04
-      ],
-      [
-       14,
-       0
-      ]
-     ]
+     "src": "ual:Pistol_Shoot",
+     "loop": false
     }
    ]
   },
   "hit": {
-   "frames": 16,
+   "frames": 12,
    "layers": [
     {
-     "src": "Hit_A",
+     "src": "ual:Hit_Chest",
+     "fit": 1,
      "loop": false
     },
     {
-     "src": "2H_Ranged_Aiming",
-     "bones": "arms",
-     "at": 20
+     "src": "ual:Pistol_Idle",
+     "bones": "arms"
     }
    ]
   },
   "die": {
-   "frames": 19,
    "layers": [
     {
-     "src": "Death_A",
+     "src": "ual:Death01",
      "loop": false
     }
    ]
   },
   "cheer": {
-   "frames": 56,
+   "frames": 48,
    "layers": [
     {
-     "src": "Idle",
-     "fit": 1
-    },
-    {
-     "src": "Cheer",
-     "fit": 1,
-     "bones": [
-      "upperarm.r",
-      "lowerarm.r",
-      "wrist.r",
-      "hand.r",
-      "handslot.r"
-     ]
-    }
-   ],
-   "proc": [
-    {
-     "bone": "head",
-     "axis": [
-      0,
-      0,
-      1
-     ],
-     "keys": [
-      [
-       0,
-       0
-      ],
-      [
-       10,
-       8
-      ],
-      [
-       46,
-       8
-      ],
-      [
-       56,
-       0
-      ]
-     ]
+     "src": "ual:Dance"
     }
    ]
   },
@@ -304,250 +124,49 @@
    "loop_back": true,
    "seq": [
     {
-     "frames": 50,
+     "frames": 70,
      "layers": [
       {
-       "src": "Idle",
-       "fit": 1
-      },
-      {
-       "src": "1H_Ranged_Aiming",
-       "at": 0,
-       "bones": [
-        "upperarm.r",
-        "lowerarm.r",
-        "wrist.r",
-        "hand.r",
-        "handslot.r"
-       ]
+       "src": "ual:Idle_Talking"
       }
      ]
     },
     {
-     "frames": 12,
-     "xf": 9,
+     "frames": 30,
+     "xf": 12,
      "layers": [
       {
-       "src": "Idle",
-       "fit": 1
-      },
-      {
-       "src": "1H_Ranged_Aiming",
-       "at": 20,
-       "bones": [
-        "upperarm.r",
-        "lowerarm.r",
-        "wrist.r",
-        "hand.r",
-        "handslot.r"
-       ]
-      }
-     ],
-     "proc": [
-      {
-       "bone": "spine",
-       "axis": [
-        0,
-        1,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         12,
-         30
-        ]
-       ]
-      },
-      {
-       "bone": "chest",
-       "axis": [
-        0,
-        1,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         12,
-         15
-        ]
-       ]
-      },
-      {
-       "bone": "head",
-       "axis": [
-        0,
-        0,
-        1
-       ],
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         12,
-         8
-        ]
-       ]
+       "src": "ual:Pistol_Idle"
       }
      ]
     },
     {
-     "frames": 28,
-     "xf": 2,
+     "frames": 15,
+     "xf": 3,
      "layers": [
       {
-       "src": "Idle",
-       "fit": 1
-      },
-      {
-       "src": "1H_Ranged_Aiming",
-       "at": 20,
-       "bones": [
-        "upperarm.r",
-        "lowerarm.r",
-        "wrist.r",
-        "hand.r",
-        "handslot.r"
-       ]
-      }
-     ],
-     "proc": [
-      {
-       "bone": "spine",
-       "axis": [
-        0,
-        1,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         30
-        ],
-        [
-         28,
-         30
-        ]
-       ]
-      },
-      {
-       "bone": "chest",
-       "axis": [
-        0,
-        1,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         15
-        ],
-        [
-         28,
-         15
-        ]
-       ]
-      },
-      {
-       "bone": "head",
-       "axis": [
-        0,
-        0,
-        1
-       ],
-       "keys": [
-        [
-         0,
-         8
-        ],
-        [
-         28,
-         8
-        ]
-       ]
-      },
-      {
-       "bone": "upperarm.r",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         9,
-         0
-        ],
-        [
-         10,
-         14
-        ],
-        [
-         18,
-         0
-        ]
-       ]
-      },
-      {
-       "bone": "hips",
-       "axis": [
-        0,
-        0,
-        1
-       ],
-       "loc": true,
-       "keys": [
-        [
-         0,
-         0
-        ],
-        [
-         9,
-         0
-        ],
-        [
-         10,
-         -0.02
-        ],
-        [
-         18,
-         0
-        ]
-       ]
+       "src": "ual:Pistol_Shoot",
+       "loop": false
       }
      ]
     },
     {
      "frames": 40,
-     "xf": 12,
+     "xf": 6,
      "layers": [
       {
-       "src": "Idle",
-       "fit": 1
-      },
+       "src": "ual:Pistol_Reload",
+       "loop": false
+      }
+     ]
+    },
+    {
+     "frames": 60,
+     "xf": 14,
+     "layers": [
       {
-       "src": "1H_Ranged_Aiming",
-       "at": 0,
-       "bones": [
-        "upperarm.r",
-        "lowerarm.r",
-        "wrist.r",
-        "hand.r",
-        "handslot.r"
-       ]
+       "src": "ual:Idle_Talking",
+       "offset": 20
       }
      ]
     }
@@ -559,20 +178,44 @@
   "walk",
   "run",
   "attack",
-  "hit"
+  "hit",
+  "lobby_idle"
  ],
  "tex_replace": {
   "HeroBodyMat": "/tmp/wink/out/tex_open.png"
  },
- "ik_keys": {},
+ "ik_keys": {
+  "lobby_idle": [
+   [
+    0,
+    0
+   ],
+   [
+    64,
+    0
+   ],
+   [
+    78,
+    1
+   ],
+   [
+    155,
+    1
+   ],
+   [
+    166,
+    0
+   ]
+  ]
+ },
  "ground": {
   "idle": "pin",
   "walk": "pin",
   "run": "nosink",
   "attack": "pin",
-  "hit": "nosink",
-  "lobby_idle": "pin",
-  "cheer": "pin",
-  "die": "nosink"
+  "hit": "pin",
+  "die": "nosink",
+  "cheer": "nosink",
+  "lobby_idle": "pin"
  }
 }

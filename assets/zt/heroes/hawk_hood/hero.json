@@ -13,7 +13,7 @@
     "cheer": "cheer",
     "lobby": "lobby_idle"
   },
-  "attack_fire_s": 0.3,
+  "attack_fire_s": 0.24,
   "style": "melee",
   "lobby_yaw_deg": 20.0,
   "toon": {

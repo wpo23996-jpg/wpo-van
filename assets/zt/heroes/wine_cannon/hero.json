@@ -13,7 +13,7 @@
     "cheer": "cheer",
     "lobby": "lobby_idle"
   },
-  "attack_fire_s": 0.125,
+  "attack_fire_s": 0.07,
   "weapon_bone": "handslot.r",
   "muzzle_bone": "muzzle",
   "projectile": {
@@ -24,7 +24,7 @@
     "arc_h": 0.5,
     "spin_deg": 900.0
   },
-  "lobby_yaw_deg": -30.0,
+  "lobby_yaw_deg": -45.0,
   "toon": {
     "shadow_level": 0.8,
     "lit_level": 1.04,
@@ -55,14 +55,14 @@
     },
     {
       "anim": "lobby_idle",
-      "from": 1.8,
-      "to": 3.05,
+      "from": 2.5,
+      "to": 4.0,
       "face": "wink"
     },
     {
       "anim": "cheer",
-      "from": 0.25,
-      "to": 1.7,
+      "from": 0.3,
+      "to": 1.5,
       "face": "wink"
     },
     {
