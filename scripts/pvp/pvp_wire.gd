@@ -4,17 +4,37 @@ extends RefCounted
 # “必达”的包只加延迟不丢、保持顺序；“快速”的包会被延迟、乱序、丢掉，和真实手机网络一样。
 
 const T_INPUT: int = 1
-const T_HELLO: int = 2
-const T_WELCOME: int = 3
 const T_SNAP: int = 4
 const T_EVENT: int = 5
 const T_PING: int = 6
 const T_PONG: int = 7
+# 大厅（全部走“必达”）
+const T_QUEUE: int = 10      # 手机 -> 服务器：排队（模式、名字、重连令牌）
+const T_LOBBY: int = 11      # 服务器 -> 手机：已找到几个人
+const T_MATCHED: int = 12    # 服务器 -> 手机：匹配成功（对局号、模式、地图、座位、令牌、名单）
+const T_CANCEL: int = 13     # 手机 -> 服务器：取消排队
+const T_READY: int = 14      # 手机 -> 服务器：战斗场景加载完了
+const T_GONE: int = 15       # 服务器 -> 手机：令牌对应的对局已经结束
 
 const EV_HIT: int = 1
 const EV_KO: int = 2
 const EV_ATK: int = 3
 const EV_END: int = 4
+const EV_START: int = 5
+const EV_SWING: int = 6
+const EV_CRATE: int = 7
+const EV_KICK: int = 8
+const EV_PICK: int = 9
+const EV_RATDIE: int = 10
+const EV_GOAL: int = 11
+const EV_OVERTIME: int = 12
+const EV_TURRET: int = 13
+const EV_SHOT: int = 14
+const EV_WAVE: int = 15
+const EV_LEAK: int = 16
+const EV_RATGONE: int = 17
+const EV_RATGRAB: int = 18
+const EV_AWAY: int = 19     # 某个座位掉线（AI 代打）/ 回来了
 
 var mp: SceneMultiplayer
 var lag_ms: float = 0.0       # 往返延迟（每个方向一半）
@@ -74,7 +94,7 @@ func _raw_send(to: int, bytes: PackedByteArray, reliable: bool) -> void:
 
 func _on_packet(from: int, bytes: PackedByteArray) -> void:
 	recv_bytes += bytes.size()
-	var reliable: bool = bytes.size() > 0 and (bytes[0] == T_HELLO or bytes[0] == T_WELCOME or bytes[0] == T_EVENT)
+	var reliable: bool = bytes.size() > 0 and (bytes[0] == T_EVENT or bytes[0] >= T_QUEUE)
 	if not simulating():
 		inbox.append([from, bytes])
 		return
@@ -135,7 +155,7 @@ static func put_input(b: StreamPeerBuffer, inp: Dictionary) -> void:
 	b.put_8(roundi(float(inp["mx"]) * 100.0))
 	b.put_8(roundi(float(inp["mz"]) * 100.0))
 	b.put_u16(posmod(roundi(float(inp["aim"]) / TAU * 4096.0), 4096))
-	b.put_u8(1 if bool(inp["atk"]) else 0)
+	b.put_u8((1 if bool(inp.get("atk", false)) else 0) | (2 if bool(inp.get("ult", false)) else 0) | (4 if bool(inp.get("build", false)) else 0))
 	b.put_float(float(inp["view"]))
 
 
@@ -144,17 +164,44 @@ static func get_input(b: StreamPeerBuffer) -> Dictionary:
 	var mx: float = float(b.get_8()) / 100.0
 	var mz: float = float(b.get_8()) / 100.0
 	var aim: float = float(b.get_u16()) / 4096.0 * TAU
-	var atk: bool = b.get_u8() == 1
+	var fl: int = b.get_u8()
 	var view: float = b.get_float()
-	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": atk, "view": view}
+	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": (fl & 1) != 0, "ult": (fl & 2) != 0, "build": (fl & 4) != 0, "view": view}
+
+
+static func put_pos(b: StreamPeerBuffer, p: Vector3) -> void:
+	b.put_16(clampi(roundi(p.x * 100.0), -32767, 32767))
+	b.put_16(clampi(roundi(p.z * 100.0), -32767, 32767))
+
+
+static func get_pos(b: StreamPeerBuffer) -> Vector3:
+	var x: float = float(b.get_16()) / 100.0
+	var z: float = float(b.get_16()) / 100.0
+	return Vector3(x, 0, z)
+
+
+static func put_str(b: StreamPeerBuffer, s: String) -> void:
+	var u: PackedByteArray = s.to_utf8_buffer()
+	b.put_u8(mini(255, u.size()))
+	b.put_data(u.slice(0, mini(255, u.size())))
+
+
+static func get_str(b: StreamPeerBuffer) -> String:
+	var n: int = b.get_u8()
+	var r: Array = b.get_data(n)
+	return (r[1] as PackedByteArray).get_string_from_utf8()
 
 
 static func put_player(b: StreamPeerBuffer, p: Dictionary) -> void:
 	b.put_u8(int(p["slot"]))
+	b.put_u8(int(p["team"]))
 	var pos: Vector3 = p["pos"]
 	var kv: Vector3 = p["kv"]
+	var home: Vector3 = p["home"]
 	b.put_float(pos.x)
 	b.put_float(pos.z)
+	b.put_float(home.x)
+	b.put_float(home.z)
 	b.put_float(kv.x)
 	b.put_float(kv.z)
 	b.put_u16(posmod(roundi(float(p["yaw"]) / TAU * 4096.0), 4096))
@@ -166,12 +213,18 @@ static func put_player(b: StreamPeerBuffer, p: Dictionary) -> void:
 	b.put_u8(int(p["kos"]))
 	b.put_u8(int(p["deaths"]))
 	b.put_u8(1 if bool(p["moving"]) else 0)
+	b.put_float(float(p["ult"]))
+	b.put_u16(int(p["ult_n"]) & 0xffff)
+	b.put_u8(mini(255, int(p["carry"])))
 
 
 static func get_player(b: StreamPeerBuffer) -> Dictionary:
 	var slot: int = b.get_u8()
+	var team: int = b.get_u8()
 	var x: float = b.get_float()
 	var z: float = b.get_float()
+	var hx: float = b.get_float()
+	var hz: float = b.get_float()
 	var kx: float = b.get_float()
 	var kz: float = b.get_float()
 	var yaw: float = float(b.get_u16()) / 4096.0 * TAU
@@ -183,5 +236,9 @@ static func get_player(b: StreamPeerBuffer) -> Dictionary:
 	var kos: int = b.get_u8()
 	var deaths: int = b.get_u8()
 	var moving: bool = b.get_u8() == 1
-	return {"slot": slot, "team": 0 if slot < 3 else 1, "pos": Vector3(x, 0, z), "kv": Vector3(kx, 0, kz), "yaw": yaw,
-		"hp": hp, "ammo": ammo, "cd": cd, "down": down, "atk_n": atk_n, "kos": kos, "deaths": deaths, "moving": moving}
+	var ult: float = b.get_float()
+	var ult_n: int = b.get_u16()
+	var carry: int = b.get_u8()
+	return {"slot": slot, "team": team, "pos": Vector3(x, 0, z), "home": Vector3(hx, 0, hz), "kv": Vector3(kx, 0, kz), "yaw": yaw,
+		"hp": hp, "ammo": ammo, "cd": cd, "down": down, "atk_n": atk_n, "kos": kos, "deaths": deaths, "moving": moving,
+		"ult": ult, "ult_n": ult_n, "carry": carry}

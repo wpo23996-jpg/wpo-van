@@ -1,57 +1,83 @@
 extends Node
-# 3v3 联机：手机端。
-#  · 自己的角色：按下就在本机先动（预测），同时把操作发给服务器；服务器结果回来后对账，有偏差就在几帧内平滑拉回。
-#  · 别人的角色：比服务器晚 INTERP_TICKS 步显示，永远在两个已收到的位置之间平滑过渡，包到得快慢都看不出来。
-#  · 顿帧、震屏、命中火花只在本机画面上做，不影响计算。
-# 同时记录实测数据（预测偏差、别人角色的停顿/瞬移帧、命中判定一致率、最终比分是否和服务器一致），测试时写进日志。
+# 联机手机端（网络部分）。挂在场景树根上（Engine meta "zt_net"），从匹配界面一直活到战斗结束，切场景不断线。
+#  · 大厅：排队、显示找到几个人、匹配成功后拿到对局号、座位、名单、重连令牌。
+#  · 对局：自己的角色按下就在本机先动（预测），服务器结果回来后对账、平滑拉回；
+#          别人的角色、老鼠、球晚 INTERP_TICKS 步显示，在两个收到的位置之间平滑过渡。
+#  · 掉线：自动重连，带令牌回到原座位（期间服务器 AI 代打）。
+# 画面由 zt_arena（通过 pvp_arena_link.gd）或测试用的 pvp_view.gd 负责，这里不画任何东西。
+# 同时记录实测数据（预测偏差、停顿/瞬移帧、命中判定一致率、最终结果是否和服务器一致），测试时写进日志。
+
+signal lobby(found: int, cap: int, wait_left: float)
+signal matched(info: Dictionary)
+signal net_event(kind: int, data: Dictionary)
+signal gone()
+signal connection(ok: bool)
 
 const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
+const L = preload("res://scripts/pvp/pvp_layout.gd")
 const INTERP_TICKS: float = 3.0
 const SEND_REDUNDANT: int = 6
+const CFG: String = "user://zt_net.cfg"
 
 var host: String = "127.0.0.1"
 var port: int = 24680
+var my_name: String = "玩家"
 var bot: bool = false
-var want_slot: int = -1
 var log_path: String = ""
 var seed_v: int = 7
 var quit_after_end: bool = false
+var auto_mode: String = ""          # 测试：启动后直接排这个模式
+var drop_at: float = -1.0           # 测试：对局开始后第几秒主动断线
+var drop_for: float = 0.0           # 测试：断多少秒再重连
+var lag_ms: float = 0.0
+var jitter_ms: float = 0.0
+var loss: float = 0.0
 var wire: W
-var view: Node = null              # 画面（无界面运行时为空）
+var input_source: Callable          # 画面层提供的读操作函数：func(me: Dictionary) -> Dictionary
 
+var state: String = "idle"          # idle / connecting / queued / matched / playing / ended / reconnecting
+var want_mode: String = ""
+var token: int = 0
+var info: Dictionary = {}           # 匹配结果：id, mode, stage, slot, names, ai
+var lay: Dictionary = {}
 var slot: int = -1
-var connected: bool = false
 var seq: int = 0
 var me: Dictionary = {}
 var prev_pos: Vector3 = Vector3.ZERO
 var vis_off: Vector3 = Vector3.ZERO
 var pending: Array = []
-var pred_hist: Dictionary = {}     # seq -> 预测位置
-var knock_seqs: Dictionary = {}    # 被击退期间的 seq（这段的偏差是服务器判定命中造成的，不算预测错误）
+var pred_hist: Dictionary = {}
+var knock_seqs: Dictionary = {}
 var acc: float = 0.0
 var last_t: float = 0.0
 var tick_scale: float = 1.0
-var snaps: Array = []              # [{tick, players{slot: p}, time_left, score}]
+var snaps: Array = []
 var last_snap_tick: int = -1
 var clock_off: float = 0.0
 var clock_set: bool = false
+var render_off: float = 0.0
 var last_rt: float = 0.0
-var render_off: float = 0.0        # 画面用的时钟：最多以 ±8% 的速度追服务器时钟，避免时快时慢
 var server_buf: int = 0
-var time_left: float = 0.0
-var score: Array = [0, 0]
+var world: Dictionary = {}          # 最新一张快照里的模式数据（比分、倒计时、生命、波次、金币…）
+var render: Dictionary = {}         # slot -> 当前显示状态
+var rats_r: Dictionary = {}         # id -> 当前显示状态
+var cheeses_r: Array = []
+var ball_r: Vector3 = Vector3.ZERO
+var turrets_r: Array = []
+var naive: Dictionary = {}
 var ended: bool = false
-var end_board: Dictionary = {}
+var end_data: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 var bot_dir: Vector3 = Vector3.ZERO
 var bot_t: float = 0.0
-var manual: Dictionary = {"mx": 0.0, "mz": 0.0, "aim": 0.0, "atk": false}
-var render: Dictionary = {}        # slot -> 当前显示状态
-var naive: Dictionary = {}         # slot -> “收到就直接摆过去”的对照显示位置
 var ping_t: float = 0.0
-var trace: FileAccess = null       # --trace=文件：逐帧记下本机画面上每个角色的显示位置（离线渲染录屏用）
 var rtts: Array = []
+var trace: FileAccess = null
+var play_t: float = 0.0
+var dropped_once: bool = false
+var drop_left: float = 0.0
+var reconnect_t: float = 0.0
 
 # ---- 实测数据 ----
 var m_pred_err: Array = []
@@ -63,26 +89,26 @@ var m_freeze: int = 0
 var m_jump: int = 0
 var m_naive_freeze: int = 0
 var m_naive_jump: int = 0
-var m_max_step: float = 0.0
-var m_naive_max_step: float = 0.0
 var m_extrap: int = 0
 var m_swings: int = 0
-var m_seen: Dictionary = {}        # seq -> 本机画面上看到被扫中的敌人
+var m_seen: Dictionary = {}
 var m_agree_comp: int = 0
 var m_agree_now: int = 0
 var m_atk_results: int = 0
-var m_events_hit: int = 0
-var m_events_ko: int = 0
+var m_events: Dictionary = {}
 var m_snaps: int = 0
 var m_snaps_late: int = 0
 var m_start: float = 0.0
-var m_fps_frames: int = 0
+var m_reconnects: int = 0
+var m_lobby_msgs: int = 0
 
 
 func _ready() -> void:
-	var lag: float = 0.0
-	var jit: float = 0.0
-	var loss: float = 0.0
+	var cfg := ConfigFile.new()
+	if cfg.load(CFG) == OK:
+		host = String(cfg.get_value("net", "host", host))
+		port = int(cfg.get_value("net", "port", port))
+		token = int(cfg.get_value("net", "token", 0))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--host="):
 			host = a.substr(7)
@@ -90,44 +116,36 @@ func _ready() -> void:
 			port = int(a.substr(7))
 		elif a == "--bot":
 			bot = true
-		elif a.begins_with("--slot="):
-			want_slot = int(a.substr(7))
+		elif a.begins_with("--name="):
+			my_name = a.substr(7)
+		elif a.begins_with("--queue="):
+			auto_mode = a.substr(8)
 		elif a.begins_with("--lag="):
-			lag = float(a.substr(6))
+			lag_ms = float(a.substr(6))
 		elif a.begins_with("--jitter="):
-			jit = float(a.substr(9))
+			jitter_ms = float(a.substr(9))
 		elif a.begins_with("--loss="):
 			loss = float(a.substr(7)) / 100.0
 		elif a.begins_with("--log="):
 			log_path = a.substr(6)
 		elif a.begins_with("--seed="):
 			seed_v = int(a.substr(7))
+		elif a.begins_with("--drop-at="):
+			drop_at = float(a.substr(10))
+		elif a.begins_with("--drop-for="):
+			drop_for = float(a.substr(11))
 		elif a == "--quit-after-end":
 			quit_after_end = true
 		elif a.begins_with("--trace="):
 			trace = FileAccess.open(a.substr(8), FileAccess.WRITE)
+	if bot:
+		token = 0   # 测试机器人不读上次的令牌
 	rng.seed = seed_v * 7919 + 13
-	var peer := ENetMultiplayerPeer.new()
-	var err: int = peer.create_client(host, port)
-	if err != OK:
-		_out("PVP_CLIENT error create_client %d" % err)
-		get_tree().quit(1)
-		return
-	(multiplayer as SceneMultiplayer).server_relay = false
-	multiplayer.multiplayer_peer = peer
-	multiplayer.connected_to_server.connect(_on_connected)
-	multiplayer.connection_failed.connect(func(): _out("PVP_CLIENT connection failed"))
-	wire = W.new(multiplayer as SceneMultiplayer, seed_v)
-	wire.lag_ms = lag
-	wire.jitter_ms = jit
-	wire.loss = loss
 	last_t = W.now()
-	if DisplayServer.get_name() != "headless":
-		view = preload("res://scripts/pvp/pvp_view.gd").new()
-		add_child(view)
-	else:
+	if DisplayServer.get_name() == "headless":
 		Engine.max_fps = 60   # 无界面测试时按手机 60 帧刷新
-	_out("PVP_CLIENT start bot=%s lag=%.0fms jitter=±%.0fms loss=%.1f%%" % [bot, lag, jit, loss * 100.0])
+	if auto_mode != "":
+		queue(auto_mode)
 
 
 func _out(s: String) -> void:
@@ -139,27 +157,180 @@ func _out(s: String) -> void:
 			f.store_line(s)
 
 
+func _save_token() -> void:
+	if bot:
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(CFG)
+	cfg.set_value("net", "host", host)
+	cfg.set_value("net", "port", port)
+	cfg.set_value("net", "token", token)
+	cfg.save(CFG)
+
+
+# ---------------- 连接和大厅 ----------------
+
+func _connect() -> bool:
+	var peer := ENetMultiplayerPeer.new()
+	var err: int = peer.create_client(host, port)
+	if err != OK:
+		_out("PVP_CLIENT error create_client %d" % err)
+		return false
+	(multiplayer as SceneMultiplayer).server_relay = false
+	multiplayer.multiplayer_peer = peer
+	if not multiplayer.connected_to_server.is_connected(_on_connected):
+		multiplayer.connected_to_server.connect(_on_connected)
+		multiplayer.connection_failed.connect(_on_failed)
+		multiplayer.server_disconnected.connect(_on_lost)
+	if wire == null:
+		wire = W.new(multiplayer as SceneMultiplayer, seed_v)
+		wire.lag_ms = lag_ms
+		wire.jitter_ms = jitter_ms
+		wire.loss = loss
+	return true
+
+
+# 匹配界面调用：开始排队（会先连服务器）
+func queue(mode: String) -> void:
+	want_mode = mode
+	state = "connecting"
+	if multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
+		_send_queue()
+	elif not _connect():
+		connection.emit(false)
+
+
+func cancel() -> void:
+	if state == "queued" or state == "connecting":
+		var o := W.buf()
+		o.put_u8(W.T_CANCEL)
+		if wire != null and state == "queued":
+			wire.send(1, o.data_array, true)
+		state = "idle"
+
+
 func _on_connected() -> void:
+	connection.emit(true)
+	if state == "reconnecting":
+		_send_queue(token)
+	elif state == "connecting":
+		_send_queue()
+
+
+func _on_failed() -> void:
+	_out("PVP_CLIENT connection failed")
+	if state == "reconnecting":
+		reconnect_t = 2.0
+	else:
+		state = "idle"
+		connection.emit(false)
+
+
+func _on_lost() -> void:
+	_out("PVP_CLIENT server lost")
+	if state == "reconnecting":
+		return
+	if state == "playing" or state == "matched":
+		_begin_reconnect(1.0)
+	else:
+		state = "idle"
+		connection.emit(false)
+
+
+func _begin_reconnect(after: float) -> void:
+	state = "reconnecting"
+	reconnect_t = after
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+
+
+func _send_queue(tok: int = 0) -> void:
 	var o := W.buf()
-	o.put_u8(W.T_HELLO)
-	o.put_8(want_slot)
+	o.put_u8(W.T_QUEUE)
+	W.put_str(o, want_mode)
+	W.put_str(o, my_name)
+	o.put_u64(tok)
 	wire.send(1, o.data_array, true)
+	if state != "reconnecting":
+		state = "queued"
 
 
-func server_tick_now() -> float:
-	return W.now() * float(R.TICK_RATE) + clock_off
+# 战斗场景搭好后调用：交出碰撞图（和画面同一张），告诉服务器可以开始了
+func set_ready(layout: Dictionary) -> void:
+	lay = L.copy(layout)
+	for c in info.get("gone_crates", []):
+		(lay["solid"] as Dictionary).erase(c)
+	var o := W.buf()
+	o.put_u8(W.T_READY)
+	wire.send(1, o.data_array, true)
+	if trace != null:
+		trace.store_line(JSON.stringify({"hdr": {"slot": slot, "mode": info["mode"], "stage": info["stage"], "lag": lag_ms, "jitter": jitter_ms, "loss": loss}}))
 
+
+func _on_matched(b: StreamPeerBuffer) -> void:
+	var resumed: bool = state == "reconnecting"
+	var mid: int = b.get_u32()
+	var mode: String = W.get_str(b)
+	var stage: int = b.get_u8()
+	slot = b.get_u8()
+	token = b.get_u64()
+	var st: int = b.get_u32()
+	var n: int = b.get_u8()
+	var names: Array = []
+	var ai: Array = []
+	for i in n:
+		names.append(W.get_str(b))
+		ai.append(b.get_u8() == 1)
+	var gone_c: Array = []
+	var g: int = b.get_u8()
+	for i in g:
+		var x: int = b.get_u8()
+		var y: int = b.get_u8()
+		gone_c.append(Vector2i(x, y))
+	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed}
+	_save_token()
+	clock_off = float(st) - W.now() * float(R.TICK_RATE)
+	render_off = clock_off
+	clock_set = false
+	snaps.clear()
+	last_snap_tick = -1
+	pending.clear()
+	pred_hist.clear()
+	seq = 0
+	me = {}
+	state = "matched"
+	if resumed:
+		m_reconnects += 1
+	_out("PVP_CLIENT matched id=%d mode=%s stage=%d slot=%d resumed=%s names=%s ai=%s" % [mid, mode, stage, slot, resumed, str(names), str(ai)])
+	matched.emit(info)
+	if bot or input_source.is_null() and DisplayServer.get_name() == "headless":
+		# 无界面测试：自己读地图（相当于手机加载战斗场景）
+		var layout: Dictionary = await L.extract(get_tree(), mode, stage)
+		set_ready(layout)
+
+
+# ---------------- 每帧 ----------------
 
 func _process(dt: float) -> void:
+	if wire == null:
+		return
+	if state == "reconnecting":
+		reconnect_t -= dt
+		drop_left -= dt
+		if reconnect_t <= 0.0 and drop_left <= 0.0:
+			reconnect_t = 3.0
+			_out("PVP_CLIENT reconnecting…")
+			_connect()
 	for m in wire.pump():
 		_handle(m[1])
-	if not connected:
+	if state != "playing" and state != "matched":
+		return
+	if me.is_empty():
 		return
 	m_frames += 1
 	var t: float = W.now()
 	acc += t - last_t
 	last_t = t
-	# 服务器那边排队的操作太少就稍微发快一点，太多就稍微发慢一点（相差 5% 以内，人感觉不到）
 	tick_scale = 0.95 if server_buf < 1 else (1.05 if server_buf > 3 else 1.0)
 	var step_dt: float = R.DT * tick_scale
 	var guard: int = 0
@@ -176,6 +347,14 @@ func _process(dt: float) -> void:
 		o.put_u8(W.T_PING)
 		o.put_double(W.now())
 		wire.send(1, o.data_array, false)
+	if int(world.get("phase", 0)) == 2:
+		play_t += dt
+		if drop_at >= 0.0 and not dropped_once and play_t >= drop_at:
+			dropped_once = true
+			drop_left = drop_for
+			_out("PVP_CLIENT test drop for %.0fs" % drop_for)
+			_begin_reconnect(drop_for)
+			return
 	_render(dt, clampf(acc / step_dt, 0.0, 1.0))
 
 
@@ -183,37 +362,40 @@ func _make_input() -> Dictionary:
 	var inp: Dictionary
 	if bot:
 		inp = _bot_input()
-	elif view != null:
-		inp = view.read_input(me)
+	elif not input_source.is_null():
+		inp = input_source.call(me)
 	else:
-		inp = manual
-	return {"mx": R.quant_axis(float(inp["mx"])), "mz": R.quant_axis(float(inp["mz"])), "aim": R.quant_yaw(float(inp["aim"])), "atk": bool(inp["atk"])}
+		inp = {"mx": 0.0, "mz": 0.0, "aim": 0.0, "atk": false}
+	return {"mx": R.quant_axis(float(inp.get("mx", 0.0))), "mz": R.quant_axis(float(inp.get("mz", 0.0))), "aim": R.quant_yaw(float(inp.get("aim", 0.0))),
+		"atk": bool(inp.get("atk", false)), "ult": bool(inp.get("ult", false)), "build": bool(inp.get("build", false))}
 
 
 func _local_tick() -> void:
-	if me.is_empty() or ended:
+	if ended or lay.is_empty() or int(world.get("phase", 0)) != 2:
 		return
 	seq += 1
 	var inp: Dictionary = _make_input()
 	inp["seq"] = seq
-	inp["view"] = last_rt   # 画面上别人角色所处的服务器时间，服务器按这个时间倒回判定命中
+	inp["view"] = last_rt
 	prev_pos = me["pos"]
-	var swung: bool = R.step_player(me, inp)
+	var kind: int = R.step_player(lay, me, inp)
 	pending.append(inp)
 	pred_hist[seq] = me["pos"]
 	if (me["kv"] as Vector3).length() > 0.01:
 		knock_seqs[seq] = true
-	if swung:
+	if kind > 0:
 		m_swings += 1
-		_trace_ev(["swing", slot, snappedf(me["pos"].x, 0.001), snappedf(me["pos"].z, 0.001), snappedf(float(me["yaw"]), 0.001)])
 		var seen: Array = []
-		for s in render:
-			var rs: Dictionary = render[s]
-			if int(rs["team"]) != int(me["team"]) and not bool(rs["down"]) and R.in_arc(me["pos"], float(me["yaw"]), rs["pos"]):
-				seen.append(int(s))
+		if info["mode"] != "guard":
+			for s in render:
+				var rs: Dictionary = render[s]
+				if int(rs["team"]) != int(me["team"]) and not bool(rs["down"]):
+					var hit: bool = R.in_arc(me["pos"], float(me["yaw"]), rs["pos"]) if kind == 1 else (me["pos"] as Vector3).distance_to(rs["pos"]) <= R.ULT_RADIUS + R.RADIUS
+					if hit:
+						seen.append(int(s))
 		m_seen[seq] = seen
-		if view != null:
-			view.local_swing(slot, me["pos"], float(me["yaw"]))
+		net_event.emit(-1, {"slot": slot, "ult": kind == 2, "pos": me["pos"], "yaw": me["yaw"], "local": true})
+		_trace_ev(["swing", slot, kind, snappedf(me["pos"].x, 0.001), snappedf(me["pos"].z, 0.001), snappedf(float(me["yaw"]), 0.001)])
 	var o := W.buf()
 	o.put_u8(W.T_INPUT)
 	var n: int = mini(SEND_REDUNDANT, pending.size())
@@ -226,67 +408,97 @@ func _local_tick() -> void:
 
 
 func _bot_input() -> Dictionary:
-	# 测试用机器人：找最近的敌人靠过去打，时不时绕一下，保证移动、转向、出手、被击退都会发生
+	# 测试机器人（在手机端跑，走完整的预测流程）：按模式找目标，时不时绕一下
 	bot_t -= R.DT
 	var mypos: Vector3 = me["pos"]
-	var best: Dictionary = {}
-	var bd: float = 999.0
+	if bot_t <= 0.0:
+		bot_t = rng.randf_range(0.35, 1.0)
+		var a: float = rng.randf() * TAU
+		bot_dir = Vector3(sin(a), 0, cos(a))
+	var target: Vector3 = mypos + bot_dir
+	var aim_at: Vector3 = Vector3.INF
+	var foe: Dictionary = {}
+	var fd: float = 999.0
 	for s in render:
 		var rs: Dictionary = render[s]
 		if int(rs["team"]) == int(me["team"]) or bool(rs["down"]):
 			continue
 		var d: float = mypos.distance_to(rs["pos"])
-		if d < bd:
-			bd = d
-			best = rs
-	if bot_t <= 0.0:
-		bot_t = rng.randf_range(0.35, 1.0)
-		var a: float = rng.randf() * TAU
-		bot_dir = Vector3(sin(a), 0, cos(a))
-	var mv: Vector3 = bot_dir
+		if d < fd:
+			fd = d
+			foe = rs
+	var rat: Dictionary = {}
+	var rd: float = 999.0
+	for id in rats_r:
+		var d2: float = mypos.distance_to(rats_r[id]["pos"])
+		if d2 < rd:
+			rd = d2
+			rat = rats_r[id]
+	match String(info["mode"]):
+		"cheese":
+			var best: Vector3 = Vector3.INF
+			var bd: float = 999.0
+			for ch in cheeses_r:
+				if float(ch["fly"]) <= 0.0 and mypos.distance_to(ch["pos"]) < bd:
+					bd = mypos.distance_to(ch["pos"])
+					best = ch["pos"]
+			if best != Vector3.INF and (foe.is_empty() or bd < fd):
+				target = best
+			elif not foe.is_empty():
+				target = foe["pos"]
+		"soccer":
+			var gx: float = R.half_w(lay) if int(me["team"]) == 0 else -R.half_w(lay)
+			var tg: Vector3 = Vector3(gx, 0, 0) - ball_r
+			target = ball_r - tg.normalized() * 1.1
+			if mypos.distance_to(ball_r) < 2.4:
+				aim_at = Vector3(gx, 0, 0)
+		"guard":
+			if not rat.is_empty():
+				target = rat["pos"]
+	if aim_at == Vector3.INF and not foe.is_empty() and fd < R.REACH + 0.3:
+		aim_at = foe["pos"]
+	if aim_at == Vector3.INF and not rat.is_empty() and rd < R.REACH + 0.3:
+		aim_at = rat["pos"]
+	var mv: Vector3 = (target - mypos)
+	mv.y = 0.0
+	mv = (mv.normalized() * 0.85 + bot_dir * 0.35).normalized() if mv.length() > 0.8 else bot_dir * 0.4
 	var aim: float = float(me["yaw"])
 	var atk: bool = false
-	if not best.is_empty():
-		var to: Vector3 = (best["pos"] as Vector3) - mypos
-		to.y = 0.0
-		aim = atan2(to.x, to.z)
-		if bd > 2.0:
-			mv = (to.normalized() * 0.8 + bot_dir * 0.5).normalized()
-		else:
-			mv = Vector3(-to.z, 0, to.x).normalized() * (1.0 if int(me["slot"]) % 2 == 0 else -1.0) * 0.6
-		atk = bd < R.REACH + 0.2 and rng.randf() < 0.5
-	return {"mx": mv.x, "mz": mv.z, "aim": aim, "atk": atk}
+	if aim_at != Vector3.INF:
+		aim = atan2(aim_at.x - mypos.x, aim_at.z - mypos.z)
+		atk = rng.randf() < 0.5
+	return {"mx": mv.x, "mz": mv.z, "aim": aim, "atk": atk, "ult": float(me.get("ult", 0.0)) >= 1.0 and aim_at != Vector3.INF, "build": String(info["mode"]) == "guard" and int(world.get("gold", 0)) >= 50}
 
+
+# ---------------- 收包 ----------------
 
 func _handle(bytes: PackedByteArray) -> void:
 	if bytes.is_empty():
 		return
 	var b := W.rd(bytes)
 	var typ: int = b.get_u8()
-	if typ == W.T_WELCOME:
-		slot = b.get_u8()
-		var st: int = b.get_u32()
-		time_left = b.get_float()
-		me = R.new_player(slot)
-		prev_pos = me["pos"]
-		connected = true
-		m_start = W.now()
-		last_t = W.now()
-		acc = 0.0
-		clock_off = float(st) - W.now() * float(R.TICK_RATE)
-		render_off = clock_off
-		_out("PVP_CLIENT joined slot=%d team=%s" % [slot, "blue" if R.team_of(slot) == 0 else "red"])
-		if trace != null:
-			trace.store_line(JSON.stringify({"hdr": {"slot": slot, "lag": wire.lag_ms, "jitter": wire.jitter_ms, "loss": wire.loss}}))
-		if view != null:
-			view.setup(slot)
-	elif typ == W.T_SNAP:
-		_on_snap(b)
-	elif typ == W.T_EVENT:
-		_on_event(b)
-	elif typ == W.T_PONG:
-		var sent: float = b.get_double()
-		rtts.append((W.now() - sent) * 1000.0)
+	match typ:
+		W.T_LOBBY:
+			var found: int = b.get_u8()
+			var cap: int = b.get_u8()
+			var wl: float = b.get_float()
+			m_lobby_msgs += 1
+			lobby.emit(found, cap, wl)
+		W.T_MATCHED:
+			_on_matched(b)
+		W.T_GONE:
+			token = 0
+			_save_token()
+			if state == "reconnecting":
+				state = "idle"
+			gone.emit()
+		W.T_SNAP:
+			_on_snap(b)
+		W.T_EVENT:
+			_on_event(b)
+		W.T_PONG:
+			var sent: float = b.get_double()
+			rtts.append((W.now() - sent) * 1000.0)
 
 
 func _on_snap(b: StreamPeerBuffer) -> void:
@@ -295,23 +507,58 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 	server_buf = b.get_u8()
 	m_snaps += 1
 	if tick <= last_snap_tick:
-		m_snaps_late += 1   # 晚到的旧快照直接丢掉
+		m_snaps_late += 1
 		return
 	last_snap_tick = tick
-	var tl: float = b.get_float()
-	var s0: int = b.get_u8()
-	var s1: int = b.get_u8()
+	var w: Dictionary = {}
+	w["phase"] = b.get_u8()
+	w["phase_t"] = b.get_float()
+	w["time"] = b.get_float()
+	w["hold_team"] = b.get_8()
+	w["hold_left"] = b.get_float()
+	w["score"] = [b.get_16(), b.get_16()]
+	w["lives"] = b.get_16()
+	w["wave"] = b.get_16()
+	w["gold"] = b.get_16()
+	w["overtime"] = b.get_u8() == 1
 	var n: int = b.get_u8()
 	var ps: Dictionary = {}
 	for i in n:
 		var p: Dictionary = W.get_player(b)
+		p["ai"] = b.get_u8() == 1
 		ps[int(p["slot"])] = p
-	time_left = tl
-	score = [s0, s1]
-	snaps.append({"tick": tick, "players": ps})
+	var nr: int = b.get_u8()
+	var rs: Dictionary = {}
+	for i in nr:
+		var id: int = b.get_u16()
+		var pos: Vector3 = W.get_pos(b)
+		var yaw: float = float(b.get_u8()) / 256.0 * TAU
+		var hp: float = float(b.get_u8()) / 255.0
+		var carry: bool = b.get_u8() == 1
+		rs[id] = {"id": id, "pos": pos, "yaw": yaw, "hp": hp, "carry": carry}
+	var nc: int = b.get_u8()
+	var cs: Array = []
+	for i in nc:
+		var cid: int = b.get_u16()
+		var cpos: Vector3 = W.get_pos(b)
+		var cfrom: Vector3 = W.get_pos(b)
+		var fly: float = float(b.get_u8()) / 100.0
+		cs.append({"id": cid, "pos": cpos, "from": cfrom, "fly": fly})
+	var ball: Vector3 = W.get_pos(b)
+	var ballv: Vector3 = W.get_pos(b)
+	var nt: int = b.get_u8()
+	var ts: Array = []
+	for i in nt:
+		ts.append(b.get_u8())
+	w["ball_v"] = ballv
+	world = w
+	cheeses_r = cs
+	turrets_r = ts
+	if state == "matched" and int(w["phase"]) >= 1:
+		state = "playing"
+	snaps.append({"tick": tick, "players": ps, "rats": rs, "ball": ball})
 	while snaps.size() > 40:
 		snaps.pop_front()
-	# 服务器时钟估计：早到的包快速跟上，晚到的包慢慢跟，保证显示时间总在已收到的数据范围里
 	var sample: float = float(tick) - W.now() * float(R.TICK_RATE)
 	if not clock_set:
 		clock_off = sample
@@ -321,28 +568,35 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 		clock_off = lerpf(clock_off, sample, 0.3)
 	else:
 		clock_off = lerpf(clock_off, sample, 0.02)
-	if slot < 0 or not ps.has(slot) or me.is_empty():
+	if slot < 0 or not ps.has(slot):
+		return
+	var srv: Dictionary = ps[slot]
+	if me.is_empty():
+		me = srv.duplicate()
+		prev_pos = me["pos"]
+		last_t = W.now()
+		acc = 0.0
+		if m_start == 0.0:
+			m_start = W.now()
 		return
 	# ---- 对账：服务器说的自己 + 还没被确认的操作重放一遍 ----
-	var srv: Dictionary = ps[slot]
 	if pred_hist.has(ack) and float(srv["down"]) <= 0.0:
 		var e: float = (pred_hist[ack] as Vector3).distance_to(srv["pos"])
-		if knock_seqs.has(ack) or (srv["kv"] as Vector3).length() > 0.01:
+		if e > 3.0:
+			pass   # 复活、进球后回到出生点这类整体搬位，不算预测偏差
+		elif knock_seqs.has(ack) or (srv["kv"] as Vector3).length() > 0.01:
 			m_knock_err.append(e)
 		else:
 			m_pred_err.append(e)
-			if e > 0.1 and OS.get_environment("PVP_DEBUG") != "":
-				_out("DBG pred_err %.3f ack=%d tick=%d buf=%d pending=%d" % [e, ack, tick, server_buf, pending.size()])
 	var old_pos: Vector3 = me["pos"]
-	var keep_cd: float = float(me["cd"])
-	me = R.copy_player(srv)
-	me["cd"] = srv["cd"]
+	me = srv.duplicate()
 	var still: Array = []
-	for inp in pending:
-		if int(inp["seq"]) > ack:
-			still.append(inp)
-			R.step_player(me, inp)
-			pred_hist[int(inp["seq"])] = me["pos"]
+	if not lay.is_empty():
+		for inp in pending:
+			if int(inp["seq"]) > ack:
+				still.append(inp)
+				R.step_player(lay, me, inp)
+				pred_hist[int(inp["seq"])] = me["pos"]
 	pending = still
 	for k in pred_hist.keys():
 		if int(k) <= ack:
@@ -350,64 +604,90 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 			knock_seqs.erase(k)
 	var shift: Vector3 = (me["pos"] as Vector3) - old_pos
 	if shift.length() > 3.0:
-		vis_off = Vector3.ZERO   # 复活传送：直接到位
+		vis_off = Vector3.ZERO
 	else:
 		vis_off -= shift
 	prev_pos += shift
 	m_vis_max = maxf(m_vis_max, vis_off.length())
-	keep_cd = keep_cd
 
 
 func _on_event(b: StreamPeerBuffer) -> void:
 	var _tick: int = b.get_u32()
 	var kind: int = b.get_u8()
-	if kind == W.EV_HIT:
-		var att: int = b.get_u8()
-		var vic: int = b.get_u8()
-		var dmg: float = b.get_float()
-		var hp: float = b.get_float()
-		m_events_hit += 1
-		_trace_ev(["hit", att, vic, dmg, hp])
-		if view != null:
-			view.on_hit(att, vic, dmg, hp, vic == slot or att == slot)
-	elif kind == W.EV_KO:
-		var vic2: int = b.get_u8()
-		var by: int = b.get_u8()
-		m_events_ko += 1
-		_trace_ev(["ko", vic2, by])
-		if view != null:
-			view.on_ko(vic2, by)
-	elif kind == W.EV_ATK:
-		var sq: int = b.get_u32()
-		var nc: int = b.get_u8()
-		var comp: Array = []
-		for i in nc:
-			comp.append(b.get_u8())
-		var nn: int = b.get_u8()
-		var now_l: Array = []
-		for i in nn:
-			now_l.append(b.get_u8())
-		if m_seen.has(sq):
-			var seen: Array = m_seen[sq]
-			m_atk_results += 1
-			if _same(seen, comp):
-				m_agree_comp += 1
-			if _same(seen, now_l):
-				m_agree_now += 1
-			m_seen.erase(sq)
-	elif kind == W.EV_END:
-		var a: int = b.get_u8()
-		var c: int = b.get_u8()
-		var arr: Array = []
-		for i in 6:
-			var p: Dictionary = W.get_player(b)
-			arr.append({"slot": p["slot"], "hp": snappedf(float(p["hp"]), 0.01), "kos": p["kos"], "deaths": p["deaths"], "down": float(p["down"]) > 0.0})
-		end_board = {"score": [a, c], "players": arr}
-		ended = true
-		_trace_ev(["end", end_board])
+	var d: Dictionary = {}
+	match kind:
+		W.EV_HIT:
+			d = {"by": b.get_u8(), "rat": b.get_u8() == 1, "id": b.get_u16(), "dmg": b.get_float(), "hp": b.get_float(), "pos": W.get_pos(b)}
+		W.EV_KO:
+			d = {"slot": b.get_u8(), "by": b.get_u8()}
+		W.EV_ATK:
+			var sq: int = b.get_u32()
+			var comp: Array = []
+			for i in b.get_u8():
+				comp.append(b.get_u8())
+			var now_l: Array = []
+			for i in b.get_u8():
+				now_l.append(b.get_u8())
+			if m_seen.has(sq):
+				m_atk_results += 1
+				if _same(m_seen[sq], comp):
+					m_agree_comp += 1
+				if _same(m_seen[sq], now_l):
+					m_agree_now += 1
+				m_seen.erase(sq)
+			return
+		W.EV_END:
+			var win: int = b.get_8()
+			var a: int = b.get_16()
+			var c: int = b.get_16()
+			var arr: Array = []
+			for i in b.get_u8():
+				var p: Dictionary = W.get_player(b)
+				arr.append({"slot": p["slot"], "kos": p["kos"], "deaths": p["deaths"], "carry": p["carry"]})
+			d = {"winner": win, "a": a, "b": c, "players": arr}
+			end_data = d
+			ended = true
+			state = "ended"
+			token = 0
+			_save_token()
+		W.EV_START:
+			d = {}
+		W.EV_SWING:
+			d = {"slot": b.get_u8(), "ult": b.get_u8() == 1, "pos": W.get_pos(b), "yaw": b.get_float()}
+		W.EV_CRATE:
+			var c2 := Vector2i(b.get_u8(), b.get_u8())
+			if not lay.is_empty():
+				(lay["solid"] as Dictionary).erase(c2)
+			d = {"cell": c2}
+		W.EV_KICK:
+			d = {"slot": b.get_u8(), "ult": b.get_u8() == 1}
+		W.EV_PICK:
+			d = {"slot": b.get_u8(), "id": b.get_u16()}
+		W.EV_RATDIE:
+			d = {"id": b.get_u16(), "pos": W.get_pos(b)}
+		W.EV_GOAL:
+			d = {"team": b.get_u8(), "a": b.get_u8(), "b": b.get_u8()}
+		W.EV_OVERTIME:
+			d = {}
+		W.EV_TURRET:
+			d = {"pad": b.get_u8(), "slot": b.get_u8()}
+		W.EV_SHOT:
+			d = {"pad": b.get_u8(), "id": b.get_u16()}
+		W.EV_WAVE:
+			d = {"wave": b.get_u8()}
+		W.EV_LEAK:
+			d = {"id": b.get_u16(), "lives": b.get_u8()}
+		W.EV_RATGONE:
+			d = {"id": b.get_u16()}
+		W.EV_RATGRAB:
+			d = {"id": b.get_u16(), "cheese": b.get_u16()}
+		W.EV_AWAY:
+			d = {"slot": b.get_u8(), "away": b.get_u8() == 1}
+	m_events[kind] = int(m_events.get(kind, 0)) + 1
+	_trace_ev(["ev", kind, var_to_str(d)])
+	net_event.emit(kind, d)
+	if kind == W.EV_END:
 		_report()
-		if view != null:
-			view.on_end(end_board, slot)
 		if quit_after_end:
 			get_tree().create_timer(1.0).timeout.connect(func(): get_tree().quit(0))
 
@@ -415,7 +695,6 @@ func _on_event(b: StreamPeerBuffer) -> void:
 func _trace_ev(e: Array) -> void:
 	if trace != null:
 		trace.store_line(JSON.stringify({"t": snappedf(W.now() - m_start, 0.0001), "ev": e}))
-		trace.flush()
 
 
 func _same(a: Array, b: Array) -> bool:
@@ -427,8 +706,9 @@ func _same(a: Array, b: Array) -> bool:
 	return true
 
 
+# ---------------- 显示状态（插值） ----------------
+
 func _snap_pair(rt: float) -> Array:
-	# 找到显示时间两侧的两张快照
 	for i in range(snaps.size() - 1, 0, -1):
 		if float(snaps[i - 1]["tick"]) <= rt:
 			return [snaps[i - 1], snaps[i]]
@@ -436,12 +716,10 @@ func _snap_pair(rt: float) -> Array:
 
 
 func _render(dt: float, alpha: float) -> void:
-	if me.is_empty():
-		return
 	vis_off = vis_off * exp(-dt * 14.0)
 	var my_pos: Vector3 = prev_pos.lerp(me["pos"], alpha) + vis_off
 	render[slot] = {"slot": slot, "team": me["team"], "pos": my_pos, "yaw": me["yaw"], "hp": me["hp"], "down": float(me["down"]) > 0.0,
-		"moving": me["moving"], "atk_n": me["atk_n"], "ammo": me["ammo"]}
+		"moving": me["moving"], "atk_n": me["atk_n"], "ammo": me["ammo"], "ult": me["ult"], "ult_n": me["ult_n"], "carry": me["carry"], "ai": false}
 	if snaps.is_empty():
 		return
 	if absf(clock_off - render_off) > 3.0:
@@ -453,14 +731,11 @@ func _render(dt: float, alpha: float) -> void:
 	var pair: Array = _snap_pair(rt)
 	var newest: Dictionary = snaps[snaps.size() - 1]
 	if rt > float(newest["tick"]):
-		m_extrap += 1   # 显示时间追上了最新快照：只能停在最后位置（停顿的来源）
-	var a: Dictionary
-	var b: Dictionary
+		m_extrap += 1
+	var a: Dictionary = newest
+	var b: Dictionary = newest
 	var f: float = 0.0
-	if pair.is_empty():
-		a = newest
-		b = newest
-	else:
+	if not pair.is_empty():
 		a = pair[0]
 		b = pair[1]
 		f = clampf((rt - float(a["tick"])) / maxf(1.0, float(b["tick"]) - float(a["tick"])), 0.0, 1.0)
@@ -473,22 +748,19 @@ func _render(dt: float, alpha: float) -> void:
 		if (pa["pos"] as Vector3).distance_to(pb["pos"]) > 3.0:
 			pos = pb["pos"]
 		var old: Dictionary = render.get(s, {})
-		var yaw: float = lerp_angle(float(pa["yaw"]), float(pb["yaw"]), f)
-		render[s] = {"slot": s, "team": pb["team"], "pos": pos, "yaw": yaw, "hp": pb["hp"], "down": float(pb["down"]) > 0.0,
-			"moving": pb["moving"], "atk_n": pb["atk_n"], "ammo": pb["ammo"]}
-		# ---- 平滑度实测：和“收到就直接摆过去”的做法同时算，对比停顿帧和瞬移帧 ----
-		var true_speed: float = 0.0
-		if not pair.is_empty():
-			true_speed = (pa["pos"] as Vector3).distance_to(pb["pos"]) / (maxf(1.0, float(b["tick"]) - float(a["tick"])) * R.DT)
-		var alive: bool = float(pa["down"]) <= 0.0 and float(pb["down"]) <= 0.0
-		if not old.is_empty() and alive and true_speed < 20.0:
-			var step: float = (old["pos"] as Vector3).distance_to(pos)
-			var nv: Vector3 = (newest["players"] as Dictionary).get(s, pb)["pos"]
-			var nstep: float = (naive.get(s, nv) as Vector3).distance_to(nv)
-			if true_speed > 1.5 and dt > 0.0:
+		var rs: Dictionary = pb.duplicate()
+		rs["pos"] = pos
+		rs["yaw"] = lerp_angle(float(pa["yaw"]), float(pb["yaw"]), f)
+		rs["down"] = float(pb["down"]) > 0.0
+		render[s] = rs
+		# 平滑度实测：和“收到就直接摆过去”的做法同时算
+		if not pair.is_empty() and not old.is_empty() and float(pa["down"]) <= 0.0 and float(pb["down"]) <= 0.0:
+			var true_speed: float = (pa["pos"] as Vector3).distance_to(pb["pos"]) / (maxf(1.0, float(b["tick"]) - float(a["tick"])) * R.DT)
+			if true_speed > 1.5 and true_speed < 20.0 and dt > 0.0:
+				var step: float = (old["pos"] as Vector3).distance_to(pos)
+				var nv: Vector3 = (newest["players"] as Dictionary).get(s, pb)["pos"]
+				var nstep: float = (naive.get(s, nv) as Vector3).distance_to(nv)
 				m_remote_frames += 1
-				m_max_step = maxf(m_max_step, step)
-				m_naive_max_step = maxf(m_naive_max_step, nstep)
 				var expect: float = true_speed * dt
 				if step < expect * 0.25:
 					m_freeze += 1
@@ -499,16 +771,32 @@ func _render(dt: float, alpha: float) -> void:
 				elif nstep > expect * 2.5 + 0.02:
 					m_naive_jump += 1
 		naive[s] = (newest["players"] as Dictionary).get(s, pb)["pos"]
+	var nr: Dictionary = {}
+	for id in (b["rats"] as Dictionary):
+		var rb: Dictionary = b["rats"][id]
+		var ra: Dictionary = (a["rats"] as Dictionary).get(id, rb)
+		var r2: Dictionary = rb.duplicate()
+		r2["pos"] = (ra["pos"] as Vector3).lerp(rb["pos"], f)
+		r2["yaw"] = lerp_angle(float(ra["yaw"]), float(rb["yaw"]), f)
+		nr[id] = r2
+	rats_r = nr
+	ball_r = (a["ball"] as Vector3).lerp(b["ball"], f)
 	if trace != null:
 		var rows: Array = []
 		for s2 in render:
-			var r2: Dictionary = render[s2]
-			var nv2: Vector3 = naive.get(s2, r2["pos"]) if int(s2) != slot else (newest["players"] as Dictionary).get(slot, r2)["pos"]
-			rows.append([int(s2), snappedf(r2["pos"].x, 0.001), snappedf(r2["pos"].z, 0.001), snappedf(float(r2["yaw"]), 0.001), 1 if r2["down"] else 0, 1 if r2["moving"] else 0, int(r2["atk_n"]), snappedf(float(r2["hp"]), 0.1),
-				snappedf(nv2.x, 0.001), snappedf(nv2.z, 0.001)])
-		trace.store_line(JSON.stringify({"t": snappedf(W.now() - m_start, 0.0001), "f": rows, "tl": snappedf(time_left, 0.01), "sc": score, "ping": snappedf(_ping(), 0.1), "ammo": snappedf(float(me["ammo"]), 0.01)}))
-	if view != null:
-		view.frame(dt, render, slot, {"time": time_left, "score": score, "ping": _ping(), "loss": wire.loss, "ammo": me["ammo"], "hp": me["hp"]})
+			var r3: Dictionary = render[s2]
+			rows.append([int(s2), snappedf(r3["pos"].x, 0.001), snappedf(r3["pos"].z, 0.001), snappedf(float(r3["yaw"]), 0.001), 1 if r3["down"] else 0, 1 if r3["moving"] else 0, int(r3["atk_n"]), snappedf(float(r3["hp"]), 0.1), int(r3["carry"])])
+		var rr: Array = []
+		for id2 in rats_r:
+			rr.append([int(id2), snappedf(rats_r[id2]["pos"].x, 0.01), snappedf(rats_r[id2]["pos"].z, 0.01), snappedf(float(rats_r[id2]["yaw"]), 0.01), 1 if rats_r[id2]["carry"] else 0])
+		var cc: Array = []
+		for ch in cheeses_r:
+			cc.append([int(ch["id"]), snappedf(ch["pos"].x, 0.01), snappedf(ch["pos"].z, 0.01), snappedf(float(ch["fly"]), 0.01)])
+		trace.store_line(JSON.stringify({"t": snappedf(W.now() - m_start, 0.0001), "f": rows, "r": rr, "c": cc, "b": [snappedf(ball_r.x, 0.01), snappedf(ball_r.z, 0.01)], "tu": turrets_r, "w": {"phase": world["phase"], "time": snappedf(float(world["time"]), 0.01), "score": world["score"], "hold": world["hold_team"], "hold_left": snappedf(float(world["hold_left"]), 0.01), "lives": world["lives"], "wave": world["wave"], "gold": world["gold"]}, "ping": snappedf(_ping(), 0.1)}))
+
+
+func ping_ms() -> float:
+	return _ping()
 
 
 func _ping() -> float:
@@ -530,28 +818,18 @@ static func _pct(arr: Array, q: float) -> float:
 
 
 func _report() -> void:
-	var last_board: Dictionary = {}
-	if not snaps.is_empty():
-		var arr: Array = []
-		var ps: Dictionary = snaps[snaps.size() - 1]["players"]
-		for i in 6:
-			var p: Dictionary = ps.get(i, {})
-			if not p.is_empty():
-				arr.append({"slot": p["slot"], "kos": p["kos"], "deaths": p["deaths"]})
-		last_board = {"score": score.duplicate(), "players": arr}
-	var rt_sorted: Array = rtts.duplicate()
 	var secs: float = maxf(0.001, W.now() - m_start)
+	var ev: Dictionary = {}
+	for k in m_events:
+		ev[str(k)] = m_events[k]
 	var rep: Dictionary = {
-		"slot": slot, "secs": snappedf(secs, 0.1), "fps": snappedf(float(m_frames) / secs, 0.1),
-		"rtt_ms_avg": snappedf(_avg(rt_sorted), 0.1), "rtt_ms_p95": snappedf(_pct(rt_sorted, 0.95), 0.1),
-		"snaps": m_snaps, "snaps_late_dropped": m_snaps_late, "packets_dropped_by_sim": wire.dropped,
-		"pred_err_n": m_pred_err.size(), "pred_err_p50": snappedf(_pct(m_pred_err, 0.5), 0.0001), "pred_err_p95": snappedf(_pct(m_pred_err, 0.95), 0.0001),
-		"pred_err_max": snappedf(_pct(m_pred_err, 1.0), 0.0001), "pred_err_over_10cm": m_pred_err.filter(func(x): return x > 0.1).size(),
-		"knock_err_n": m_knock_err.size(), "knock_err_p95": snappedf(_pct(m_knock_err, 0.95), 0.001), "vis_offset_max": snappedf(m_vis_max, 0.001),
-		"remote_frames": m_remote_frames, "freeze": m_freeze, "jump": m_jump, "max_step": snappedf(m_max_step, 0.001),
-		"naive_freeze": m_naive_freeze, "naive_jump": m_naive_jump, "naive_max_step": snappedf(m_naive_max_step, 0.001), "extrap_frames": m_extrap,
+		"slot": slot, "mode": info.get("mode", ""), "match": info.get("id", 0), "secs": snappedf(secs, 0.1), "fps": snappedf(float(m_frames) / secs, 0.1),
+		"rtt_ms_avg": snappedf(_avg(rtts), 0.1), "snaps": m_snaps, "snaps_late_dropped": m_snaps_late, "packets_dropped_by_sim": wire.dropped,
+		"pred_err_n": m_pred_err.size(), "pred_err_over_10cm": m_pred_err.filter(func(x): return x > 0.1).size(), "pred_err_max": snappedf(_pct(m_pred_err, 1.0), 0.0001),
+		"knock_err_n": m_knock_err.size(), "vis_offset_max": snappedf(m_vis_max, 0.001),
+		"remote_frames": m_remote_frames, "freeze": m_freeze, "jump": m_jump, "naive_freeze": m_naive_freeze, "naive_jump": m_naive_jump, "extrap_frames": m_extrap,
 		"swings": m_swings, "atk_results": m_atk_results, "agree_lagcomp": m_agree_comp, "agree_nocomp": m_agree_now,
-		"events_hit": m_events_hit, "events_ko": m_events_ko, "end_board": end_board, "last_snap_board": last_board,
+		"events": ev, "end": end_data, "reconnects": m_reconnects, "lobby_msgs": m_lobby_msgs,
 		"sent_kb": snappedf(float(wire.sent_bytes) / 1024.0, 0.1), "recv_kb": snappedf(float(wire.recv_bytes) / 1024.0, 0.1)}
 	_out("PVP_CLIENT_FINAL " + JSON.stringify(rep))
 
