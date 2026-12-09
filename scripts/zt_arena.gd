@@ -178,6 +178,8 @@ var soccer_t: float = 105.0
 var font: Font
 var cam: Camera3D
 var cam_at: Vector3 = Vector3.ZERO
+var intro_on: bool = false   # 开场镜头巡游中（照参考影片：亮规则和倒数时镜头从对面沿地图飞回主角）
+var intro_pts: Array = []
 var solid: Dictionary = {}
 var blocks: Dictionary = {}
 var crate_hp: Dictionary = {}
@@ -669,6 +671,7 @@ func _ready() -> void:
 			_drop_cheese(pot_p, pot_p + Vector3(cos(ang) * 2.1, 0.0, sin(ang) * 1.9))
 		pass
 	cam_at = chef["pos"]
+	_intro_start()
 	_camera(10.0)
 	Engine.time_scale = fast
 	# the picture arrives out of the menu's blue rather than cutting in
@@ -2704,6 +2707,8 @@ func _camera(real: float) -> void:
 	if win_cam and c3_follow:
 		# 胜利特写：同一俯角和 fov，只是推近并对准主厨
 		want = chef["pos"] + Vector3(0.0, 0.0, -1.5)
+	elif c3_follow and intro_on:
+		want = cam_at
 	elif c3_follow:
 		var ex: float = float(COLS - 12) * CELL * 0.5   # 大地图时镜头能跟出去的额外范围
 		var ez: float = float(ROWS - 7) * CELL * 0.5
@@ -5605,6 +5610,54 @@ func _card_model(path: String, cheer: bool, sz: Vector2, at: Vector2) -> Control
 	c3.rotation_degrees.x = -1.2
 	vp.add_child(c3)
 	return box
+
+
+func _intro_start() -> void:
+	# 开场镜头巡游：从对手出生点（守卫战从地图另一头）经地图中心飞回主角，约 2.8 秒。
+	# 用暂停时也照常走的补间来驱动，这样菜单过场把树暂停着倒数时镜头也在动；俯角和 fov 不变，只移动焦点
+	if not _c3() or cam == null or chef.is_empty() or cam_test != "" or cam_dist_set and not big_map:
+		return
+	var far: Vector3 = Vector3(float(COLS) * CELL * 0.5 - 5.0, 0.0, 0.0)
+	var n_e: int = 0
+	var sum := Vector3.ZERO
+	for b in bots:
+		if int(b["team"]) == 1:
+			sum += b["pos"]
+			n_e += 1
+	if n_e > 0:
+		far = sum / float(n_e)
+	var ex: float = float(COLS - 12) * CELL * 0.5
+	var ez: float = float(ROWS - 7) * CELL * 0.5
+	intro_pts = []
+	for p in [far, (far + chef["pos"]) * 0.5 + Vector3(0.0, 0.0, -1.2), chef["pos"]]:
+		intro_pts.append(Vector3(C3_CAM_CX + clampf((p as Vector3).x - C3_CAM_CX, -C3_CAM_X - ex, C3_CAM_X + ex), 0.0, clampf((p as Vector3).z, C3_CAM_Z0 - ez, C3_CAM_Z1 + ez)))
+	if (intro_pts[0] as Vector3).distance_to(intro_pts[2]) < 2.0:
+		return
+	intro_on = true
+	_intro_cam(0.0)
+	# 直接启动时前面盖着开屏加载画面：等它收起再飞，不然飞完了才看得见
+	var fade: Node = get_node_or_null("/root/ZtFade")
+	if fade != null and bool(fade.get("splash_on")) and fade.has_signal("splash_done"):
+		await fade.splash_done
+	if not is_inside_tree():
+		return
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_interval(0.5)
+	tw.tween_method(_intro_cam, 0.0, 1.0, 2.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func(): intro_on = false)
+
+
+func _intro_cam(p: float) -> void:
+	if cam == null or intro_pts.size() < 3:
+		return
+	# 三点二次曲线
+	var a: Vector3 = (intro_pts[0] as Vector3).lerp(intro_pts[1], p)
+	var b: Vector3 = (intro_pts[1] as Vector3).lerp(intro_pts[2], p)
+	cam_at = a.lerp(b, p)
+	var look: Vector3 = cam_at + Vector3(0.0, 0.2, 0.4)
+	var eye: Vector3 = look + (cam_at + Vector3(0.0, 16.2, 11.4) - look) * cam_dist
+	cam.look_at_from_position(eye, look, Vector3.UP)
 
 
 func _stat_rows() -> Array:
