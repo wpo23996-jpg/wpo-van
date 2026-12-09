@@ -42,11 +42,11 @@ const C3_RAT_YAW: float = 0.0     # 新老鼠模型的朝向修正（度）
 const C3_RAT_NEW_H: float = 1.15  # 新老鼠模型的身高（米）：趴姿，比旧模型矮但更长
 const C3_NEW_RAT: bool = false    # 新老鼠是无骨骼模型，只能做形变动作（用户否决）；绑好骨骼前用回有骨骼动画的老鼠
 const C3_RAT_H: float = 1.85      # 奶酪争霸 3D：老鼠的画面高度（约主角的 0.6，和目标图一致）
-const C3_CAM_DIST: float = 1.10   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
+const C3_CAM_DIST: float = 1.03   # 奶酪争霸 3D：镜头沿视线的距离倍数（俯角、fov 不变）。1.26 时整张图 12 格宽刚好入画，两侧地柜各露半个，和目标图一致
 const C3_CAM_CX: float = 1.0      # 奶酪争霸 3D：镜头以金锅所在的列为中心（金锅在第 6 列，比地图正中偏右 1 米），四张岛台左右对称
-const C3_CAM_X: float = 2.0       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
-const C3_CAM_Z0: float = -1.5
-const C3_CAM_Z1: float = 1.8
+const C3_CAM_X: float = 2.6       # 奶酪争霸 3D：镜头跟着主角轻微平移的范围（米），不露出墙外
+const C3_CAM_Z0: float = -2.1
+const C3_CAM_Z1: float = 2.4
 const C3_TOP: float = 1.30        # 奶酪争霸 3D：厨房台面高度
 const PROP_DIR: String = "props/" # 台面道具的正式模型放在 assets/zt/props/<名字>.glb，有文件就自动摆上
 const SOCCER_MAPS: Array = [
@@ -710,9 +710,9 @@ func _build_world() -> void:
 				fm.set_shader_parameter("tile_size", 2.0)   # 核对影片：影片里是大块地砖（约一格一块），之前改小是错的
 				fm.set_shader_parameter("pattern_size", 2.0)
 				fm.set_shader_parameter("c3_pattern", true)
-				fm.set_shader_parameter("color_cream", Color(1.0, 0.93, 0.78))
-				fm.set_shader_parameter("color_cream2", Color(1.0, 0.90, 0.73))
-				fm.set_shader_parameter("color_sky", Color(0.60, 0.81, 0.94))
+				fm.set_shader_parameter("color_cream", Color(0.97, 0.93, 0.83))   # 影片 B 取色：奶油砖更浅、不发橙
+				fm.set_shader_parameter("color_cream2", Color(0.96, 0.90, 0.79))
+				fm.set_shader_parameter("color_sky", Color(0.62, 0.84, 0.94))
 				fm.set_shader_parameter("color_grout", Color(0.97, 0.85, 0.71))
 				fm.set_shader_parameter("grout_width", 0.016)
 				fm.set_shader_parameter("counter_front", -7.05)
@@ -1044,14 +1044,14 @@ func _c3_front(xf: Transform3D, kind: String, mx: float, mw: float, fz: float) -
 	if kind == "door2":
 		for sd in [-1.0, 1.0]:
 			_kb("c3door", mw * 0.5 - 0.10, C3_TOP - 0.46, 0.07, mx + sd * mw * 0.25, 0.24, fz - 0.02, xf, 0.04)
-			_kb("handle", 0.07, 0.26, 0.07, mx + sd * 0.10, C3_TOP - 0.60, fz + 0.03, xf, 0.03)
+			_kb("c3handle", 0.07, 0.26, 0.07, mx + sd * 0.10, C3_TOP - 0.60, fz + 0.03, xf, 0.03)
 	elif kind == "door1":
 		_kb("c3door", mw - 0.14, C3_TOP - 0.46, 0.07, mx, 0.24, fz - 0.02, xf, 0.04)
-		_kb("handle", 0.07, 0.26, 0.07, mx + mw * 0.32, C3_TOP - 0.60, fz + 0.03, xf, 0.03)
+		_kb("c3handle", 0.07, 0.26, 0.07, mx + mw * 0.32, C3_TOP - 0.60, fz + 0.03, xf, 0.03)
 	elif kind == "drawer":
 		for k in 3:
 			_kb("c3door", mw - 0.14, 0.24, 0.07, mx, 0.24 + float(k) * 0.29, fz - 0.02, xf, 0.035)
-			_kb("handle", minf(0.40, mw * 0.4), 0.06, 0.07, mx, 0.33 + float(k) * 0.29, fz + 0.03, xf, 0.03)
+			_kb("c3handle", minf(0.40, mw * 0.4), 0.06, 0.07, mx, 0.33 + float(k) * 0.29, fz + 0.03, xf, 0.03)
 
 
 func _c3_side_base(sx: float) -> Transform3D:
@@ -1081,7 +1081,7 @@ func _c3_upper(xf: Transform3D, length: float, count: int) -> void:
 	for i in count:
 		var cx: float = (float(i) + 0.5) * mw
 		_kb("c3door", mw - 0.12, 0.92, 0.07, cx, 2.54, 0.71, xf, 0.035)
-		_kb("handle", 0.07, 0.24, 0.07, cx + mw * 0.30 * (1.0 if i % 2 == 0 else -1.0), 2.60, 0.76, xf, 0.03)
+		_kb("c3handle", 0.07, 0.24, 0.07, cx + mw * 0.30 * (1.0 if i % 2 == 0 else -1.0), 2.60, 0.76, xf, 0.03)
 
 
 # 台面道具：有正式模型（assets/zt/props/<名字>.glb）就摆上；没有时用项目里已有的同类正式模型；都没有就记下来，不用方块凑数
@@ -1176,7 +1176,7 @@ const C3_GRADE: Dictionary = {
 	"counter_fridge.glb": [1.06, Color(1.0, 0.93, 1.06)], "goal_oven.glb": [1.0, Color(1.0, 1.0, 1.0)],
 	"block_crate.glb": [1.40, Color(1.06, 1.0, 0.92)], "block_island.glb": [1.40, Color(1.03, 1.0, 0.95)],
 	"soup_pot.glb": [1.05, Color(1.0, 1.0, 1.0)], "turret_honey.glb": [1.30, Color(1.03, 1.0, 0.95)],
-	"block_bush.glb": [1.05, Color(1.35, 1.55, 1.10)],
+	"block_bush.glb": [1.05, Color(1.15, 1.38, 0.98)],
 	"c3_island.glb": [1.05, Color(1.50, 1.66, 1.38)], "c3_crate.glb": [1.62, Color(1.04, 1.0, 0.92)],
 	"fridge_A_decorated.gltf": [1.05, Color(1.35, 0.95, 1.55)]}
 
@@ -1334,7 +1334,7 @@ const KCOL: Dictionary = {
 	"red": Color(0.93, 0.30, 0.25), "white": Color(0.98, 0.98, 0.96), "flame": Color(1.0, 0.60, 0.14), "stone": Color(0.88, 0.76, 0.58),
 	"hole": Color(0.10, 0.07, 0.10), "fridge": Color(0.74, 0.91, 0.97),
 	# 奶酪争霸 3D（第三轮）的地柜配色：取自 counter_sink / counter_stove 贴图的浅蓝柜身和桃色台面，代码搭的柜子和模型连在一起不跳色
-	"c3cab": Color(0.36, 0.62, 0.72), "c3door": Color(0.46, 0.72, 0.80), "c3top": Color(1.0, 0.77, 0.52),
+	"c3cab": Color(0.30, 0.45, 0.53), "c3door": Color(0.40, 0.57, 0.65), "c3top": Color(0.93, 0.72, 0.54), "c3handle": Color(0.95, 0.74, 0.54),   # 取自影片 B 的灰青柜身、桃色台面和拉手
 	"c3brick": Color(0.99, 0.83, 0.61), "c3brick_d": Color(0.90, 0.66, 0.46), "soil": Color(0.42, 0.28, 0.18)}
 
 
@@ -1668,6 +1668,10 @@ func _path_3d() -> void:
 	for p in pads:
 		var at: Vector3 = p["pos"]
 		var xf := Transform3D(Basis.IDENTITY, at)
+		if _c3():
+			# 照影片 B：炮塔脚下是一个红色小圆台，没有铁灶圈
+			_kp("red", _k_cyl(0.82, 0.16, 28), 0.0, 0.08, 0.0, xf)
+			continue
 		_kp("iron", _k_cyl(1.22, 0.05, 28), 0.0, 0.025, 0.0, xf)
 		_kp("steel", _k_ring(1.12, 1.26), 0.0, 0.05, 0.0, xf)
 		_kp("flame", _k_ring(0.56, 0.66), 0.0, 0.055, 0.0, xf)
@@ -2067,14 +2071,15 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap;
 uniform vec3 top_tint = vec3(3.0, 3.35, 2.35);
-uniform vec3 side_tint = vec3(0.80, 1.30, 1.15);
+uniform vec3 side_tint = vec3(0.50, 0.90, 1.10);
 varying float up;
 void vertex() { up = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y; }
 void fragment() {
 	vec3 c = texture(tex, UV).rgb;
 	// 蓝色的柜身压成影片里的深青蓝，桃色台面保持明亮：按贴图颜色区分（蓝 > 红 的是柜身）
 	float body = smoothstep(0.0, 0.12, c.b - c.r) * (1.0 - smoothstep(0.55, 0.85, up));
-	ALBEDO = c * mix(top_tint, side_tint, body);
+	// 柜身按影片取灰青色：用贴图亮度乘目标色，不再是鲜艳的蓝
+	ALBEDO = mix(c * top_tint, vec3(dot(c, vec3(0.333))) * side_tint, body);
 	ROUGHNESS = 0.8;
 }
 """
@@ -2095,7 +2100,7 @@ func _c3_island_tone(root: Node) -> void:
 				if RenderingServer.get_rendering_device() == null:
 					# GL Compatibility 下同样的倍数会过曝发白（实测），单独压低
 					sm.set_shader_parameter("top_tint", Vector3(1.75, 1.90, 1.45))
-					sm.set_shader_parameter("side_tint", Vector3(0.62, 0.95, 0.90))
+					sm.set_shader_parameter("side_tint", Vector3(0.44, 0.76, 0.92))
 				mi.set_surface_override_material(si, sm)
 
 
