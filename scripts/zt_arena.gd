@@ -3990,6 +3990,18 @@ func _draw_hud() -> void:
 		var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0, 260.0, 62.0)
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 18, Color(0.08, 0.1, 0.16), 3), pill)
 		hud.draw_texture_rect(cheese_icon, Rect2(pill.position + Vector2(22, 6), Vector2(54, 50)), false)
+		if _c3() and chef.has("hp"):
+			# 照目标影片：左上角奶酪图标 + 绿色血条（主厨生命，满值显示 20/20）
+			var hb := Rect2(62.0, 22.0, 190.0, 32.0)
+			hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), 9, Color(0.05, 0.06, 0.14), 3), hb.grow(3.0))
+			var hf: float = clampf(float(chef["hp"]) / 100.0, 0.0, 1.0)
+			if hf > 0.02:
+				hud.draw_style_box(_flat(Color(0.36, 0.86, 0.30), 7, Color(0, 0, 0, 0), 0), Rect2(hb.position, Vector2(hb.size.x * hf, hb.size.y)))
+				hud.draw_style_box(_flat(Color(1, 1, 1, 0.30), 5, Color(0, 0, 0, 0), 0), Rect2(hb.position + Vector2(4, 3), Vector2(maxf(0.0, hb.size.x * hf - 8.0), 9.0)))
+			var ht: String = "%d/20" % int(ceil(hf * 20.0))
+			hud.draw_string_outline(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, 6, Color(0.08, 0.10, 0.18))
+			hud.draw_string(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, Color(1, 1, 1))
+			hud.draw_texture_rect(cheese_icon, Rect2(Vector2(10, 6), Vector2(66, 60)), false)
 	elif mode == "soccer":
 		# Dark rounded score & timer pill matching Target #1!
 		var sp1 := Rect2(vs0.x * 0.5 - 128.0, 10.0, 256.0, 58.0)
