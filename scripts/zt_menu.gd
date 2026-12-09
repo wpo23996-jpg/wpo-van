@@ -1627,31 +1627,52 @@ func _bounce_ctrl(n: Control) -> void:
 func _start_battle() -> void:
 	# 点「开始对战」：先匹配（荒野乱斗那样一个个找到玩家），满员后 VS 亮相，再进加载和战斗
 	_hand_off()
-	if loading != null or match_box != null:
+	if loading != null or match_box != null or vs_box != null:
 		return
 	_matchmaking()
 
 
 var match_box: Control = null
 var match_tw: Tween = null
-var match_slots: Array = []
 var match_found: int = 0
+var match_total: int = 6
 var match_t: float = 0.0
 var match_lab: Label = null
 var match_time_lab: Label = null
 var match_count_lab: Label = null
 var match_cancel_btn: Button = null
+var match_spin: Control = null
 var match_names: Array = []
+var vs_box: Control = null
 const MATCH_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
+const VS_SHADER = """
+shader_type canvas_item;
+uniform vec2 view = vec2(1280.0, 720.0);
+uniform float split = 0.0;
+void fragment() {
+	vec2 p = UV;
+	// 斜切分界线：左高右低；上蓝下红，中间一道白亮边，背景加斜条纹
+	float edge = 0.5 + (p.x - 0.5) * 0.18;
+	float d = p.y - edge;
+	vec3 blue = mix(vec3(0.16, 0.5, 1.0), vec3(0.05, 0.2, 0.62), p.y / max(edge, 0.01));
+	vec3 red = mix(vec3(0.95, 0.25, 0.25), vec3(0.55, 0.06, 0.12), (p.y - edge) / max(1.0 - edge, 0.01));
+	vec3 col = d < 0.0 ? blue : red;
+	float stripe = step(0.5, fract((p.x * view.x + p.y * view.y) / 90.0 - TIME * 0.4));
+	col *= 0.92 + stripe * 0.08;
+	float line = 1.0 - smoothstep(0.004, 0.009, abs(d));
+	col = mix(col, vec3(1.0), line);
+	COLOR = vec4(col, 1.0);
+}
+"""
 
 
 func _matchmaking() -> void:
-	# 匹配界面（参照荒野乱斗）：大厅压暗，中间一排玩家位，一个个亮起「找到玩家」，下面计时和取消。
-	# 现在还没有联机服务器，空位由电脑（AI）补上，并如实标出 AI；服务器接好后把 _match_fill 换成真实结果即可。
-	var total: int = 4 if arena_mode == "guard" else 6
-	match_found = 0
+	# 照荒野乱斗：按「开始对战」后大厅不走，顶部落下当前模式牌，底部升起大号匹配条（转圈 + 已找到 x/6 + 计时 + 红色退出）。
+	# 满员后切到 VS 亮相：上蓝下红两排队伍卡，中间 VS 砸下来，再进加载。
+	# 现在还没有联机服务器：其余位置由电脑（AI）补上并标出 AI；服务器接好后把 _match_tick 换成真实人数即可。
+	match_total = 4 if arena_mode == "guard" else 6
+	match_found = 1
 	match_t = 0.0
-	match_slots.clear()
 	match_names = MATCH_NAMES.duplicate()
 	match_names.shuffle()
 	match_box = Control.new()
@@ -1659,127 +1680,104 @@ func _matchmaking() -> void:
 	match_box.z_index = 85
 	add_child(match_box)
 	var veil := ColorRect.new()
-	veil.color = Color(0.02, 0.05, 0.16, 0.8)
+	veil.color = Color(0.02, 0.05, 0.16, 0.38)
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	match_box.add_child(veil)
-	var mid: Control = _corner(match_box, Control.PRESET_CENTER, Vector2(640, 360))
-	var head := _vl(String(ARENA_TITLE[arena_mode]) + ("  ·  4人合作" if total == 4 else "  ·  3v3 对战"), 28, Color(1, 1, 1), 8)
-	head.position = Vector2(0, 92)
-	head.size = Vector2(1280, 40)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mid.add_child(head)
-	match_lab = _vl("正在寻找玩家…", 56, YELLOW, 14)
-	match_lab.position = Vector2(0, 138)
-	match_lab.size = Vector2(1280, 80)
-	match_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	match_lab.pivot_offset = Vector2(640, 40)
-	mid.add_child(match_lab)
-	# 玩家位：3v3 是 蓝 3 + 红 3，中间留空放 VS；守卫战 4 个蓝位
-	var w: float = 150.0
-	var gap: float = 22.0
-	var xs: Array = []
-	if total == 6:
-		for i in 3:
-			xs.append(640.0 - 70.0 - (3 - i) * (w + gap) + gap)
-		for i in 3:
-			xs.append(640.0 + 70.0 + i * (w + gap))
-	else:
-		for i in 4:
-			xs.append(640.0 - 2.0 * (w + gap) + gap * 0.5 + i * (w + gap))
-	for i in total:
-		var blue: bool = total == 4 or i < 3
-		var slot := Panel.new()
-		slot.add_theme_stylebox_override("panel", _box(Color(0.12, 0.16, 0.28), 16, INK, 5, 6, -0.04))
-		slot.position = Vector2(float(xs[i]), 262)
-		slot.size = Vector2(w, 190)
-		slot.pivot_offset = slot.size * 0.5
-		mid.add_child(slot)
-		var q := _vl("?", 64, Color(0.5, 0.58, 0.8), 6)
-		q.name = "Q"
-		q.size = Vector2(w, 150)
-		q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		slot.add_child(q)
-		var qt := q.create_tween().set_loops()
-		qt.tween_property(q, "modulate:a", 0.35, 0.5).set_delay(float(i) * 0.08)
-		qt.tween_property(q, "modulate:a", 1.0, 0.5)
-		match_slots.append({"slot": slot, "blue": blue, "q": q})
-	if total == 6:
-		var vs := _vl("VS", 60, Color(1.0, 0.36, 0.3), 14)
-		vs.name = "VS"
-		vs.position = Vector2(570, 310)
-		vs.size = Vector2(140, 90)
-		vs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		vs.pivot_offset = Vector2(70, 45)
-		vs.modulate.a = 0.35
-		mid.add_child(vs)
-	match_count_lab = _vl("", 26, Color(1, 1, 1), 6)
-	match_count_lab.position = Vector2(0, 474)
-	match_count_lab.size = Vector2(1280, 36)
-	match_count_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mid.add_child(match_count_lab)
-	match_time_lab = _vl("0:00", 22, Color(0.75, 0.82, 1.0), 4)
-	match_time_lab.position = Vector2(0, 508)
-	match_time_lab.size = Vector2(1280, 30)
-	match_time_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mid.add_child(match_time_lab)
-	var cancel := _btn("取消", Vector2(220, 72), CORAL, 32)
-	cancel.position = Vector2(530, 556)
+	# 顶部模式牌
+	var top: Control = _corner(match_box, Control.PRESET_CENTER_TOP, Vector2(640, 0))
+	var card := Panel.new()
+	card.add_theme_stylebox_override("panel", _box(Color(0.1, 0.26, 0.72, 0.96), 18, INK, 5, 8, -0.06))
+	card.position = Vector2(400, 22)
+	card.size = Vector2(480, 96)
+	top.add_child(card)
+	var ct := _vl(String(ARENA_TITLE[arena_mode]), 40, YELLOW, 12)
+	ct.size = Vector2(480, 60)
+	ct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(ct)
+	var cs := _vl("4人合作" if match_total == 4 else "3v3 对战", 20, Color(1, 1, 1), 6)
+	cs.position = Vector2(0, 56)
+	cs.size = Vector2(480, 30)
+	cs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(cs)
+	card.position.y = -130.0
+	var ctw := card.create_tween()
+	ctw.tween_property(card, "position:y", 22.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# 底部匹配条
+	var low: Control = _corner(match_box, Control.PRESET_CENTER_BOTTOM, Vector2(640, 720))
+	var bar := Panel.new()
+	bar.add_theme_stylebox_override("panel", _box(Color(0.08, 0.1, 0.18, 0.94), 22, INK, 5, 8))
+	bar.position = Vector2(330, 556)
+	bar.size = Vector2(620, 140)
+	low.add_child(bar)
+	match_spin = _pic(LC + "chef_hat.png", Vector2(30, 30), Vector2(80, 80))
+	match_spin.pivot_offset = Vector2(40, 40)
+	bar.add_child(match_spin)
+	var stw := match_spin.create_tween().set_loops()
+	stw.tween_property(match_spin, "rotation", TAU, 1.0).from(0.0)
+	match_lab = _vl("正在寻找玩家", 30, Color(1, 1, 1), 8)
+	match_lab.position = Vector2(126, 18)
+	match_lab.size = Vector2(300, 44)
+	bar.add_child(match_lab)
+	match_time_lab = _vl("0:00", 22, Color(0.72, 0.8, 1.0), 4)
+	match_time_lab.position = Vector2(128, 66)
+	match_time_lab.size = Vector2(200, 34)
+	bar.add_child(match_time_lab)
+	match_count_lab = _vl("", 64, YELLOW, 14)
+	match_count_lab.position = Vector2(400, 14)
+	match_count_lab.size = Vector2(200, 100)
+	match_count_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	match_count_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	match_count_lab.pivot_offset = Vector2(150, 50)
+	bar.add_child(match_count_lab)
+	_match_count()
+	var cancel := _btn("退出", Vector2(150, 84), CORAL, 32, -0.1, 8)
+	cancel.position = Vector2(150, 586)
 	cancel.pressed.connect(_match_cancel)
+	low.add_child(cancel)
 	match_cancel_btn = cancel
-	mid.add_child(cancel)
-	# 进场：整体淡入，标题弹出
+	for n in [bar, cancel]:
+		var c: Control = n
+		var y0: float = c.position.y
+		c.position.y = y0 + 220.0
+		var tw := c.create_tween()
+		tw.tween_property(c, "position:y", y0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.04 if c == cancel else 0.0)
 	match_box.modulate.a = 0.0
-	match_lab.scale = Vector2(0.6, 0.6)
-	var tw := match_box.create_tween()
-	tw.tween_property(match_box, "modulate:a", 1.0, 0.16)
-	tw.parallel().tween_property(match_lab, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	match_box.create_tween().tween_property(match_box, "modulate:a", 1.0, 0.14)
+	_lobby_ui_fade(false)
 	_sfx("upgrade")
-	# 先放上自己，其余位按随机间隔一个个找到
-	_match_fill(0, true)
 	match_tw = create_tween()
-	for i in range(1, total):
-		match_tw.tween_interval(randf_range(0.35, 0.9))
-		match_tw.tween_callback(_match_fill.bind(i, false))
-	match_tw.tween_interval(0.35)
+	for i in range(1, match_total):
+		match_tw.tween_interval(randf_range(0.45, 1.0))
+		match_tw.tween_callback(_match_tick)
+	match_tw.tween_interval(0.3)
 	match_tw.tween_callback(_match_done)
 
 
-func _match_fill(i: int, me: bool) -> void:
-	if match_box == null or i >= match_slots.size():
+func _lobby_ui_fade(show: bool) -> void:
+	# 匹配时像荒野乱斗那样把大厅的按钮收掉，只留人物；退出匹配时再淡回来
+	var home_root: Control = pages.get("home", null)
+	if home_root == null:
 		return
-	var d: Dictionary = match_slots[i]
-	var slot: Panel = d["slot"]
-	var blue: bool = d["blue"]
-	(d["q"] as Control).queue_free()
-	var col: Color = Color(0.16, 0.42, 0.95) if blue else Color(0.9, 0.24, 0.26)
-	slot.add_theme_stylebox_override("panel", _box(col, 16, YELLOW if me else INK, 5, 6, -0.04))
-	var face := _pic(LOBBY + "avatar.png" if me else ART + "avatar_chef.png", Vector2(20, 14), Vector2(110, 110))
-	slot.add_child(face)
-	var nm := _vl("我" if me else String(match_names[i % match_names.size()]), 22, Color(1, 1, 1), 6)
-	nm.position = Vector2(0, 130)
-	nm.size = Vector2(slot.size.x, 34)
-	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	slot.add_child(nm)
-	if not me:
-		# 现在没有联机服务器，补位的是电脑，如实标 AI
-		var tag := Panel.new()
-		tag.add_theme_stylebox_override("panel", _box(Color(0.2, 0.22, 0.3), 8, INK, 2))
-		tag.position = Vector2(slot.size.x - 52, 8)
-		tag.size = Vector2(44, 26)
-		slot.add_child(tag)
-		var tl := _vl("AI", 16, Color(0.85, 0.9, 1.0), 3)
-		tl.size = tag.size
-		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		tag.add_child(tl)
+	for a in home_root.get_children():
+		for h in a.get_children():
+			for g in h.get_children():
+				if g is SubViewportContainer or not (g is CanvasItem):
+					continue
+				var ci: CanvasItem = g
+				ci.create_tween().tween_property(ci, "modulate:a", 1.0 if show else 0.0, 0.16)
+
+
+func _match_count() -> void:
+	match_count_lab.text = "%d/%d" % [match_found, match_total]
+
+
+func _match_tick() -> void:
+	if match_box == null:
+		return
 	match_found += 1
-	match_count_lab.text = "已找到 %d / %d" % [match_found, match_slots.size()]
-	slot.scale = Vector2(0.6, 0.6)
-	var tw := slot.create_tween()
-	tw.tween_property(slot, "scale", Vector2(1.08, 1.08), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(slot, "scale", Vector2.ONE, 0.1)
-	_sparks(slot.global_position + slot.size * 0.5)
+	_match_count()
+	match_count_lab.scale = Vector2(1.35, 1.35)
+	match_count_lab.create_tween().tween_property(match_count_lab, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_sfx("click")
 
 
@@ -1787,34 +1785,21 @@ func _match_done() -> void:
 	if match_box == null:
 		return
 	match_lab.text = "匹配成功！"
-	if match_cancel_btn != null:
-		# 匹配成功后不能再取消：按钮缩小淡出
-		match_cancel_btn.disabled = true
-		var ct := match_cancel_btn.create_tween()
-		ct.set_parallel(true)
-		ct.tween_property(match_cancel_btn, "modulate:a", 0.0, 0.16)
-		ct.tween_property(match_cancel_btn, "scale", Vector2(0.8, 0.8), 0.16)
 	match_lab.add_theme_color_override("font_color", Color(0.5, 1.0, 0.45))
-	match_lab.scale = Vector2(1.3, 1.3)
-	var tw := match_box.create_tween()
-	tw.tween_property(match_lab, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var vs: Control = match_box.find_child("VS", true, false)
-	if vs != null:
-		vs.modulate.a = 1.0
-		vs.scale = Vector2(2.2, 2.2)
-		tw.parallel().tween_property(vs, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	# 双方队伍往中间一挤再弹开，像亮相
-	for d in match_slots:
-		var sl: Control = d["slot"]
-		var dx: float = 18.0 if bool(d["blue"]) and match_slots.size() == 6 else (-18.0 if match_slots.size() == 6 else 0.0)
-		var st := sl.create_tween()
-		st.tween_property(sl, "position:x", sl.position.x + dx, 0.12).set_trans(Tween.TRANS_CUBIC)
-		st.tween_property(sl, "position:x", sl.position.x, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_burst(match_lab.global_position + match_lab.size * 0.5, 1.6)
+	match_count_lab.add_theme_color_override("font_color", Color(0.5, 1.0, 0.45))
+	if match_cancel_btn != null:
+		match_cancel_btn.disabled = true
+		match_cancel_btn.create_tween().tween_property(match_cancel_btn, "modulate:a", 0.0, 0.14)
+	_burst(match_count_lab.global_position + match_count_lab.size * 0.5, 1.4)
 	_sfx("upgrade")
-	tw.tween_interval(1.1)
-	tw.tween_property(match_box, "modulate:a", 0.0, 0.18)
-	tw.tween_callback(_match_close.bind(true))
+	# 每局随机一张地图（守卫战在已解锁的地图里随机）
+	if arena_mode == "guard":
+		arena_stage = randi_range(1, clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size()))
+	else:
+		arena_stage = 1
+	var tw := create_tween()
+	tw.tween_interval(0.45)
+	tw.tween_callback(_vs_show)
 
 
 func _match_cancel() -> void:
@@ -1831,20 +1816,256 @@ func _match_close(go: bool) -> void:
 	if match_box != null:
 		match_box.queue_free()
 		match_box = null
-	match_slots.clear()
 	if go:
-		_start_loading()
+		_start_loading(true)
 	elif page == "home":
+		_lobby_ui_fade(true)
 		_guide_hand_lobby()
 
 
-func _start_loading() -> void:
+func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> Control:
+	# 一张队伍卡：队伍色厚边框、3D 人物（自己是当前英雄，电脑随机英雄）、底部名字条和奖杯
+	var hold := Control.new()
+	hold.position = pos
+	hold.size = Vector2(196, 262)
+	hold.pivot_offset = hold.size * 0.5
+	hold.rotation_degrees = -4.0
+	hold.scale = Vector2(0.92, 0.92)
+	parent.add_child(hold)
+	var col: Color = Color(0.2, 0.5, 1.0) if blue else Color(0.95, 0.27, 0.27)
+	var frame := Panel.new()
+	frame.add_theme_stylebox_override("panel", _box(col.darkened(0.35), 18, YELLOW if me else INK, 6, 8))
+	frame.size = hold.size
+	hold.add_child(frame)
+	var glow := Panel.new()
+	glow.add_theme_stylebox_override("panel", _box(col.lightened(0.15), 12, INK, 0))
+	glow.position = Vector2(10, 10)
+	glow.size = Vector2(176, 186)
+	glow.clip_contents = true
+	hold.add_child(glow)
+	var hero: Array = HEROES[0]
+	if me:
+		for h in HEROES:
+			if String(h[0]) == hero_id:
+				hero = h
+	else:
+		hero = HEROES[randi() % HEROES.size()]
+	var view: SubViewportContainer = _vs_model(String(hero[0]), String(hero[5]), Vector2(176, 186))
+	glow.add_child(view)
+	var plate := Panel.new()
+	plate.add_theme_stylebox_override("panel", _box(Color(0.06, 0.07, 0.12), 10, INK, 0))
+	plate.position = Vector2(8, 198)
+	plate.size = Vector2(180, 56)
+	hold.add_child(plate)
+	var nm := _vl("我" if me else String(match_names[idx % match_names.size()]), 22, Color(1, 1, 1) if not me else YELLOW, 6)
+	nm.position = Vector2(8, 0)
+	nm.size = Vector2(164, 30)
+	plate.add_child(nm)
+	var hn := _vl(String(hero[1]), 14, Color(0.75, 0.82, 1.0), 4)
+	hn.position = Vector2(8, 28)
+	hn.size = Vector2(120, 22)
+	plate.add_child(hn)
+	var tro := _vl(str(randi_range(80, 420) if not me else int(home_trophy_lab.text) if home_trophy_lab != null else 0), 16, YELLOW, 4)
+	tro.position = Vector2(110, 28)
+	tro.size = Vector2(62, 22)
+	tro.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	plate.add_child(tro)
+	if not me:
+		var tag := Panel.new()
+		tag.add_theme_stylebox_override("panel", _box(Color(0.12, 0.13, 0.2, 0.9), 8, INK, 2))
+		tag.position = Vector2(142, 14)
+		tag.size = Vector2(42, 26)
+		hold.add_child(tag)
+		var tl := _vl("AI", 16, Color(0.85, 0.9, 1.0), 3)
+		tl.size = tag.size
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tag.add_child(tl)
+	return hold
+
+
+func _vs_model(hid: String, skin: String, sz: Vector2) -> SubViewportContainer:
+	# 卡里的 3D 人物：有这个英雄自己的模型就用（assets/zt/<英雄>.glb），没有就用厨师模型换对应配色
+	var k: float = clampf(float(get_window().size.y) / 720.0, 1.0, 2.0)
+	var box := SubViewportContainer.new()
+	box.stretch = false
+	box.size = sz * k
+	box.scale = Vector2.ONE / k
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.size = Vector2i(sz * k)
+	box.add_child(vp)
+	var we := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0, 0, 0, 0)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.75, 0.78, 1.0)
+	e.ambient_light_energy = 0.75
+	we.environment = e
+	vp.add_child(we)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-35.0, -30.0, 0.0)
+	key.light_energy = 1.3
+	vp.add_child(key)
+	var rim := DirectionalLight3D.new()
+	rim.rotation_degrees = Vector3(-20.0, 160.0, 0.0)
+	rim.light_color = Color(0.7, 0.9, 1.0)
+	rim.light_energy = 1.4
+	vp.add_child(rim)
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	vp.add_child(cam)
+	cam.look_at_from_position(Vector3(0.0, 1.25, 4.6), Vector3(0.0, 0.95, 0.0), Vector3.UP)
+	cam.current = true
+	var file: String = A + hid + ".glb"
+	var own: bool = ResourceLoader.exists(file)
+	if hid == "hero_mech_chef" and ResourceLoader.exists(A + LOBBY_HERO):
+		file = A + LOBBY_HERO
+	elif not own:
+		file = A + "chef.glb"
+	var model: Node3D = load(file).instantiate()
+	vp.add_child(model)
+	if file != A + "chef.glb":
+		var hb := AABB()
+		var hf := true
+		for hn in model.find_children("*", "MeshInstance3D", true, false):
+			var hmi: MeshInstance3D = hn
+			if hmi.mesh != null and not (hmi.get_parent() is BoneAttachment3D):
+				var hab: AABB = hmi.transform * hmi.mesh.get_aabb()
+				var p: Node = hmi.get_parent()
+				while p != null and p != model and p is Node3D:
+					hab = (p as Node3D).transform * hab
+					p = p.get_parent()
+				hb = hab if hf else hb.merge(hab)
+				hf = false
+		if not hf and hb.size.y > 0.001:
+			var sc: float = 1.85 / hb.size.y
+			model.scale = Vector3.ONE * sc
+			model.position.y = -hb.position.y * sc
+		if file == A + hid + ".glb" and hid == "hero_mech_chef":
+			model.rotation_degrees.y = -90.0
+	else:
+		Outfit.apply(model, skin)
+	model.rotation_degrees.y += 18.0
+	if file == A + LOBBY_HERO:
+		# 机甲主厨右手端锅伸在身侧：人往右挪一点，锅才完整在卡里
+		model.position.x += 0.32
+	var anim: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
+	if anim != null:
+		for an in ["lobby_idle", "idle"]:
+			if anim.has_animation(an):
+				anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR
+				anim.play(an)
+				anim.advance(randf() * 2.0)
+				break
+	return box
+
+
+func _vs_show() -> void:
+	# VS 亮相：斜切的上蓝下红背景，蓝队卡从左滑入、红队卡从右滑入，VS 从大砸到小，顶部模式和地图名
+	if match_box != null:
+		match_box.queue_free()
+		match_box = null
+	vs_box = Control.new()
+	vs_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vs_box.z_index = 88
+	add_child(vs_box)
+	var bgr := ColorRect.new()
+	bgr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var sh := Shader.new()
+	sh.code = VS_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("view", get_viewport_rect().size)
+	bgr.material = mat
+	vs_box.add_child(bgr)
+	var mid: Control = _corner(vs_box, Control.PRESET_CENTER, Vector2(640, 360))
+	var head := Panel.new()
+	head.add_theme_stylebox_override("panel", _box(Color(0.06, 0.07, 0.12, 0.9), 16, INK, 4, 6))
+	head.position = Vector2(440, 8)
+	head.size = Vector2(400, 64)
+	mid.add_child(head)
+	var ht := _vl("%s · %s" % [String(ARENA_TITLE[arena_mode]), String(ARENA_NAMES[arena_mode][arena_stage - 1])], 26, YELLOW, 8)
+	ht.size = head.size
+	ht.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ht.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	head.add_child(ht)
+	var cards: Array = []
+	if match_total == 6:
+		for i in 3:
+			cards.append([_vs_card(mid, Vector2(70.0 + i * 200.0, 64.0 + i * 6.0), true, i == 0, i), -1])
+		for i in 3:
+			cards.append([_vs_card(mid, Vector2(650.0 + i * 200.0, 446.0 + i * 6.0), false, false, 3 + i), 1])
+	else:
+		for i in 4:
+			cards.append([_vs_card(mid, Vector2(116.0 + i * 270.0, 236.0 + (i % 2) * 14.0), true, i == 0, i), -1 if i < 2 else 1])
+	var t0: float = 0.0
+	for c in cards:
+		var cc: Control = c[0]
+		var side: int = c[1]
+		var x0: float = cc.position.x
+		cc.position.x = x0 + 900.0 * side
+		var tw := cc.create_tween()
+		tw.tween_property(cc, "position:x", x0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(t0)
+		t0 += 0.07
+	var vs := _vl("VS", 110, Color(1.0, 0.86, 0.2), 22)
+	vs.position = Vector2(540, 312 if match_total == 6 else 70)
+	vs.size = Vector2(200, 150)
+	vs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vs.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	vs.pivot_offset = vs.size * 0.5
+	vs.scale = Vector2(3.5, 3.5)
+	vs.modulate.a = 0.0
+	if match_total == 4:
+		vs.text = "出发！"
+		vs.size = Vector2(400, 150)
+		vs.position.x = 440
+		vs.pivot_offset = vs.size * 0.5
+	mid.add_child(vs)
+	var vtw := vs.create_tween()
+	vtw.tween_interval(0.42)
+	vtw.tween_property(vs, "modulate:a", 1.0, 0.05)
+	vtw.parallel().tween_property(vs, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	vtw.tween_callback(func() -> void:
+		_burst(vs.global_position + vs.size * 0.5, 2.2)
+		_sfx("upgrade")
+		# 砸下来时整屏轻轻一震
+		var base: Vector2 = mid.position
+		var sk := mid.create_tween()
+		for j in 4:
+			sk.tween_property(mid, "position", base + Vector2(randf_range(-8, 8), randf_range(-6, 6)), 0.03)
+		sk.tween_property(mid, "position", base, 0.04))
+	vs_box.modulate.a = 0.0
+	var ftw := vs_box.create_tween()
+	ftw.tween_property(vs_box, "modulate:a", 1.0, 0.12)
+	ftw.tween_interval(2.3)
+	ftw.tween_callback(_vs_done)
+
+
+func _vs_done() -> void:
+	_start_loading(true)
+	var old: Control = vs_box
+	vs_box = null
+	if old != null:
+		var tw := old.create_tween()
+		tw.tween_interval(0.2)
+		tw.tween_property(old, "modulate:a", 0.0, 0.2)
+		tw.tween_callback(old.queue_free)
+
+
+func _start_loading(keep_stage: bool = false) -> void:
 	_hand_off()   # 引导手指不跟到加载画面上
 	# 备战加载过场：展示模式大牌 + 地图名 + 奶酪进度条，再丝滑进入 3D 战场
 	if loading != null:
 		return
-	# 没有第几关：每局随机一张地图（守卫战在已解锁的地图里随机）
-	if arena_mode == "guard":
+	# 没有第几关：每局随机一张地图（守卫战在已解锁的地图里随机）；匹配时已经选好就沿用
+	if keep_stage:
+		pass
+	elif arena_mode == "guard":
 		arena_stage = randi_range(1, clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size()))
 	else:
 		arena_stage = 1
