@@ -52,6 +52,7 @@ const CHEESE_MAPS_3D: Array = [
 const HERO_V2: String = "hero_chef_v2.glb"
 const RAT_V2: String = "c3_rat_v2.glb"
 const RAT_V2_H: float = 0.80      # 新老鼠是四脚趴姿，按身高 0.9 米缩放（身长约 1.9 米，影片里老鼠身长约为主厨身高的 0.6）
+const HERO_V5: String = "hero_chef_v5.glb"   # 同 v4，run 动作的腿部摆幅放大 1.55 倍（一步迈得更远，跑动时脚不打滑）
 const HERO_V4: String = "hero_chef_v4.glb"   # 同 v3，走/跑/待机时手臂收回身侧（用户反馈"两只手张着"），待机时右手把锅端在身前
 const HERO_V3: String = "hero_chef_v3.glb"   # 同一个机甲主厨模型和骨骼，动作换成 KayKit（CC0）动作重定向的版本   # 正式主厨（带骨骼和六段动画），目前只在奶酪争霸 3D 启用
 const C3_HERO_H: float = 2.3      # 奶酪争霸 3D：主角的画面高度（碰撞、攻击范围、速度都不变）
@@ -2439,7 +2440,7 @@ func _make_chef() -> void:
 		file = "chef.glb"
 	if _c3() and ResourceLoader.exists(A + HERO_V2):
 		# 奶酪争霸 3D：正式主厨（机甲主厨减面 + 骨骼 + idle / walk / run / attack / hit / die，平底锅挂在右手骨骼上）。守卫战和足球不变
-		file = HERO_V4 if ResourceLoader.exists(A + HERO_V4) else (HERO_V3 if ResourceLoader.exists(A + HERO_V3) else HERO_V2)
+		file = HERO_V5 if ResourceLoader.exists(A + HERO_V5) else HERO_V4 if ResourceLoader.exists(A + HERO_V4) else (HERO_V3 if ResourceLoader.exists(A + HERO_V3) else HERO_V2)
 	var inst: Node3D = load(A + file).instantiate()
 	turn.add_child(inst)
 	_fit(inst, 0.98 if art_legacy else _hero_h())
@@ -2457,7 +2458,7 @@ func _make_chef() -> void:
 	if anim != null:
 		for an in anim.get_animation_list():
 			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle" or an == "run") else Animation.LOOP_NONE
-	if file == HERO_V2 or file == HERO_V3 or file == HERO_V4:
+	if file == HERO_V2 or file == HERO_V3 or file == HERO_V4 or file == HERO_V5:
 		# 机甲保持原贴图的蓝色：不做金属反光（金属度 0、粗糙度 0.7、高光压低），白色高光就不会把蓝甲洗白；贴图颜色不改
 		_polish_pbr(inst, 0.94, 0.0, 0.70)
 		for hm in inst.find_children("*", "MeshInstance3D", true, false):
@@ -2467,9 +2468,18 @@ func _make_chef() -> void:
 				if hmat is StandardMaterial3D:
 					(hmat as StandardMaterial3D).metallic_specular = 0.18
 		chef_stride = {"walk": 0.49, "run": 0.75}
-		if file == HERO_V3 or file == HERO_V4:
+		if file == HERO_V3 or file == HERO_V4 or file == HERO_V5:
 			# 重定向后的动作实测步幅（模型单位，一个循环两步）
 			chef_stride = {"walk": 0.505, "run": 0.673}
+		if file == HERO_V5:
+			# 步幅直接从动作里量（世界单位换回模型单位）
+			var ms: Dictionary = _measure_stride(inst, anim)
+			for mk in ms:
+				chef_stride[mk] = float(ms[mk]) / maxf(0.001, inst.scale.x)
+			if anim != null and anim.has_animation("idle"):
+				anim.play("idle")
+			if demo:
+				print("ZTCHEF stride=", chef_stride)
 	if file == "chef.glb":
 		Outfit.apply(inst, skin)
 		Outfit.aura(inst, skin)
@@ -2866,7 +2876,7 @@ func _chef(dt: float) -> void:
 		if (cur == "walk" or cur == "run") and chef_stride.has(cur):
 			# 步频跟着实际移动速度走：一个循环迈出的距离 = 模型里的步幅 × 模型缩放，脚就不会在地上滑
 			var cyc: float = float(chef_stride[cur]) * (chef["inst"] as Node3D).scale.x / anim.get_animation(cur).length
-			anim.speed_scale = clampf(spd / maxf(0.01, cyc), 0.5, 1.7)
+			anim.speed_scale = clampf(spd / maxf(0.01, cyc), 0.5, 2.0)
 		elif cur == "walk":
 			var cycle_v: float = CHEF_STRIDE * (chef["inst"] as Node3D).scale.x / anim.get_animation("walk").length
 			anim.speed_scale = clampf(spd / maxf(0.01, cycle_v), 0.45, 3.2)
@@ -4905,7 +4915,7 @@ func _spawn_bots() -> void:
 	bots.clear()
 	if not _c3() or chef.is_empty():
 		return
-	var file: String = HERO_V4 if ResourceLoader.exists(A + HERO_V4) else (HERO_V3 if ResourceLoader.exists(A + HERO_V3) else HERO_V2)
+	var file: String = HERO_V5 if ResourceLoader.exists(A + HERO_V5) else HERO_V4 if ResourceLoader.exists(A + HERO_V4) else (HERO_V3 if ResourceLoader.exists(A + HERO_V3) else HERO_V2)
 	if not ResourceLoader.exists(A + file):
 		return
 	var names: Array = BOT_NAMES.duplicate()
@@ -4974,6 +4984,10 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 		for an in anim.get_animation_list():
 			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle" or an == "run") else Animation.LOOP_NONE
 		_ensure_idle(anim)
+	var stride_w: Dictionary = _measure_stride(inst, anim)
+	if demo:
+		print("ZTBOT ", own.get_file() if has_own else file, " stride=", stride_w)
+	if anim != null:
 		if anim.has_animation("idle"):
 			anim.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 			anim.play("idle")
@@ -4986,7 +5000,7 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 	var yaw0: float = PI * 0.5 if team == 0 else -PI * 0.5
 	turn.rotation.y = yaw0
 	bots.append({"node": holder, "turn": turn, "inst": inst, "anim": anim, "team": team, "idx": idx, "name": bname, "home": p, "pos": p, "yaw": yaw0,
-		"hp": BOT_HP, "down": 0.0, "safe": 1.0, "cd": randf_range(0.3, 0.9), "push": Vector3.ZERO, "carry": 0, "stuck": 0.0, "side_t": 0.0, "side": Vector3.ZERO, "atk_t": 0.0})
+		"hp": BOT_HP, "down": 0.0, "safe": 1.0, "cd": randf_range(0.3, 0.9), "push": Vector3.ZERO, "carry": 0, "stuck": 0.0, "side_t": 0.0, "side": Vector3.ZERO, "atk_t": 0.0, "stride": stride_w})
 
 
 func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
@@ -5120,7 +5134,10 @@ func _bots(dt: float) -> void:
 			if float(b["side_t"]) > 0.0:
 				b["side_t"] = float(b["side_t"]) - dt
 				dir = (dir * 0.4 + b["side"]).normalized()
-			var spd: float = BOT_SPEED
+			# 起步有加速，不是一下子满速
+			b["v"] = lerpf(float(b.get("v", 0.0)), BOT_SPEED, 1.0 - exp(-dt * 7.0))
+			b["vdir"] = dir
+			var spd: float = maxf(0.6, float(b["v"]))
 			var np: Vector3 = _push_out(pos + dir * spd * dt, 0.55)
 			var moved: float = Vector2(np.x - pos.x, np.z - pos.z).length()
 			if moved < spd * dt * 0.4:
@@ -5135,6 +5152,13 @@ func _bots(dt: float) -> void:
 			pos = np
 			b["yaw"] = lerp_angle(float(b["yaw"]), atan2(dir.x, dir.z), 1.0 - exp(-dt * 12.0))
 			moving = true
+		else:
+			# 停下有减速：顺着原方向滑一小段再站住
+			b["v"] = lerpf(float(b.get("v", 0.0)), 0.0, 1.0 - exp(-dt * 10.0))
+			if float(b["v"]) > 0.3 and float(b["atk_t"]) <= 0.0:
+				pos = _push_out(pos + (b.get("vdir", Vector3.ZERO) as Vector3) * float(b["v"]) * dt, 0.55)
+		var v_now: float = float(b.get("v", 0.0))
+		moving = v_now > 0.8
 		pos += b["push"] * dt
 		b["push"] = (b["push"] as Vector3).lerp(Vector3.ZERO, 1.0 - exp(-dt * 9.0))
 		# 互相不重叠：和主厨、其他人机保持一个身位
@@ -5152,9 +5176,9 @@ func _bots(dt: float) -> void:
 		b["pos"] = pos
 		b["node"].position = pos
 		b["yaw_show"] = lerp_angle(float(b.get("yaw_show", b["yaw"])), float(b["yaw"]), 1.0 - exp(-dt * 13.0))
-		_lively(b, b["turn"], dt, BOT_SPEED if moving else 0.0, float(b["yaw_show"]), (1.0 - float(b["atk_t"]) / ATTACK_TIME) if float(b["atk_t"]) > 0.0 else -1.0)
+		_lively(b, b["turn"], dt, v_now, float(b["yaw_show"]), (1.0 - float(b["atk_t"]) / ATTACK_TIME) if float(b["atk_t"]) > 0.0 else -1.0)
 		if float(b["atk_t"]) <= 0.0:
-			_bot_anim(b, "walk" if moving else "idle", BOT_SPEED)
+			_bot_anim(b, "walk" if moving else "idle", v_now)
 		if mode == "cheese":
 			for ch in cheeses.duplicate():
 				if not ch["fly"] and ch["pos"].distance_to(pos) < 1.0:
@@ -5263,13 +5287,57 @@ func _bot_anim(b: Dictionary, want: String, speed: float) -> void:
 		an.speed_scale = an.get_animation("attack").length / ATTACK_TIME
 		an.play("attack", 0.05)
 		return
+	if want == "walk" and speed > 3.6 and an.has_animation("run"):
+		want = "run"
 	if String(an.current_animation) != want:
 		an.play(want, 0.2)
-	if want == "walk":
-		var cycle_v: float = float(chef_stride.get("walk", 0.5)) * (b["inst"] as Node3D).scale.x / an.get_animation("walk").length
-		an.speed_scale = clampf(speed / maxf(0.01, cycle_v), 0.45, 1.7)
+	if want == "walk" or want == "run":
+		# 步频跟着实际速度走：每个角色的步幅是开场时从它自己的动作里量出来的，脚才不会在地上滑
+		var strides: Dictionary = b.get("stride", {})
+		var st_w: float = float(strides.get(want, float(chef_stride.get(want, 0.5)) * (b["inst"] as Node3D).scale.x))
+		an.speed_scale = clampf(speed / maxf(0.01, st_w / an.get_animation(want).length), 0.5, 2.0 if want == "run" else 2.6)
 	else:
 		an.speed_scale = 1.0
+
+
+func _measure_stride(inst: Node3D, an: AnimationPlayer) -> Dictionary:
+	# 量出一个走/跑循环里脚在地面上前后摆动的幅度（世界单位），一个循环前进的距离约等于幅度的两倍
+	var out: Dictionary = {}
+	var sk: Skeleton3D = null
+	for n in inst.find_children("*", "Skeleton3D", true, false):
+		sk = n
+		break
+	if sk == null or an == null:
+		return out
+	var foot: int = -1
+	for key in ["foot", "toe", "ankle", "shin", "leg"]:
+		for bi in sk.get_bone_count():
+			if sk.get_bone_name(bi).to_lower().contains(key):
+				foot = bi
+				break
+		if foot >= 0:
+			break
+	if foot < 0:
+		return out
+	var k: float = sk.global_transform.basis.get_scale().x
+	for nm in ["walk", "run"]:
+		if not an.has_animation(nm):
+			continue
+		var ln: float = an.get_animation(nm).length
+		var lo := Vector3(1e9, 0, 1e9)
+		var hi := Vector3(-1e9, 0, -1e9)
+		an.play(nm)
+		for i in 12:
+			an.seek(ln * float(i) / 12.0, true)
+			var p: Vector3 = sk.get_bone_global_pose(foot).origin
+			lo.x = minf(lo.x, p.x)
+			lo.z = minf(lo.z, p.z)
+			hi.x = maxf(hi.x, p.x)
+			hi.z = maxf(hi.z, p.z)
+		var rng: float = maxf(hi.x - lo.x, hi.z - lo.z) * k
+		if rng > 0.05:
+			out[nm] = rng * 2.0
+	return out
 
 
 # ---------- 更生动的身体动态（2026-12-09 用户反馈"机械"）：跑动前倾、转弯侧倾、急停下蹲回弹、出手前冲。骨骼动作照常播放，这里只动外层节点

@@ -12,3 +12,5 @@
 - assets/zt/fx/kp/：Kenney Particle Pack 1.1（Kenney.nl，CC0），取自 github.com/Calinou/kenney-particle-pack，用作发光、光环、闪电等叠加特效贴图。
 
 - assets/zt/hero_flame.glb：烈焰辣椒妹，用户用 TRELLIS.2 生成的静态模型（sample_2026-12-07T212602.820），云端 Blender 减面到 2.2 万面，借用 hero_chef_v4 的骨架和动作（动作来源见上，KayKit CC0 重定向）。脚本 rig_flame.py。
+
+- assets/zt/hero_chef_v5.glb：同 hero_chef_v4，run 动作腿部摆幅放大 1.55 倍（脚本 amp_run.py）。hero_flame.glb 同样处理。
