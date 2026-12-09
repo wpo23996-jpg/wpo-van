@@ -716,6 +716,17 @@ func _ready() -> void:
 	sf.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "sans-serif"])
 	sf.font_weight = 900
 	font = sf
+	# 美术字：数字和英文用 Lilita One，中文用站酷快乐体（都是 SIL OFL 开源授权，可商用，授权文件在 assets/fonts/）。
+	# 字库里没有的字再退回系统字体。
+	var f_en: String = "res://assets/fonts/LilitaOne-Regular.ttf"
+	var f_cn: String = "res://assets/fonts/ZCOOLKuaiLe-Regular.ttf"
+	if ResourceLoader.exists(f_en) and ResourceLoader.exists(f_cn):
+		var cn: FontFile = load(f_cn)
+		var en: FontFile = load(f_en)
+		var mix := FontVariation.new()
+		mix.base_font = en
+		mix.fallbacks = [cn, sf]
+		font = mix
 	_sfx_setup()
 	live_bg = ColorRect.new()
 	live_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
