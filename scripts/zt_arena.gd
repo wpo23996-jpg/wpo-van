@@ -156,6 +156,7 @@ var won: bool = false
 var paused: bool = false
 var hitstop: float = 0.0
 var fx_tex: Dictionary = {}
+var c3_msaa_prev: int = -1
 var dust_t: float = 0.0
 var shake: float = 0.0
 var shake_dir: Vector3 = Vector3.ZERO
@@ -602,9 +603,14 @@ func _build_world() -> void:
 		e.ambient_light_energy = 0.40
 		if _c3():
 			# 对齐目标影片：阴影面更通透（环境光颜色和曝光仍是宪章锁定值，只提强度）
-			e.ambient_light_energy = 0.52
+			e.ambient_light_energy = 0.40
 			# 配色对齐原图：Filmic 会把亮部压灰压暗，这里改用线性色调映射（曝光仍是宪章的 0.94，辉光仍关），颜色按材质原样出
-			e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+			# GL Compatibility 下线性映射会整体过曝发白（实测），那边保留 Filmic；Mobile / Forward+ 用线性
+			if RenderingServer.get_rendering_device() != null:
+				e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+			else:
+				# GL Compatibility 同样的灯光会亮出一大截（实测发白），环境光压低，主光在下面一起压
+				e.ambient_light_energy = 0.24
 		e.tonemap_exposure = 0.94
 		e.background_color = Color(0.98, 0.90, 0.78)
 		# 第三轮：目标图的颜色更饱和、对比更强；在不改曝光（宪章锁定 0.94）的前提下，用环境的色彩调整提一点饱和度和对比度
@@ -613,6 +619,10 @@ func _build_world() -> void:
 		e.adjustment_contrast = 1.06
 	we.environment = e
 	add_child(we)
+	if _c3():
+		# 边缘抗锯齿：物体轮廓不再是锯齿和糊边。只在奶酪争霸 3D 里开，离开场景时还原
+		c3_msaa_prev = get_viewport().msaa_3d
+		get_viewport().msaa_3d = Viewport.MSAA_4X
 	var sun := DirectionalLight3D.new()
 	sun.transform = Transform3D(Basis(Vector3(0.866025, 0.0, -0.5), Vector3(-0.383022, 0.642788, -0.663414), Vector3(0.321394, 0.766044, 0.55667)), Vector3(0, 16, 8))
 	sun.light_color = Color(1.0, 0.97, 0.91)
@@ -638,8 +648,11 @@ func _build_world() -> void:
 			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 			if _c3():
 				# 对齐目标影片：影子更淡、更柔
-				sun.shadow_opacity = 0.44
-				sun.shadow_blur = 2.2
+				# 空间感：原图里物体的落地阴影清楚、暗面明显；影子加深但保持柔边
+				sun.shadow_opacity = 0.62
+				sun.shadow_blur = 2.4
+				if RenderingServer.get_rendering_device() == null:
+					sun.light_energy = 0.66
 	add_child(sun)
 	cam = Camera3D.new()
 	cam.fov = 34.0
@@ -1914,8 +1927,8 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		_c3_shadow(holder, Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), Vector2(len_x + 0.5, 2.0))
 	elif kind == "crate":
 		# 成对的大小木箱：大箱靠左后，小箱靠右前，转角各差几度
-		var a := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.2, 1.2, 1.2), Vector3(-0.36, 0.0, -0.12), jit * 2.0)
-		var b := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(0.78, 0.78, 0.78), Vector3(0.56, 0.0, 0.42), 18.0 - jit * 3.0)
+		var a := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.3, 1.3, 1.3), Vector3(-0.30, 0.0, -0.10), 0.0)
+		var b := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(0.9, 0.9, 0.9), Vector3(0.62, 0.0, 0.14), 0.0)
 		for n in [a, b]:
 			if n != null:
 				_lod_bias(n, C3_BLOCK_LOD_BIAS)
@@ -1924,8 +1937,8 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		_contact_shadow(holder, 2.3)
 	elif kind == "stack":
 		# 双层叠箱：只放后排，大箱上压一只转了角的小箱，总高约与主角相同
-		var a2 := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.25, 1.25, 1.25), Vector3(0.0, 0.0, 0.0), jit * 2.0)
-		var b2 := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(0.86, 0.86, 0.86), Vector3(0.08, 1.25, 0.04), 21.0 + jit)
+		var a2 := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.3, 1.3, 1.3), Vector3(0.0, 0.0, 0.0), 0.0)
+		var b2 := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(0.9, 0.9, 0.9), Vector3(0.0, 1.3, 0.0), 0.0)
 		for n in [a2, b2]:
 			if n != null:
 				_lod_bias(n, C3_BLOCK_LOD_BIAS)
@@ -3624,6 +3637,11 @@ func _victory_hop() -> void:
 		tw.tween_property(inst, "position:y", y0 + 1.1, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(inst, "position:y", y0, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_interval(0.08)
+
+
+func _exit_tree() -> void:
+	if c3_msaa_prev >= 0 and get_viewport() != null:
+		get_viewport().msaa_3d = c3_msaa_prev as Viewport.MSAA
 
 
 # ---------- touch
