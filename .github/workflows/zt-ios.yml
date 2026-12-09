@@ -14,16 +14,16 @@ on:
         required: false
         default: 'true'
       runner:
-        description: '苹果机器型号（macos-15 / macos-14 / macos-latest）'
+        description: '苹果机器型号（macos-15-intel / macos-15 / macos-26）'
         required: false
-        default: 'macos-15'
+        default: 'macos-15-intel'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ipa:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 60
     env:
       GODOT_VER: 4.3-stable
@@ -141,3 +141,13 @@ jobs:
             out
             logs
           retention-days: 30
+
+      - name: Publish the IPA as a pre-release file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="zt-ios-test-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+            --title "灶台乱斗 iOS 测试包 #${GITHUB_RUN_NUMBER}（${COMMIT}）" \
+            --notes "未签名测试包，提交 ${COMMIT}（${COMMIT_TIME}）。用 Sideloadly 加自己的 Apple ID 安装。" \
+            out/*.ipa out/build_info.txt
