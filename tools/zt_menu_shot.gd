@@ -43,7 +43,7 @@ func _process(_dt: float) -> bool:
 	if n == goto_at and current_scene != null:
 		# 像玩家点按钮那样切页（带 0.22 秒滑动），用来录切屏
 		if goto_page == "pass":
-			current_scene.call("_pass_banner_tap", current_scene.get("home_pass_tag").get_parent())
+			current_scene.call("_pass_banner_tap")
 		else:
 			current_scene.call("_show_page", goto_page, false)
 	if every:
