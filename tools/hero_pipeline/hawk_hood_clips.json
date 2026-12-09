@@ -7,54 +7,40 @@
   "idle": {
    "layers": [
     {
-     "src": "ual:Idle"
+     "src": "mx:Happy_Idle"
     }
    ]
   },
   "walk": {
    "layers": [
     {
-     "src": "ual:Walk"
+     "src": "mx:Walking"
     }
    ],
-   "even": true,
-   "amp": {
-    "upperleg.l": 1.5,
-    "upperleg.r": 1.5,
-    "lowerleg.l": 1.2,
-    "lowerleg.r": 1.2
-   }
+   "even": true
   },
   "run": {
    "layers": [
     {
-     "src": "ual:Jog_Fwd"
+     "src": "mx:Fast_Run"
     }
    ],
-   "even": true,
-   "amp": {
-    "upperleg.l": 1.4,
-    "upperleg.r": 1.4,
-    "lowerleg.l": 1.2,
-    "lowerleg.r": 1.2
-   }
+   "even": true
   },
   "attack": {
-   "frames": 18,
+   "frames": 22,
    "layers": [
     {
-     "src": "ual:Punch_Cross",
+     "src": "mx:Punching",
      "fit": 1,
      "loop": false
     }
    ]
   },
   "hit": {
-   "frames": 12,
    "layers": [
     {
-     "src": "ual:Hit_Chest",
-     "fit": 1,
+     "src": "mx:Stomach_Hit",
      "loop": false
     }
    ]
@@ -62,17 +48,16 @@
   "die": {
    "layers": [
     {
-     "src": "ual:Death01",
+     "src": "mx:Dying",
      "loop": false
     }
    ]
   },
   "cheer": {
-   "frames": 48,
+   "frames": 96,
    "layers": [
     {
-     "src": "ual:Dance",
-     "speed": 1.0
+     "src": "mx:Hip_Hop_Dancing"
     }
    ]
   },
@@ -80,49 +65,39 @@
    "loop_back": true,
    "seq": [
     {
-     "frames": 70,
+     "frames": 60,
      "layers": [
       {
-       "src": "ual:Idle_Talking"
+       "src": "mx:Happy_Idle"
       }
      ]
     },
     {
-     "frames": 20,
+     "frames": 49,
      "xf": 10,
      "layers": [
       {
-       "src": "ual:Punch_Enter",
+       "src": "mx:Taunt",
        "loop": false
       }
      ]
     },
     {
-     "frames": 20,
-     "xf": 4,
+     "frames": 48,
+     "xf": 8,
      "layers": [
       {
-       "src": "ual:Punch_Jab",
+       "src": "mx:Mma_Kick",
        "loop": false
       }
      ]
     },
     {
-     "frames": 24,
-     "xf": 4,
-     "layers": [
-      {
-       "src": "ual:Punch_Cross",
-       "loop": false
-      }
-     ]
-    },
-    {
-     "frames": 40,
+     "frames": 60,
      "xf": 12,
      "layers": [
       {
-       "src": "ual:Idle"
+       "src": "mx:Happy_Idle"
       }
      ]
     }
@@ -140,5 +115,6 @@
   "lobby_idle": "pin"
  },
  "ik_clips": [],
- "ik_keys": {}
+ "ik_keys": {},
+ "_note": "动作来自 Mixamo（import_mixamo.py 重定向，动作名 mx:<文件名>）"
 }

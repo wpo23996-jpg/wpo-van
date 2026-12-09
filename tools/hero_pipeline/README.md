@@ -49,3 +49,10 @@
 `assets/zt/heroes/zt_hero.gd`（class_name ZtHero）：`load_def(hero.json)`、`spawn(def)`（自动换上 hero_toon 着色）、`muzzle(inst, def)` 取炮口世界坐标、`set_flash(inst, v)` 受击闪白。
 
 着色 `assets/zt/heroes/hero_toon.gdshader`：贴图里已有原画明暗，只加柔和主光、顶光和轮廓光，不吃场景投影（不然帽子会把脸挡黑）。
+
+## 动作库：Mixamo（2026-12-10 起）
+
+- 用户在 mixamo.com 用默认 X Bot 下载 FBX（30 帧，走跑勾 In Place），打包上传。Mixamo 做游戏可免费商用，但**原始 FBX 不能分发**，所以不进仓库（放 /tmp/mx 或项目文件）。
+- `import_mixamo.py rig.blend <fbx目录> out.blend`：重定向成动作 `mx:<文件名>`，方法同 import_ual.py。Walking/Fast_Run/Running/两个 Idle 当循环并去掉漂移。
+- 端武器的英雄：手臂和上身取 `mx:Firing_Rifle` 第 0 帧，叠在 Walking/Fast_Run 的下半身上；待机 = 端枪姿势 + Breathing_Idle 叠加层（`"add": true`）。
+- 随动骨：`add_jiggle.py rig.blend out.blend <网格> jig.top head z0 z1` 把帽子/羽冠分给新骨，hero.json `"jiggle"` 由 zt_hero_jiggle.gd 做弹簧（阻尼按相对速度，匀速跑不会一直后倒）。

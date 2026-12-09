@@ -55,14 +55,14 @@
     },
     {
       "anim": "lobby_idle",
-      "from": 2.6,
+      "from": 2.7,
       "to": 4.6,
       "face": "wink"
     },
     {
       "anim": "cheer",
-      "from": 0.3,
-      "to": 1.5,
+      "from": 0.8,
+      "to": 2.2,
       "face": "wink"
     },
     {

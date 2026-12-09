@@ -6,8 +6,8 @@
  "weapon": {
   "pose": [
    {
-    "src": "ual:Pistol_Idle",
-    "at": 10
+    "src": "mx:Firing_Rifle",
+    "at": 0
    }
   ],
   "scale": 1.35,
@@ -16,552 +16,108 @@
    -1,
    0
   ],
-  "support_down": 1.45,
-  "proc": [
-   {
-    "bone": "upperarm.r",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "keys": [
-     [
-      0,
-      -30
-     ],
-     [
-      60,
-      -30
-     ]
-    ]
-   },
-   {
-    "bone": "upperarm.l",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "keys": [
-     [
-      0,
-      -30
-     ],
-     [
-      60,
-      -30
-     ]
-    ]
-   },
-   {
-    "bone": "lowerarm.r",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "keys": [
-     [
-      0,
-      20
-     ],
-     [
-      60,
-      20
-     ]
-    ]
-   },
-   {
-    "bone": "lowerarm.l",
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "keys": [
-     [
-      0,
-      20
-     ],
-     [
-      60,
-      20
-     ]
-    ]
-   }
-  ]
+  "support_down": 1.45
  },
  "clips": {
   "idle": {
    "layers": [
     {
-     "src": "ual:Pistol_Idle"
-    }
-   ],
-   "proc": [
-    {
-     "bone": "upperarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       60,
-       -30
-      ]
-     ]
+     "src": "mx:Firing_Rifle",
+     "at": 0
     },
     {
-     "bone": "upperarm.l",
-     "axis": [
-      1,
-      0,
-      0
+     "src": "mx:Breathing_Idle",
+     "bones": [
+      "hips",
+      "spine",
+      "chest",
+      "head"
      ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       60,
-       -30
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       20
-      ],
-      [
-       60,
-       20
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.l",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       20
-      ],
-      [
-       60,
-       20
-      ]
-     ]
+     "add": true
     }
    ]
   },
   "walk": {
-   "frames": 32,
    "layers": [
     {
-     "src": "ual:Walk"
+     "src": "mx:Walking"
     },
     {
-     "src": "ual:Pistol_Idle",
+     "src": "mx:Firing_Rifle",
+     "at": 0,
      "bones": "arms"
     },
     {
-     "src": "ual:Pistol_Idle",
+     "src": "mx:Firing_Rifle",
+     "at": 0,
      "bones": [
       "spine",
-      "chest",
-      "head"
-     ],
-     "w": 0.6
+      "chest"
+     ]
     }
    ],
-   "even": true,
-   "amp": {
-    "upperleg.l": 1.5,
-    "upperleg.r": 1.5,
-    "lowerleg.l": 1.2,
-    "lowerleg.r": 1.2
-   },
-   "proc": [
-    {
-     "bone": "upperarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       32,
-       -30
-      ]
-     ]
-    },
-    {
-     "bone": "upperarm.l",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       32,
-       -30
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       38
-      ],
-      [
-       32,
-       38
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.l",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       38
-      ],
-      [
-       32,
-       38
-      ]
-     ]
-    }
-   ]
+   "even": true
   },
   "run": {
-   "frames": 22,
    "layers": [
     {
-     "src": "ual:Jog_Fwd"
+     "src": "mx:Fast_Run"
     },
     {
-     "src": "ual:Pistol_Idle",
+     "src": "mx:Firing_Rifle",
+     "at": 0,
      "bones": "arms"
     },
     {
-     "src": "ual:Pistol_Idle",
+     "src": "mx:Firing_Rifle",
+     "at": 0,
      "bones": [
       "spine",
-      "chest",
+      "chest"
+     ]
+    },
+    {
+     "src": "mx:Walking",
+     "at": 0,
+     "bones": [
       "head"
      ],
      "w": 0.6
     }
    ],
-   "even": true,
-   "amp": {
-    "upperleg.l": 1.4,
-    "upperleg.r": 1.4,
-    "lowerleg.l": 1.2,
-    "lowerleg.r": 1.2
-   },
-   "proc": [
-    {
-     "bone": "upperarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       22,
-       -30
-      ]
-     ]
-    },
-    {
-     "bone": "upperarm.l",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       22,
-       -30
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       38
-      ],
-      [
-       22,
-       38
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.l",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       38
-      ],
-      [
-       22,
-       38
-      ]
-     ]
-    }
-   ]
+   "even": true
   },
   "attack": {
-   "frames": 15,
+   "frames": 14,
    "layers": [
     {
-     "src": "ual:Pistol_Shoot",
+     "src": "mx:Firing_Rifle",
+     "fit": 1,
      "loop": false
-    }
-   ],
-   "proc": [
-    {
-     "bone": "upperarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       15,
-       -30
-      ]
-     ]
-    },
-    {
-     "bone": "upperarm.l",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       15,
-       -30
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       20
-      ],
-      [
-       15,
-       20
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.l",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       20
-      ],
-      [
-       15,
-       20
-      ]
-     ]
     }
    ]
   },
   "hit": {
-   "frames": 12,
    "layers": [
     {
-     "src": "ual:Hit_Chest",
-     "fit": 1,
+     "src": "mx:Hit_Reaction",
      "loop": false
-    },
-    {
-     "src": "ual:Pistol_Idle",
-     "bones": "arms"
-    }
-   ],
-   "proc": [
-    {
-     "bone": "upperarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       12,
-       -30
-      ]
-     ]
-    },
-    {
-     "bone": "upperarm.l",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       -30
-      ],
-      [
-       12,
-       -30
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.r",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       20
-      ],
-      [
-       12,
-       20
-      ]
-     ]
-    },
-    {
-     "bone": "lowerarm.l",
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "keys": [
-      [
-       0,
-       20
-      ],
-      [
-       12,
-       20
-      ]
-     ]
     }
    ]
   },
   "die": {
    "layers": [
     {
-     "src": "ual:Death01",
+     "src": "mx:Falling_Back_Death",
      "loop": false
     }
    ]
   },
   "cheer": {
-   "frames": 48,
+   "frames": 96,
    "layers": [
     {
-     "src": "ual:Dance"
+     "src": "mx:Silly_Dancing"
     }
    ]
   },
@@ -572,258 +128,58 @@
      "frames": 70,
      "layers": [
       {
-       "src": "ual:Idle_Talking"
+       "src": "mx:Happy_Idle"
+      }
+     ]
+    },
+    {
+     "frames": 40,
+     "xf": 14,
+     "layers": [
+      {
+       "src": "mx:Firing_Rifle",
+       "at": 0
+      },
+      {
+       "src": "mx:Breathing_Idle",
+       "bones": [
+        "hips",
+        "spine",
+        "chest",
+        "head"
+       ],
+       "add": true
+      }
+     ]
+    },
+    {
+     "frames": 14,
+     "xf": 3,
+     "layers": [
+      {
+       "src": "mx:Firing_Rifle",
+       "fit": 1,
+       "loop": false
       }
      ]
     },
     {
      "frames": 30,
-     "xf": 12,
+     "xf": 4,
      "layers": [
       {
-       "src": "ual:Pistol_Idle"
-      }
-     ],
-     "proc": [
-      {
-       "bone": "upperarm.r",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         -30
-        ],
-        [
-         30,
-         -30
-        ]
-       ]
+       "src": "mx:Firing_Rifle",
+       "at": 0
       },
       {
-       "bone": "upperarm.l",
-       "axis": [
-        1,
-        0,
-        0
+       "src": "mx:Breathing_Idle",
+       "bones": [
+        "hips",
+        "spine",
+        "chest",
+        "head"
        ],
-       "keys": [
-        [
-         0,
-         -30
-        ],
-        [
-         30,
-         -30
-        ]
-       ]
-      },
-      {
-       "bone": "lowerarm.r",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         20
-        ],
-        [
-         30,
-         20
-        ]
-       ]
-      },
-      {
-       "bone": "lowerarm.l",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         20
-        ],
-        [
-         30,
-         20
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "frames": 15,
-     "xf": 3,
-     "layers": [
-      {
-       "src": "ual:Pistol_Shoot",
-       "loop": false
-      }
-     ],
-     "proc": [
-      {
-       "bone": "upperarm.r",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         -30
-        ],
-        [
-         15,
-         -30
-        ]
-       ]
-      },
-      {
-       "bone": "upperarm.l",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         -30
-        ],
-        [
-         15,
-         -30
-        ]
-       ]
-      },
-      {
-       "bone": "lowerarm.r",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         20
-        ],
-        [
-         15,
-         20
-        ]
-       ]
-      },
-      {
-       "bone": "lowerarm.l",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         20
-        ],
-        [
-         15,
-         20
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "frames": 24,
-     "xf": 6,
-     "layers": [
-      {
-       "src": "ual:Pistol_Idle",
-       "offset": 10
-      }
-     ],
-     "proc": [
-      {
-       "bone": "upperarm.r",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         -30
-        ],
-        [
-         30,
-         -30
-        ]
-       ]
-      },
-      {
-       "bone": "upperarm.l",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         -30
-        ],
-        [
-         30,
-         -30
-        ]
-       ]
-      },
-      {
-       "bone": "lowerarm.r",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         20
-        ],
-        [
-         30,
-         20
-        ]
-       ]
-      },
-      {
-       "bone": "lowerarm.l",
-       "axis": [
-        1,
-        0,
-        0
-       ],
-       "keys": [
-        [
-         0,
-         20
-        ],
-        [
-         30,
-         20
-        ]
-       ]
+       "add": true
       }
      ]
     },
@@ -832,7 +188,7 @@
      "xf": 14,
      "layers": [
       {
-       "src": "ual:Idle_Talking",
+       "src": "mx:Happy_Idle",
        "offset": 20
       }
      ]
@@ -858,19 +214,19 @@
     0
    ],
    [
-    64,
+    62,
     0
    ],
    [
-    78,
+    76,
     1
    ],
    [
-    136,
+    154,
     1
    ],
    [
-    148,
+    166,
     0
    ]
   ]
@@ -885,5 +241,5 @@
   "cheer": "nosink",
   "lobby_idle": "pin"
  },
- "_note_arm_fix": "Quaternius 的端枪动作是成人比例，套在大头身上炮会穿进脸：上臂整体下压 30°、前臂上抬 20°"
+ "_note": "动作来自 Mixamo（import_mixamo.py 重定向，动作名 mx:<文件名>）；端炮姿势取 Firing_Rifle 第 0 帧的手臂"
 }
