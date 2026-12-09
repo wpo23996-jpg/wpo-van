@@ -1,0 +1,507 @@
+{
+ "tex_limit": {
+  "CannonMat": 1024
+ },
+ "tex_default": 2048,
+ "weapon": {
+  "pose": [
+   {
+    "src": "2H_Ranged_Aiming",
+    "at": 20
+   }
+  ],
+  "scale": 1.35,
+  "axis": [
+   0.3,
+   -1,
+   0.1
+  ]
+ },
+ "clips": {
+  "idle": {
+   "frames": 26,
+   "layers": [
+    {
+     "src": "2H_Ranged_Aiming",
+     "at": 20
+    },
+    {
+     "src": "Idle",
+     "bones": [
+      "hips",
+      "spine",
+      "chest",
+      "head"
+     ],
+     "add": true,
+     "fit": 1
+    }
+   ]
+  },
+  "walk": {
+   "frames": 26,
+   "layers": [
+    {
+     "src": "Walking_A",
+     "fit": 1
+    },
+    {
+     "src": "2H_Ranged_Aiming",
+     "bones": "arms",
+     "at": 20
+    },
+    {
+     "src": "2H_Ranged_Aiming",
+     "bones": [
+      "spine",
+      "chest"
+     ],
+     "at": 20,
+     "w": 0.65
+    }
+   ],
+   "amp": {
+    "upperleg.l": 1.2,
+    "upperleg.r": 1.2,
+    "lowerleg.l": 1.1,
+    "lowerleg.r": 1.1
+   }
+  },
+  "run": {
+   "frames": 19,
+   "layers": [
+    {
+     "src": "Running_A",
+     "fit": 1
+    },
+    {
+     "src": "2H_Ranged_Aiming",
+     "bones": "arms",
+     "at": 20
+    },
+    {
+     "src": "2H_Ranged_Aiming",
+     "bones": [
+      "spine",
+      "chest"
+     ],
+     "at": 20,
+     "w": 0.65
+    }
+   ],
+   "amp": {
+    "upperleg.l": 1.4,
+    "upperleg.r": 1.4,
+    "lowerleg.l": 1.2,
+    "lowerleg.r": 1.2
+   }
+  },
+  "attack": {
+   "frames": 14,
+   "layers": [
+    {
+     "src": "2H_Ranged_Aiming",
+     "at": 20
+    }
+   ],
+   "proc": [
+    {
+     "bone": "chest",
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       3,
+       -22
+      ],
+      [
+       5,
+       -18
+      ],
+      [
+       14,
+       0
+      ]
+     ]
+    },
+    {
+     "bone": "spine",
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       -8
+      ],
+      [
+       5,
+       -6
+      ],
+      [
+       14,
+       0
+      ]
+     ]
+    },
+    {
+     "bone": "head",
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       -4
+      ],
+      [
+       3,
+       14
+      ],
+      [
+       5,
+       10
+      ],
+      [
+       14,
+       0
+      ]
+     ]
+    },
+    {
+     "bone": "hips",
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "loc": true,
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       0.0
+      ],
+      [
+       3,
+       0.05
+      ],
+      [
+       6,
+       0.04
+      ],
+      [
+       14,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  "hit": {
+   "frames": 16,
+   "layers": [
+    {
+     "src": "Hit_A",
+     "loop": false
+    },
+    {
+     "src": "2H_Ranged_Aiming",
+     "bones": "arms",
+     "at": 20
+    }
+   ]
+  },
+  "die": {
+   "frames": 19,
+   "layers": [
+    {
+     "src": "Death_A",
+     "loop": false
+    }
+   ]
+  },
+  "cheer": {
+   "frames": 40,
+   "layers": [
+    {
+     "src": "Cheer",
+     "fit": 1
+    }
+   ]
+  },
+  "lobby_idle": {
+   "loop_back": true,
+   "seq": [
+    {
+     "frames": 36,
+     "layers": [
+      {
+       "src": "2H_Ranged_Aiming",
+       "at": 20
+      },
+      {
+       "src": "Idle",
+       "bones": [
+        "hips",
+        "spine",
+        "chest",
+        "head"
+       ],
+       "add": true,
+       "fit": 1
+      }
+     ]
+    },
+    {
+     "frames": 40,
+     "xf": 8,
+     "layers": [
+      {
+       "src": "2H_Ranged_Reload",
+       "fit": 1,
+       "loop": false
+      }
+     ]
+    },
+    {
+     "frames": 34,
+     "xf": 8,
+     "layers": [
+      {
+       "src": "2H_Ranged_Aiming",
+       "at": 20
+      }
+     ],
+     "proc": [
+      {
+       "bone": "chest",
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "keys": [
+        [
+         0,
+         0
+        ],
+        [
+         8,
+         -28
+        ],
+        [
+         12,
+         -28
+        ],
+        [
+         13,
+         -40
+        ],
+        [
+         18,
+         -34
+        ],
+        [
+         28,
+         -10
+        ],
+        [
+         34,
+         0
+        ]
+       ]
+      },
+      {
+       "bone": "head",
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "keys": [
+        [
+         0,
+         0
+        ],
+        [
+         8,
+         6
+        ],
+        [
+         13,
+         14
+        ],
+        [
+         22,
+         8
+        ],
+        [
+         34,
+         0
+        ]
+       ]
+      },
+      {
+       "bone": "head",
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "keys": [
+        [
+         0,
+         0
+        ],
+        [
+         18,
+         0
+        ],
+        [
+         24,
+         12
+        ],
+        [
+         30,
+         12
+        ],
+        [
+         34,
+         0
+        ]
+       ]
+      },
+      {
+       "bone": "hips",
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "loc": true,
+       "keys": [
+        [
+         0,
+         0
+        ],
+        [
+         12,
+         -0.03
+        ],
+        [
+         13,
+         0.06
+        ],
+        [
+         20,
+         0.02
+        ],
+        [
+         34,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "frames": 20,
+     "xf": 8,
+     "layers": [
+      {
+       "src": "2H_Ranged_Aiming",
+       "at": 20
+      },
+      {
+       "src": "Idle",
+       "bones": [
+        "hips",
+        "spine",
+        "chest",
+        "head"
+       ],
+       "add": true,
+       "fit": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "ik_clips": [
+  "idle",
+  "walk",
+  "run",
+  "attack",
+  "hit",
+  "lobby_idle"
+ ],
+ "tex_replace": {
+  "HeroBodyMat": "/tmp/hero/wine_body_tex.png"
+ },
+ "ik_keys": {
+  "lobby_idle": [
+   [
+    0,
+    1
+   ],
+   [
+    36,
+    1
+   ],
+   [
+    42,
+    0
+   ],
+   [
+    74,
+    0
+   ],
+   [
+    82,
+    1
+   ]
+  ]
+ },
+ "ground": {
+  "idle": "pin",
+  "walk": "pin",
+  "run": "nosink",
+  "attack": "pin",
+  "hit": "nosink",
+  "lobby_idle": "nosink",
+  "cheer": "nosink",
+  "die": "nosink"
+ }
+}

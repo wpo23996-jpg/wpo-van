@@ -1,0 +1,84 @@
+# 把原画正面图投影到模型贴图上：正面朝向镜头且未被遮挡的部分直接取原画颜色，其余部分按拟合出的颜色变换校色。
+# 用法：python -I project_art.py hero.glb art.jpg render_unlit_ortho.png align.json prim_index out_texture.png [ortho_size]
+import sys, json, struct, numpy as np, cv2
+from PIL import Image
+GLB, ART, REND, ALN, PRIM, OUT = sys.argv[1:7]; OS = float(sys.argv[7]) if len(sys.argv) > 7 else 1.1
+d = open(GLB, 'rb').read(); L = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + L]); b0 = 20 + L + 8
+def acc(i):
+    a = j['accessors'][i]; bv = j['bufferViews'][a['bufferView']]; n = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]
+    dt = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8}[a['componentType']]
+    return np.frombuffer(d, dt, a['count'] * n, b0 + bv.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(a['count'], n)
+p = j['meshes'][0]['primitives'][int(PRIM)]
+P = acc(p['attributes']['POSITION']).astype(float); N = acc(p['attributes']['NORMAL']).astype(float); UV = acc(p['attributes']['TEXCOORD_0']).astype(float)
+I = acc(p['indices']).reshape(-1, 3).astype(int)
+mat = j['materials'][p['material']]; ti = mat['pbrMetallicRoughness']['baseColorTexture']['index']; im = j['images'][j['textures'][ti]['source']]
+bv = j['bufferViews'][im['bufferView']]; import io
+TEX = np.array(Image.open(io.BytesIO(d[b0 + bv.get('byteOffset', 0): b0 + bv.get('byteOffset', 0) + bv['byteLength']])).convert('RGB')).astype(np.float32)
+TH, TW = TEX.shape[:2]
+S = 1024
+def scr(X): return np.stack([S / 2 + X[:, 0] / OS * S, S / 2 - (X[:, 1] - .5) / OS * S], 1)
+SP = scr(P)
+# 深度图（正交，z 越大越靠前）
+depth = np.full((S, S), -9.0)
+for t in I:
+    q = SP[t]; z = P[t, 2]
+    x0, x1 = int(max(0, np.floor(q[:, 0].min()))), int(min(S - 1, np.ceil(q[:, 0].max()))); y0, y1 = int(max(0, np.floor(q[:, 1].min()))), int(min(S - 1, np.ceil(q[:, 1].max())))
+    if x1 < x0 or y1 < y0: continue
+    yy, xx = np.mgrid[y0:y1 + 1, x0:x1 + 1]; pts = np.stack([xx.ravel() + .5, yy.ravel() + .5], 1)
+    T = np.array([[q[0, 0] - q[2, 0], q[1, 0] - q[2, 0]], [q[0, 1] - q[2, 1], q[1, 1] - q[2, 1]]])
+    if abs(np.linalg.det(T)) < 1e-9: continue
+    l = np.linalg.solve(T, (pts - q[2]).T).T; l3 = 1 - l.sum(1); ok = (l[:, 0] >= -1e-3) & (l[:, 1] >= -1e-3) & (l3 >= -1e-3)
+    if not ok.any(): continue
+    zz = l[ok, 0] * z[0] + l[ok, 1] * z[1] + l3[ok] * z[2]
+    px = pts[ok, 0].astype(int); py = pts[ok, 1].astype(int)
+    np.maximum.at(depth, (py, px), zz)
+# 原画对齐 + 稠密光流细化
+al = json.load(open(ALN)); s, tx, ty = al['s'], al['tx'], al['ty']
+A = np.array(Image.open(ART).convert('RGB')).astype(np.float32)
+R = np.array(Image.open(REND).convert('RGB')).astype(np.float32)
+yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+warp = cv2.remap(A, xx * s + tx, yy * s + ty, cv2.INTER_LINEAR)
+g1 = cv2.cvtColor(R.astype(np.uint8), cv2.COLOR_RGB2GRAY); g2 = cv2.cvtColor(warp.astype(np.uint8), cv2.COLOR_RGB2GRAY)
+dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+flow = dis.calc(g1, g2, None)
+flow = cv2.GaussianBlur(flow, (0, 0), 6)
+print('flow px median', float(np.median(np.linalg.norm(flow, axis=2))), 'p95', float(np.percentile(np.linalg.norm(flow, axis=2), 95)))
+mapx = (xx + flow[..., 0]) * s + tx; mapy = (yy + flow[..., 1]) * s + ty
+ART_ON_R = cv2.remap(A, mapx, mapy, cv2.INTER_LINEAR)
+am = (A.min(2) < 235).astype(np.uint8); am = cv2.erode(am, np.ones((9, 9), np.uint8))
+AM_ON_R = cv2.remap(am.astype(np.float32), mapx, mapy, cv2.INTER_LINEAR)
+Image.fromarray(ART_ON_R.astype(np.uint8)).save(OUT.replace('.png', '_art_on_render.png'))
+# 逐贴图像素：在 UV 空间光栅化三角形
+OUTT = TEX.copy(); W = np.zeros((TH, TW), np.float32); ARTC = np.zeros_like(TEX)
+for t in I:
+    u = UV[t] * [TW, TH]
+    x0, x1 = int(max(0, np.floor(u[:, 0].min()))), int(min(TW - 1, np.ceil(u[:, 0].max()))); y0, y1 = int(max(0, np.floor(u[:, 1].min()))), int(min(TH - 1, np.ceil(u[:, 1].max())))
+    if x1 < x0 or y1 < y0: continue
+    gy, gx = np.mgrid[y0:y1 + 1, x0:x1 + 1]; pts = np.stack([gx.ravel() + .5, gy.ravel() + .5], 1)
+    T = np.array([[u[0, 0] - u[2, 0], u[1, 0] - u[2, 0]], [u[0, 1] - u[2, 1], u[1, 1] - u[2, 1]]])
+    if abs(np.linalg.det(T)) < 1e-12: continue
+    l = np.linalg.solve(T, (pts - u[2]).T).T; l3 = 1 - l.sum(1); ok = (l[:, 0] >= -0.02) & (l[:, 1] >= -0.02) & (l3 >= -0.02)
+    if not ok.any(): continue
+    lw = np.stack([l[ok, 0], l[ok, 1], l3[ok]], 1)
+    X = lw @ P[t]; Nn = lw @ N[t]; Nn /= np.linalg.norm(Nn, axis=1, keepdims=True) + 1e-9
+    sp = scr(X); ix = np.clip(sp[:, 0].astype(int), 0, S - 1); iy = np.clip(sp[:, 1].astype(int), 0, S - 1)
+    vis = (X[:, 2] >= depth[iy, ix] - 0.006) * np.clip(AM_ON_R[iy, ix], 0, 1)
+    face = Nn[:, 2]; w = np.clip((face - 0.25) / 0.35, 0, 1); w = w * w * (3 - 2 * w) * vis
+    c = cv2.remap(ART_ON_R, sp[:, 0:1].astype(np.float32) - .5, sp[:, 1:2].astype(np.float32) - .5, cv2.INTER_LINEAR).reshape(-1, 3)
+    px = pts[ok, 0].astype(int); py = pts[ok, 1].astype(int)
+    better = w > W[py, px]
+    W[py[better], px[better]] = w[better]; ARTC[py[better], px[better]] = c[better]
+print('texels covered', int((W > 0.5).sum()), 'of', TH * TW)
+# 颜色变换：在 W>0.9 的像素上拟合 原贴图 -> 原画 的 3x3+偏移（线性空间）
+def lin(x): x = x / 255.0; return np.where(x <= 0.04045, x / 12.92, ((x + .055) / 1.055) ** 2.4)
+def srgb(x): x = np.clip(x, 0, 1); return np.where(x <= 0.0031308, x * 12.92, 1.055 * x ** (1 / 2.4) - .055) * 255
+m = W > 0.9
+X1 = np.c_[lin(TEX[m]), np.ones(m.sum())]; Y1 = lin(ARTC[m])
+M, *_ = np.linalg.lstsq(X1, Y1, rcond=None)
+print('color matrix\n', M.round(3))
+G = srgb(np.c_[lin(TEX.reshape(-1, 3)), np.ones(TH * TW)] @ M).reshape(TH, TW, 3)
+Wb = cv2.GaussianBlur(W, (0, 0), 1.2)
+OUTT = G * (1 - Wb[..., None]) + ARTC * Wb[..., None]
+Image.fromarray(np.clip(OUTT, 0, 255).astype(np.uint8)).save(OUT)
+Image.fromarray((W * 255).astype(np.uint8)).save(OUT.replace('.png', '_mask.png'))
+print('saved', OUT)

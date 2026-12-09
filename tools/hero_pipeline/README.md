@@ -1,0 +1,44 @@
+# 新英雄制作流程（每个英雄照做一遍）
+
+第一个英雄：酒桶炮手（暂名），成品在 `assets/zt/heroes/wine_cannon/`。
+
+## 一、需要用户提供的东西（每个英雄）
+
+| 必须 | 文件 | 要求 |
+|---|---|---|
+| ✅ | 正面设定图（PNG/JPG） | 白底，正面，A 字站姿（双臂向下斜伸开、离身体有空隙），双腿分开，空手，全身入画，不要阴影和地面。**就是 IMG_7932 那种。** 这张会被直接投影到模型贴图上，脸和衣服的颜色细节都取自它 |
+| ✅ | 角色 GLB | 用上面那张正面图在 TRELLIS.2 生成。姿势必须和正面图一致（投影要对齐）。带不带骨骼都行，我会重绑 |
+| ✅ | 武器 GLB（若有） | 单独一个文件；或者像这次一样和角色在同一个 GLB 里但用单独的材质。武器握把处最好和设定图里手握的位置一致 |
+| ✅ | 弹道/投掷物 GLB（若是远程） | 单独文件，如 wine_bottle.glb |
+| ⭕ | 招牌姿势图 | 角色拿着武器摆招牌动作（像 IMG_7929），用来定持枪姿势、大厅专属动作和展示角度 |
+| ⭕ | 道具设定图 | 武器、弹道道具的单独设定图（像 IMG_7933），用来给武器校色 |
+| ⭕ | 一句话人设 | 名字、性格、攻击方式（近战/远程/投掷/范围），决定动作风格和大厅专属动作 |
+| ⭕ | 特效图 | 命中、拖尾、爆开的序列帧或单张特效贴图（例如酒花飞溅）。不能用代码画，没有就先用现有 Kenney 特效 |
+
+上传 GLB 后先查完整性（文件头声明长度=实际长度），之前出现过截断。
+
+## 二、制作步骤（云端 Blender 5.3 bpy + Godot 4.3）
+
+环境：`python3 -m venv /tmp/bvenv && /tmp/bvenv/bin/pip install bpy`；动作源 `git clone https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0`（CC0，Rogue.glb 带 76 段动作，含双手远程 2H_Ranged_*）。
+
+1. **看模型**：`sheet.gd` 渲染转台图；`silhouette_grid.py` 出带网格的正面/侧面剪影，读出各关节坐标（glTF 坐标，Y 向上，+Z 朝前，+X 是角色左手）。
+2. **写关节表** `<英雄>_joints.json`（参考 wine_cannon_joints.json）：hips/spine/chest/head、两臂 upperarm→lowerarm→wrist→hand→handslot、两腿 upperleg→lowerleg→foot→toes；`weapon_material` 填武器材质名，`grip_hint` 圈出原模型里握武器那只手。
+3. **绑骨** `rig_hero.py`：借 KayKit 骨架，骨骼朝向和 roll 保持 KayKit 原样（这样 KayKit 动作数值能直接套用），按关节表摆位置；网格先合并重复顶点再做自动权重（骨骼热量），头部以上全给 head；手臂转成 KayKit 的 T 字静止姿势后定为静止姿势；武器按材质拆出来。
+4. **原画投影校色**：
+   - 用 `look.gd --mode=unlit_body --ortho=1.1 --bg=0,1,0` 渲染模型正交正面（无光照、隐藏武器、绿底）
+   - `align_art.py` 把正面设定图和渲染图按轮廓对齐
+   - `project_art.py` 用稠密光流细对齐，把原画颜色投影到贴图上：朝向镜头且没被遮挡的部分直接用原画，其余部分用拟合出的颜色矩阵校色，交界处羽化
+5. **组合动作** `compose.py` + `<英雄>_clips.json`：每段动作由若干层组成（整身层、只换手臂的持枪层、叠加层、关键帧微调 proc），可以拼接成长段（大厅专属动作）；可放大摆腿（amp）；逐帧算网格最低点贴地（pin/nosink）；武器按持枪姿势放进右手（刚性绑 handslot.r），左手用 IK 托住武器（ik_clips）；加 `muzzle`（炮口）和 `lgrip` 骨骼；贴图替换和限尺寸。
+   - 必须有的动作名：idle、walk、run、attack、hit、die、cheer、lobby_idle（大厅专属）。战斗和大厅代码按这些名字找动作。
+6. **道具** `prop.py`：弹道道具原点放中心、贴图 1024。
+7. **写 hero.json**（参考 assets/zt/heroes/wine_cannon/hero.json）：动作名、发射时刻、炮口骨骼、弹道参数、大厅展示朝向、着色参数。
+8. **自查**：
+   - `godot --path . --write-movie x.avi --fixed-fps 30 --script res://tools/zt_hero_show.gd -- --hero=res://assets/zt/heroes/<id>/hero.json`，转 mp4 时保留声音：`ffmpeg -i x.avi -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -b:a 128k x.mp4`
+   - 脚底打滑：项目文件 zt_cheese_r7/tools/zt_stride.gd（seek 后要加 `sk.force_update_all_bone_transforms()`）看 walk/run 的不均匀度，跑步应在 30% 以内
+   - 原画、改前、改后并排对比图
+
+## 三、游戏里怎么用
+
+`assets/zt/heroes/zt_hero.gd`（class_name ZtHero）：`load_def(hero.json)`、`spawn(def)`（自动换上 hero_toon 着色）、`muzzle(inst, def)` 取炮口世界坐标、`set_flash(inst, v)` 受击闪白。
+
+着色 `assets/zt/heroes/hero_toon.gdshader`：贴图里已有原画明暗，只加柔和主光、顶光和轮廓光，不吃场景投影（不然帽子会把脸挡黑）。

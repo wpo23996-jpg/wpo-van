@@ -20,3 +20,4 @@
 - assets/fonts/：Lilita One、ZCOOL KuaiLe（SIL OFL 1.1，可商用），取自 github.com/google/fonts，授权文件同目录。
 - assets/zt/ui/art/ 下 vs_hero_blue.png、vs_hero_red.png、vs_rays_*.jpg、bg_versus.jpg、loading_art.jpg：用户用 Gemini 生成的本项目原创图。
 - assets/zt/music/：背景音乐，作者 Komiku，CC0 公共领域授权（可商用，无需署名）。lobby_komiku_in_the_restaurant.mp3 = 《In the restaurant》，battle_komiku_battle_of_pogs.mp3 = 《Battle of Pogs》。经 github.com/SoundSafari/CC0-1.0-Music（CC0 音乐合集，chosic.com 目录）下载，原样使用。
+- assets/zt/heroes/wine_cannon/：酒桶炮手（暂名），角色、酒桶炮、酒瓶模型和三张原画都由用户提供（AI 生成的本项目原创角色）。骨架和动作来自 KayKit Adventurers Character Pack 1.0 的 Rogue（Kay Lousberg，CC0，可商用），经 tools/hero_pipeline/ 的脚本重新摆骨、组合、贴地和加 IK；贴图用用户的正面设定图投影校色。

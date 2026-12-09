@@ -1,0 +1,72 @@
+class_name ZtHero
+extends RefCounted
+# 英雄资源的通用读取：hero.json 描述模型、动作名、发射点骨骼、弹道道具和着色参数。
+# 战斗和大厅都只需要：var h := ZtHero.load_def(path); var inst := ZtHero.spawn(h); ZtHero.muzzle(inst, h)
+
+const TOON_SHADER: String = "res://assets/zt/heroes/hero_toon.gdshader"
+
+
+static func load_def(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return {}
+	var d = JSON.parse_string(f.get_as_text())
+	return d if d is Dictionary else {}
+
+
+static func spawn(def: Dictionary) -> Node3D:
+	var ps: PackedScene = load(String(def.get("model", "")))
+	if ps == null:
+		return null
+	var inst: Node3D = ps.instantiate()
+	apply_toon(inst, def.get("toon", {}))
+	var an: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
+	if an != null:
+		var anims: Dictionary = def.get("anims", {})
+		for key in ["idle", "walk", "run", "lobby"]:
+			var nm: String = String(anims.get(key, ""))
+			if an.has_animation(nm):
+				an.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
+	return inst
+
+
+# 把 GLB 自带的贴图材质换成英雄着色（贴图不变，只换明暗方式）
+static func apply_toon(inst: Node, params: Dictionary) -> void:
+	var sh: Shader = load(TOON_SHADER)
+	if sh == null:
+		return
+	for mn in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		if mi.mesh == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var m0: Material = mi.get_active_material(si)
+			if m0 is StandardMaterial3D and (m0 as StandardMaterial3D).albedo_texture != null:
+				var sm := ShaderMaterial.new()
+				sm.shader = sh
+				sm.set_shader_parameter("tex", (m0 as StandardMaterial3D).albedo_texture)
+				for k in params:
+					sm.set_shader_parameter(k, params[k])
+				mi.set_surface_override_material(si, sm)
+
+
+# 受击闪白（0..1），战斗里挨打时可以 tween 这个值
+static func set_flash(inst: Node, v: float) -> void:
+	for mn in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		if mi.mesh == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var m: Material = mi.get_surface_override_material(si)
+			if m is ShaderMaterial:
+				(m as ShaderMaterial).set_shader_parameter("flash", v)
+
+
+# 炮口（或武器发射点）的世界坐标；找不到骨骼就返回模型胸口高度
+static func muzzle(inst: Node3D, def: Dictionary) -> Vector3:
+	var sk: Skeleton3D = inst.find_child("Skeleton3D", true, false)
+	if sk != null:
+		var bi: int = sk.find_bone(String(def.get("muzzle_bone", "muzzle")))
+		if bi >= 0:
+			return sk.global_transform * sk.get_bone_global_pose(bi).origin
+	return inst.global_position + Vector3(0, 1.0, 0)
