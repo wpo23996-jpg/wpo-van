@@ -19,6 +19,8 @@ uniform float side_counter_x = 12.25;  // 两侧柜台正面
 uniform vec2 side_counter_z = vec2(-6.95, -2.9);
 // 奶酪争霸 3D：蓝砖按目标图分组散布（c3_pattern），一砖对一格
 uniform bool c3_pattern = false;
+// 蓝砖图案按玩法格（pattern_size 米）决定，砖本身可以更小（tile_size）：一格里铺 2×2 块小砖
+uniform float pattern_size = 2.0;
 
 varying vec3 wp;
 
@@ -66,7 +68,8 @@ void fragment() {
 	vec2 dp = abs(cell - pot_cell);
 	if (c3_pattern) {
 		dp = vec2(9.0);
-		if (inside && c3_blue(cell)) {
+		vec2 pcell = floor(vec2((wp.x + arena_half.x) / pattern_size, (wp.z + arena_half.y) / pattern_size));
+		if (inside && c3_blue(pcell)) {
 			base = color_sky.rgb * mix(0.97, 1.03, checker);
 		}
 	}

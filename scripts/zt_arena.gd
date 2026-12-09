@@ -678,13 +678,15 @@ func _build_world() -> void:
 				fm.set_shader_parameter("color_cream2", Color(0.96, 0.82, 0.57))
 				fm.set_shader_parameter("color_sky", Color(0.36, 0.64, 0.93))
 				# 第四轮：一砖对一格（2 米），整张图横向 12 块砖，和目标图的砖数一致；蓝砖两三块一组散布
-				fm.set_shader_parameter("tile_size", 2.0)
+				# 对齐原图：砖更小更密（1 米一块，一格 2×2 块），蓝砖图案仍按 2 米的玩法格分布
+				fm.set_shader_parameter("tile_size", 1.0)
+				fm.set_shader_parameter("pattern_size", 2.0)
 				fm.set_shader_parameter("c3_pattern", true)
 				fm.set_shader_parameter("color_cream", Color(1.0, 0.91, 0.74))
 				fm.set_shader_parameter("color_cream2", Color(0.99, 0.87, 0.69))
-				fm.set_shader_parameter("color_sky", Color(0.47, 0.72, 0.96))
+				fm.set_shader_parameter("color_sky", Color(0.50, 0.73, 0.93))
 				fm.set_shader_parameter("color_grout", Color(0.91, 0.75, 0.61))
-				fm.set_shader_parameter("grout_width", 0.028)
+				fm.set_shader_parameter("grout_width", 0.045)
 				fm.set_shader_parameter("counter_front", -7.05)
 				fm.set_shader_parameter("side_counter_x", 12.05)
 				fm.set_shader_parameter("side_counter_z", Vector2(-9.0, 8.0))
