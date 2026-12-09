@@ -155,6 +155,8 @@ var over: bool = false
 var won: bool = false
 var paused: bool = false
 var hitstop: float = 0.0
+var fx_tex: Dictionary = {}
+var dust_t: float = 0.0
 var shake: float = 0.0
 var shake_dir: Vector3 = Vector3.ZERO
 # guard
@@ -598,6 +600,9 @@ func _build_world() -> void:
 		e.ambient_light_color = Color(0.58, 0.66, 0.94)
 		# 第三轮：环境光颜色仍是宪章的浅蓝紫，强度再降一点，暖色主光说了算，阴影面不再整体发蓝
 		e.ambient_light_energy = 0.40
+		if _c3():
+			# 对齐目标影片：阴影面更通透（环境光颜色和曝光仍是宪章锁定值，只提强度）
+			e.ambient_light_energy = 0.52
 		e.tonemap_exposure = 0.94
 		e.background_color = Color(0.98, 0.90, 0.78)
 		# 第三轮：目标图的颜色更饱和、对比更强；在不改曝光（宪章锁定 0.94）的前提下，用环境的色彩调整提一点饱和度和对比度
@@ -629,6 +634,10 @@ func _build_world() -> void:
 			sun.shadow_normal_bias = 1.2
 			sun.directional_shadow_max_distance = 48.0
 			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			if _c3():
+				# 对齐目标影片：影子更淡、更柔
+				sun.shadow_opacity = 0.44
+				sun.shadow_blur = 2.2
 	add_child(sun)
 	cam = Camera3D.new()
 	cam.fov = 34.0
@@ -671,11 +680,11 @@ func _build_world() -> void:
 				# 第四轮：一砖对一格（2 米），整张图横向 12 块砖，和目标图的砖数一致；蓝砖两三块一组散布
 				fm.set_shader_parameter("tile_size", 2.0)
 				fm.set_shader_parameter("c3_pattern", true)
-				fm.set_shader_parameter("color_cream", Color(0.99, 0.88, 0.66))
-				fm.set_shader_parameter("color_cream2", Color(0.97, 0.84, 0.61))
+				fm.set_shader_parameter("color_cream", Color(1.0, 0.91, 0.74))
+				fm.set_shader_parameter("color_cream2", Color(0.99, 0.87, 0.69))
 				fm.set_shader_parameter("color_sky", Color(0.47, 0.72, 0.96))
-				fm.set_shader_parameter("color_grout", Color(0.86, 0.66, 0.50))
-				fm.set_shader_parameter("grout_width", 0.035)
+				fm.set_shader_parameter("color_grout", Color(0.91, 0.75, 0.61))
+				fm.set_shader_parameter("grout_width", 0.028)
 				fm.set_shader_parameter("counter_front", -7.05)
 				fm.set_shader_parameter("side_counter_x", 12.05)
 				fm.set_shader_parameter("side_counter_z", Vector2(-9.0, 8.0))
@@ -2513,6 +2522,7 @@ func _chef(dt: float) -> void:
 		if _c3():
 			# 普通攻击的范围提示：出手瞬间在地上亮一下扇形（和实际判定一致：半径 REACH，左右各 60°）
 			_ground_fx(chef["pos"], chef["yaw"], REACH + 0.4, PI / 3.0, Color(1.0, 0.95, 0.70, 0.42), 0.26)
+			_fx_crescent(chef["pos"], chef["yaw"], REACH + 0.6, 1.25, 0.20)
 		if demo:
 			print("ZTEVENT swing frame=", Engine.get_process_frames())
 	atk_buf = maxf(0.0, atk_buf - dt)
@@ -2529,6 +2539,11 @@ func _chef(dt: float) -> void:
 			anim.play(want_anim, 0.2 if skel else 0.12)
 	td_anim_t += dt
 	var spd: float = chef["vel"].length()
+	if _c3() and spd > 3.4 and float(chef.get("down", 0.0)) <= 0.0:
+		dust_t -= dt
+		if dust_t <= 0.0:
+			dust_t = 0.13
+			_fx_parts("smoke", chef["pos"] - chef["vel"].normalized() * 0.5 + Vector3(0.0, 0.25, 0.0), 2, 0.9, 0.75, 0.42, 1.2, 60.0, 0.0)
 	var turn_n: Node3D = chef["turn"]
 	if skel:
 		# 骨骼动画的角色：不再叠加给静态模型用的弹跳、摇摆和转身，只做平滑转向，并让步频跟随移动速度
@@ -2581,6 +2596,9 @@ func _chef(dt: float) -> void:
 				held += 1
 				_sfx("coin")
 				_pop(chef["pos"], "+1", Color(1.0, 0.9, 0.3), false)
+				if _c3():
+					_fx_parts("crumb", chef["pos"] + Vector3(0.0, 1.0, 0.0), 5, 4.5, 0.4, 0.5, -12.0, 50.0, 0.0)
+					_wave_ring(chef["pos"], Color(1.0, 0.9, 0.35), 1.4)
 	else:
 		_pad_check()
 
@@ -2601,7 +2619,9 @@ func _swing_lands(ult: bool) -> void:
 		_slash(chef["pos"], chef["yaw"], Color(1.0, 0.4, 0.1), 5.6)
 		_slash(chef["pos"], chef["yaw"] + PI, Color(1.0, 0.4, 0.1), 5.6)
 		_wave_ring(chef["pos"], Color(1.0, 0.55, 0.15), 5.6)
-		if not art_legacy:
+		if _c3():
+			_ult_fx(chef["pos"], 5.6)
+		elif not art_legacy:
 			_flame_ring(chef["pos"], 5.6)
 		_pop(chef["pos"] + Vector3(0, 1.2, 0), "烈焰大颠勺", Color(1.0, 0.75, 0.2), true)
 		_sfx("boom")
@@ -2654,7 +2674,12 @@ func _swing_lands(ult: bool) -> void:
 func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	r["hp"] -= dmg
 	r["push"] = push
-	_pop(r["pos"] + Vector3(0, 1.6, 0), str(int(dmg)), Color(1.0, 0.85, 0.3) if by_chef else Color(1, 1, 1), by_chef)
+	if _c3() and by_chef:
+		_pop_dmg(r["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg)))
+		_hit_star(r["pos"] + Vector3(0.0, 0.9, 0.0) - push.normalized() * 0.3, 2.6 if dmg < 60.0 else 3.4)
+		_fx_parts("spark", r["pos"] + Vector3(0.0, 0.8, 0.0), 7, 9.0, 0.9, 0.22, 0.0, 180.0, 0.0)
+	else:
+		_pop(r["pos"] + Vector3(0, 1.6, 0), str(int(dmg)), Color(1.0, 0.85, 0.3) if by_chef else Color(1, 1, 1), by_chef)
 	if by_chef:
 		_burst(r["pos"] + Vector3(0, 0.5, 0), Color(1.0, 0.9, 0.5), 12, 5.0)
 		# squash, stretch, settle
@@ -2679,7 +2704,12 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 		kills += 1
 		if not art_legacy:
 			# 击倒表现：只在敌人真正被打到 0 血的这一刻触发
-			_pop(r["pos"] + Vector3(0.0, 0.5, 0.0), "K.O.!", Color(1.0, 0.72, 0.16), true)
+			if _c3():
+				_ko_badge(r["pos"])
+				_fx_parts("smoke", r["pos"] + Vector3(0.0, 0.5, 0.0), 6, 3.2, 1.3, 0.5, 1.0, 180.0, 0.3)
+				_fx_parts("crumb", r["pos"] + Vector3(0.0, 0.8, 0.0), 8, 6.0, 0.5, 0.6, -14.0, 70.0, 0.0)
+			else:
+				_pop(r["pos"] + Vector3(0.0, 0.5, 0.0), "K.O.!", Color(1.0, 0.72, 0.16), true)
 			_wave_ring(r["pos"], Color(1.0, 0.66, 0.20), 1.6)
 			_burst(r["pos"] + Vector3(0.0, 0.6, 0.0), Color(1.0, 0.82, 0.30), 10, 4.0)
 			_burst(r["pos"] + Vector3(0.0, 0.8, 0.0), Color(1.0, 0.45, 0.12), 16, 6.5)
@@ -3355,6 +3385,237 @@ func _slash_fade(v: float, m: ShaderMaterial) -> void:
 	m.set_shader_parameter("fade", v)
 
 
+# ---------- 奶酪争霸 3D 卡通特效：贴图是 assets/zt/fx/ 里的原创矢量图，只在真实战斗事件发生时调用
+
+func _fx_tex(n: String) -> Texture2D:
+	if not fx_tex.has(n):
+		var p: String = "res://assets/zt/fx/fx_" + n + ".svg"
+		fx_tex[n] = load(p) if ResourceLoader.exists(p) else null
+	return fx_tex[n]
+
+
+func _fx_quad(n: String, size: Vector2, flat: bool) -> MeshInstance3D:
+	# flat = 贴地平铺；否则始终朝向镜头
+	var mi := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = size
+	if flat:
+		qm.orientation = PlaneMesh.FACE_Y
+	mi.mesh = qm
+	var m: StandardMaterial3D = _fx_mat(Color(1, 1, 1, 1), false)
+	m.albedo_texture = _fx_tex(n)
+	if not flat:
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.billboard_keep_scale = true
+		m.no_depth_test = true
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	return mi
+
+
+func _fx_parts(n: String, at: Vector3, count: int, speed: float, size: float, life: float, grav: float, spread: float, emit_r: float) -> void:
+	# 一次性喷出的贴图粒子（烟团、火苗、碎屑、火花）；grav 为正是往上飘
+	var ps := CPUParticles3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(size, size)
+	var m: StandardMaterial3D = _fx_mat(Color(1, 1, 1, 1), false)
+	m.albedo_texture = _fx_tex(n)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	m.vertex_color_use_as_albedo = true
+	qm.material = m
+	ps.mesh = qm
+	ps.amount = count
+	ps.lifetime = life
+	ps.one_shot = true
+	ps.explosiveness = 0.92
+	ps.direction = Vector3(0, 1, 0)
+	ps.spread = spread
+	ps.gravity = Vector3(0, grav, 0)
+	ps.initial_velocity_min = speed * 0.55
+	ps.initial_velocity_max = speed
+	ps.scale_amount_min = 0.6
+	ps.scale_amount_max = 1.0
+	if n != "spark":
+		ps.angle_min = -40.0
+		ps.angle_max = 40.0
+	if emit_r > 0.0:
+		ps.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		ps.emission_sphere_radius = emit_r
+		ps.flatness = 0.8
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.55, Color(1, 1, 1, 1))
+	ps.color_ramp = g
+	var cv := Curve.new()
+	cv.add_point(Vector2(0.0, 0.55))
+	cv.add_point(Vector2(0.25, 1.0))
+	cv.add_point(Vector2(1.0, 0.7))
+	ps.scale_amount_curve = cv
+	add_child(ps)
+	ps.position = at
+	ps.emitting = true
+	var tw := create_tween()
+	tw.tween_interval(life + 0.4)
+	tw.tween_callback(ps.queue_free)
+
+
+func _hit_star(p: Vector3, size: float) -> void:
+	# 命中星爆：弹出、略放大、淡出，总共约 0.2 秒
+	var q: MeshInstance3D = _fx_quad("star", Vector2(size, size), false)
+	q.position = p
+	q.scale = Vector3.ONE * 0.35
+	var m: StandardMaterial3D = q.material_override
+	var tw := create_tween()
+	tw.tween_property(q, "scale", Vector3.ONE * 1.1, 0.06).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(q, "scale", Vector3.ONE * 1.3, 0.14)
+	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.14).set_ease(Tween.EASE_IN)
+	tw.tween_callback(q.queue_free)
+
+
+func _fx_crescent(at: Vector3, yaw: float, reach: float, height: float, life: float) -> void:
+	# 金色月牙刀光：水平放在腰部高度，顺着挥锅方向扫过
+	var q: MeshInstance3D = _fx_quad("slash", Vector2(reach * 2.0, reach * 2.0), true)
+	q.position = at + Vector3(0.0, height, 0.0)
+	q.rotation.y = yaw - 1.0
+	var m: StandardMaterial3D = q.material_override
+	var tw := create_tween()
+	tw.tween_property(q, "rotation:y", yaw + 0.5, life).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(m, "albedo_color:a", 0.0, life).set_ease(Tween.EASE_IN)
+	tw.tween_callback(q.queue_free)
+
+
+func _pop_dmg(p: Vector3, txt: String) -> void:
+	# 红色粗描边伤害数字：弹出后上飘淡出
+	var l := Label3D.new()
+	l.text = txt
+	l.font = font
+	l.font_size = 64
+	l.pixel_size = 0.0085
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.render_priority = 3
+	l.outline_render_priority = 2
+	l.modulate = Color(1.0, 0.24, 0.16)
+	l.outline_size = 18
+	l.outline_modulate = Color(0.22, 0.02, 0.02)
+	add_child(l)
+	l.position = p + Vector3(randf_range(-0.5, 0.5), 1.3, 0)
+	l.scale = Vector3.ONE * 0.4
+	var tw := create_tween()
+	tw.tween_property(l, "scale", Vector3.ONE * 1.25, 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "scale", Vector3.ONE, 0.08)
+	tw.tween_property(l, "position:y", l.position.y + 0.9, 0.5)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.5).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.5).set_ease(Tween.EASE_IN)
+	tw.tween_callback(l.queue_free)
+
+
+func _ko_badge(p: Vector3) -> void:
+	# 漫画爆炸框 + K.O.! 字样：只在敌人真正被打到 0 血时出现
+	var root := Node3D.new()
+	add_child(root)
+	root.position = p + Vector3(0.0, 2.2, 0.0)
+	var q: MeshInstance3D = _fx_quad("badge", Vector2(3.2, 2.4), false)
+	remove_child(q)
+	root.add_child(q)
+	(q.material_override as StandardMaterial3D).render_priority = 4
+	var l := Label3D.new()
+	l.text = "K.O.!"
+	l.font = font
+	l.font_size = 78
+	l.pixel_size = 0.0085
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.render_priority = 6
+	l.outline_render_priority = 5
+	l.modulate = Color(0.86, 0.12, 0.08)
+	l.outline_size = 16
+	l.outline_modulate = Color(1.0, 0.98, 0.9)
+	root.add_child(l)
+	root.scale = Vector3.ONE * 0.2
+	var tw := create_tween()
+	tw.tween_property(root, "scale", Vector3.ONE * 1.15, 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "scale", Vector3.ONE, 0.08)
+	tw.tween_interval(0.42)
+	tw.tween_property(root, "scale", Vector3.ONE * 0.05, 0.12).set_ease(Tween.EASE_IN)
+	tw.tween_callback(root.queue_free)
+
+
+func _ult_fx(at: Vector3, radius: float) -> void:
+	# 大招：整圈月牙刀光 + 地面熔岩裂纹（范围与实际伤害半径一致）+ 火苗 + 外扩烟圈
+	var crack: MeshInstance3D = _fx_quad("crack", Vector2(radius * 2.1, radius * 2.1), true)
+	crack.position = Vector3(at.x, 0.07, at.z)
+	crack.rotation.y = randf() * TAU
+	crack.scale = Vector3.ONE * 0.25
+	var cm: StandardMaterial3D = crack.material_override
+	var tw := create_tween()
+	tw.tween_property(crack, "scale", Vector3.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.55)
+	tw.tween_property(cm, "albedo_color:a", 0.0, 0.55)
+	tw.tween_callback(crack.queue_free)
+	for k in 2:
+		var q: MeshInstance3D = _fx_quad("slash", Vector2(radius * 2.0, radius * 2.0), true)
+		q.position = at + Vector3(0.0, 1.2 + 0.25 * float(k), 0.0)
+		q.rotation.y = float(chef["yaw"]) + PI * float(k)
+		var qm: StandardMaterial3D = q.material_override
+		var t2 := create_tween()
+		t2.tween_property(q, "rotation:y", q.rotation.y + TAU * 0.9, 0.34).set_ease(Tween.EASE_OUT)
+		t2.parallel().tween_property(qm, "albedo_color:a", 0.0, 0.34).set_ease(Tween.EASE_IN)
+		t2.tween_callback(q.queue_free)
+	_hit_star(at + Vector3(0.0, 0.6, 0.0), 3.2)
+	_fx_parts("flame", at + Vector3(0.0, 0.4, 0.0), 22, 2.5, 1.5, 0.7, 5.0, 25.0, radius * 0.8)
+	_fx_parts("smoke", at + Vector3(0.0, 0.5, 0.0), 18, radius * 2.2, 1.7, 0.6, 0.6, 90.0, 0.0)
+	_wave_ring(at, Color(1.0, 1.0, 0.9), radius)
+
+
+func _confetti() -> void:
+	# 胜利彩带：从屏幕顶部落下
+	var layer := CanvasLayer.new()
+	layer.layer = 58
+	add_child(layer)
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var cols: Array = [Color(1.0, 0.82, 0.2), Color(0.3, 0.78, 1.0), Color(1.0, 0.36, 0.4), Color(0.5, 0.9, 0.45), Color(0.78, 0.5, 1.0)]
+	for c in cols:
+		var ps := CPUParticles2D.new()
+		ps.amount = 26
+		ps.lifetime = 3.2
+		ps.preprocess = 0.3
+		ps.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		ps.emission_rect_extents = Vector2(vs.x * 0.5, 8.0)
+		ps.position = Vector2(vs.x * 0.5, -20.0)
+		ps.direction = Vector2(0, 1)
+		ps.spread = 35.0
+		ps.gravity = Vector2(0, 260)
+		ps.initial_velocity_min = 80.0
+		ps.initial_velocity_max = 240.0
+		ps.angular_velocity_min = -360.0
+		ps.angular_velocity_max = 360.0
+		ps.angle_max = 360.0
+		ps.scale_amount_min = 8.0
+		ps.scale_amount_max = 16.0
+		ps.color = c
+		layer.add_child(ps)
+	var tw := create_tween()
+	tw.tween_interval(4.5)
+	tw.tween_callback(layer.queue_free)
+
+
+func _victory_hop() -> void:
+	# 胜利时主厨原地连跳两下（现有骨骼里没有专门的胜利动作，这里只做跳跃，不改模型）
+	if not chef.has("inst"):
+		return
+	var inst: Node3D = chef["inst"]
+	var y0: float = inst.position.y
+	var tw := inst.create_tween()
+	for k in 3:
+		tw.tween_property(inst, "position:y", y0 + 1.1, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(inst, "position:y", y0, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_interval(0.08)
+
+
 # ---------- touch
 
 func _stick_home(left: bool) -> Vector2:
@@ -3625,6 +3886,9 @@ func _finish(win: bool) -> void:
 	Engine.time_scale = 1.0
 	if not art_legacy:
 		_big_banner("VICTORY!" if win else "失败", Color(1.0, 0.82, 0.18) if win else Color(0.85, 0.88, 0.95))
+		if win and _c3():
+			_confetti()
+			_victory_hop()
 		if win and chef.has("pos"):
 			for k in 6:
 				_burst(chef["pos"] + Vector3(randf_range(-3.0, 3.0), 1.0, randf_range(-2.0, 2.0)), Color(1.0, 0.85, 0.25) if k % 2 == 0 else Color(0.45, 0.85, 1.0), 14, 7.0)
