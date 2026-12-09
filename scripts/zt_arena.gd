@@ -1837,7 +1837,7 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 		holder.add_child(b_inst)
 		holder.set_meta("sway_node", b_inst)
 		return holder
-	var ps: PackedScene = _scene("soup_pot.glb")
+	var ps: PackedScene = _scene(_c3_file("c3_pot.glb", "soup_pot.glb") if _c3() else "soup_pot.glb")
 	if ps != null:
 		var inst: Node3D = ps.instantiate()
 		holder.add_child(inst)
@@ -1904,7 +1904,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 			return   # 两格岛台的右半格：画面由左半格一起画
 		var pair: bool = c.x + 1 < COLS and row.substr(c.x + 1, 1) == "I"
 		var len_x: float = (CELL * 2.0 - 0.30) if pair else (CELL - 0.22)
-		var piv := _c3_model(holder, _c3_file("c3_island.glb", "block_island.glb"), Vector3(len_x, 1.05, 1.62), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
+		var piv := _c3_model(holder, _c3_file("c3_island.glb", "block_island.glb"), Vector3(len_x, 1.32, 1.66), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
 		if piv != null:
 			_lod_bias(piv, C3_BLOCK_LOD_BIAS)
 		_c3_shadow(holder, Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), Vector2(len_x + 0.5, 2.0))
