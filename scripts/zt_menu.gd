@@ -2274,19 +2274,14 @@ func _vs_intro(box: Control) -> Dictionary:
 	var info := Control.new()
 	info.modulate.a = 0.0
 	mid.add_child(info)
-	var band := ColorRect.new()
-	band.color = Color(0.04, 0.06, 0.14, 0.55)
-	band.position = Vector2(-700, 262)
-	band.size = Vector2(2680, 150)
-	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info.add_child(band)
-	var t1 := _vl(String(ARENA_TITLE[arena_mode]), 58, Color(1, 1, 1), 14)
-	t1.position = Vector2(240, 268)
+	# 和两队卡片同屏：字放在两块面板中间那条斜带上，不压卡片
+	var t1 := _vl(String(ARENA_TITLE[arena_mode]), 58, Color(1, 1, 1), 16)
+	t1.position = Vector2(240, 322)
 	t1.size = Vector2(800, 80)
 	t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_child(t1)
 	var t2 := _vl(String(MODE_RULE[arena_mode]), 28, YELLOW, 8)
-	t2.position = Vector2(240, 350)
+	t2.position = Vector2(240, 398)
 	t2.size = Vector2(800, 44)
 	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_child(t2)
@@ -2301,9 +2296,9 @@ func _vs_intro(box: Control) -> Dictionary:
 	rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rays.modulate.a = 0.0
 	mid.add_child(rays)
-	var num := _vl("3", 170, Color(1, 1, 1), 26)
-	num.position = Vector2(440, 240)
-	num.size = Vector2(400, 240)
+	var num := _vl("3", 130, Color(1, 1, 1), 24)
+	num.position = Vector2(440, 292)
+	num.size = Vector2(400, 170)
 	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	num.pivot_offset = num.size * 0.5

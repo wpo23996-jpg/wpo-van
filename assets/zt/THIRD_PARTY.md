@@ -19,3 +19,4 @@
 - assets/zt/sfx/ui/：界面音效取自 Kenney Interface Sounds 1.0（Kenney.nl，CC0，可商用），经 github.com/Calinou/kenney-interface-sounds 下载；jingle_found.ogg、jingle_go.ogg 取自 Kenney Music Jingles（CC0），经 github.com/Boyquotes/kenney-music-jingles-for-godot 下载（原名 jingles_hit_3、jingles_hit_5）。原样使用。
 - assets/fonts/：Lilita One、ZCOOL KuaiLe（SIL OFL 1.1，可商用），取自 github.com/google/fonts，授权文件同目录。
 - assets/zt/ui/art/ 下 vs_hero_blue.png、vs_hero_red.png、vs_rays_*.jpg、bg_versus.jpg、loading_art.jpg：用户用 Gemini 生成的本项目原创图。
+- assets/zt/music/：背景音乐，作者 Komiku，CC0 公共领域授权（可商用，无需署名）。lobby_komiku_in_the_restaurant.mp3 = 《In the restaurant》，battle_komiku_battle_of_pogs.mp3 = 《Battle of Pogs》。经 github.com/SoundSafari/CC0-1.0-Music（CC0 音乐合集，chosic.com 目录）下载，原样使用。

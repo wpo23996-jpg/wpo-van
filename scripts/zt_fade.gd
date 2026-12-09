@@ -74,6 +74,51 @@ var splash_on: bool = false
 const TIPS: Array = ["蜂蜜加辣椒，触发焦糖炙烤暴击！", "奶酪争霸：抢到 10 块奶酪并守住就获胜。", "被击倒会掉落身上的奶酪，小心行事。", "大招攒满后再放，一口气扭转战局。"]
 
 
+# 背景音乐（Komiku，CC0）：大厅一首、战斗一首，跟着当前场景自动换，换的时候淡出淡入
+const MUSIC: Dictionary = {"lobby": "res://assets/zt/music/lobby_komiku_in_the_restaurant.mp3", "battle": "res://assets/zt/music/battle_komiku_battle_of_pogs.mp3"}
+const MUSIC_DB: float = -13.0
+var music: AudioStreamPlayer
+var music_key: String = ""
+var music_t: float = 0.0
+
+
+func _music_tick(dt: float) -> void:
+	music_t -= dt
+	if music_t > 0.0:
+		return
+	music_t = 0.4
+	var cur: Node = get_tree().current_scene
+	if cur == null:
+		return
+	var want: String = "battle" if String(cur.scene_file_path).contains("arena") or String(cur.scene_file_path).contains("zt_game") else "lobby"
+	var cf := ConfigFile.new()
+	var mute: bool = cf.load("user://zt_save.cfg") == OK and bool(cf.get_value("settings", "mute", false))
+	if music == null:
+		music = AudioStreamPlayer.new()
+		music.volume_db = -60.0
+		add_child(music)
+	if mute:
+		if music.playing:
+			music.stop()
+			music_key = ""
+		return
+	if want == music_key and music.playing:
+		return
+	if not ResourceLoader.exists(String(MUSIC[want])):
+		return
+	music_key = want
+	var st: AudioStream = load(String(MUSIC[want]))
+	if st is AudioStreamMP3:
+		(st as AudioStreamMP3).loop = true
+	var tw := create_tween()
+	if music.playing:
+		tw.tween_property(music, "volume_db", -60.0, 0.35)
+	tw.tween_callback(func() -> void:
+		music.stream = st
+		music.play())
+	tw.tween_property(music, "volume_db", MUSIC_DB, 0.6)
+
+
 var snd: Dictionary = {}
 var snd_players: Array = []
 
@@ -314,6 +359,44 @@ func carry(box: Control, parts: Array, path: String, intro: Dictionary = {}) -> 
 	await get_tree().process_frame
 	await get_tree().process_frame
 	seen = get_tree().current_scene
+	if intro.is_empty():
+		_part(parts, box)
+		return
+	# 开场（和队伍卡片同屏）：战场先定住，两队卡片留在两角，中间亮出模式和规则 → 3、2、1
+	# → 「开战！」时两块面板才退开、放开战场
+	get_tree().paused = true
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	for pr in parts:
+		var vn: Control = pr[0]
+		if vn != null and is_instance_valid(vn) and pr[1] == Vector2.ZERO:
+			create_tween().tween_property(vn, "modulate:a", 0.0, 0.16)
+	var info: Control = intro["info"]
+	var num: Label = intro["num"]
+	var rays: Control = intro["rays"]
+	var it := create_tween()
+	it.tween_interval(0.2)
+	it.tween_property(info, "modulate:a", 1.0, 0.16)
+	it.tween_interval(1.0)
+	it.tween_property(info, "modulate:a", 0.0, 0.14)
+	for c in ["3", "2", "1"]:
+		it.tween_callback(_count_pop.bind(num, c, Color(1, 1, 1)))
+		it.tween_interval(0.62)
+	it.tween_callback(func() -> void:
+		get_tree().paused = false
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_count_pop(num, String(intro.get("go", "开战！")), Color(1.0, 0.86, 0.2))
+		rays.modulate.a = 1.0
+		_part(parts, null))
+	it.tween_interval(0.6)
+	it.tween_property(num, "modulate:a", 0.0, 0.18)
+	it.parallel().tween_property(rays, "modulate:a", 0.0, 0.18)
+	it.tween_callback(func() -> void:
+		box.queue_free()
+		busy = false)
+
+
+func _part(parts: Array, free_box: Control) -> void:
+	# 两块面板往两角退开；free_box 不为空时退完顺手收掉整个过场
 	_snd("whoosh")
 	var tw := create_tween()
 	tw.set_parallel(true)
@@ -325,37 +408,11 @@ func carry(box: Control, parts: Array, path: String, intro: Dictionary = {}) -> 
 		if off == Vector2.ZERO:
 			tw.tween_property(n, "modulate:a", 0.0, 0.16)
 		else:
-			tw.tween_property(n, "position", n.position + off, 0.36).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN).set_delay(0.08)
-	if intro.is_empty():
+			tw.tween_property(n, "position", n.position + off, 0.36).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	if free_box != null:
 		tw.chain().tween_callback(func() -> void:
-			box.queue_free()
+			free_box.queue_free()
 			busy = false)
-		return
-	# 开场：战场先定住，亮出模式和规则 → 3、2、1 → 开战！（这时才放开战场）
-	get_tree().paused = true
-	box.mouse_filter = Control.MOUSE_FILTER_STOP
-	var info: Control = intro["info"]
-	var num: Label = intro["num"]
-	var rays: Control = intro["rays"]
-	var it := create_tween()
-	it.tween_interval(0.36)
-	it.tween_property(info, "modulate:a", 1.0, 0.16)
-	it.tween_interval(1.1)
-	it.tween_property(info, "modulate:a", 0.0, 0.14)
-	for c in ["3", "2", "1"]:
-		it.tween_callback(_count_pop.bind(num, c, Color(1, 1, 1)))
-		it.tween_interval(0.62)
-	it.tween_callback(func() -> void:
-		get_tree().paused = false
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_count_pop(num, String(intro.get("go", "开战！")), Color(1.0, 0.86, 0.2))
-		rays.modulate.a = 1.0)
-	it.tween_interval(0.55)
-	it.tween_property(num, "modulate:a", 0.0, 0.18)
-	it.parallel().tween_property(rays, "modulate:a", 0.0, 0.18)
-	it.tween_callback(func() -> void:
-		box.queue_free()
-		busy = false)
 
 
 func _count_pop(num: Label, text: String, col: Color) -> void:
@@ -371,6 +428,7 @@ func _count_pop(num: Label, text: String, col: Color) -> void:
 
 
 func _process(_dt: float) -> void:
+	_music_tick(_dt)
 	# 别处直接换了场景（没走 go）：新场景第一帧就盖住，再张开
 	var cur: Node = get_tree().current_scene
 	if not busy and cur != null and cur != seen:
