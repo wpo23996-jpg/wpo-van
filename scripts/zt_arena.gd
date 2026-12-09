@@ -3881,6 +3881,8 @@ func _fx_parts(n: String, at: Vector3, count: int, speed: float, size: float, li
 
 func _hit_star(p: Vector3, size: float) -> void:
 	# 命中星爆：弹出、略放大、淡出，总共约 0.2 秒
+	_kglow("star_07", p, size * 2.2, Color(1.0, 0.85, 0.45, 0.9), 0.20, false, 1.5)
+	_kglow("circle_02", Vector3(p.x, 0.08, p.z), size * 1.3, Color(1.0, 0.80, 0.35, 0.8), 0.26, true, 1.9)
 	var q: MeshInstance3D = _fx_quad("star", Vector2(size, size), false)
 	q.position = p
 	q.scale = Vector3.ONE * 0.35
@@ -4070,6 +4072,13 @@ func _fireworks() -> void:
 
 func _ult_fx(at: Vector3, radius: float) -> void:
 	# 大招：整圈月牙刀光 + 地面熔岩裂纹（范围与实际伤害半径一致）+ 火苗 + 外扩烟圈
+	# 发光层：外扩光环、中心强光、几道闪电
+	_kglow("circle_03", Vector3(at.x, 0.10, at.z), radius * 2.0, Color(1.0, 0.72, 0.25, 0.95), 0.50, true, 1.25)
+	_kglow("light_03", Vector3(at.x, 0.09, at.z), radius * 1.6, Color(1.0, 0.55, 0.15, 0.75), 0.60, true, 1.3, 1.2)
+	_kglow("magic_05", at + Vector3(0.0, 1.2, 0.0), radius * 1.4, Color(1.0, 0.90, 0.60, 0.9), 0.28, false, 1.6)
+	for li in 4:
+		var la: float = TAU * float(li) / 4.0 + randf()
+		_kglow("spark_02" if li % 2 == 0 else "spark_01", at + Vector3(cos(la) * radius * 0.55, 1.0, sin(la) * radius * 0.45), 3.2, Color(1.0, 0.85, 0.40, 0.95), 0.32, false, 1.2)
 	var crack: MeshInstance3D = _fx_quad("crack", Vector2(5.0, 5.0), true)
 	crack.position = Vector3(at.x, 0.07, at.z)
 	crack.rotation.y = randf() * TAU
@@ -5273,6 +5282,11 @@ func _bolt(from: Vector3, yaw: float, team: int, dmg: float, src: Dictionary, by
 	mi.rotation.y = yaw
 	if team == 1:
 		(mi.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.45, 0.40)
+	var gl: MeshInstance3D = _kglow("star_06", mi.position, 2.6, Color(0.45, 0.85, 1.0, 0.85) if team == 0 else Color(1.0, 0.40, 0.30, 0.85), 0.0, false)
+	if gl != null:
+		gl.reparent(mi)
+		gl.position = Vector3.ZERO
+	_kglow("flare_01", mi.position, 3.0, Color(1.0, 0.95, 0.80, 0.9), 0.14, false, 1.6)
 	bolts.append({"node": mi, "pos": from, "dir": Vector3(sin(yaw), 0.0, cos(yaw)), "left": 9.0, "team": team, "dmg": dmg, "src": src, "chef": by_chef, "t": 0.0})
 
 
@@ -5309,10 +5323,44 @@ func _bolts(dt: float) -> void:
 			atk_src = {}
 		if done:
 			_fx_parts("spark", pos + Vector3(0.0, 1.0, 0.0), 5, 6.0, 0.6, 0.2, 0.0, 180.0, 0.0)
+			_kglow("scorch_01", pos + Vector3(0.0, 1.0, 0.0), 2.4, Color(1.0, 0.85, 0.50, 0.9), 0.18, false, 1.5)
 			bo["node"].queue_free()
 			bolts.erase(bo)
 		else:
 			bo["node"].position = pos + Vector3(0.0, 1.0, 0.0)
+
+
+# ---------- 发光叠加特效（2026-12-10）：贴图来自 Kenney Particle Pack（CC0，画师做的现成素材），不再用代码画。加色混合，叠在卡通特效下面
+
+func _kglow(tex: String, at: Vector3, size: float, col: Color, life: float, flat: bool, grow: float = 1.4, spin: float = 0.0) -> MeshInstance3D:
+	var path: String = "res://assets/zt/fx/kp/" + tex + ".png"
+	if not ResourceLoader.exists(path):
+		return null
+	var mi := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(size, size)
+	if flat:
+		qm.orientation = PlaneMesh.FACE_Y
+	mi.mesh = qm
+	var m: StandardMaterial3D = _fx_mat(col, true)
+	m.albedo_texture = load(path)
+	if not flat:
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.billboard_keep_scale = true
+		m.no_depth_test = true
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.position = at
+	if life > 0.0:
+		mi.scale = Vector3.ONE * 0.5
+		var tw := create_tween()
+		tw.tween_property(mi, "scale", Vector3.ONE * grow, life).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(m, "albedo_color:a", 0.0, life).set_ease(Tween.EASE_IN)
+		if spin != 0.0 and flat:
+			tw.parallel().tween_property(mi, "rotation:y", spin, life)
+		tw.tween_callback(mi.queue_free)
+	return mi
 
 
 func _count_num(txt: String) -> void:
