@@ -828,6 +828,9 @@ func _process(dt: float) -> void:
 		if not home_drag:
 			chef_pivot.rotation.y += home_spin * dt
 			home_spin = lerpf(home_spin, 0.0, 1.0 - exp(-dt * 3.5))
+	if match_box != null and match_time_lab != null:
+		match_t += dt
+		match_time_lab.text = "%d:%02d" % [int(match_t) / 60, int(match_t) % 60]
 	if live_bg.visible:
 		live_mat.set_shader_parameter("view", get_viewport_rect().size)
 	for sp in spin:
@@ -1581,6 +1584,8 @@ func _refresh_home() -> void:
 	home_star_lab.text = "%d/%d" % [got, most]
 	home_lv_fill.size.x = maxf(6.0, 194.0 * float(got) / float(most))
 	home_mode_name.text = String(ARENA_TITLE[arena_mode])
+	if home_mode_sub != null:
+		home_mode_sub.text = "4人合作" if arena_mode == "guard" else "3v3 对战"
 
 
 func _start_current() -> void:
@@ -1620,10 +1625,229 @@ func _bounce_ctrl(n: Control) -> void:
 
 
 func _start_battle() -> void:
+	# 点「开始对战」：先匹配（荒野乱斗那样一个个找到玩家），满员后 VS 亮相，再进加载和战斗
+	_hand_off()
+	if loading != null or match_box != null:
+		return
+	_matchmaking()
+
+
+var match_box: Control = null
+var match_tw: Tween = null
+var match_slots: Array = []
+var match_found: int = 0
+var match_t: float = 0.0
+var match_lab: Label = null
+var match_time_lab: Label = null
+var match_count_lab: Label = null
+var match_cancel_btn: Button = null
+var match_names: Array = []
+const MATCH_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
+
+
+func _matchmaking() -> void:
+	# 匹配界面（参照荒野乱斗）：大厅压暗，中间一排玩家位，一个个亮起「找到玩家」，下面计时和取消。
+	# 现在还没有联机服务器，空位由电脑（AI）补上，并如实标出 AI；服务器接好后把 _match_fill 换成真实结果即可。
+	var total: int = 4 if arena_mode == "guard" else 6
+	match_found = 0
+	match_t = 0.0
+	match_slots.clear()
+	match_names = MATCH_NAMES.duplicate()
+	match_names.shuffle()
+	match_box = Control.new()
+	match_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	match_box.z_index = 85
+	add_child(match_box)
+	var veil := ColorRect.new()
+	veil.color = Color(0.02, 0.05, 0.16, 0.8)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	match_box.add_child(veil)
+	var mid: Control = _corner(match_box, Control.PRESET_CENTER, Vector2(640, 360))
+	var head := _vl(String(ARENA_TITLE[arena_mode]) + ("  ·  4人合作" if total == 4 else "  ·  3v3 对战"), 28, Color(1, 1, 1), 8)
+	head.position = Vector2(0, 92)
+	head.size = Vector2(1280, 40)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mid.add_child(head)
+	match_lab = _vl("正在寻找玩家…", 56, YELLOW, 14)
+	match_lab.position = Vector2(0, 138)
+	match_lab.size = Vector2(1280, 80)
+	match_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	match_lab.pivot_offset = Vector2(640, 40)
+	mid.add_child(match_lab)
+	# 玩家位：3v3 是 蓝 3 + 红 3，中间留空放 VS；守卫战 4 个蓝位
+	var w: float = 150.0
+	var gap: float = 22.0
+	var xs: Array = []
+	if total == 6:
+		for i in 3:
+			xs.append(640.0 - 70.0 - (3 - i) * (w + gap) + gap)
+		for i in 3:
+			xs.append(640.0 + 70.0 + i * (w + gap))
+	else:
+		for i in 4:
+			xs.append(640.0 - 2.0 * (w + gap) + gap * 0.5 + i * (w + gap))
+	for i in total:
+		var blue: bool = total == 4 or i < 3
+		var slot := Panel.new()
+		slot.add_theme_stylebox_override("panel", _box(Color(0.12, 0.16, 0.28), 16, INK, 5, 6, -0.04))
+		slot.position = Vector2(float(xs[i]), 262)
+		slot.size = Vector2(w, 190)
+		slot.pivot_offset = slot.size * 0.5
+		mid.add_child(slot)
+		var q := _vl("?", 64, Color(0.5, 0.58, 0.8), 6)
+		q.name = "Q"
+		q.size = Vector2(w, 150)
+		q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		slot.add_child(q)
+		var qt := q.create_tween().set_loops()
+		qt.tween_property(q, "modulate:a", 0.35, 0.5).set_delay(float(i) * 0.08)
+		qt.tween_property(q, "modulate:a", 1.0, 0.5)
+		match_slots.append({"slot": slot, "blue": blue, "q": q})
+	if total == 6:
+		var vs := _vl("VS", 60, Color(1.0, 0.36, 0.3), 14)
+		vs.name = "VS"
+		vs.position = Vector2(570, 310)
+		vs.size = Vector2(140, 90)
+		vs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		vs.pivot_offset = Vector2(70, 45)
+		vs.modulate.a = 0.35
+		mid.add_child(vs)
+	match_count_lab = _vl("", 26, Color(1, 1, 1), 6)
+	match_count_lab.position = Vector2(0, 474)
+	match_count_lab.size = Vector2(1280, 36)
+	match_count_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mid.add_child(match_count_lab)
+	match_time_lab = _vl("0:00", 22, Color(0.75, 0.82, 1.0), 4)
+	match_time_lab.position = Vector2(0, 508)
+	match_time_lab.size = Vector2(1280, 30)
+	match_time_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mid.add_child(match_time_lab)
+	var cancel := _btn("取消", Vector2(220, 72), CORAL, 32)
+	cancel.position = Vector2(530, 556)
+	cancel.pressed.connect(_match_cancel)
+	match_cancel_btn = cancel
+	mid.add_child(cancel)
+	# 进场：整体淡入，标题弹出
+	match_box.modulate.a = 0.0
+	match_lab.scale = Vector2(0.6, 0.6)
+	var tw := match_box.create_tween()
+	tw.tween_property(match_box, "modulate:a", 1.0, 0.16)
+	tw.parallel().tween_property(match_lab, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_sfx("upgrade")
+	# 先放上自己，其余位按随机间隔一个个找到
+	_match_fill(0, true)
+	match_tw = create_tween()
+	for i in range(1, total):
+		match_tw.tween_interval(randf_range(0.35, 0.9))
+		match_tw.tween_callback(_match_fill.bind(i, false))
+	match_tw.tween_interval(0.35)
+	match_tw.tween_callback(_match_done)
+
+
+func _match_fill(i: int, me: bool) -> void:
+	if match_box == null or i >= match_slots.size():
+		return
+	var d: Dictionary = match_slots[i]
+	var slot: Panel = d["slot"]
+	var blue: bool = d["blue"]
+	(d["q"] as Control).queue_free()
+	var col: Color = Color(0.16, 0.42, 0.95) if blue else Color(0.9, 0.24, 0.26)
+	slot.add_theme_stylebox_override("panel", _box(col, 16, YELLOW if me else INK, 5, 6, -0.04))
+	var face := _pic(LOBBY + "avatar.png" if me else ART + "avatar_chef.png", Vector2(20, 14), Vector2(110, 110))
+	slot.add_child(face)
+	var nm := _vl("我" if me else String(match_names[i % match_names.size()]), 22, Color(1, 1, 1), 6)
+	nm.position = Vector2(0, 130)
+	nm.size = Vector2(slot.size.x, 34)
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	slot.add_child(nm)
+	if not me:
+		# 现在没有联机服务器，补位的是电脑，如实标 AI
+		var tag := Panel.new()
+		tag.add_theme_stylebox_override("panel", _box(Color(0.2, 0.22, 0.3), 8, INK, 2))
+		tag.position = Vector2(slot.size.x - 52, 8)
+		tag.size = Vector2(44, 26)
+		slot.add_child(tag)
+		var tl := _vl("AI", 16, Color(0.85, 0.9, 1.0), 3)
+		tl.size = tag.size
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tag.add_child(tl)
+	match_found += 1
+	match_count_lab.text = "已找到 %d / %d" % [match_found, match_slots.size()]
+	slot.scale = Vector2(0.6, 0.6)
+	var tw := slot.create_tween()
+	tw.tween_property(slot, "scale", Vector2(1.08, 1.08), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(slot, "scale", Vector2.ONE, 0.1)
+	_sparks(slot.global_position + slot.size * 0.5)
+	_sfx("click")
+
+
+func _match_done() -> void:
+	if match_box == null:
+		return
+	match_lab.text = "匹配成功！"
+	if match_cancel_btn != null:
+		# 匹配成功后不能再取消：按钮缩小淡出
+		match_cancel_btn.disabled = true
+		var ct := match_cancel_btn.create_tween()
+		ct.set_parallel(true)
+		ct.tween_property(match_cancel_btn, "modulate:a", 0.0, 0.16)
+		ct.tween_property(match_cancel_btn, "scale", Vector2(0.8, 0.8), 0.16)
+	match_lab.add_theme_color_override("font_color", Color(0.5, 1.0, 0.45))
+	match_lab.scale = Vector2(1.3, 1.3)
+	var tw := match_box.create_tween()
+	tw.tween_property(match_lab, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var vs: Control = match_box.find_child("VS", true, false)
+	if vs != null:
+		vs.modulate.a = 1.0
+		vs.scale = Vector2(2.2, 2.2)
+		tw.parallel().tween_property(vs, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# 双方队伍往中间一挤再弹开，像亮相
+	for d in match_slots:
+		var sl: Control = d["slot"]
+		var dx: float = 18.0 if bool(d["blue"]) and match_slots.size() == 6 else (-18.0 if match_slots.size() == 6 else 0.0)
+		var st := sl.create_tween()
+		st.tween_property(sl, "position:x", sl.position.x + dx, 0.12).set_trans(Tween.TRANS_CUBIC)
+		st.tween_property(sl, "position:x", sl.position.x, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_burst(match_lab.global_position + match_lab.size * 0.5, 1.6)
+	_sfx("upgrade")
+	tw.tween_interval(1.1)
+	tw.tween_property(match_box, "modulate:a", 0.0, 0.18)
+	tw.tween_callback(_match_close.bind(true))
+
+
+func _match_cancel() -> void:
+	if match_box == null:
+		return
+	if match_tw != null:
+		match_tw.kill()
+	var tw := match_box.create_tween()
+	tw.tween_property(match_box, "modulate:a", 0.0, 0.16)
+	tw.tween_callback(_match_close.bind(false))
+
+
+func _match_close(go: bool) -> void:
+	if match_box != null:
+		match_box.queue_free()
+		match_box = null
+	match_slots.clear()
+	if go:
+		_start_loading()
+	elif page == "home":
+		_guide_hand_lobby()
+
+
+func _start_loading() -> void:
 	_hand_off()   # 引导手指不跟到加载画面上
-	# 荒野乱斗风匹配备战加载过场：展示模式大牌 + 关卡名 + 厨师就位 + 奶酪进度条，再丝滑进入 3D 战场
+	# 备战加载过场：展示模式大牌 + 地图名 + 奶酪进度条，再丝滑进入 3D 战场
 	if loading != null:
 		return
+	# 没有第几关：每局随机一张地图（守卫战在已解锁的地图里随机）
+	if arena_mode == "guard":
+		arena_stage = randi_range(1, clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size()))
+	else:
+		arena_stage = 1
 	cfg.set_value("ui", "arena_mode", arena_mode)
 	cfg.set_value("ui", "arena_stage", arena_stage)
 	cfg.save(SAVE)
@@ -1650,13 +1874,14 @@ func _start_battle() -> void:
 	banner.size = Vector2(660, 128)
 	banner.pivot_offset = Vector2(330, 64)
 	banner.scale = Vector2(0.7, 0.7)
-	loading.add_child(banner)
+	# 横幅跟着屏幕中线走，宽屏 / iPad 上也居中
+	_corner(loading, Control.PRESET_CENTER_TOP, Vector2(640, 0)).add_child(banner)
 	var title := _label(String(ARENA_TITLE[arena_mode]), 48, YELLOW, 14)
 	title.position = Vector2(0, 8)
 	title.size = Vector2(660, 62)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.add_child(title)
-	var sub := _label("第 %d 关 · %s" % [arena_stage, String(ARENA_NAMES[arena_mode][arena_stage - 1])], 22, Color(1, 1, 1), 8)
+	var sub := _label("地图 · %s" % String(ARENA_NAMES[arena_mode][arena_stage - 1]), 22, Color(1, 1, 1), 8)
 	sub.position = Vector2(0, 74)
 	sub.size = Vector2(660, 38)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1724,8 +1949,8 @@ func _build_modes() -> void:
 		# 上排 2 张宽卡
 		{
 			"id": "guard", "pos": Vector2(46, 108), "sz": Vector2(578, 276),
-			"hdr_col": Color(1.0, 0.72, 0.08), "title": "塔防主线", "sub": "守卫灶台，击退鼠潮！",
-			"banner": UI_DIR + "banner_guard.jpg", "hex": UI_DIR + "hex_guard.png", "stars": true,
+			"hdr_col": Color(1.0, 0.72, 0.08), "title": "灶台守卫战", "sub": "4人合作，守住灶台击退鼠潮！",
+			"banner": UI_DIR + "banner_guard.jpg", "hex": UI_DIR + "hex_guard.png", "stars": false,
 		},
 		{
 			"id": "boss", "pos": Vector2(654, 108), "sz": Vector2(578, 276),
@@ -1837,8 +2062,9 @@ func _build_modes() -> void:
 			guard_star_lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(guard_star_lab)
 		# 角标只写真实状态：这一版全部是单人；boss / endless 实际进入的是守卫战第 6 / 第 5 关
-		var net_txt: Dictionary = {"guard": "单人战役 · 6关", "boss": "单人 · 守卫战第6关", "cheese": "单人", "soccer": "单人", "endless": "单人 · 守卫战第5关"}
-		var net_w: Dictionary = {"guard": 134.0, "boss": 176.0, "cheese": 70.0, "soccer": 70.0, "endless": 176.0}
+		# 和荒野乱斗一样：模式都是联机匹配，没有第几关（守卫战 4 人合作，奶酪争霸 / 足球 3v3）
+		var net_txt: Dictionary = {"guard": "4人合作", "boss": "单人 · 守卫战第6关", "cheese": "3v3 对战", "soccer": "3v3 对战", "endless": "单人 · 守卫战第5关"}
+		var net_w: Dictionary = {"guard": 100.0, "boss": 176.0, "cheese": 110.0, "soccer": 110.0, "endless": 176.0}
 		var npill := Panel.new()
 		npill.add_theme_stylebox_override("panel", _box(Color(0.10, 0.38, 0.88), 10, INK, 3, 3, 0.10))
 		npill.position = Vector2(sz.x - (float(net_w[mid]) + 14.0), sz.y - 54.0)
@@ -1925,18 +2151,14 @@ func _on_mode_card_click(mid: String) -> void:
 		_bounce_ctrl(tb)
 		_tap_ripple(tb.global_position + tb.size * 0.5)
 	_sfx("click")
-	if mid == "guard":
-		arena_mode = "guard"
-		arena_stage = clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size())
-		_fill_select()
-		td_popup.visible = true
-		td_popup.modulate.a = 0.0
-		td_popup.create_tween().tween_property(td_popup, "modulate:a", 1.0, 0.14)
-		var box: Control = td_popup.get_node("Box")
-		box.scale = Vector2(0.82, 0.82)
-		var tw := box.create_tween()
-		tw.tween_property(box, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_stagger(sel_cards, 0.04)
+	if mid == "guard" or mid == "cheese" or mid == "soccer":
+		# 荒野乱斗的做法：选好模式就回大厅，大厅右下显示这个模式，点「开始对战」去匹配；不选关卡
+		arena_mode = mid
+		cfg.set_value("ui", "arena_mode", arena_mode)
+		cfg.save(SAVE)
+		_refresh_home()
+		_show_page("home", false)
+		_say("已选择：" + String(ARENA_TITLE[mid]))
 	elif mid == "boss":
 		if not _guard_stage_open(6):
 			return
