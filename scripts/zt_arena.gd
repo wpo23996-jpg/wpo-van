@@ -122,6 +122,7 @@ var skin: String = "classic"
 var hero_id: String = "hero_mech_chef"
 var wk_lv: Dictionary = {"chili": 1, "honey": 1, "meat": 1}
 var allies: Array = []
+var chef_stride: Dictionary = {}   # 主角模型一个走/跑循环迈出的距离（模型单位），用来让步频跟随移动速度
 var team_ai_count: int = 1
 var soccer_ball: Node3D = null
 var ball_pos: Vector3 = Vector3.ZERO
@@ -1028,7 +1029,7 @@ const C3_PROPS: Dictionary = {
 	"stock_pot": [0.50, "soup_pot.glb"], "frying_pan": [0.22, ""], "honey_jar": [0.55, "turret_honey.glb"],
 	"plate_stack": [0.34, ""], "cutting_board": [0.10, ""], "board_knife": [0.16, ""], "knife_block": [0.55, ""],
 	"tomato": [0.26, ""], "bowl": [0.24, ""], "spice_jars": [0.36, ""], "jar_set": [0.42, ""], "fruit_bowl": [0.40, ""],
-	"bread": [0.24, ""], "cheese_wedge": [0.32, "cheese_gem.glb"]}
+	"bread": [0.24, ""], "cheese_wedge": [0.20, "cheese_gem.glb"]}
 
 
 func _top(name: String, pos: Vector3, want_h: float, yaw: float) -> void:
@@ -1837,6 +1838,20 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 			# 第三轮：金锅放大到 1.4 倍，坐在发光的金色圆台上，圆台一圈摆奶酪块（有正式模型时）
 			_fit(inst, 0.98)
 			inst.position.y = 0.26
+			# 金锅的金属质感：提亮成暖金色，中等金属度加清晰高光，再带一点自发光，在没有环境反射的 Mobile 渲染器里也不会发乌
+			for gm in inst.find_children("*", "MeshInstance3D", true, false):
+				var gmi: MeshInstance3D = gm
+				for gs in gmi.mesh.get_surface_count():
+					var gmat: Material = gmi.get_active_material(gs)
+					if gmat is StandardMaterial3D:
+						var g2: StandardMaterial3D = gmat
+						g2.albedo_color = Color(1.30, 1.10, 0.62)
+						g2.metallic = 0.35
+						g2.metallic_specular = 0.9
+						g2.roughness = 0.30
+						g2.emission_enabled = true
+						g2.emission = Color(1.0, 0.72, 0.18)
+						g2.emission_energy_multiplier = 0.16
 			_lod_bias(inst, C3_BLOCK_LOD_BIAS)
 			var base := MeshInstance3D.new()
 			base.mesh = _k_cyl(0.98, 0.26, 28, 0.92)
@@ -2109,7 +2124,8 @@ func _cheese_mesh(parent: Node3D, size: float) -> Node3D:
 	if ps != null:
 		var inst: Node3D = ps.instantiate()
 		parent.add_child(inst)
-		_fit(inst, size)
+		# 楔形奶酪是扁的（宽约为高的两倍），按高度缩放时取 0.55 倍，宽度才和原来的奶酪块相当
+		_fit(inst, size * 0.55)
 		return inst
 	var mi := MeshInstance3D.new()
 	var pm := PrismMesh.new()
@@ -2159,7 +2175,15 @@ func _make_chef() -> void:
 		for an in anim.get_animation_list():
 			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle" or an == "run") else Animation.LOOP_NONE
 	if file == HERO_V2:
-		_polish_pbr(inst, 1.0, 0.08, 0.52)
+		# 机甲保持原贴图的蓝色：不做金属反光（金属度 0、粗糙度 0.7、高光压低），白色高光就不会把蓝甲洗白；贴图颜色不改
+		_polish_pbr(inst, 0.94, 0.0, 0.70)
+		for hm in inst.find_children("*", "MeshInstance3D", true, false):
+			var hmi: MeshInstance3D = hm
+			for hs in hmi.mesh.get_surface_count():
+				var hmat: Material = hmi.get_active_material(hs)
+				if hmat is StandardMaterial3D:
+					(hmat as StandardMaterial3D).metallic_specular = 0.18
+		chef_stride = {"walk": 0.49, "run": 0.75}
 	if file == "chef.glb":
 		Outfit.apply(inst, skin)
 		Outfit.aura(inst, skin)
@@ -2486,6 +2510,9 @@ func _chef(dt: float) -> void:
 			anim.play("attack", 0.03)
 		_sfx("swing")
 		_slash(chef["pos"], chef["yaw"], Color(1.0, 0.8, 0.25), REACH)
+		if _c3():
+			# 普通攻击的范围提示：出手瞬间在地上亮一下扇形（和实际判定一致：半径 REACH，左右各 60°）
+			_ground_fx(chef["pos"], chef["yaw"], REACH + 0.4, PI / 3.0, Color(1.0, 0.95, 0.70, 0.42), 0.26)
 		if demo:
 			print("ZTEVENT swing frame=", Engine.get_process_frames())
 	atk_buf = maxf(0.0, atk_buf - dt)
@@ -2506,11 +2533,13 @@ func _chef(dt: float) -> void:
 	if skel:
 		# 骨骼动画的角色：不再叠加给静态模型用的弹跳、摇摆和转身，只做平滑转向，并让步频跟随移动速度
 		var cur: String = String(anim.current_animation)
-		if cur == "walk":
+		if (cur == "walk" or cur == "run") and chef_stride.has(cur):
+			# 步频跟着实际移动速度走：一个循环迈出的距离 = 模型里的步幅 × 模型缩放，脚就不会在地上滑
+			var cyc: float = float(chef_stride[cur]) * (chef["inst"] as Node3D).scale.x / anim.get_animation(cur).length
+			anim.speed_scale = clampf(spd / maxf(0.01, cyc), 0.5, 2.2)
+		elif cur == "walk":
 			var cycle_v: float = CHEF_STRIDE * (chef["inst"] as Node3D).scale.x / anim.get_animation("walk").length
 			anim.speed_scale = clampf(spd / maxf(0.01, cycle_v), 0.45, 3.2)
-		elif cur == "run":
-			anim.speed_scale = clampf(spd / 6.2, 0.7, 1.3)
 		elif cur == "attack":
 			anim.speed_scale = anim.get_animation("attack").length / ATTACK_TIME
 		else:
@@ -2698,6 +2727,8 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 		inst.scale = Vector3.ONE * RAT_SCALE
 	else:
 		_fit(inst, C3_RAT_H if _c3() else RAT_H)
+		if _c3():
+			_polish_pbr(inst, 1.22, 0.0, 0.62)
 	var anim: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
 	if anim != null:
 		for an in anim.get_animation_list():
