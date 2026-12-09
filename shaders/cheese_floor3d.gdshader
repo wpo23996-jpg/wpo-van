@@ -33,14 +33,14 @@ float hash(vec2 p) {
 // 第四轮的蓝砖图案：一砖对一格（2 米）。t 是格号（x 0..11，z 0..6），金锅在 (6,3)。
 // 和目标图一样：锅下一块十字形蓝砖，其余蓝砖两三块一组散在奶油色地面上
 bool c3_blue(vec2 t) {
-	vec2 d = abs(t - vec2(6.0, 3.0));
-	if (d.x + d.y <= 1.0) return true;
-	if (t.y == 0.0 && (t.x == 2.0 || t.x == 3.0 || t.x == 9.0)) return true;
-	if (t.y == 2.0 && (t.x == 1.0 || t.x == 10.0)) return true;
-	if (t.y == 3.0 && t.x == 10.0) return true;
-	if (t.y == 4.0 && (t.x == 2.0 || t.x == 3.0)) return true;
-	if (t.y == 5.0 && (t.x == 6.0 || t.x == 7.0)) return true;
-	if (t.y == 6.0 && (t.x == 2.0 || t.x == 9.0 || t.x == 10.0)) return true;
+	// 照目标影片：蓝砖是连成大片的条带（左侧一竖带、中间横带、前排横带），不是零散的小块
+	float x = t.x;
+	if (t.y == 0.0) return (x == 1.0 || x == 2.0 || x == 8.0);
+	if (t.y == 1.0) return (x == 1.0 || x == 2.0 || x == 4.0 || x == 5.0);
+	if (t.y == 2.0) return ((x >= 1.0 && x <= 5.0) || x == 9.0);
+	if (t.y == 3.0) return ((x >= 1.0 && x <= 6.0) || x == 9.0);
+	if (t.y == 4.0) return (x == 1.0 || x == 2.0 || (x >= 6.0 && x <= 8.0));
+	if (t.y == 5.0 || t.y == 6.0) return ((x >= 3.0 && x <= 7.0) || x == 9.0 || x == 10.0);
 	return false;
 }
 

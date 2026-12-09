@@ -52,6 +52,13 @@ const PROP_DIR: String = "props/" # 台面道具的正式模型放在 assets/zt/
 const SOCCER_MAPS: Array = [
 	["...BI...IB..", "............", "............", "....H.......", "............", "............", "..B.I..BI..."],
 	["..I..B...I..", "............", "..C......C..", "....H.......", "..C......C..", "............", "..I..B...I.."]]
+# 守卫战 3D：照目标影片 B 摆的障碍物（中路留空给老鼠和炮塔）；6 关共用
+const GUARD_MAPS_3D: Array = [
+	["..BL.T......", "..BL...II...", ".C.......C..", "....H.......", "............", "..LB....LB..", "..LB....LB.."]]
+# 奶酪足球 3D：第 1 关照目标影片 A 摆（左上花坛+矮墙、后排木箱、右上岛台、球门前木箱、前排两组矮墙+花坛）；第 2 关沿用原布局
+const SOCCER_MAPS_3D: Array = [
+	["..BL.T......", "..BL...II...", ".........C..", "....H.......", "............", "..LB....LB..", "..LB....LB.."],
+	["..I..B...I..", "............", "..C......C..", "....H.......", "..C......C..", "............", "..I..B...I.."]]
 const STAGE_NAMES: Dictionary = {
 	"guard": ["前厅备餐台", "烧烤后巷", "冷库通道", "面点工坊", "海鲜档口", "深夜总厨房"],
 	"cheese": ["金汤大厅", "香料市集", "奶酪地窖"],
@@ -92,6 +99,7 @@ var demo: bool = false
 var fast: float = 1.0
 # ---- 视觉升级阶段 A 的开关。命令行：--art=legacy 回到旧模型与旧镜头换算；--turrets=clean|steam|toy；--rats=static；--camtest=zoom
 var art_legacy: bool = false
+var ball_fx_t: float = 0.0
 var turret_set: String = "clean"
 var rat_static: bool = false
 var cam_test: String = ""
@@ -600,7 +608,7 @@ func _build_world() -> void:
 	if _use_3d():
 		e.background_mode = Environment.BG_COLOR
 		e.background_color = Color(0.93, 0.86, 0.74)
-	if _use_3d() and mode == "cheese":
+	if _c3():
 		# 奶酪争霸 3D（第二轮）：环境光回到宪章里的浅蓝紫 (0.58, 0.66, 0.94)、曝光 0.94，但压低环境光强度，
 		# 让暖色主光说了算，画面不再整体偏蓝；阴影里仍留有环境光，不会死黑
 		e.ambient_light_color = Color(0.58, 0.66, 0.94)
@@ -640,7 +648,7 @@ func _build_world() -> void:
 		# 主光从左前上方照下来：角色朝镜头的一面是亮的，影子统一落向右后方
 		sun.transform = Transform3D(Basis.looking_at(Vector3(0.52, -0.80, -0.24).normalized(), Vector3.UP), Vector3.ZERO)
 		sun.light_energy = 0.86
-		if mode == "cheese":
+		if _c3():
 			# 暖一点、亮一点的主光；影子半透明（0.58）并收窄柔化范围，贴着物体落地；
 			# 镜头固定、场地不大：阴影最远 48 米、分两段就够，比默认四段少画一部分投影面数（实测见提交说明）
 			sun.light_color = Color(1.0, 0.93, 0.82)
@@ -677,7 +685,7 @@ func _build_world() -> void:
 	if _use_3d():
 		# 真实的地砖地面：能接收方向光阴影
 		pm.size = Vector2(arena_w + 12.0, arena_d + 10.0)
-		if mode == "guard":
+		if mode == "guard" and not _c3():
 			fm.shader = load("res://shaders/kitchen_floor3d.gdshader")
 			floor_mat3d = fm
 		else:
@@ -687,7 +695,7 @@ func _build_world() -> void:
 			fm.set_shader_parameter("color_cream", Color(0.97, 0.84, 0.58))
 			fm.set_shader_parameter("color_sky", Color(0.34, 0.64, 0.93))
 			fm.set_shader_parameter("color_grout", Color(0.30, 0.44, 0.66))
-			if mode == "cheese":
+			if _c3():
 				# 奶酪争霸 3D（第二轮）：独立的地砖着色器，一砖对一格；砖缝、倒角、每块砖的深浅、细小斑点、墙脚和柜脚的接触暗角都在这里
 				# 上面给旧着色器设的同名颜色参数会留在材质上，这里清掉，用新着色器自己的默认值
 				fm.shader = load("res://shaders/cheese_floor3d.gdshader")
@@ -704,7 +712,7 @@ func _build_world() -> void:
 				fm.set_shader_parameter("c3_pattern", true)
 				fm.set_shader_parameter("color_cream", Color(1.0, 0.93, 0.78))
 				fm.set_shader_parameter("color_cream2", Color(1.0, 0.90, 0.73))
-				fm.set_shader_parameter("color_sky", Color(0.54, 0.80, 0.97))
+				fm.set_shader_parameter("color_sky", Color(0.60, 0.81, 0.94))
 				fm.set_shader_parameter("color_grout", Color(0.97, 0.85, 0.71))
 				fm.set_shader_parameter("grout_width", 0.016)
 				fm.set_shader_parameter("counter_front", -7.05)
@@ -715,7 +723,7 @@ func _build_world() -> void:
 	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(floor_mesh)
 	if _use_3d():
-		if mode == "guard":
+		if mode == "guard" and not _c3():
 			_kitchen_3d(arena_w, arena_d)
 		else:
 			_arena_ring_3d(arena_w, arena_d)
@@ -728,7 +736,9 @@ func _use_3d() -> bool:
 
 func _c3() -> bool:
 	# 奶酪争霸 3D 场景（第三轮的改动都只在这里为真时生效；守卫战、足球和 2D 回退不受影响）
-	return mode == "cheese" and map3d and not art_legacy
+	# 2026-12-09：奶酪足球也照目标影片 A 用同一套厨房（地砖、柜子、灯光、主厨、特效、血条），所以这里对足球也为真
+	# 守卫战：用户在卡片上选了"照影片改成开放场地"（影片 B），也用这套厨房；波次、炮塔、6 关、存档逻辑不变
+	return map3d and not art_legacy
 
 
 func _hero_h() -> float:
@@ -751,7 +761,7 @@ func _contact_shadow(parent: Node3D, width: float) -> void:
 		tex.width = 64
 		tex.height = 64
 		shadow_mat = _fx_mat(Color(0.06, 0.09, 0.28, 0.46), false)
-		if mode == "cheese" and _use_3d():
+		if _c3():
 			# 奶酪争霸 3D：脚下软影改成偏暖的中性深色、淡一些，不再发蓝发黑
 			shadow_mat.albedo_color = Color(0.22, 0.15, 0.10, 0.36)
 		shadow_mat.albedo_texture = tex
@@ -825,7 +835,7 @@ func _prop_fit(parent: Node3D, file: String, want_h: float) -> void:
 func _arena_ring_3d(arena_w: float, arena_d: float) -> void:
 	# 奶酪争霸 / 奶酪足球的立体外圈。墙体和两侧橱柜由代码生成；后排料理台、冰箱和前景木箱、油桶用现有 GLB 模型。
 	# 全部在可走范围之外，不改变碰撞、出生点和玩法
-	if mode == "cheese":
+	if _c3():
 		# 奶酪争霸走自己的外圈（第二轮：共享网格 + MultiMesh、墙面墙脚细化），足球仍走下面原来的写法
 		_cheese_room_3d(arena_w, arena_d)
 		return
@@ -1166,7 +1176,7 @@ const C3_GRADE: Dictionary = {
 	"counter_fridge.glb": [1.06, Color(1.0, 0.93, 1.06)], "goal_oven.glb": [1.0, Color(1.0, 1.0, 1.0)],
 	"block_crate.glb": [1.40, Color(1.06, 1.0, 0.92)], "block_island.glb": [1.40, Color(1.03, 1.0, 0.95)],
 	"soup_pot.glb": [1.05, Color(1.0, 1.0, 1.0)], "turret_honey.glb": [1.30, Color(1.03, 1.0, 0.95)],
-	"block_bush.glb": [1.05, Color(1.0, 1.0, 1.0)],
+	"block_bush.glb": [1.05, Color(1.35, 1.55, 1.10)],
 	"c3_island.glb": [1.05, Color(1.50, 1.66, 1.38)], "c3_crate.glb": [1.62, Color(1.04, 1.0, 0.92)],
 	"fridge_A_decorated.gltf": [1.05, Color(1.35, 0.95, 1.55)]}
 
@@ -1251,6 +1261,55 @@ func _deco_commit() -> void:
 func _soccer_goals_3d() -> void:
 	# 足球模式的两个球门：现有的烤箱球门模型，加一副标出球门宽度（±2.8）的门框
 	var hw: float = float(COLS) * CELL * 0.5
+	if _c3():
+		# 照目标影片 A：红色门框 + 白色球网，立在场地边线里面（不再用烤箱球门）。只是画面，进球判定仍是原来的 ±2.8
+		var net := StandardMaterial3D.new()
+		net.albedo_texture = _fx_tex("net")
+		net.albedo_color = Color(1.0, 0.98, 0.94)
+		net.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		net.alpha_scissor_threshold = 0.4
+		net.cull_mode = BaseMaterial3D.CULL_DISABLED
+		net.texture_repeat = true
+		net.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		net.uv1_scale = Vector3(1, 1, 1)
+		for sx in [-1.0, 1.0]:
+			var gx0: float = sx * (hw - 1.25)
+			var gx1: float = sx * (hw + 0.25)
+			var gh: float = 3.4    # 影片里球门约为主厨身高的 1.3 倍
+			var gz: float = 2.4
+			for sz in [-1.0, 1.0]:
+				_kb("red", 0.30, gh, 0.30, gx0, 0.0, sz * gz, Transform3D.IDENTITY, 0.13)
+				_kb("red", 0.26, 1.0, 0.26, gx1, 0.0, sz * gz, Transform3D.IDENTITY, 0.11)
+				# 侧边斜杆：从前柱顶到后柱顶
+				var a0 := Vector3(gx0, gh - 0.12, sz * gz)
+				var a1 := Vector3(gx1, 0.95, sz * gz)
+				var dv: Vector3 = a1 - a0
+				var bs := Basis(Vector3(0, 0, 1), atan2(-dv.x, dv.y))
+				_kb("red", 0.24, dv.length(), 0.24, a0.x, a0.y, a0.z, Transform3D.IDENTITY, 0.10, bs)
+			_kb("red", 0.30, 0.30, gz * 2.0 + 0.30, gx0, gh - 0.28, 0.0, Transform3D.IDENTITY, 0.13)
+			_kb("red", 0.26, 0.26, gz * 2.0 + 0.26, gx1, 0.80, 0.0, Transform3D.IDENTITY, 0.11)
+			_kb("red", 0.22, 0.22, gz * 2.0, gx1, 0.0, 0.0, Transform3D.IDENTITY, 0.09)
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var quads: Array = [
+				[Vector3(gx0, gh - 0.15, -gz), Vector3(gx0, gh - 0.15, gz), Vector3(gx1, 0.9, gz), Vector3(gx1, 0.9, -gz)],
+				[Vector3(gx1, 0.9, -gz), Vector3(gx1, 0.9, gz), Vector3(gx1, 0.0, gz), Vector3(gx1, 0.0, -gz)],
+				[Vector3(gx0, gh - 0.15, -gz), Vector3(gx1, 0.9, -gz), Vector3(gx1, 0.0, -gz), Vector3(gx0, 0.0, -gz)],
+				[Vector3(gx0, gh - 0.15, gz), Vector3(gx1, 0.9, gz), Vector3(gx1, 0.0, gz), Vector3(gx0, 0.0, gz)]]
+			for q in quads:
+				var uu: float = (q[1] as Vector3).distance_to(q[0]) / 0.55
+				var vv: float = (q[2] as Vector3).distance_to(q[1]) / 0.55
+				var uvs: Array = [Vector2(0, 0), Vector2(uu, 0), Vector2(uu, vv), Vector2(0, vv)]
+				for k in [0, 1, 2, 0, 2, 3]:
+					st.set_uv(uvs[k])
+					st.add_vertex(q[k])
+			var nm := MeshInstance3D.new()
+			nm.mesh = st.commit()
+			nm.material_override = net
+			nm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(nm)
+		_kit_commit()
+		return
 	for sx in [-1.0, 1.0]:
 		_prop3("goal_oven.glb", Vector3(sx * (hw + 0.85), 0.0, 0.0), 3.0, -90.0 * sx, 3.6)
 		var col: String = "red" if sx > 0.0 else "cab"
@@ -1602,8 +1661,9 @@ func _path_3d() -> void:
 	var n: int = pts.size()
 	while pts.size() < 24:
 		pts.append(pts[n - 1])
-	floor_mat3d.set_shader_parameter("pts", pts)
-	floor_mat3d.set_shader_parameter("pt_n", n)
+	if not _c3():
+		floor_mat3d.set_shader_parameter("pts", pts)
+		floor_mat3d.set_shader_parameter("pt_n", n)
 	# 炮台位：嵌在地面里的灶眼（铸铁盘、灶圈、火圈、四根锅架），坐标就是原来的炮台坐标
 	for p in pads:
 		var at: Vector3 = p["pos"]
@@ -1843,7 +1903,7 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 	if kind == "island" or kind == "crate":
 		if _use_3d():
 			# 3D 场景里障碍物用现有的正式模型，按一格（2×2）的碰撞体积放置
-			if mode == "cheese":
+			if _c3():
 				_cheese_block(holder, kind, c)
 				return holder
 			_prop_fit(holder, "block_island.glb" if kind == "island" else "block_crate.glb", 1.15 if kind == "island" else 1.6)
@@ -1852,21 +1912,20 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 	if kind == "bush":
 		var b_inst: Node3D = null
 		if _c3() and _scene("block_bush.glb") != null:
-			# 奶酪争霸 3D（第三轮）：灌木种在奶油色砖砌花坛里，花坛占整格（_build_map 里记为不可通行）
-			for sd in 4:
-				var horiz: bool = sd < 2
-				var off: float = (0.82 if sd % 2 == 0 else -0.82)
-				_kb("c3brick_d", 1.94 if horiz else 0.30, 0.14, 0.30 if horiz else 1.34, holder.position.x + (0.0 if horiz else off), 0.0, holder.position.z + (off if horiz else 0.0), Transform3D.IDENTITY, 0.10)
-				_kb("c3brick", 1.94 if horiz else 0.30, 0.46, 0.30 if horiz else 1.34, holder.position.x + (0.0 if horiz else off), 0.12, holder.position.z + (off if horiz else 0.0), Transform3D.IDENTITY, 0.12)
-			_kb("soil", 1.40, 0.44, 1.40, holder.position.x, 0.0, holder.position.z, Transform3D.IDENTITY, 0.05)
+			# 照目标影片：整格的方形绿篱直接立在地上（没有砖砌花坛），底下一圈深绿；占整格（_build_map 里记为不可通行）
+			_kb("leaf_l", 1.84, 0.95, 1.84, holder.position.x, 0.0, holder.position.z, Transform3D.IDENTITY, 0.16)
 			b_inst = Node3D.new()
-			_prop_fit(b_inst, "block_bush.glb", 1.25)
-			b_inst.position.y = 0.40
-			for ch in b_inst.get_children():
-				_c3_polish(ch, "block_bush.glb")
+			for hq in 4:
+				var one := Node3D.new()
+				_prop_fit(one, "block_bush.glb", 1.18)
+				one.position = Vector3(-0.44 + 0.88 * float(hq % 2), 0.10, -0.44 + 0.88 * float(hq / 2))
+				one.rotation.y = float(hq) * 1.3
+				for ch in one.get_children():
+					_c3_polish(ch, "block_bush.glb")
+				b_inst.add_child(one)
 			_lod_bias(b_inst, BUSH_LOD_BIAS)
 			_no_shadow(b_inst)
-			_contact_shadow(holder, 2.4)
+			_contact_shadow(holder, 2.6)
 		elif _use_3d() and mode == "cheese" and _scene("block_bush.glb") != null:
 			# 奶酪争霸 3D 场景：灌木用现有的 block_bush.glb，不再用代码生成的灌木
 			b_inst = Node3D.new()
@@ -1983,9 +2042,17 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var row_s: String = String(c3_rows[c.y]) if c.y < c3_rows.size() else ""
 		var next_row: String = String(c3_rows[c.y + 1]) if c.y + 1 < c3_rows.size() else ""
 		var spots: Array = [Vector3.ZERO]
-		if c.x + 1 < COLS and row_s.substr(c.x + 1, 1) == "L":
+		# 照目标影片：矮墙块贴着旁边的绿篱排成一竖列
+		var hedge_dx: float = 0.0
+		if c.x + 1 < COLS and row_s.substr(c.x + 1, 1) == "B":
+			hedge_dx = 0.50
+		elif c.x > 0 and row_s.substr(c.x - 1, 1) == "B":
+			hedge_dx = -0.50
+		if hedge_dx != 0.0:
+			spots = [Vector3(hedge_dx, 0.0, -0.5), Vector3(hedge_dx, 0.0, 0.5)]
+		elif c.x + 1 < COLS and row_s.substr(c.x + 1, 1) == "L":
 			spots.append(Vector3(CELL * 0.5, 0.0, 0.0))
-		if next_row.substr(c.x, 1) == "L":
+		if hedge_dx == 0.0 and next_row.substr(c.x, 1) == "L":
 			spots.append(Vector3(0.0, 0.0, CELL * 0.5))
 		for i in spots.size():
 			var sp: Vector3 = holder.position + (spots[i] as Vector3)
@@ -2118,12 +2185,20 @@ func _build_map() -> void:
 		td_path = []
 		for uv in path_uvs:
 			td_path.append(_uv_to_world(uv.x, uv.y))
+		if _c3():
+			# 照目标影片 B：开放厨房场地，没有 S 形石板路。老鼠从左边进来，沿中路冲向右侧奶酪台；
+			# 两个炮塔位在主厨右手边（影片里辣椒和蜂蜜罐的位置），另外两个在左侧上下
+			td_path = [Vector3(-11.4, 0, 0.0), Vector3(-6.0, 0, 0.0), Vector3(0.0, 0, 0.4), Vector3(1.6, 0, 2.0), Vector3(7.0, 0, 2.0), Vector3(9.0, 0, 0.0), Vector3(10.4, 0, 0.0)]
 		var pad_uvs: Array = [
 			Vector2(0.282, 0.392), Vector2(0.382, 0.665),
 			Vector2(0.588, 0.392), Vector2(0.706, 0.665)
 		]
-		for puv in pad_uvs:
+		var pad_c3: Array = [Vector3(2.6, 0, 0.2), Vector3(4.9, 0, 0.2), Vector3(-5.0, 0, -2.6), Vector3(-5.0, 0, 2.6)]
+		for pi in pad_uvs.size():
+			var puv: Vector2 = pad_uvs[pi]
 			var wp: Vector3 = _uv_to_world(puv.x, puv.y)
+			if _c3():
+				wp = pad_c3[pi]
 			var cell: Vector2i = _pos_cell(wp)
 			var pad := Node3D.new()
 			pad.position = wp
@@ -2135,8 +2210,9 @@ func _build_map() -> void:
 		start_cell = _pos_cell(_uv_to_world(0.47, 0.52))
 		if _use_3d():
 			_path_3d()
-		return
-	var maps: Array = GUARD_MAPS if mode == "guard" else (SOCCER_MAPS if mode == "soccer" else (CHEESE_MAPS_3D if _use_3d() else CHEESE_MAPS))
+		if not _c3():
+			return
+	var maps: Array = (GUARD_MAPS_3D if _c3() else GUARD_MAPS) if mode == "guard" else ((SOCCER_MAPS_3D if _c3() else SOCCER_MAPS) if mode == "soccer" else (CHEESE_MAPS_3D if _use_3d() else CHEESE_MAPS))
 	var rows: Array = maps[(stage - 1) % maps.size()]
 	c3_rows = rows
 	for r in ROWS:
@@ -2202,6 +2278,8 @@ func _build_map() -> void:
 		halo.material_override = hm
 		halo.rotation_degrees.x = -90
 		halo.position = _cell_pos(pot_cell) + Vector3(0, 0.06, 0)
+		if mode == "soccer" and _c3():
+			halo.scale = Vector3.ZERO   # 影片 A 的足球场地中间没有金色光晕
 		add_child(halo)
 		fog = MeshInstance3D.new()
 		var fp := PlaneMesh.new()
@@ -2613,8 +2691,9 @@ func _chef(dt: float) -> void:
 		_slash(chef["pos"], chef["yaw"], Color(1.0, 0.8, 0.25), REACH)
 		if _c3():
 			# 普通攻击的范围提示：出手瞬间在地上亮一下扇形（和实际判定一致：半径 REACH，左右各 60°）
-			_ground_fx(chef["pos"], chef["yaw"], REACH + 1.0, 0.70, Color(1.0, 0.84, 0.30, 0.72), 0.55)
-			_ground_fx(chef["pos"] + Vector3(0.0, 0.01, 0.0), chef["yaw"], REACH + 1.15, 0.74, Color(1.0, 0.97, 0.80, 0.35), 0.55)
+			if mode != "soccer":   # 影片 A（足球）里出手时地上没有扇形，只有方向箭头
+				_ground_fx(chef["pos"], chef["yaw"], REACH + 1.0, 0.70, Color(1.0, 0.84, 0.30, 0.72), 0.55)
+				_ground_fx(chef["pos"] + Vector3(0.0, 0.01, 0.0), chef["yaw"], REACH + 1.15, 0.74, Color(1.0, 0.97, 0.80, 0.35), 0.55)
 			_fx_crescent(chef["pos"], chef["yaw"], 2.7, 0.95, 0.26)
 		if demo:
 			print("ZTEVENT swing frame=", Engine.get_process_frames())
@@ -3448,7 +3527,7 @@ func _flame_ring(at: Vector3, radius: float) -> void:
 			tw.parallel().tween_callback(_burst.bind(fp, Color(1.0, 0.50 + 0.3 * float(k % 2), 0.10), 7, 5.5))
 
 
-func _big_banner(txt: String, col: Color) -> void:
+func _big_banner(txt: String, col: Color, top: float = 14.0, fsize: int = 132) -> void:
 	# 结算大字：在战斗真正结束的那一刻弹出，停留后淡出
 	var layer := CanvasLayer.new()
 	layer.layer = 60
@@ -3456,14 +3535,14 @@ func _big_banner(txt: String, col: Color) -> void:
 	var l := Label.new()
 	l.text = txt
 	l.add_theme_font_override("font", font)
-	l.add_theme_font_size_override("font_size", 132)
+	l.add_theme_font_size_override("font_size", fsize)
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color(0.20, 0.08, 0.02))
 	l.add_theme_constant_override("outline_size", 26)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	l.offset_top = 14.0
-	l.offset_bottom = 180.0
+	l.offset_top = top
+	l.offset_bottom = top + 166.0
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(l)
 	l.pivot_offset = Vector2(get_viewport().get_visible_rect().size.x * 0.5, 80.0)
@@ -4030,18 +4109,6 @@ func _draw_hud() -> void:
 		var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0, 260.0, 62.0)
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 18, Color(0.08, 0.1, 0.16), 3), pill)
 		hud.draw_texture_rect(cheese_icon, Rect2(pill.position + Vector2(22, 6), Vector2(54, 50)), false)
-		if _c3() and chef.has("hp"):
-			# 照目标影片：左上角奶酪图标 + 绿色血条（主厨生命，满值显示 20/20）
-			var hb := Rect2(62.0, 22.0, 190.0, 32.0)
-			hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), 9, Color(0.05, 0.06, 0.14), 3), hb.grow(3.0))
-			var hf: float = clampf(float(chef["hp"]) / 100.0, 0.0, 1.0)
-			if hf > 0.02:
-				hud.draw_style_box(_flat(Color(0.36, 0.86, 0.30), 7, Color(0, 0, 0, 0), 0), Rect2(hb.position, Vector2(hb.size.x * hf, hb.size.y)))
-				hud.draw_style_box(_flat(Color(1, 1, 1, 0.30), 5, Color(0, 0, 0, 0), 0), Rect2(hb.position + Vector2(4, 3), Vector2(maxf(0.0, hb.size.x * hf - 8.0), 9.0)))
-			var ht: String = "%d/20" % int(ceil(hf * 20.0))
-			hud.draw_string_outline(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, 6, Color(0.08, 0.10, 0.18))
-			hud.draw_string(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, Color(1, 1, 1))
-			hud.draw_texture_rect(cheese_icon, Rect2(Vector2(10, 6), Vector2(66, 60)), false)
 	elif mode == "soccer":
 		# Dark rounded score & timer pill matching Target #1!
 		var sp1 := Rect2(vs0.x * 0.5 - 128.0, 10.0, 256.0, 58.0)
@@ -4056,6 +4123,18 @@ func _draw_hud() -> void:
 		])
 		hud.draw_colored_polygon(arr, Color(1.0, 0.90, 0.34, 0.42))
 		hud.draw_polyline(arr + PackedVector2Array([arr[0]]), Color(1.0, 0.98, 0.86, 0.92), 4.0, true)
+	if _c3() and mode != "guard" and chef.has("hp"):
+		# 照目标影片：左上角奶酪图标 + 绿色血条（主厨生命，满值显示 20/20）
+		var hb := Rect2(62.0, 22.0, 190.0, 32.0)
+		hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), 9, Color(0.05, 0.06, 0.14), 3), hb.grow(3.0))
+		var hf: float = clampf(float(chef["hp"]) / 100.0, 0.0, 1.0)
+		if hf > 0.02:
+			hud.draw_style_box(_flat(Color(0.36, 0.86, 0.30), 7, Color(0, 0, 0, 0), 0), Rect2(hb.position, Vector2(hb.size.x * hf, hb.size.y)))
+			hud.draw_style_box(_flat(Color(1, 1, 1, 0.30), 5, Color(0, 0, 0, 0), 0), Rect2(hb.position + Vector2(4, 3), Vector2(maxf(0.0, hb.size.x * hf - 8.0), 9.0)))
+		var ht: String = "%d/20" % int(ceil(hf * 20.0))
+		hud.draw_string_outline(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, 6, Color(0.08, 0.10, 0.18))
+		hud.draw_string(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, Color(1, 1, 1))
+		hud.draw_texture_rect(cheese_icon, Rect2(Vector2(10, 6), Vector2(66, 60)), false)
 	# 1:1 原图精裁高清单件按键 + 精确比例外环（坐标与半径按原图 2150x1201 像素对齐）
 	var lh: Vector2 = move_from if move_id != -1 else _stick_home(true)
 	if tex_joy_bg != null:
@@ -4449,6 +4528,15 @@ func _soccer_rules(dt: float) -> void:
 		score_p += 1
 		_sfx("win")
 		_say("漂亮破门！ %d - %d" % [score_p, score_e])
+		if _c3():
+			# 照影片 A：球门口炸开白烟、金币和彩色碎片，右上角弹出 GOAL!!
+			var gp := Vector3(lim_x + 0.4, 1.0, clampf(ball_pos.z, -2.4, 2.4))
+			_fx_parts("smoke", gp, 9, 3.2, 1.5, 0.8, 1.5, 70.0, 0.6)
+			_fx_parts("crumb", gp, 14, 8.0, 0.6, 1.0, -14.0, 75.0, 0.3)
+			_fx_parts("spark", gp, 16, 10.0, 0.5, 0.5, -6.0, 80.0, 0.2)
+			_hit_star(gp + Vector3(0, 0.6, 0), 3.4)
+			_big_banner("GOAL!!", Color(1.0, 0.78, 0.16), 104.0, 112)   # 放在比分下面，不挡比分
+			_confetti()
 		ball_pos = Vector3.ZERO
 		ball_vel = Vector3.ZERO
 		if score_p >= 2:
@@ -4467,6 +4555,12 @@ func _soccer_rules(dt: float) -> void:
 		var push: Vector3 = (ball_pos - chef["pos"]).normalized()
 		push.y = 0.0
 		ball_vel = push * 8.0
+	if _c3() and ball_vel.length() > 9.0:
+		# 照影片 A：被锅击飞的奶酪球拖着一条火焰
+		ball_fx_t -= dt
+		if ball_fx_t <= 0.0:
+			ball_fx_t = 0.035
+			_fx_parts("flame", ball_pos + Vector3(0.0, 0.7, 0.0) - ball_vel.normalized() * 0.7, 3, 1.0, 1.9, 0.36, 1.0, 40.0, 0.25)
 	if soccer_ball != null:
 		soccer_ball.position = ball_pos
 		soccer_ball.rotation.z -= ball_vel.x * dt * 0.6
