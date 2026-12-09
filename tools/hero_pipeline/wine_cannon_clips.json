@@ -8,6 +8,14 @@
    {
     "src": "mx:Firing_Rifle",
     "at": 0
+   },
+   {
+    "rest": [
+     "wrist.l",
+     "hand.l",
+     "wrist.r",
+     "hand.r"
+    ]
    }
   ],
   "scale": 1.35,
@@ -16,7 +24,7 @@
    -1,
    0
   ],
-  "support_down": 1.45
+  "support_down": 1.05
  },
  "clips": {
   "idle": {
@@ -34,25 +42,53 @@
       "head"
      ],
      "add": true
+    },
+    {
+     "rest": [
+      "wrist.l",
+      "hand.l",
+      "wrist.r",
+      "hand.r"
+     ]
     }
    ]
   },
   "walk": {
    "layers": [
     {
-     "src": "mx:Walking"
+     "src": "mx:Firing_Rifle",
+     "at": 0
     },
     {
-     "src": "mx:Firing_Rifle",
-     "at": 0,
-     "bones": "arms"
+     "src": "mx:Walking",
+     "bones": [
+      "hips",
+      "upperleg.l",
+      "lowerleg.l",
+      "foot.l",
+      "toes.l",
+      "upperleg.r",
+      "lowerleg.r",
+      "foot.r",
+      "toes.r"
+     ],
+     "add": true
     },
     {
-     "src": "mx:Firing_Rifle",
-     "at": 0,
+     "src": "mx:Walking",
      "bones": [
       "spine",
       "chest"
+     ],
+     "add": true,
+     "w": 0.4
+    },
+    {
+     "rest": [
+      "wrist.l",
+      "hand.l",
+      "wrist.r",
+      "hand.r"
      ]
     }
    ],
@@ -61,28 +97,40 @@
   "run": {
    "layers": [
     {
-     "src": "mx:Fast_Run"
+     "src": "mx:Firing_Rifle",
+     "at": 0
     },
     {
-     "src": "mx:Firing_Rifle",
-     "at": 0,
-     "bones": "arms"
+     "src": "mx:Fast_Run",
+     "bones": [
+      "hips",
+      "upperleg.l",
+      "lowerleg.l",
+      "foot.l",
+      "toes.l",
+      "upperleg.r",
+      "lowerleg.r",
+      "foot.r",
+      "toes.r"
+     ],
+     "add": true
     },
     {
-     "src": "mx:Firing_Rifle",
-     "at": 0,
+     "src": "mx:Fast_Run",
      "bones": [
       "spine",
       "chest"
-     ]
+     ],
+     "add": true,
+     "w": 0.5
     },
     {
-     "src": "mx:Walking",
-     "at": 0,
-     "bones": [
-      "head"
-     ],
-     "w": 0.6
+     "rest": [
+      "wrist.l",
+      "hand.l",
+      "wrist.r",
+      "hand.r"
+     ]
     }
    ],
    "even": true
@@ -94,6 +142,14 @@
      "src": "mx:Firing_Rifle",
      "fit": 1,
      "loop": false
+    },
+    {
+     "rest": [
+      "wrist.l",
+      "hand.l",
+      "wrist.r",
+      "hand.r"
+     ]
     }
    ]
   },
@@ -102,6 +158,14 @@
     {
      "src": "mx:Hit_Reaction",
      "loop": false
+    },
+    {
+     "rest": [
+      "wrist.l",
+      "hand.l",
+      "wrist.r",
+      "hand.r"
+     ]
     }
    ]
   },
@@ -128,7 +192,8 @@
      "frames": 70,
      "layers": [
       {
-       "src": "mx:Happy_Idle"
+       "src": "mx:Breathing_Idle",
+       "offset": 0
       }
      ]
     },
@@ -149,6 +214,14 @@
         "head"
        ],
        "add": true
+      },
+      {
+       "rest": [
+        "wrist.l",
+        "hand.l",
+        "wrist.r",
+        "hand.r"
+       ]
       }
      ]
     },
@@ -160,6 +233,14 @@
        "src": "mx:Firing_Rifle",
        "fit": 1,
        "loop": false
+      },
+      {
+       "rest": [
+        "wrist.l",
+        "hand.l",
+        "wrist.r",
+        "hand.r"
+       ]
       }
      ]
     },
@@ -180,6 +261,14 @@
         "head"
        ],
        "add": true
+      },
+      {
+       "rest": [
+        "wrist.l",
+        "hand.l",
+        "wrist.r",
+        "hand.r"
+       ]
       }
      ]
     },
@@ -188,7 +277,7 @@
      "xf": 14,
      "layers": [
       {
-       "src": "mx:Happy_Idle",
+       "src": "mx:Breathing_Idle",
        "offset": 20
       }
      ]
@@ -241,5 +330,9 @@
   "cheer": "nosink",
   "lobby_idle": "pin"
  },
- "_note": "动作来自 Mixamo（import_mixamo.py 重定向，动作名 mx:<文件名>）；端炮姿势取 Firing_Rifle 第 0 帧的手臂"
+ "_note": "动作来自 Mixamo（import_mixamo.py 重定向，动作名 mx:<文件名>）；端炮姿势取 Firing_Rifle 第 0 帧的手臂",
+ "grip": {
+  "fing.r": 70,
+  "fing.l": 45
+ }
 }

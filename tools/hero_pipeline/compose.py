@@ -33,6 +33,9 @@ def pose_at(layers, t):
     out = {}
     for b in BONES: out[b] = (Quaternion(), Vector())
     for L in layers:
+        if 'rest' in L:   # 这些骨回到静止朝向（例如托炮的左手腕，不跟动捕乱拧）
+            for b in L['rest']: out[b] = (Quaternion(), out[b][1])
+            continue
         nm = L['src']; sp = L.get('speed', 1.0); off = L.get('offset', 0.0)
         ln = length(nm)
         if 'fit' in L: sp = ln * L['fit'] / FR[0]
@@ -103,18 +106,31 @@ def even_stride(PSf, frames):
         out.append(blend(PSf[j], PSf[j + 1], x))
     print('EVEN', 'stride path', round(float(s[-1]), 3))
     return out
-def key_clip(name, frames, fn, amp=None, even=False):
+def tame(PS, tm):
+    # 大头身套成人动捕：躯干和头的转动按比例往直立收（tm: 骨 -> 保留比例）
+    for P in PS:
+        for b, k in (tm or {}).items():
+            P[b] = (Quaternion().slerp(P[b][0], k), P[b][1])
+    return PS
+GRIP_AXIS = Vector(C.get('grip_axis', [1, 0, 0]))
+def grip(PS, gr):
+    # 手指骨（add_fingers.py 加的 fing.l/fing.r）弯成握拳角度
+    for P in PS:
+        for b, deg in (gr or {}).items():
+            if b in P: P[b] = (Quaternion(GRIP_AXIS, np.radians(deg)), P[b][1])
+    return PS
+def key_clip(name, frames, fn, amp=None, even=False, tm=None, gr=None):
     act = bpy.data.actions.new(name)
     arm.animation_data.action = act
     try:
         sl = act.slots.new(id_type='OBJECT', name=name); arm.animation_data.action_slot = sl
     except Exception: pass
     if even:
-        SUB = 6; PSf = do_amp([fn(f / SUB) for f in range(frames * SUB + 1)], amp)
-        PS = even_stride(PSf, frames)
+        SUB = 6; PSf = do_amp(tame([fn(f / SUB) for f in range(frames * SUB + 1)], tm), amp)
+        PS = grip(even_stride(PSf, frames), gr)
         arm.animation_data.action = act
     else:
-        PS = do_amp([fn(float(f)) for f in range(frames + 1)], amp)
+        PS = grip(do_amp(tame([fn(float(f)) for f in range(frames + 1)], tm), amp), gr)
     for f, P in enumerate(PS):
         for b in BONES:
             pb = arm.pose.bones[b]; q, l = P[b]
@@ -145,11 +161,11 @@ for name, spec in C['clips'].items():
         seq = spec['seq']
         if spec.get('loop_back'): seq = seq + [dict(seq[0], frames=0)]
         fn, tot = seq_fn(seq)
-        act = key_clip(name, tot, fn)
+        act = key_clip(name, tot, fn, tm=spec.get('tame', C.get('tame')), gr=spec.get('grip', C.get('grip')))
     else:
         L = spec['layers']; fr = spec.get('frames') or int(round(length(L[0]['src']) / L[0].get('speed', 1.0)))
         FR[0] = fr
-        act = key_clip(name, fr, lambda f, L=L, pr=spec.get('proc', []): apply_proc(pose_at(L, f), pr, f), spec.get('amp'), spec.get('even', False))
+        act = key_clip(name, fr, lambda f, L=L, pr=spec.get('proc', []): apply_proc(pose_at(L, f), pr, f), spec.get('amp'), spec.get('even', False), spec.get('tame', C.get('tame')), spec.get('grip', C.get('grip')))
     made.append(act); print('CLIP', name, int(act.frame_range[1]))
 # ---- 贴地：逐帧算变形后网格的最低点，pin=最低点始终贴地（走、待机），nosink=只把陷进地面的部分抬起来（跑、跳）
 GR = C.get('ground', {})

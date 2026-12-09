@@ -7,7 +7,7 @@
   "idle": {
    "layers": [
     {
-     "src": "mx:Happy_Idle"
+     "src": "mx:Breathing_Idle"
     }
    ]
   },
@@ -68,7 +68,7 @@
      "frames": 60,
      "layers": [
       {
-       "src": "mx:Happy_Idle"
+       "src": "mx:Breathing_Idle"
       }
      ]
     },
@@ -83,11 +83,11 @@
      ]
     },
     {
-     "frames": 48,
+     "frames": 59,
      "xf": 8,
      "layers": [
       {
-       "src": "mx:Mma_Kick",
+       "src": "mx:Jab_Cross",
        "loop": false
       }
      ]
@@ -97,7 +97,8 @@
      "xf": 12,
      "layers": [
       {
-       "src": "mx:Happy_Idle"
+       "src": "mx:Breathing_Idle",
+       "offset": 60
       }
      ]
     }
@@ -116,5 +117,14 @@
  },
  "ik_clips": [],
  "ik_keys": {},
- "_note": "动作来自 Mixamo（import_mixamo.py 重定向，动作名 mx:<文件名>）"
+ "_note": "动作来自 Mixamo（import_mixamo.py 重定向，动作名 mx:<文件名>）",
+ "tame": {
+  "spine": 0.6,
+  "chest": 0.6,
+  "head": 0.5
+ },
+ "grip": {
+  "fing.r": 75,
+  "fing.l": 75
+ }
 }

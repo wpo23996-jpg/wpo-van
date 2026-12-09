@@ -56,3 +56,5 @@
 - `import_mixamo.py rig.blend <fbx目录> out.blend`：重定向成动作 `mx:<文件名>`，方法同 import_ual.py。Walking/Fast_Run/Running/两个 Idle 当循环并去掉漂移。
 - 端武器的英雄：手臂和上身取 `mx:Firing_Rifle` 第 0 帧，叠在 Walking/Fast_Run 的下半身上；待机 = 端枪姿势 + Breathing_Idle 叠加层（`"add": true`）。
 - 随动骨：`add_jiggle.py rig.blend out.blend <网格> jig.top head z0 z1` 把帽子/羽冠分给新骨，hero.json `"jiggle"` 由 zt_hero_jiggle.gd 做弹簧（阻尼按相对速度，匀速跑不会一直后倒）。
+- 手：`add_fingers.py rig.blend out.blend` 给每只手加 fing.l/fing.r（指关节以外的顶点），clips 顶层 `"grip": {"fing.r": 70}` 握拳。端武器的动作要加 `{"rest": ["wrist.l","hand.l","wrist.r","hand.r"]}` 层，手腕不跟动捕乱拧（weapon.pose 也要加同样的层）。
+- 大头身：clips 顶层 `"tame": {"spine":0.6,"chest":0.6,"head":0.5}` 把躯干和头的转动往直立收；Happy_Idle 会整个人后仰，别用。端炮走跑用"端枪姿势为底 + Walking/Fast_Run 下半身叠加层（add）"，不要直接把端枪上身盖在走路上（会弯腰低头）。
