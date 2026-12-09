@@ -102,6 +102,8 @@ var demo: bool = false
 var fast: float = 1.0
 # ---- 视觉升级阶段 A 的开关。命令行：--art=legacy 回到旧模型与旧镜头换算；--turrets=clean|steam|toy；--rats=static；--camtest=zoom
 var art_legacy: bool = false
+var sfx_k: Dictionary = {}
+var step_t: float = 0.0
 var ball_fx_t: float = 0.0
 var turret_set: String = "clean"
 var rat_static: bool = false
@@ -460,7 +462,41 @@ func _sfx(n: String) -> void:
 	for pl in sfx_players:
 		if not pl.playing:
 			pl.stream = sfx_streams[n]
+			pl.volume_db = 0.0
 			pl.pitch_scale = randf_range(0.9, 1.1) if (n == "swing" or n == "hit" or n == "click") else 1.0
+			pl.play()
+			break
+	# 3D 场景：在原有音效上叠一层更脆更实的打击声（Kenney CC0 音效包），击中=平底锅金属声，大招=重拳，拾取=拨弦
+	if _c3() and SFX_LAYER.has(n):
+		_sfx_k(String(SFX_LAYER[n][0]), float(SFX_LAYER[n][1]))
+
+
+const SFX_LAYER: Dictionary = {"hit": ["impactMetal_medium", -3.0], "boom": ["impactPunch_heavy", 0.0], "coin": ["pluck", -4.0]}
+
+
+func _sfx_k(group: String, db: float = 0.0) -> void:
+	# 播放 assets/zt/sfx/k/ 里某一组音效中的随机一条（同一组有几条变化，连打不会听着像复读）
+	if muted:
+		return
+	if not sfx_k.has(group):
+		var arr: Array = []
+		for suf in ["_000", "_001", "_002", "_003", "_004", "2", "7"]:
+			var kp: String = A + "sfx/k/" + group + suf + ".ogg"
+			if ResourceLoader.exists(kp):
+				arr.append(load(kp))
+		sfx_k[group] = arr
+	var list: Array = sfx_k[group]
+	if list.is_empty():
+		return
+	var now: int = Time.get_ticks_msec()
+	if now - int(sfx_last.get("k_" + group, -1000)) < 50:
+		return
+	sfx_last["k_" + group] = now
+	for pl in sfx_players:
+		if not pl.playing:
+			pl.stream = list[randi() % list.size()]
+			pl.volume_db = db
+			pl.pitch_scale = randf_range(0.94, 1.08)
 			pl.play()
 			return
 
@@ -523,7 +559,7 @@ func _ready() -> void:
 		var path: String = A + "sfx/sfx_%s.wav" % n
 		if ResourceLoader.exists(path):
 			sfx_streams[n] = load(path)
-	for i in 8:
+	for i in 12:
 		var pl := AudioStreamPlayer.new()
 		add_child(pl)
 		sfx_players.append(pl)
@@ -2729,6 +2765,12 @@ func _chef(dt: float) -> void:
 			anim.play(want_anim, 0.2 if skel else 0.12)
 	td_anim_t += dt
 	var spd: float = chef["vel"].length()
+	if _c3() and spd > 1.2 and float(chef.get("down", 0.0)) <= 0.0:
+		# 脚步声：按步频轻轻响（跑得快响得密）
+		step_t -= dt
+		if step_t <= 0.0:
+			step_t = 0.30 if spd > 3.4 else 0.42
+			_sfx_k("footstep_concrete", -15.0)
 	if _c3() and spd > 3.4 and float(chef.get("down", 0.0)) <= 0.0:
 		dust_t -= dt
 		if dust_t <= 0.0:
@@ -2844,6 +2886,8 @@ func _swing_lands(ult: bool) -> void:
 			tw.tween_property(node, "scale", Vector3.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			if int(crate_hp[c]) <= 0:
 				_burst(_cell_pos(c) + Vector3(0, 0.7, 0), Color(0.85, 0.58, 0.3), 16, 5.0)
+				if _c3():
+					_sfx_k("impactWood_heavy", -2.0)
 				node.queue_free()
 				blocks.erase(c)
 				crate_hp.erase(c)
@@ -3802,6 +3846,7 @@ func _ko_badge(p: Vector3) -> void:
 
 func _ult_windup(at: Vector3) -> void:
 	# 照影片 B：金色法阵在脚下旋转展开，主厨跳起，身边两道金色旋风
+	_sfx_k("powerUp", -6.0)
 	var rune: MeshInstance3D = _fx_quad("rune", Vector2(7.4, 7.4), true)
 	rune.position = Vector3(at.x, 0.08, at.z)
 	rune.scale = Vector3.ONE * 0.3
@@ -3830,6 +3875,7 @@ func _ult_windup(at: Vector3) -> void:
 
 func _ko_banner() -> void:
 	# 照影片 B：大招击倒时屏幕右侧弹出带火焰底的 K.O.!!
+	_sfx_k("impactBell_heavy", -3.0)
 	var layer := CanvasLayer.new()
 	layer.layer = 59
 	add_child(layer)
@@ -4697,6 +4743,7 @@ func _soccer_rules(dt: float) -> void:
 			_fx_parts("crumb", gp, 14, 8.0, 0.6, 1.0, -14.0, 75.0, 0.3)
 			_fx_parts("spark", gp, 16, 10.0, 0.5, 0.5, -6.0, 80.0, 0.2)
 			_hit_star(gp + Vector3(0, 0.6, 0), 3.4)
+			_sfx_k("impactBell_heavy", -2.0)
 			_big_banner("GOAL!!", Color(1.0, 0.78, 0.16), 104.0, 112)   # 放在比分下面，不挡比分
 			_confetti()
 		ball_pos = Vector3.ZERO

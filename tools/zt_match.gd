@@ -82,7 +82,11 @@ func _process(_dt: float) -> bool:
 	rats_max = maxi(rats_max, rats.size())
 	var solid: Dictionary = sc.get("solid")
 	for r in rats:
-		var ra: AnimationPlayer = (r as Dictionary).get("anim")
+		# 老鼠跑进终点时节点会被释放，这一帧它还在列表里：跳过，避免读已释放的动画节点
+		var rav: Variant = (r as Dictionary).get("anim")
+		if bool((r as Dictionary).get("dead", false)) or (rav != null and not is_instance_valid(rav)):
+			continue
+		var ra: AnimationPlayer = rav
 		if ra != null:
 			var rc: String = String(ra.current_animation)
 			rat_anims[rc] = int(rat_anims.get(rc, 0)) + 1

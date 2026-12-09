@@ -5,3 +5,6 @@
 
 - `kk/` 目录下的冰箱、灶台面、锅、盘、砧板、刀、碗、罐：KayKit Restaurant Bits 1.0（Kay Lousberg，CC0，可商用），原样使用。
   来源：https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0
+
+- `sfx/k/` 目录下的打击、脚步、铃声、拨弦、充能音效：Kenney Impact Sounds 1.0、Interface Sounds、Digital Audio（Kenney，CC0，可商用，无需署名），原样使用。
+  来源：https://kenney.nl/assets/impact-sounds 、https://kenney.nl/assets/interface-sounds 、https://kenney.nl/assets/digital-audio （经 GitHub 镜像 mge372585-png/kenney-audio-packs 下载，包内 License.txt 为 CC0）
