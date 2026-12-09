@@ -1,0 +1,18 @@
+extends Node3D
+# 3v3 联机入口场景 zt_pvp.tscn。命令行：
+#   服务器（云端，无界面）：godot --headless --path . res://zt_pvp.tscn -- --pvp=server [--port=24680] [--time=150]
+#   手机/电脑客户端：      godot --path . res://zt_pvp.tscn -- --pvp=client --host=服务器地址 [--port=24680]
+#   测试参数：--bot 机器人代打；--lag=150 --jitter=30 --loss=3 弱网模拟（往返毫秒、单向±毫秒、丢包百分比）；--log=文件 写实测数据
+
+func _ready() -> void:
+	var role: String = "client"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--pvp="):
+			role = a.substr(6)
+	var n: Node
+	if role == "server":
+		n = preload("res://scripts/pvp/pvp_server.gd").new()
+	else:
+		n = preload("res://scripts/pvp/pvp_client.gd").new()
+	n.name = "Net"
+	add_child(n)
