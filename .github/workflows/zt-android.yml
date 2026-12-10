@@ -15,6 +15,10 @@ on:
         description: '在安卓模拟器里装上跑一遍并截图'
         required: false
         default: 'true'
+      encrypt:
+        description: '另外出一个资源整体加密的包（第一次要先编译加密版引擎，约 1~2 小时）'
+        required: false
+        default: 'true'
 
 permissions:
   contents: write
@@ -174,3 +178,185 @@ jobs:
             --title "灶台乱斗 安卓测试包 #${GITHUB_RUN_NUMBER}（${COMMIT}）" \
             --notes "安卓测试包，提交 ${COMMIT}（${COMMIT_TIME}），签名：${ZT_KEY_KIND}。" \
             $FILES
+
+  # 加密版：Godot 4.3 安卓导出本身不加密文件，所以把整个游戏打成一个加密资源包 zt.cfb 放进安装包，
+  # 引擎（用同一把密钥编译）启动时用 --main-pack 读它。安装包里看不到任何原图、模型、脚本。
+  apk_encrypted:
+    if: inputs.encrypt != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      GODOT_VER: 4.3-stable
+      KS_B64: ${{ secrets.ZT_ANDROID_KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.ZT_ANDROID_KEYSTORE_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Cache Godot and the Android export templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-bin
+            ~/.local/share/godot/export_templates/4.3.stable
+          key: godot-4.3-stable-linux-android-v1
+
+      - name: Download Godot 4.3 and the Android export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-bin
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_linux.x86_64.zip
+          unzip -q godot.zip -d ~/godot-bin && rm godot.zip
+          mv ~/godot-bin/Godot_v${GODOT_VER}_linux.x86_64 ~/godot-bin/godot
+          curl -sSL -o tpl.tpz https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz
+          T=~/.local/share/godot/export_templates/4.3.stable
+          mkdir -p "$T"
+          unzip -q -j tpl.tpz templates/android_release.apk templates/android_debug.apk templates/android_source.zip templates/version.txt -d "$T"
+          rm tpl.tpz
+
+      - name: Restore the encryption key and encrypted engine
+        id: cache-enc
+        uses: actions/cache@v4
+        with:
+          path: ~/zt_enc_android
+          key: zt-android-enc-tpl-4.3-stable-v1
+
+      - name: Encryption key
+        run: |
+          mkdir -p ~/zt_enc_android
+          if [ -s ~/zt_enc_android/key.txt ]; then K=$(cat ~/zt_enc_android/key.txt); else K=$(openssl rand -hex 32); printf '%s' "$K" > ~/zt_enc_android/key.txt; rm -f ~/zt_enc_android/*.so; fi
+          echo "::add-mask::$K"
+          echo "ZT_KEY=$K" >> $GITHUB_ENV
+
+      - name: Build the encrypted engine for arm64 and x86_64 (first time only)
+        if: steps.cache-enc.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;23.2.8568313" > /dev/null
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/23.2.8568313"
+          git clone -q --depth 1 -b ${GODOT_VER} https://github.com/godotengine/godot.git "$RUNNER_TEMP/godot-src"
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q scons==4.8.1
+          cd "$RUNNER_TEMP/godot-src"
+          STRIP=$(ls "$ANDROID_NDK_ROOT"/toolchains/llvm/prebuilt/*/bin/llvm-strip)
+          for A in arm64 x86_64; do
+            SCRIPT_AES256_ENCRYPTION_KEY="$ZT_KEY" "$RUNNER_TEMP/venv/bin/scons" platform=android target=template_release arch=$A production=yes \
+              -j$(nproc) > "$GITHUB_WORKSPACE/logs_tpl_$A.txt" 2>&1 || (tail -n 80 "$GITHUB_WORKSPACE/logs_tpl_$A.txt"; exit 1)
+            tail -n 3 "$GITHUB_WORKSPACE/logs_tpl_$A.txt"
+            ls -la bin/
+            SO=$(ls bin/libgodot.android.template_release.$A*.so | head -1)
+            "$STRIP" --strip-unneeded "$SO" -o ~/zt_enc_android/libgodot_android_$A.so
+          done
+          ls -la ~/zt_enc_android
+
+      - name: Make the encrypted export template (official template with the encrypted engine inside)
+        run: |
+          python3 - <<'PY'
+          import zipfile, os, shutil
+          T = os.path.expanduser('~/.local/share/godot/export_templates/4.3.stable/android_release.apk')
+          E = os.path.expanduser('~/zt_enc_android')
+          libs = {'lib/arm64-v8a/libgodot_android.so': E + '/libgodot_android_arm64.so',
+                  'lib/x86_64/libgodot_android.so': E + '/libgodot_android_x86_64.so'}
+          zin = zipfile.ZipFile(T)
+          zout = zipfile.ZipFile(E + '/android_release_enc.apk', 'w')
+          seen = set()
+          for info in zin.infolist():
+              data = open(libs[info.filename], 'rb').read() if info.filename in libs else zin.read(info.filename)
+              if info.filename in libs: seen.add(info.filename)
+              zi = zipfile.ZipInfo(info.filename, info.date_time); zi.compress_type = info.compress_type; zi.external_attr = info.external_attr
+              zout.writestr(zi, data)
+          zout.close()
+          print('replaced:', sorted(seen))
+          assert len(seen) == 2, 'template is missing an architecture'
+          PY
+          ls -la ~/zt_enc_android
+
+      - name: Editor settings, version code, signing key
+        run: |
+          J="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$J" > ~/.config/godot/editor_settings-4.3.tres
+          echo "COMMIT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          KS="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            printf '%s' "$KS_B64" | base64 -d > "$KS"; echo "::add-mask::$KS_PASS"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> $GITHUB_ENV; echo "ZT_KEY_KIND=formal" >> $GITHUB_ENV
+          else
+            P=$(openssl rand -hex 16); echo "::add-mask::$P"
+            keytool -genkeypair -keystore "$KS" -alias zaotai -keyalg RSA -keysize 2048 -validity 3650 -storepass "$P" -keypass "$P" -dname "CN=Zaotai Test" > /dev/null 2>&1
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$P" >> $GITHUB_ENV; echo "ZT_KEY_KIND=temporary-test-key" >> $GITHUB_ENV
+          fi
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KS" >> $GITHUB_ENV
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=zaotai" >> $GITHUB_ENV
+
+      - name: Shrink big textures
+        if: inputs.slim != 'false'
+        run: python3 tools/ios/slim_textures.py . --quality=0.95 --min-side=1024
+
+      - name: Export the encrypted game pack, then the APK shell around it
+        run: |
+          set -e
+          G=~/godot-bin/godot
+          mkdir -p build/android logs out
+          "$G" --headless --path . --import > logs/import_log.txt 2>&1 || true
+          cp export_presets.cfg /tmp/presets.orig
+          # 1) 整个游戏 -> 加密资源包
+          sed -i 's/^encrypt_pck=.*/encrypt_pck=true/; s/^encrypt_directory=.*/encrypt_directory=true/; s/^encryption_include_filters=.*/encryption_include_filters="*"/' export_presets.cfg
+          GODOT_SCRIPT_ENCRYPTION_KEY="$ZT_KEY" "$G" --headless --path . --export-pack "Android" "$PWD/zt.cfb" > logs/export_pack_log.txt 2>&1 || true
+          tail -n 20 logs/export_pack_log.txt
+          ls -la zt.cfb
+          python3 tools/ios/check_pck.py zt.cfb | tee logs/pck_check.txt
+          grep -q "directory encrypted: yes" logs/pck_check.txt
+          # 2) 安装包外壳：只放 zt.cfb，引擎换成加密版，启动参数 --main-pack
+          cp /tmp/presets.orig export_presets.cfg
+          python3 tools/android/shell_preset.py export_presets.cfg "$HOME/zt_enc_android/android_release_enc.apk"
+          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
+          for A in arm64 x86_64; do
+            if [ $A = x86_64 ]; then sed -i 's/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=.*/architectures\/x86_64=true/' export_presets.cfg; fi
+            "$G" --headless --path . --export-release "Android" build/android/zaotai_enc_$A.apk > logs/export_shell_$A.txt 2>&1 || true
+            tail -n 15 logs/export_shell_$A.txt
+            test -f build/android/zaotai_enc_$A.apk
+          done
+          cp build/android/zaotai_enc_arm64.apk "out/ZaotaiBrawl-${COMMIT}-android-arm64-encrypted.apk"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          {
+            "$BT/apksigner" verify "out/ZaotaiBrawl-${COMMIT}-android-arm64-encrypted.apk" && echo "signature ok"
+            unzip -lv "out/ZaotaiBrawl-${COMMIT}-android-arm64-encrypted.apk" | grep -E "assets/|lib/" | head -30
+            cat logs/pck_check.txt
+          } 2>&1 | tee out/apk_check_encrypted.txt
+
+      - name: Enable KVM for the emulator
+        if: inputs.emulator != 'false'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the encrypted build in the Android emulator
+        if: inputs.emulator != 'false'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tools/android/emulator_check.sh build/android/zaotai_enc_x86_64.apk out/emulator_enc
+
+      - name: Keep the encrypted APK as a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls out/*.apk >/dev/null 2>&1 || exit 0
+          [ -d out/emulator_enc ] && (cd out && zip -q -r emulator_enc.zip emulator_enc)
+          printf 'commit: %s\nsigning key: %s\npack encrypted: yes (AES-256, whole pack incl. file names)\n' "$COMMIT" "$ZT_KEY_KIND" > out/build_info_encrypted.txt
+          TAG="zt-android-enc-test-${GITHUB_RUN_NUMBER}"
+          FILES="out/*.apk out/build_info_encrypted.txt out/apk_check_encrypted.txt"
+          [ -f out/emulator_enc.zip ] && FILES="$FILES out/emulator_enc.zip"
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "灶台乱斗 安卓加密测试包 #${GITHUB_RUN_NUMBER}（${COMMIT}）" \
+            --notes "资源整体加密的安卓测试包，提交 ${COMMIT}，签名：${ZT_KEY_KIND}。" $FILES
