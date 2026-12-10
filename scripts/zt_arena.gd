@@ -35,50 +35,50 @@ const CHEESE_MAPS: Array = [
 # 2026-12-09 照参考影片：3v3 的地图比一屏大，镜头跟着主角走。20 × 11 格，金锅在正中（第 10 列第 5 行），两队出生点左右对称
 # 2026-12-10 用户要求 3v3 地图再变大：奶酪争霸 20 × 11 → 24 × 13（金锅仍在 x = 1 米，两队关于金锅对称）
 const CHEESE_MAP_BIG: Array = [
-	"........................",
-	"......BB....T....BB.....",
+	"..ggg...................",
+	"..gg..BB.gg.T....BB.....",
 	"......B.....C.....B.....",
-	".C........II.II........C",
-	"....CC.............CC...",
+	".C....gg..II.II........C",
+	"....CC.g...........CC...",
 	"..B...................B.",
 	".......H....O...........",
 	"..B...................B.",
-	"....CC.............CC...",
-	".C........II.II........C",
+	"....CC..........g..CC...",
+	".C........II.II.gg.....C",
 	"......B.....C.....B.....",
-	"......BB....T....BB.....",
-	"........................"]
+	"......BB....Tgg..BB.gg..",
+	"...................ggg.."]
 # 奶酪足球 3v3 大地图 24 × 13：两边球门在左右墙正中，障碍物关于场地中心点对称（两队公平）
 const SOCCER_MAP_BIG: Array = [
-	"........................",
-	"...BL....T....T....BL...",
-	"...BL..............BL...",
-	".........II..II.........",
-	"......C..........C......",
+	"......ggg...............",
+	"...BL.gg.T....T....BL...",
+	"...BL.....gg.......BL...",
+	"...g.....II..II.........",
+	"..gg..C..........C......",
 	"........................",
 	"........H...............",
 	"........................",
-	"......C..........C......",
-	".........II..II.........",
-	"...LB..............LB...",
-	"...LB....T....T....LB...",
-	"........................"]
+	"......C..........C..gg..",
+	".........II..II.....g...",
+	"...LB.......gg.....LB...",
+	"...LB....T....T.gg.LB...",
+	"...............ggg......"]
 # 守卫战大地图 26 × 15：数字是鼠洞，难度 ≥ 这个数字时才开（1 左中、2 左上、3 左下、4 后墙）；G 奶酪台；P 炮塔位
 const GUARD_MAP_BIG: Array = [
 	"........4.................",
-	"...BL.......T.......LB....",
-	"2.......P.........P.......",
-	"....C.....II.....C........",
+	"...BL.ggg...T.......LB....",
+	"2....gg.P.........P.......",
+	"....C.....II.....C...gg...",
 	"...............II....P....",
-	"......P..C..............B.",
-	"..........................",
+	"......P..C..gg..........B.",
+	"............g.............",
 	"1.......H..........P.....G",
-	"..........................",
-	"......P..C..............B.",
+	"............g.............",
+	"......P..C..gg..........B.",
 	"...............II....P....",
-	"....C.....II.....C........",
-	"3.......P.........P.......",
-	"...BL.......T.......LB....",
+	"....C.....II.....C...gg...",
+	"3....gg.P.........P.......",
+	"...BL.ggg...T.......LB....",
 	".........................."]
 # 守卫战难度（2026-12-10 照荒野乱斗打机器人/打首领那类模式的难度阶梯）：普通 → 困难 → 专家 → 大师 → 疯狂 I … 疯狂 X，
 # 赢下当前最高一档才开下一档。前四档鼠洞 1、2、3、4 个；疯狂每升一级老鼠血量 +12%、速度 +1%（鼠洞保持 4 个）
@@ -299,6 +299,9 @@ var solid: Dictionary = {}
 var blocks: Dictionary = {}
 var crate_hp: Dictionary = {}
 var bushes: Array = []
+var grass: Dictionary = {}            # 草丛格 -> 节点（能藏人）
+const GRASS_SEE_R: float = 3.2        # 敌人走到这么近就能看见草里的人（照荒野乱斗：贴近草丛会看到）
+const GRASS_SHOW_T: float = 1.0       # 出手或挨打后这段时间里会暴露
 var pads: Array = []
 var td_path: Array = []
 var td_anim_t: float = 0.0
@@ -2558,6 +2561,12 @@ func _build_map() -> void:
 			elif (ch == "J" or ch == "L") and _c3():
 				blocks[cell] = _block("honey" if ch == "J" else "lowwall", cell)
 				solid[cell] = "island"
+			elif (ch == "g" or ch == "B") and _c3():
+				# 草丛（用户 2026-12-11，照荒野乱斗）：能走进去，站在里面敌人看不见；不挡路、不挡球。
+				# 原来的 B 花坛和草丛长得一模一样却挡路，分不清，3D 下一律改成能藏人的草丛
+				var gh: Node3D = _block("bush", cell)
+				_bush_tint(gh)
+				grass[cell] = gh
 			elif ch == "B" and _c3():
 				# 第三轮：花坛占格挡路（画面上是实心砖砌花坛）
 				var bh: Node3D = _block("bush", cell)
@@ -2949,6 +2958,7 @@ func _process(dt: float) -> void:
 	_chef(dt)
 	_allies(dt)
 	_bots(dt)
+	_grass_tick()
 	_bolts(dt)
 	hit_tag = ""
 	hit_from = Vector3.INF
@@ -3140,7 +3150,7 @@ func _chef(dt: float) -> void:
 			var near_d: float = 9.0 if near.is_empty() else chef["pos"].distance_to(near["pos"])
 			for ob in bots:
 				# 自动瞄准也认对手厨师（远程够得着的 8.5 米内）
-				if int(ob["team"]) == 1 and float(ob["down"]) <= 0.0 and chef["pos"].distance_to(ob["pos"]) < minf(near_d, maxf(8.5, auto_r)):
+				if int(ob["team"]) == 1 and float(ob["down"]) <= 0.0 and not _hid(ob) and chef["pos"].distance_to(ob["pos"]) < minf(near_d, maxf(8.5, auto_r)):
 					near_d = chef["pos"].distance_to(ob["pos"])
 					near = {"pos": ob["pos"]}
 			if not near.is_empty():
@@ -3806,13 +3816,13 @@ func _rat_foe(r: Dictionary, pos: Vector3) -> Dictionary:
 	var reach: float = RAT_LEASH if bool(r.get("aggro", false)) else RAT_SIGHT
 	var best: Dictionary = {}
 	var best_d: float = reach
-	if not chef.is_empty() and float(chef["down"]) <= 0.0 and float(chef.get("safe", 0.0)) <= 0.0:
+	if not chef.is_empty() and float(chef["down"]) <= 0.0 and float(chef.get("safe", 0.0)) <= 0.0 and not _hid(chef):
 		var d: float = pos.distance_to(chef["pos"])
 		if d < best_d:
 			best_d = d
 			best = {"kind": "chef", "ref": chef, "pos": chef["pos"]}
 	for b in bots:
-		if int(b["team"]) == 0 and float(b["down"]) <= 0.0 and float(b.get("safe", 0.0)) <= 0.0:
+		if int(b["team"]) == 0 and float(b["down"]) <= 0.0 and float(b.get("safe", 0.0)) <= 0.0 and not _hid(b):
 			var d2: float = pos.distance_to(b["pos"])
 			if d2 < best_d:
 				best_d = d2
@@ -5525,7 +5535,7 @@ func _draw_hud() -> void:
 	var kb0: float = get_viewport().get_visible_rect().size.y / 720.0
 	var used: Array = [cam.unproject_position(chef["pos"] + Vector3(0, _hero_h() + 1.1, 0))]
 	for b in bots:
-		if float(b["down"]) <= 0.0:
+		if float(b["down"]) <= 0.0 and not (int(b["team"]) == 1 and _hid(b)):
 			var foe_b: bool = int(b["team"]) == 1
 			var lift: float = 0.0
 			for try in 3:
@@ -6243,7 +6253,7 @@ func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
 	var best_d: float = reach
 	var pos: Vector3 = b["pos"]
 	if int(b["team"]) == 1:
-		if float(chef["down"]) <= 0.0 and float(chef["safe"]) <= 0.0:
+		if float(chef["down"]) <= 0.0 and float(chef["safe"]) <= 0.0 and not _hid(chef):
 			var dc: float = pos.distance_to(chef["pos"])
 			if dc < best_d:
 				best_d = dc
@@ -6264,7 +6274,7 @@ func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
 					best_d = dr
 					best = {"kind": "rat", "ref": r, "pos": r["pos"]}
 	for o in bots:
-		if int(o["team"]) != int(b["team"]) and float(o["down"]) <= 0.0 and float(o["safe"]) <= 0.0:
+		if int(o["team"]) != int(b["team"]) and float(o["down"]) <= 0.0 and float(o["safe"]) <= 0.0 and not _hid(o):
 			var d: float = pos.distance_to(o["pos"])
 			if d < best_d:
 				best_d = d
@@ -6272,13 +6282,13 @@ func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
 	return best
 
 
-func _cheese_side(team: int) -> Array:
-	# 一队里还站着的人（主厨算我方 0 队）
+func _cheese_side(team: int, seen_only: bool = false) -> Array:
+	# 一队里还站着的人（主厨算我方 0 队）；seen_only 时去掉藏在草里看不见的
 	var out: Array = []
-	if team == 0 and not chef.is_empty() and float(chef["down"]) <= 0.0:
+	if team == 0 and not chef.is_empty() and float(chef["down"]) <= 0.0 and not (seen_only and _hid(chef)):
 		out.append(chef)
 	for o in bots:
-		if int(o["team"]) == team and float(o["down"]) <= 0.0:
+		if int(o["team"]) == team and float(o["down"]) <= 0.0 and not (seen_only and _hid(o)):
 			out.append(o)
 	return out
 
@@ -6304,7 +6314,7 @@ func _cheese_plan(b: Dictionary) -> Dictionary:
 	var mine: int = held if team == 0 else held_e
 	var my_count: bool = (count_t if team == 0 else count_e) >= 0.0
 	var their_count: bool = (count_e if team == 0 else count_t) >= 0.0
-	var foes: Array = _cheese_side(1 - team)
+	var foes: Array = _cheese_side(1 - team, true)
 	if my_count and not their_count:
 		# 自己队凑够 10 块、在倒计时：别硬刚。带奶酪的人往自家后方躲开敌人，其他人护在他和最近的敌人中间
 		var keeper: Dictionary = _cheese_keeper(team)
@@ -6327,6 +6337,18 @@ func _cheese_plan(b: Dictionary) -> Dictionary:
 			away = Vector3(clampf(away.x, -lim.x, lim.x), 0.0, clampf(away.z, -lim.y, lim.y))
 			if Vector2(away.x, away.z).length() > safe_r - 1.5:
 				away = away.normalized() * maxf(1.0, safe_r - 1.5)   # 别躲进毒雾里
+			# 附近有草丛就躲进草里（敌人看不见，照荒野乱斗的打法）
+			var gbest: float = 7.0
+			for gc in grass:
+				var gp: Vector3 = _cell_pos(gc)
+				if Vector2(gp.x, gp.z).length() > safe_r - 1.0:
+					continue
+				var gd: float = gp.distance_to(pos)
+				if not near_e.is_empty() and gp.distance_to(near_e["pos"]) < 4.0:
+					continue
+				if gd < gbest:
+					gbest = gd
+					away = gp
 			return {"goal": away, "stop": 0.6, "engage": 2.3, "chase": false}
 		if not near_e.is_empty() and nd < 9.0:
 			var guard_at: Vector3 = kp + ((near_e["pos"] as Vector3) - kp).normalized() * 2.4
@@ -6335,6 +6357,9 @@ func _cheese_plan(b: Dictionary) -> Dictionary:
 	if their_count:
 		# 对方在倒计时：全队去找他们带奶酪最多的人抢回来
 		var tk: Dictionary = _cheese_keeper(1 - team)
+		if not tk.is_empty() and _hid(tk):
+			# 带奶酪的人躲进草里了：去他最后藏身的那片草附近搜
+			tk = {"pos": tk.get("seen_at", tk["pos"])}
 		if not tk.is_empty():
 			return {"goal": tk["pos"], "stop": 4.0 if _hero_ranged(b) else 1.6, "engage": 6.0, "chase": true, "hunt": true}
 	# 平时：1 号偷偷绕开打架去捡奶酪；其他人边捡边打。身上奶酪多的对手人机（4 块以上）在领先时也会躲着点
@@ -6371,7 +6396,7 @@ func _cheese_rat_foe(r: Dictionary, pos: Vector3) -> Dictionary:
 	var cands: Array = []
 	for t in [0, 1]:
 		if lead == -1 or lead == t:
-			cands.append_array(_cheese_side(t))
+			cands.append_array(_cheese_side(t, true))
 	for u in cands:
 		if float(u.get("safe", 0.0)) > 0.0:
 			continue
@@ -6381,6 +6406,63 @@ func _cheese_rat_foe(r: Dictionary, pos: Vector3) -> Dictionary:
 			best = {"kind": "chef" if is_same(u, chef) else "bot", "ref": u, "pos": u["pos"]}
 	r["foe_team"] = lead
 	return best
+
+
+func _bush_tint(gh: Node3D) -> void:
+	# 草丛比花坛矮一点、颜色亮一点，一眼能分清能藏人的草和挡路的花坛
+	gh.scale = Vector3(1.0, 0.92, 1.0)
+
+
+func _in_grass(pos: Vector3) -> bool:
+	return grass.has(_pos_cell(pos))
+
+
+func _hid(u: Dictionary) -> bool:
+	# 这个人此刻对敌人是不是隐身的（_grass_tick 每帧算）
+	return bool(u.get("hid", false))
+
+
+func _grass_tick() -> void:
+	if grass.is_empty():
+		return
+	var units: Array = []
+	if not chef.is_empty():
+		units.append(chef)
+	units.append_array(bots)
+	for u in units:
+		var team: int = _ball_team(u)
+		var hid: bool = float(u.get("down", 0.0)) <= 0.0 and _in_grass(u["pos"]) and float(u.get("calm", 9.0)) >= GRASS_SHOW_T
+		if hid and mode == "soccer" and is_same(ball_holder, u):
+			hid = false   # 球在手上看得见，持球人藏不住
+		if hid:
+			for o in units:
+				if _ball_team(o) != team and float(o.get("down", 0.0)) <= 0.0 and (o["pos"] as Vector3).distance_to(u["pos"]) < GRASS_SEE_R:
+					hid = false
+					break
+		if hid and team == 0:
+			for r in rats:
+				if not r["dead"] and (r["pos"] as Vector3).distance_to(u["pos"]) < GRASS_SEE_R:
+					hid = false
+					break
+		u["hid"] = hid
+		if not hid:
+			u["seen_at"] = u["pos"]
+		# 画面：对手藏进草里就看不见（连头顶血条一起，见 _draw_hud）；我方的人照常显示
+		if team == 1 and float(u.get("down", 0.0)) <= 0.0:
+			(u["node"] as Node3D).visible = not hid
+	# 我方的人在草里：那一格草变半透明，看得到自己（照荒野乱斗）
+	for c in grass:
+		var gh: Node3D = grass[c]
+		var see_through: bool = false
+		for u in units:
+			if _ball_team(u) == 0 and float(u.get("down", 0.0)) <= 0.0 and (u["pos"] as Vector3).distance_to(gh.position) < 1.9:
+				see_through = true
+				break
+		var want: float = 0.55 if see_through else 0.0
+		if absf(float(gh.get_meta("tp", 0.0)) - want) > 0.01:
+			gh.set_meta("tp", want)
+			for mi in gh.find_children("*", "GeometryInstance3D", true, false):
+				(mi as GeometryInstance3D).transparency = want
 
 
 func _soccer_foe(b: Dictionary) -> Dictionary:
