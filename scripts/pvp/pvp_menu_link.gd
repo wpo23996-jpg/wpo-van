@@ -88,8 +88,7 @@ func attach(m: Node) -> void:
 	player_name = String(cfg.get_value("net", "name", ""))
 	if player_name == "":
 		player_name = "厨神%04d" % (randi() % 10000)
-		cfg.set_value("net", "name", player_name)
-		cfg.save(CLIENT.CFG)
+		_cfg_put({"name": player_name})
 	region = String(cfg.get_value("net", "region", ""))
 	_load_servers()
 	_ensure_client()
@@ -110,7 +109,7 @@ func _try_rejoin() -> void:
 	var tok: int = int(c.get_value("net", "token", 0))
 	if tok == 0:
 		return
-	rejoin_info = {"mode": String(c.get_value("net", "token_mode", "")), "hero": String(c.get_value("net", "token_hero", "")), "ranked": bool(c.get_value("net", "token_ranked", false))}
+	rejoin_info = {"tok": tok, "mode": String(c.get_value("net", "token_mode", "")), "hero": String(c.get_value("net", "token_hero", "")), "ranked": bool(c.get_value("net", "token_ranked", false))}
 	if int(c.get_value("net", "token_at", 0)) <= 0:
 		# 旧版本留下的令牌（没有记时间）：不知道是哪一局，直接丢掉，不罚
 		_forget_token()
@@ -118,7 +117,7 @@ func _try_rejoin() -> void:
 	var age: float = Time.get_unix_time_from_system() - float(c.get_value("net", "token_at", 0.0))
 	if age > REJOIN_MAX or age < 0.0:
 		_forget_token()
-		_punish_leave(true)
+		_punish_leave(tok)
 		return
 	print("PVP_MENU rejoin last match token age=%.0fs host=%s" % [age, String(c.get_value("net", "host", ""))])
 	rejoining = true
@@ -157,7 +156,7 @@ func _on_gone() -> void:
 		return
 	rejoining = false
 	_restore_host()
-	_punish_leave(false)
+	_punish_leave(int(rejoin_info.get("tok", 0)))
 
 
 func _forget_token() -> void:
@@ -165,7 +164,11 @@ func _forget_token() -> void:
 	client.call("_save_token")
 
 
-func _punish_leave(_stale: bool) -> void:
+func _punish_leave(tok: int) -> void:
+	# 每一局最多罚一次：记下罚过的那局令牌，同一个令牌再出现（文件被别处写回旧内容等）不再罚
+	if not ZT_LEAVE.mark_punished(tok):
+		print("PVP_MENU leave already punished for this match, skip")
+		return
 	var lost: int = ZT_LEAVE.count_loss(String(rejoin_info.get("hero", "")), String(rejoin_info.get("mode", "")), ZT_LEAVE.LEAVE_TROPHY, bool(rejoin_info.get("ranked", false)))
 	var rec: Dictionary = ZT_LEAVE.record_leave()
 	if menu != null and is_instance_valid(menu):
@@ -205,6 +208,15 @@ func _say_later(msg: String, hold: float = 1.8) -> void:
 	menu.call("_say", msg)
 	if hold > 1.8:
 		menu.set("toast_t", hold)
+
+
+# 写 zt_net.cfg 的 [net] 段：先重读整份文件再改再存。这个文件对战端（重连令牌）和排位端也在写，
+# 拿进大厅时读的旧副本整份存回去，会把已经清掉的上一局令牌写回来（用户真机：退出游戏重开又被罚一次）
+func _cfg_put(kv: Dictionary) -> void:
+	cfg.load(CLIENT.CFG)
+	for k in kv:
+		cfg.set_value("net", k, kv[k])
+	cfg.save(CLIENT.CFG)
 
 
 static func art(name_: String) -> Texture2D:
@@ -637,8 +649,7 @@ func _fill_region() -> void:
 
 
 func _pick_auto() -> void:
-	cfg.set_value("net", "region_manual", false)
-	cfg.save(CLIENT.CFG)
+	_cfg_put({"region_manual": false})
 	var best_id: String = region
 	var best_ms: float = INF
 	for s in servers:
@@ -648,8 +659,7 @@ func _pick_auto() -> void:
 			best_id = String(s["id"])
 	if best_id != region:
 		_pick_region(best_id)
-		cfg.set_value("net", "region_manual", false)   # _pick_region 会记成手动，这里改回自动
-		cfg.save(CLIENT.CFG)
+		_cfg_put({"region_manual": false})   # _pick_region 会记成手动，这里改回自动
 	_fill_region()
 	menu.call("_sfx", "click")
 	if not ping_busy:
@@ -666,9 +676,7 @@ func _close_after_pick() -> void:
 
 func _pick_region(id: String) -> void:
 	region = id
-	cfg.set_value("net", "region", id)
-	cfg.set_value("net", "region_manual", true)   # 手动选过就不再自动换
-	cfg.save(CLIENT.CFG)
+	_cfg_put({"region": id, "region_manual": true})   # 手动选过就不再自动换
 	var sv: Dictionary = _server()
 	client.host = String(sv["host"])
 	client.port = int(sv.get("port", 24680))

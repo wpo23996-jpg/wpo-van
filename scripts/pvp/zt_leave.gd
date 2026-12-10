@@ -53,6 +53,24 @@ static func record_leave() -> Dictionary:
 	return {"n": n, "ban": ban}
 
 
+# 这一局（按令牌）罚过没有：没罚过就记下并返回 true；罚过返回 false。只留最近 20 个
+static func mark_punished(tok: int) -> bool:
+	if tok == 0:
+		return false
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE)
+	var done: Array = cfg.get_value("leave", "tokens", [])
+	var key: String = str(tok)   # 64 位令牌按字符串存，避免存档里的大整数走样
+	if done.has(key):
+		return false
+	done.append(key)
+	while done.size() > 20:
+		done.pop_front()
+	cfg.set_value("leave", "tokens", done)
+	cfg.save(SAVE)
+	return true
+
+
 # 还要禁止匹配多少秒（0 = 没被禁）
 static func ban_left() -> float:
 	var cfg := ConfigFile.new()

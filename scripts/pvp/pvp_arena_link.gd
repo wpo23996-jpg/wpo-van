@@ -421,7 +421,7 @@ func _me(dt: float) -> void:
 		was_down[my_slot] = down
 		if down:
 			chef["down"] = 3.0
-			_die(anim, holder)
+			_die(anim, holder, my_slot)
 		else:
 			chef["down"] = 0.0
 			holder.visible = true
@@ -430,6 +430,7 @@ func _me(dt: float) -> void:
 				anim.play("idle")
 	if down:
 		return
+	_ensure_alive(holder, anim)
 	# 出手：本机预测出手的那一步就播（不等服务器）
 	var an_n: int = int(rs["atk_n"])
 	var un_n: int = int(rs["ult_n"])
@@ -480,16 +481,28 @@ func _me(dt: float) -> void:
 		arena.call("_pad_check")
 
 
-func _die(anim: AnimationPlayer, holder: Node3D) -> void:
+func _die(anim: AnimationPlayer, holder: Node3D, s: int) -> void:
 	if anim != null and anim.has_animation("die"):
 		anim.speed_scale = anim.get_animation("die").length / 1.05
 		anim.play("die", 0.05)
 		var tw := holder.create_tween()
 		tw.tween_interval(1.1)
-		tw.tween_callback(func(): holder.visible = false)
+		# 1.1 秒后藏起来——但这期间如果已经复活（重连后快照来回跳会这样），就不能再藏（用户真机：重连后自己的人物消失，直到被打死复活才出现）
+		tw.tween_callback(func():
+			if bool(was_down.get(s, false)):
+				holder.visible = false)
 	else:
 		holder.visible = false
 	arena.call("_burst", holder.position + Vector3(0, 0.8, 0), Color(1, 1, 1), 20, 6.0)
+
+
+# 活着的人一定要看得见、不能停在倒地动作上（重连、切后台回来后的保险）
+func _ensure_alive(holder: Node3D, anim: AnimationPlayer) -> void:
+	if not holder.visible:
+		holder.visible = true
+	if anim != null and anim.assigned_animation == "die" and anim.has_animation("idle"):
+		anim.speed_scale = 1.0
+		anim.play("idle", 0.1)
 
 
 func _others(dt: float) -> void:
@@ -515,7 +528,7 @@ func _others(dt: float) -> void:
 			was_down[s] = down
 			if down:
 				b["down"] = 3.0
-				_die(b["anim"], node)
+				_die(b["anim"], node, s)
 			else:
 				b["down"] = 0.0
 				b["safe"] = 0.0
@@ -524,6 +537,7 @@ func _others(dt: float) -> void:
 				arena.call("_bot_anim", b, "idle", 0.0)
 		if down:
 			continue
+		_ensure_alive(node, b["anim"])
 		b["down"] = 0.0
 		node.position = pos
 		b["yaw"] = float(rs["yaw"])

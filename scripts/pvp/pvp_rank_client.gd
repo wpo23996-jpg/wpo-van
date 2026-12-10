@@ -189,6 +189,7 @@ func _set_me(m: Dictionary) -> void:
 	m.erase("rq")
 	m.erase("t")
 	me = m
+	cfg.load(CFG)   # 先重读：这个文件对战端也在写（上一局的重连令牌），拿开机时的旧内容整份存回去会把令牌写回来，导致重复判逃跑
 	cfg.set_value(sec, "me", JSON.stringify(me))
 	cfg.set_value(sec, "ticket", ticket)
 	cfg.save(CFG)
