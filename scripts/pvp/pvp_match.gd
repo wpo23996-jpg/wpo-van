@@ -1036,30 +1036,35 @@ func _rats_step() -> void:
 			else:
 				target = R.cell_pos(lay, _flow_next(c))
 		else:
-			# 奶酪争霸：身边 2.8 米有人就扑上去咬；否则去叼地上的奶酪（最多 2 块），叼满了往金锅那边晃
+			# 奶酪争霸（和单机一致，战斗线程 f949106）：小怪老鼠“扶弱”——咬奶酪多的那队 16 米内最近的人（领先换了就换），
+			# 两队一样多时咬 6 米内谁都行；每 0.9 秒一口 9 点。没目标就叼 12 米内地上的奶酪（最多 2 块），否则往场中间晃
+			var lead: int = 0 if score[0] > score[1] else (1 if score[1] > score[0] else -1)
 			var prey: Dictionary = {}
-			var pd: float = 2.8
+			var pd: float = 16.0 if lead >= 0 else 6.0
 			for p in players:
-				if float(p["down"]) <= 0.0 and rpos.distance_to(p["pos"]) < pd:
+				if float(p["down"]) > 0.0 or float(p.get("safe", 0.0)) > 0.0 or (lead >= 0 and int(p["team"]) != lead):
+					continue
+				if rpos.distance_to(p["pos"]) < pd:
 					pd = rpos.distance_to(p["pos"])
 					prey = p
+			r["foe_team"] = lead
 			if not prey.is_empty():
 				target = prey["pos"]
-				if pd < 1.7 and float(r["bite"]) <= 0.0 and float(prey.get("safe", 0.0)) <= 0.0:
+				if pd < RAT_BITE_R and float(r["bite"]) <= 0.0:
 					r["bite"] = 0.9
-					_damage_player({}, prey, 9.0, 2.0, (prey["pos"] as Vector3) - rpos)
-			elif int(r["carry"]) < 2:
+					_damage_player({}, prey, 9.0, 1.5, (prey["pos"] as Vector3) - rpos)
+					_ev_all(_ev(W.EV_RATBITE, [["u16", int(r["id"])], ["u8", 0], ["u16", 0]]))
+			else:
+				target = Vector3.ZERO
 				var best: Dictionary = _nearest_cheese(rpos)
-				if best.is_empty():
-					target = R.cell_pos(lay, lay["pot"])
-				else:
+				if int(r["carry"]) < 2 and not best.is_empty() and rpos.distance_to(best["pos"]) < 12.0:
 					target = best["pos"]
 					if rpos.distance_to(best["pos"]) < 0.9:
 						cheeses.erase(best)
 						r["carry"] = int(r["carry"]) + 1
 						_ev_all(_ev(W.EV_RATGRAB, [["u16", int(r["id"])], ["u16", int(best["id"])]]))
-			else:
-				target = r["home"]
+				elif rpos.distance_to(target) < 1.5:
+					target = rpos
 		var dir: Vector3 = target - rpos
 		dir.y = 0.0
 		if (r["detour"] as Vector3) != Vector3.ZERO:
@@ -1102,15 +1107,17 @@ func _bot_input(slot: int) -> Dictionary:
 	var enemy: Dictionary = _nearest_enemy(me)
 	var rat: Dictionary = _nearest_rat(pos)
 	var fight: bool = false   # 足球：这一步要打人（不是射门）
+	var engage: float = -1.0  # 奶酪争霸：敌人进了这个距离才出手（<0 = 用默认 7.5）
 	match mode:
 		"cheese":
-			var ch: Dictionary = _nearest_cheese(pos)
-			if int(me["carry"]) >= 3 and hold_team == int(me["team"]):
-				target = me["home"]
-			elif not ch.is_empty() and (enemy.is_empty() or pos.distance_to(ch["pos"]) < pos.distance_to(enemy["pos"]) + 2.0):
-				target = ch["pos"]
-			elif not enemy.is_empty():
+			# 看局势出手（和单机 _cheese_plan 一致，战斗线程 f949106）
+			var plan: Dictionary = _cheese_plan(me, enemy)
+			target = plan["goal"]
+			engage = float(plan["engage"])
+			if bool(plan["chase"]) and not enemy.is_empty() and pos.distance_to(enemy["pos"]) < engage:
 				target = enemy["pos"]
+			if plan.has("prey"):
+				enemy = plan["prey"]
 			if not rat.is_empty() and pos.distance_to(rat["pos"]) < R.REACH + 0.3:
 				aim_at = rat["pos"]
 		"soccer":
@@ -1182,7 +1189,7 @@ func _bot_input(slot: int) -> Dictionary:
 				if pos.distance_to(pads[int(t["pad"])]) < 2.2 and int(t["lv"]) < 3 and gold >= up_cost(t) + 60:
 					upg = true
 	# 远程刀光 9 米：敌人或老鼠进了 7.5 米就出手
-	var shoot_r: float = R.REACH + 0.3 if mode == "soccer" else 7.5
+	var shoot_r: float = R.REACH + 0.3 if mode == "soccer" else (engage if engage > 0.0 else 7.5)
 	if aim_at == Vector3.INF and not enemy.is_empty() and pos.distance_to(enemy["pos"]) < shoot_r:
 		aim_at = enemy["pos"]
 	if aim_at == Vector3.INF and mode != "soccer" and not rat.is_empty() and pos.distance_to(rat["pos"]) < shoot_r:
@@ -1214,6 +1221,71 @@ func _bot_input(slot: int) -> Dictionary:
 	mv *= lerpf(0.86, 1.0, clampf((k - 0.5) / 0.6, 0.0, 1.0))
 	var ult_ok: bool = aim_at != Vector3.INF and pos.distance_to(aim_at) < R.ULT_RADIUS
 	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "view": float(tick)}
+
+
+# 奶酪争霸人机的打法（照单机 zt_arena._cheese_plan）：返回 {goal, engage(敌人多近才打), chase(要不要追过去), prey(要盯的人，可选)}
+func _cheese_plan(me: Dictionary, enemy: Dictionary) -> Dictionary:
+	var team: int = int(me["team"])
+	var pos: Vector3 = me["pos"]
+	var slot: int = int(me["slot"])
+	var mine: int = int(score[team])
+	if hold_team == team:
+		# 自己队凑够 10 块在倒计时：带奶酪最多的（或身上 ≥3 块的）往远离最近敌人的方向躲，其他人护在他和最近敌人之间
+		var keeper: Dictionary = _cheese_keeper(team)
+		var kp: Vector3 = keeper["pos"] if not keeper.is_empty() else pos
+		var near_e: Dictionary = {}
+		var nd: float = 1e9
+		for p in players:
+			if int(p["team"]) != team and float(p["down"]) <= 0.0 and kp.distance_to(p["pos"]) < nd:
+				nd = kp.distance_to(p["pos"])
+				near_e = p
+		if is_same(keeper, me) or int(me["carry"]) >= 3:
+			var away: Vector3 = me["home"]
+			if not near_e.is_empty() and nd < 9.0:
+				var dv: Vector3 = pos - (near_e["pos"] as Vector3)
+				dv.y = 0.0
+				if dv.length() > 0.1:
+					away = pos + dv.normalized() * 4.0
+			var hw: float = R.half_w(lay) - 1.5
+			var hd: float = R.half_d(lay) - 1.5
+			away = Vector3(clampf(away.x, -hw, hw), 0.0, clampf(away.z, -hd, hd))
+			if Vector2(away.x, away.z).length() > safe_r - 1.5:
+				away = away.normalized() * maxf(1.0, safe_r - 1.5)   # 别躲进毒雾里
+			return {"goal": away, "engage": 2.3, "chase": false}
+		if not near_e.is_empty() and nd < 9.0:
+			return {"goal": kp + ((near_e["pos"] as Vector3) - kp).normalized() * 2.4, "engage": 5.0, "chase": nd < 5.5, "prey": near_e}
+		return {"goal": kp + Vector3(-1.8 if team == 0 else 1.8, 0.0, (float(slot % 3) - 1.0) * 3.0), "engage": 4.0, "chase": false}
+	if hold_team == 1 - team:
+		# 对方在倒计时：全队去追他们带奶酪最多的人
+		var tk: Dictionary = _cheese_keeper(1 - team)
+		if not tk.is_empty():
+			return {"goal": tk["pos"], "engage": 6.0, "chase": false, "prey": tk}
+	# 平时：每队 1 号偷偷绕开打架去捡离敌人远的奶酪、只还手；其他人边捡边打。身上奶酪多（≥4）且本队领先（≥6）的也躲着点
+	var sneak: bool = slot % 3 == 1 or (int(me["carry"]) >= 4 and mine >= 6)
+	var best: Vector3 = me["home"]
+	var best_d: float = 30.0 if sneak else 14.0
+	for ch in cheeses:
+		if float(ch["fly"]) > 0.0:
+			continue
+		var d: float = pos.distance_to(ch["pos"])
+		if sneak:
+			for p in players:
+				if int(p["team"]) != team and float(p["down"]) <= 0.0 and (p["pos"] as Vector3).distance_to(ch["pos"]) < 4.0:
+					d += 8.0
+		if d < best_d:
+			best_d = d
+			best = ch["pos"]
+	if sneak:
+		return {"goal": best, "engage": 2.3, "chase": false}
+	return {"goal": best, "engage": 4.0, "chase": true}
+
+
+func _cheese_keeper(team: int) -> Dictionary:
+	var best: Dictionary = {}
+	for p in players:
+		if int(p["team"]) == team and float(p["down"]) <= 0.0 and (best.is_empty() or int(p["carry"]) > int(best["carry"])):
+			best = p
+	return best
 
 
 func _nearest_enemy(me: Dictionary) -> Dictionary:
