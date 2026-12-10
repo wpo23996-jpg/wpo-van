@@ -260,6 +260,8 @@ var ball_kicker: Dictionary = {}
 var ball_spin: Node3D = null        # 球体本身（球心在它的原点），滚动转在它上面，外层 soccer_ball 只管位置
 var ball_ring: MeshInstance3D = null   # 地上无人持球时，球周围的白色缺口圆环
 var ball_view_last: Vector3 = Vector3.ZERO
+var kick_line: MeshInstance3D = null    # 自己带球时地上那条长长的踢球路线（照荒野乱斗瞄准踢球时的地面长条）
+var carry_ring: MeshInstance3D = null   # 持球人脚下的一圈，所有人都看得到球在谁手上（我方蓝、对方红）
 const BALL_D := 1.2                 # 球直径（主角 2.3 米高，荒野乱斗里球约为人物高度的一半）
 const BALL_HOLD_FWD := 1.0          # 持球时球心离人物中心的距离
 const BALL_GRAB_R := 1.15
@@ -5304,25 +5306,8 @@ func _draw_hud() -> void:
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 22, Color(0.06, 0.08, 0.14), 3), sp1)
 		var sp2 := Rect2(vs0.x * 0.5 - 66.0, 68.0 + ins4.y, 132.0, 38.0)
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 16, Color(0.06, 0.08, 0.14), 3), sp2)
-		# 踢球方向箭头：以前一直朝右画在主厨身前，正好盖住拿在手上的球。
-		# 改成只在自己带球时出现，从球的外面开始，指向这一脚会踢去的方向（拉右摇杆=摇杆方向，否则=对方球门）
-		if is_same(ball_holder, chef):
-			var kdir := Vector3(aim.x, 0.0, aim.y) if (aim_id != -1 and aim.length() > 0.2) else Vector3(float(COLS) * CELL * 0.5, 0.0, 0.0) - (chef["pos"] as Vector3)
-			kdir.y = 0.0
-			if kdir.length() > 0.05:
-				kdir = kdir.normalized()
-				var a0: Vector2 = cam.unproject_position(ball_pos + kdir * (BALL_D * 0.75) + Vector3(0, 0.2, 0))
-				var a1: Vector2 = cam.unproject_position(ball_pos + kdir * (BALL_D * 0.75 + 3.2) + Vector3(0, 0.2, 0))
-				var ax: Vector2 = (a1 - a0).normalized()
-				var ay: Vector2 = Vector2(-ax.y, ax.x)
-				var ln: float = a0.distance_to(a1)
-				var hd: float = minf(60.0, ln * 0.4)
-				var arr := PackedVector2Array([
-					a0 - ay * 16.0, a0 + ax * (ln - hd) - ay * 16.0, a0 + ax * (ln - hd) - ay * 36.0,
-					a1, a0 + ax * (ln - hd) + ay * 36.0, a0 + ax * (ln - hd) + ay * 16.0, a0 + ay * 16.0
-				])
-				hud.draw_colored_polygon(arr, Color(1.0, 0.90, 0.34, 0.42))
-				hud.draw_polyline(arr + PackedVector2Array([arr[0]]), Color(1.0, 0.98, 0.86, 0.92), 4.0, true)
+		# 踢球方向：改成 3D 地面上的长条（_ball_view 里的 kick_line），这里不再画 2D 箭头
+		pass
 	if _c3() and mode != "guard" and chef.has("hp"):
 		# 照目标影片：左上角奶酪图标 + 绿色血条（主厨生命，满值显示 20/20）
 		var hb := Rect2(62.0 + ins4.x, 22.0 + ins4.y, 190.0, 32.0)
@@ -7109,13 +7094,14 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 uniform sampler2D tex : source_color, filter_linear_mipmap;
 uniform float arc = 0.78;
 uniform float alpha = 0.95;
+uniform vec3 tint = vec3(1.0);
 void fragment() {
 	vec2 c = UV - vec2(0.5);
 	float ang = atan(c.y, c.x) / 6.2831853 + 0.5;
 	float m = smoothstep(0.0, 0.015, arc - ang) * smoothstep(0.0, 0.015, ang);
 	vec4 t = texture(tex, UV);
-	ALBEDO = vec3(1.0);
-	ALPHA = t.a * m * alpha;
+	ALBEDO = tint;
+	ALPHA = clamp(t.a * m * alpha, 0.0, 1.0);
 }
 """
 	var mat := ShaderMaterial.new()
@@ -7134,6 +7120,47 @@ void fragment() {
 	ball_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ball_ring.position.y = 0.04
 	soccer_ball.add_child(ball_ring)
+	# 持球人脚下的圈：同一张圆环贴图、整圈、染队伍颜色，挂在场景根上跟着持球人走
+	carry_ring = MeshInstance3D.new()
+	var q2 := QuadMesh.new()
+	q2.size = Vector2(2.7, 2.7)
+	q2.orientation = PlaneMesh.FACE_Y
+	carry_ring.mesh = q2
+	var cm: ShaderMaterial = mat.duplicate()
+	cm.set_shader_parameter("arc", 1.01)
+	cm.set_shader_parameter("alpha", 0.0)
+	carry_ring.material_override = cm
+	carry_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(carry_ring)
+	# 圈里再加一道实心细环，颜色跟队伍走，远处也看得清
+	var inner: MeshInstance3D = _ring(Color(1, 1, 1, 0.95), 1.02, 0.11)
+	inner.name = "inner"
+	carry_ring.add_child(inner)
+	# 踢球路线长条
+	var ksh := Shader.new()
+	ksh.code = """shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform float alpha = 0.0;
+void fragment() {
+	// UV.x 横向（0..1），UV.y 沿长度（0=球这头，1=最远处）
+	float edge = smoothstep(0.30, 0.48, abs(UV.x - 0.5));
+	float body = mix(0.30, 0.85, edge);
+	float tail = smoothstep(1.0, 0.82, UV.y) * smoothstep(0.0, 0.06, UV.y);
+	ALBEDO = vec3(1.0);
+	ALPHA = body * tail * alpha;
+}
+"""
+	var km := ShaderMaterial.new()
+	km.shader = ksh
+	km.set_shader_parameter("alpha", 0.0)
+	kick_line = MeshInstance3D.new()
+	var q3 := QuadMesh.new()
+	q3.size = Vector2(BALL_D * 0.9, 1.0)
+	q3.orientation = PlaneMesh.FACE_Y
+	kick_line.mesh = q3
+	kick_line.material_override = km
+	kick_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(kick_line)
 
 
 func _ball_view(dt: float) -> void:
@@ -7156,6 +7183,41 @@ func _ball_view(dt: float) -> void:
 		var spd: float = mv.length() / maxf(dt, 0.0001)
 		lift += 0.12 + absf(sin(clock * 9.0)) * 0.16 * clampf(spd / 5.0, 0.0, 1.0)
 	ball_spin.position.y = lerpf(ball_spin.position.y, lift, 1.0 - exp(-dt * 18.0))
+	if carry_ring != null:
+		var cmat: ShaderMaterial = carry_ring.material_override
+		var ca: float = float(cmat.get_shader_parameter("alpha"))
+		if held:
+			var hp3: Vector3 = ball_holder["pos"]
+			carry_ring.position = Vector3(hp3.x, 0.05, hp3.z)
+			var mine: bool = _ball_team(ball_holder) == 0
+			cmat.set_shader_parameter("tint", Vector3(0.35, 0.75, 1.0) if mine else Vector3(1.0, 0.35, 0.30))
+			var inner_m: StandardMaterial3D = (carry_ring.get_node("inner") as MeshInstance3D).material_override
+			if inner_m != null:
+				inner_m.albedo_color = Color(0.45, 0.85, 1.0, minf(0.95, 0.53 * ca)) if mine else Color(1.0, 0.40, 0.32, minf(0.95, 0.53 * ca))
+			carry_ring.rotation.y += dt * 1.6
+			var pulse: float = 1.0 + 0.06 * sin(clock * 6.0)
+			carry_ring.scale = Vector3(pulse, 1.0, pulse)
+		cmat.set_shader_parameter("alpha", lerpf(ca, 1.8 if held else 0.0, 1.0 - exp(-dt * 14.0)))
+		if not held:
+			var im2: StandardMaterial3D = (carry_ring.get_node("inner") as MeshInstance3D).material_override
+			if im2 != null:
+				im2.albedo_color.a = 0.0
+	if kick_line != null:
+		var kmat: ShaderMaterial = kick_line.material_override
+		var ka: float = float(kmat.get_shader_parameter("alpha"))
+		var mine_c: bool = held and is_same(ball_holder, chef)
+		if mine_c:
+			# 方向：拉右摇杆=摇杆方向，否则=对方球门（和点一下攻击自动踢的方向一致）；长度=这一脚球大约能滚多远
+			var kdir := Vector3(aim.x, 0.0, aim.y) if (aim_id != -1 and aim.length() > 0.2) else Vector3(float(COLS) * CELL * 0.5, 0.0, 0.0) - (chef["pos"] as Vector3)
+			kdir.y = 0.0
+			if kdir.length() > 0.05:
+				kdir = kdir.normalized()
+				var klen: float = (24.0 if float(chef.get("energy", 0.0)) >= 100.0 and want_ult else 16.5) / 2.5
+				var start: Vector3 = ball_pos + kdir * (BALL_D * 0.5)
+				kick_line.position = start + kdir * (klen * 0.5) + Vector3(0, 0.06, 0)
+				kick_line.rotation = Vector3(0.0, atan2(kdir.x, kdir.z), 0.0)
+				kick_line.scale = Vector3(1.0, 1.0, klen)
+		kmat.set_shader_parameter("alpha", lerpf(ka, 1.0 if mine_c else 0.0, 1.0 - exp(-dt * 16.0)))
 	if ball_ring != null:
 		ball_ring.rotation.y -= dt * 2.2
 		var want_a: float = 0.0 if held else 0.95
