@@ -244,6 +244,16 @@ var team_ai_count: int = 1
 var soccer_ball: Node3D = null
 var ball_pos: Vector3 = Vector3.ZERO
 var ball_vel: Vector3 = Vector3.ZERO
+# 照荒野乱斗足球：碰到球就把球拿在身前带着跑，普攻变成踢球（大招=大力射门），被击倒时球掉在原地
+var ball_holder: Dictionary = {}    # 带球的人：主厨 chef 或某个人机字典；空=球在地上
+var ball_lock: float = 0.0          # 刚踢出的这段时间里，踢球的人自己捡不回来
+var ball_kicker: Dictionary = {}
+var ball_spin: Node3D = null        # 球体本身（球心在它的原点），滚动转在它上面，外层 soccer_ball 只管位置
+var ball_ring: MeshInstance3D = null   # 地上无人持球时，球周围的白色缺口圆环
+var ball_view_last: Vector3 = Vector3.ZERO
+const BALL_D := 1.2                 # 球直径（主角 2.3 米高，荒野乱斗里球约为人物高度的一半）
+const BALL_HOLD_FWD := 1.0          # 持球时球心离人物中心的距离
+const BALL_GRAB_R := 1.15
 var score_p: int = 0
 var score_e: int = 0
 var soccer_t: float = 105.0
@@ -2837,6 +2847,8 @@ func _process(dt: float) -> void:
 		return
 	if net != null:
 		net.frame(dt, real)
+		if mode == "soccer":
+			_ball_view(dt)
 		return
 	if start_t > 0.0:
 		start_t -= real
@@ -2984,6 +2996,7 @@ func _chef(dt: float) -> void:
 				anim.play("idle")
 		return
 	chef["safe"] = maxf(0.0, float(chef["safe"]) - dt)
+	_regen(chef, 100.0, dt)
 	chef["ammo"] = minf(3.0, float(chef["ammo"]) + dt / 1.1)
 	var mv := Vector3(joy.x, 0.0, joy.y)
 	var desired: Vector3 = mv * 6.2
@@ -3007,6 +3020,7 @@ func _chef(dt: float) -> void:
 		want_ult = false
 		if float(chef["energy"]) >= 100.0 and chef["state"] != "attack":
 			chef["energy"] = 0.0
+			chef["calm"] = 0.0
 			chef["state"] = "attack"
 			chef["t"] = 0.0
 			chef["hit"] = true
@@ -3020,13 +3034,19 @@ func _chef(dt: float) -> void:
 				_ult_windup(chef["pos"])
 			else:
 				_swing_lands(true)
-	if atk_buf > 0.0 and chef["state"] != "attack" and float(chef["ammo"]) >= 1.0:
+	var carrying: bool = mode == "soccer" and is_same(ball_holder, chef)
+	if atk_buf > 0.0 and chef["state"] != "attack" and (float(chef["ammo"]) >= 1.0 or carrying):
 		atk_buf = 0.0
-		chef["ammo"] = float(chef["ammo"]) - 1.0
+		if not carrying:
+			chef["ammo"] = float(chef["ammo"]) - 1.0   # 持球时普攻是踢球，照荒野乱斗不耗弹药
 		chef["state"] = "attack"
 		chef["t"] = 0.0
 		chef["hit"] = false
+		chef["calm"] = 0.0
 		var dir: Vector3 = atk_dir
+		if dir.length() < 0.1 and carrying:
+			# 持球点一下攻击：自动朝对方球门中间踢
+			dir = Vector3(float(COLS) * CELL * 0.5, 0.0, 0.0) - chef["pos"]
 		if dir.length() < 0.1:
 			var near: Dictionary = _nearest_rat(chef["pos"], 4.5)
 			var near_d: float = 9.0 if near.is_empty() else chef["pos"].distance_to(near["pos"])
@@ -3054,9 +3074,9 @@ func _chef(dt: float) -> void:
 			var ftw := create_tween()
 			ftw.tween_interval(maxf(0.02, float(chef_hero.get("attack_fire_s", 0.12)) * fk))
 			ftw.tween_callback(_hero_shot.bind(chef, true))
-		else:
+		elif not carrying:
 			_slash(chef["pos"], chef["yaw"], Color(1.0, 0.8, 0.25), REACH)
-		if _c3() and not hero_rng:
+		if _c3() and not hero_rng and not carrying:
 			# 普通攻击的范围提示：出手瞬间在地上亮一下扇形（和实际判定一致：半径 REACH，左右各 60°）
 			if mode != "soccer":   # 影片 A（足球）里出手时地上没有扇形，只有方向箭头
 				_ground_fx(chef["pos"], chef["yaw"], REACH + 1.0, 0.70, Color(1.0, 0.84, 0.30, 0.72), 0.55)
@@ -3153,15 +3173,14 @@ func _chef(dt: float) -> void:
 
 
 func _swing_lands(ult: bool) -> void:
-	if mode == "soccer" and soccer_ball != null:
-		var to_b: Vector3 = ball_pos - chef["pos"]
-		to_b.y = 0.0
-		if to_b.length() < REACH + 1.2:
-			var fwd := Vector3(sin(float(chef["yaw"])), 0.0, cos(float(chef["yaw"])))
-			ball_vel = fwd * (24.0 if ult else 16.5)
-			_xp_add(true, 4.0)   # 足球里打怪少：挥锅踢到球也给经验
-			_sfx("hit")
-			_burst(ball_pos + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.2), 10, 5.0)
+	if mode == "soccer" and soccer_ball != null and is_same(ball_holder, chef):
+		# 照荒野乱斗：持球时普攻=踢球、大招=大力射门，不再挥锅打人
+		var fwd := Vector3(sin(float(chef["yaw"])), 0.0, cos(float(chef["yaw"])))
+		_ball_kick(chef, fwd, 24.0 if ult else 16.5)
+		_xp_add(true, 4.0)   # 足球里打怪少：踢球也给经验
+		_sfx("hit")
+		if not ult:
+			return
 	var fw := Vector3(sin(chef["yaw"]), 0.0, cos(chef["yaw"]))
 	var reach: float = 5.6 if ult else REACH
 	var hit_any: bool = false
@@ -3611,6 +3630,7 @@ func _chef_hurt(dmg: float) -> void:
 	if _c3() and not atk_src.is_empty():
 		dmg *= float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)])
 	chef["hp"] = float(chef["hp"]) - dmg
+	chef["calm"] = 0.0
 	var h_an: AnimationPlayer = chef.get("anim")
 	if h_an != null and h_an.has_animation("hit") and chef["state"] != "attack" and dmg >= 1.0:
 		# 整局实测：受击动作占了主厨四分之一的时间，而且边跑边播受击动作时脚完全不动地滑。
@@ -4276,6 +4296,32 @@ func _fx_crescent(at: Vector3, yaw: float, reach: float, height: float, life: fl
 	tw.tween_property(q, "rotation:y", yaw + 0.5, life).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(m, "albedo_color:a", 0.0, life).set_ease(Tween.EASE_IN)
 	tw.tween_callback(q.queue_free)
+
+
+func _pop_heal(p: Vector3, txt: String) -> void:
+	# 绿色粗描边回血数字（和红色伤害数字同一套样式，只换颜色、略小）
+	var l := Label3D.new()
+	l.text = txt
+	l.font = font
+	l.font_size = 56
+	l.pixel_size = 0.0115
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.render_priority = 3
+	l.outline_render_priority = 2
+	l.modulate = Color(0.40, 1.0, 0.36)
+	l.outline_size = 16
+	l.outline_modulate = Color(0.03, 0.20, 0.05)
+	add_child(l)
+	l.position = p + Vector3(randf_range(-0.3, 0.3), 1.3, 0)
+	l.scale = Vector3.ONE * 0.5
+	var tw := create_tween()
+	tw.tween_property(l, "scale", Vector3.ONE * 1.15, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "scale", Vector3.ONE, 0.08)
+	tw.tween_property(l, "position:y", l.position.y + 0.35, 0.55)
+	tw.tween_property(l, "modulate:a", 0.0, 0.25).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.25).set_ease(Tween.EASE_IN)
+	tw.tween_callback(l.queue_free)
 
 
 func _pop_dmg(p: Vector3, txt: String) -> void:
@@ -4977,14 +5023,25 @@ func _draw_hud() -> void:
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 22, Color(0.06, 0.08, 0.14), 3), sp1)
 		var sp2 := Rect2(vs0.x * 0.5 - 66.0, 68.0 + ins4.y, 132.0, 38.0)
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 16, Color(0.06, 0.08, 0.14), 3), sp2)
-		# Translucent yellow directional arrow in front of chef matching Target #1!
-		var cp2: Vector2 = cam.unproject_position(chef["pos"] + Vector3(1.1, 0.2, 0.0))
-		var arr := PackedVector2Array([
-			cp2 + Vector2(0, -18), cp2 + Vector2(130, -18), cp2 + Vector2(130, -40),
-			cp2 + Vector2(196, 0), cp2 + Vector2(130, 40), cp2 + Vector2(130, 18), cp2 + Vector2(0, 18)
-		])
-		hud.draw_colored_polygon(arr, Color(1.0, 0.90, 0.34, 0.42))
-		hud.draw_polyline(arr + PackedVector2Array([arr[0]]), Color(1.0, 0.98, 0.86, 0.92), 4.0, true)
+		# 踢球方向箭头：以前一直朝右画在主厨身前，正好盖住拿在手上的球。
+		# 改成只在自己带球时出现，从球的外面开始，指向这一脚会踢去的方向（拉右摇杆=摇杆方向，否则=对方球门）
+		if is_same(ball_holder, chef):
+			var kdir := Vector3(aim.x, 0.0, aim.y) if (aim_id != -1 and aim.length() > 0.2) else Vector3(float(COLS) * CELL * 0.5, 0.0, 0.0) - (chef["pos"] as Vector3)
+			kdir.y = 0.0
+			if kdir.length() > 0.05:
+				kdir = kdir.normalized()
+				var a0: Vector2 = cam.unproject_position(ball_pos + kdir * (BALL_D * 0.75) + Vector3(0, 0.2, 0))
+				var a1: Vector2 = cam.unproject_position(ball_pos + kdir * (BALL_D * 0.75 + 3.2) + Vector3(0, 0.2, 0))
+				var ax: Vector2 = (a1 - a0).normalized()
+				var ay: Vector2 = Vector2(-ax.y, ax.x)
+				var ln: float = a0.distance_to(a1)
+				var hd: float = minf(60.0, ln * 0.4)
+				var arr := PackedVector2Array([
+					a0 - ay * 16.0, a0 + ax * (ln - hd) - ay * 16.0, a0 + ax * (ln - hd) - ay * 36.0,
+					a1, a0 + ax * (ln - hd) + ay * 36.0, a0 + ax * (ln - hd) + ay * 16.0, a0 + ay * 16.0
+				])
+				hud.draw_colored_polygon(arr, Color(1.0, 0.90, 0.34, 0.42))
+				hud.draw_polyline(arr + PackedVector2Array([arr[0]]), Color(1.0, 0.98, 0.86, 0.92), 4.0, true)
 	if _c3() and mode != "guard" and chef.has("hp"):
 		# 照目标影片：左上角奶酪图标 + 绿色血条（主厨生命，满值显示 20/20）
 		var hb := Rect2(62.0 + ins4.x, 22.0 + ins4.y, 190.0, 32.0)
@@ -5010,6 +5067,9 @@ func _draw_hud() -> void:
 	var rk: Vector2 = rh + aim * 44.0
 	if tex_atk_knob != null:
 		hud.draw_texture_rect(tex_atk_knob, Rect2(rk - Vector2(46, 46), Vector2(92, 92)), false)
+	if mode == "soccer" and is_same(ball_holder, chef) and cheese_icon != null:
+		# 照荒野乱斗：带球时攻击键换成球的图标（这一下是踢球，不是挥锅）
+		hud.draw_texture_rect(cheese_icon, Rect2(rk - Vector2(40, 37), Vector2(80, 74)), false)
 	var uh: Vector2 = _ult_home()
 	var charge: float = clampf(float(chef["energy"]) / 100.0, 0.0, 1.0)
 	var charged: bool = charge >= 1.0
@@ -5258,6 +5318,26 @@ func _demo(_dt: float) -> void:
 				goal = fight["pos"]
 		elif not fight.is_empty():
 			goal = fight["pos"]
+	elif mode == "soccer":
+		# 演示：没球就去拿球，拿到球就往对方球门带，近了射门；对手带球就去堵他
+		var hwx: float = float(COLS) * CELL * 0.5
+		stop = 0.3
+		if is_same(ball_holder, chef):
+			goal = Vector3(hwx - 1.0, 0.0, clampf(here.z * 0.5, -2.0, 2.0))
+			if hwx - here.x < 8.0 and chef["state"] != "attack":
+				atk_dir = Vector3(hwx, 0.0, randf_range(-1.5, 1.5)) - here
+				atk_buf = 0.12
+			fight = {}
+		elif not ball_holder.is_empty() and _ball_team(ball_holder) == 0:
+			goal = (ball_holder["pos"] as Vector3) + Vector3(3.0, 0.0, 3.0)
+			stop = 1.0
+		else:
+			goal = ball_pos
+			var foe_b: Dictionary = {}
+			for ob in bots:
+				if int(ob["team"]) == 1 and float(ob["down"]) <= 0.0 and here.distance_to(ob["pos"]) < REACH - 0.3:
+					foe_b = ob
+			fight = foe_b
 	else:
 		var near_c: Dictionary = {}
 		var best_c: float = 999.0
@@ -5406,6 +5486,32 @@ func _ally_anim(al: Dictionary, want: String, speed: float) -> void:
 
 const BOT_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿"]
 const BOT_HP: float = 120.0
+# 脱战回血（照荒野乱斗官方 wiki 新手指南：3 秒没攻击也没挨打，就每秒回最大血量的 13%；走动不打断，所有模式都有）
+const REGEN_DELAY: float = 3.0
+const REGEN_TICK: float = 1.0
+const REGEN_PCT: float = 0.13
+
+
+func _regen(u: Dictionary, max_hp: float, dt: float) -> void:
+	u["calm"] = float(u.get("calm", 0.0)) + dt
+	if float(u["hp"]) >= max_hp or float(u["calm"]) < REGEN_DELAY:
+		u["regen_t"] = 0.0
+		return
+	u["regen_t"] = float(u.get("regen_t", 0.0)) - dt
+	if float(u["regen_t"]) > 0.0:
+		return
+	u["regen_t"] = REGEN_TICK
+	var add: float = minf(max_hp * REGEN_PCT, max_hp - float(u["hp"]))
+	u["hp"] = float(u["hp"]) + add
+	if demo:
+		print("ZTREGEN ", "chef" if is_same(u, chef) else String(u.get("name", "?")), " +", snappedf(add, 0.1), " hp=", snappedf(float(u["hp"]), 0.1), " t=", snappedf(clock, 0.1), " f=", Engine.get_frames_drawn())
+	# 头顶飘绿色 +N（数字和头顶血量数字同一换算），敌方人机也显示，和荒野乱斗一样
+	var shown: float = add * HP_SHOW
+	if not is_same(u, chef):
+		shown *= 100.0 / BOT_HP * 1.72
+	_pop_heal((u["pos"] as Vector3) + Vector3(0, 1.5, 0), "+" + str(int(shown)))
+
+
 # 2026-12-10 用户提醒：交接 ZIP 里本来就有另外几个带骨骼的角色（walk / attack / die）。队友用厨师一方，对手用老鼠一方；文件缺了就退回机甲主厨
 # 2026-12-10：kitchen/m 的角色原来只有走路动作，跑起来脚底打滑 50–88%。assets/zt/bots/ 是同一批模型补了 run/idle/hit/cheer 的新文件（旧文件保留）
 # 新英雄接入（2026-12-10）：英雄线程按 tools/hero_pipeline 流程交付的角色，每个一份 hero.json。
@@ -5571,9 +5677,26 @@ func _bot_goal(b: Dictionary) -> Vector3:
 		var gdir: float = 1.0 if team == 0 else -1.0
 		var aim: Vector3 = Vector3(gdir * hw, 0.0, 0.0) - ball_pos
 		aim.y = 0.0
-		var behind: Vector3 = ball_pos - aim.normalized() * 1.1
+		var behind: Vector3 = ball_pos
 		var idx: int = int(b["idx"])
 		var own_half: bool = ball_pos.x * gdir < 0.0
+		if not ball_holder.is_empty():
+			if is_same(ball_holder, b):
+				# 自己带球：往对方球门冲，走中路略偏开对手
+				return Vector3(gdir * (hw - 1.0), 0.0, clampf(pos.z * 0.5, -2.0, 2.0))
+			var hp_: Vector3 = ball_holder["pos"]
+			if _ball_team(ball_holder) == team:
+				# 队友带球：在他前方侧面跟进，守门的留在后面
+				if idx == 2:
+					return Vector3(-gdir * (hw - 3.0), 0.0, clampf(hp_.z * 0.4, -2.0, 2.0))
+				return Vector3(clampf(hp_.x + gdir * 3.0, -hw + 1.5, hw - 1.5), 0.0, clampf(hp_.z + (3.0 if idx == 0 else -3.0), -4.0, 4.0))
+			# 对手带球：前两个去堵持球人（站到他和我方球门之间，而不是跟在屁股后面追），守门的在门前等，近了再上
+			var own_g := Vector3(-gdir * hw, 0.0, 0.0)
+			var cut: Vector3 = hp_ + (own_g - hp_).normalized() * minf(2.2, hp_.distance_to(own_g) * 0.5)
+			if idx < 2 or hp_.distance_to(own_g) < 4.5:
+				return cut if pos.distance_to(hp_) > 2.0 else hp_
+			# 守门的站在门线前、挡在持球人和球门中间，射门打到身上就会被他接住
+			return Vector3(-gdir * (hw - 1.8), 0.0, clampf(hp_.z * 0.45, -2.0, 2.0))
 		if idx == 0:
 			return behind
 		if idx == 1:
@@ -5613,6 +5736,7 @@ func _bots(dt: float) -> void:
 			continue
 		b["cd"] = maxf(0.0, float(b["cd"]) - dt)
 		b["safe"] = maxf(0.0, float(b["safe"]) - dt)
+		_regen(b, BOT_HP, dt)
 		b["atk_t"] = maxf(0.0, float(b["atk_t"]) - dt)
 		var pos: Vector3 = b["pos"]
 		var goal: Vector3 = _bot_goal(b)
@@ -5631,7 +5755,8 @@ func _bots(dt: float) -> void:
 				var wa: float = randf() * TAU
 				b["wob"] = Vector3(cos(wa), 0.0, sin(wa)) * randf_range(0.6, 1.8)
 			goal += b.get("wob", Vector3.ZERO)
-		if not foe.is_empty():
+		var b_carry: bool = mode == "soccer" and is_same(ball_holder, b)
+		if not foe.is_empty() and not b_carry:
 			var fd: float = pos.distance_to(foe["pos"])
 			if fd < 2.3 and float(b["cd"]) <= 0.0 and not _hero_ranged(b):
 				_bot_attack(b, foe)
@@ -5649,20 +5774,35 @@ func _bots(dt: float) -> void:
 				var fd2: Vector3 = far["pos"] - pos
 				b["yaw"] = atan2(fd2.x, fd2.z)
 				b["cd"] = 1.4
+				b["calm"] = 0.0
 				b["atk_t"] = ATTACK_TIME
 				_bot_anim(b, "attack", 0.0)
 				_bolt(pos, float(b["yaw"]), int(b["team"]), 14.0, b, false)
-		if mode == "soccer" and soccer_ball != null and float(b["cd"]) <= 0.0 and pos.distance_to(ball_pos) < 1.7:
-			# 踢球：朝对方球门踢，带一点左右偏差
+		if b_carry and soccer_ball != null:
+			b["carry_t"] = float(b.get("carry_t", 0.0)) + dt
+			# 带球人机：离球门够近、或被对手贴身、或带太久，就朝球门射门（带一点左右偏差）
 			var gx: float = (1.0 if int(b["team"]) == 0 else -1.0) * float(COLS) * CELL * 0.5
-			var kd: Vector3 = Vector3(gx, 0.0, randf_range(-2.0, 2.0)) - ball_pos
-			kd.y = 0.0
-			ball_vel = kd.normalized() * (12.5 if int(b["team"]) == 0 else 11.0)
-			b["cd"] = 1.2
-			b["atk_t"] = ATTACK_TIME
-			b["yaw"] = atan2(kd.x, kd.z)
-			_bot_anim(b, "attack", 0.0)
-			_burst(ball_pos + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.2), 6, 4.0)
+			var gd: float = absf(gx - pos.x)
+			var pressed: bool = not foe.is_empty() and pos.distance_to(foe["pos"]) < 2.0
+			# 被贴身时不管在哪都先把球踢出去（解围/传球），免得在自家门前被放倒丢球
+			if gd < 8.5 or (pressed and float(b["carry_t"]) > 0.7) or float(b["carry_t"]) > 6.0:
+				var kd: Vector3 = Vector3(gx, 0.0, randf_range(-2.0, 2.0)) - pos
+				kd.y = 0.0
+				if pressed and gd >= 8.5:
+					# 解围：贴身的人挡在前面就往斜前方踢，别直接踢到他身上
+					var fdir: Vector3 = (foe["pos"] as Vector3) - pos
+					fdir.y = 0.0
+					if fdir.length() > 0.05 and fdir.normalized().dot(kd.normalized()) > 0.4:
+						var side: float = 1.0 if (pos.z < 0.0) else -1.0
+						kd = kd.normalized().rotated(Vector3.UP, side * deg_to_rad(65.0))
+				b["cd"] = 0.8
+				b["atk_t"] = ATTACK_TIME
+				b["yaw"] = atan2(kd.x, kd.z)
+				b["carry_t"] = 0.0
+				_bot_anim(b, "attack", 0.0)
+				_ball_kick(b, kd, 15.0 if int(b["team"]) == 0 else 13.5)
+		elif mode == "soccer":
+			b["carry_t"] = 0.0
 		var to: Vector3 = goal - pos
 		to.y = 0.0
 		var moving: bool = false
@@ -5747,6 +5887,7 @@ func _bots(dt: float) -> void:
 
 
 func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
+	b["calm"] = 0.0
 	b["cd"] = 0.95 if int(b["team"]) == 0 else 1.3
 	b["atk_t"] = ATTACK_TIME
 	var to: Vector3 = foe["pos"] - b["pos"]
@@ -5775,6 +5916,7 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	dmg *= _atk_k(by_chef)
 	_xp_hit(by_chef, dmg)
 	b["hp"] = float(b["hp"]) - dmg
+	b["calm"] = 0.0
 	b["push"] = push
 	var pos: Vector3 = b["pos"]
 	if by_chef:
@@ -5990,6 +6132,7 @@ func _hero_ranged(b: Dictionary) -> bool:
 
 
 func _hero_fire(b: Dictionary, foe: Dictionary) -> void:
+	b["calm"] = 0.0
 	var h: Dictionary = b["hero"]
 	var to: Vector3 = (foe["pos"] as Vector3) - (b["pos"] as Vector3)
 	to.y = 0.0
@@ -6486,15 +6629,34 @@ func _setup_soccer() -> void:
 	score_e = 0
 	# 新 3D 足球一局 3 分 30 秒（之前这里把上面设的 210 又改回了 105，实际只有 1 分 45 秒）
 	soccer_t = 210.0 if _c3() else 105.0
-	ball_pos = Vector3(-1.8, 0.0, 0.0)
+	ball_pos = Vector3.ZERO   # 照荒野乱斗：开球时球在中圈正中，两队一样远（以前放在我方这边 -1.8）
 	ball_vel = Vector3.ZERO
+	ball_holder = {}
+	ball_kicker = {}
+	ball_lock = 0.0
 	soccer_ball = Node3D.new()
 	add_child(soccer_ball)
+	# ball.glb 的网格是以原点为球心的整球（-0.5..0.5）。以前用 _fit 按"底在 0"缩放，球心落在地面上，
+	# 下半个球埋进地砖，看起来只有半个奶酪。现在球心抬到半径高度，整球露出来。
+	ball_spin = Node3D.new()
+	ball_spin.position.y = BALL_D * 0.5
+	soccer_ball.add_child(ball_spin)
+	ball_view_last = ball_pos
+	_ball_ring_make()
 	var b_ps: PackedScene = _scene("ball.glb")
 	if b_ps != null:
 		var bi: Node3D = b_ps.instantiate()
-		soccer_ball.add_child(bi)
-		_fit(bi, 0.72)
+		ball_spin.add_child(bi)
+		var bb := AABB()
+		var first: bool = true
+		for n in bi.find_children("*", "MeshInstance3D", true, false):
+			var ab: AABB = (n as MeshInstance3D).get_aabb()
+			bb = ab if first else bb.merge(ab)
+			first = false
+		var big: float = maxf(bb.size.x, maxf(bb.size.y, bb.size.z))
+		if big > 0.01:
+			bi.scale = Vector3.ONE * (BALL_D / big)
+			bi.position = -(bb.position + bb.size * 0.5) * bi.scale.x
 		for mn in bi.find_children("*", "MeshInstance3D", true, false):
 			var m0: Material = (mn as MeshInstance3D).get_active_material(0)
 			if m0 is StandardMaterial3D:
@@ -6507,11 +6669,11 @@ func _setup_soccer() -> void:
 	else:
 		var mi := MeshInstance3D.new()
 		var sm := SphereMesh.new()
-		sm.radius = 0.65
+		sm.radius = BALL_D * 0.5
+		sm.height = BALL_D
 		mi.mesh = sm
-		mi.position.y = 0.65
 		mi.material_override = _mat(Color(1.0, 0.82, 0.16), 0.3)
-		soccer_ball.add_child(mi)
+		ball_spin.add_child(mi)
 	# Goal & oven live cleanly in the 2.5D stage; ball.glb stays real 3D!
 	if _use_3d():
 		_soccer_goals_3d()
@@ -6527,8 +6689,23 @@ func _soccer_rules(dt: float) -> void:
 		return
 	if rats.size() < (1 if not bots.is_empty() else 3):
 		_spawn_rat(Vector3(9.0, 0.0, randf_range(-4.0, 4.0)), 110.0, 3.2)
-	ball_pos += ball_vel * dt
-	ball_vel = ball_vel.lerp(Vector3.ZERO, minf(1.0, dt * 2.5))
+	ball_lock = maxf(0.0, ball_lock - dt)
+	if not ball_holder.is_empty():
+		if float(ball_holder.get("down", 0.0)) > 0.0:
+			_ball_drop()
+		else:
+			# 球拿在持球人身前，跟着他走
+			var hy: float = float(ball_holder.get("yaw_show", ball_holder["yaw"]))
+			# 镜头从南边斜着往下看，人朝北（远离镜头）走时，身前 1 米的球会被身体挡住看不见；
+			# 朝北时把球再往前放一点（最多多 0.9 米），保证任何方向都看得到手上的球
+			var hf := Vector3(sin(hy), 0.0, cos(hy))
+			ball_pos = (ball_holder["pos"] as Vector3) + hf * (BALL_HOLD_FWD + 0.9 * maxf(0.0, -hf.z))
+			ball_pos.y = 0.0
+			ball_vel = Vector3.ZERO
+	if ball_holder.is_empty():
+		ball_pos += ball_vel * dt
+		ball_vel = ball_vel.lerp(Vector3.ZERO, minf(1.0, dt * 2.5))
+		_ball_pickup()
 	var lim_x: float = float(COLS) * CELL * 0.5 - 0.8
 	var lim_z: float = float(ROWS) * CELL * 0.5 - 0.8
 	if absf(ball_pos.z) > lim_z:
@@ -6551,6 +6728,7 @@ func _soccer_rules(dt: float) -> void:
 			_confetti()
 		ball_pos = Vector3.ZERO
 		ball_vel = Vector3.ZERO
+		ball_holder = {}
 		if score_p >= 2:
 			_finish(true)
 			return
@@ -6559,14 +6737,10 @@ func _soccer_rules(dt: float) -> void:
 		_say(("对手进球了！ %d - %d" if not bots.is_empty() else "被老鼠进了球！ %d - %d") % [score_p, score_e])
 		ball_pos = Vector3.ZERO
 		ball_vel = Vector3.ZERO
+		ball_holder = {}
 	elif absf(ball_pos.x) > lim_x:
 		ball_pos.x = clampf(ball_pos.x, -lim_x, lim_x)
 		ball_vel.x = -ball_vel.x * 0.82
-	# Dribble touch by chef
-	if chef["pos"].distance_to(ball_pos) < 1.35:
-		var push: Vector3 = (ball_pos - chef["pos"]).normalized()
-		push.y = 0.0
-		ball_vel = push * 8.0
 	if _c3() and ball_vel.length() > 9.0:
 		# 照影片 A：被锅击飞的奶酪球拖着一条火焰
 		ball_fx_t -= dt
@@ -6575,7 +6749,138 @@ func _soccer_rules(dt: float) -> void:
 			_fx_parts("flame", ball_pos + Vector3(0.0, 0.7, 0.0) - ball_vel.normalized() * 0.7, 3, 1.0, 1.9, 0.36, 1.0, 40.0, 0.25)
 	if soccer_ball != null:
 		soccer_ball.position = ball_pos
-		soccer_ball.rotation.z -= ball_vel.x * dt * 0.6
+	_ball_view(dt)
+
+
+func _ball_team(u: Dictionary) -> int:
+	return 0 if is_same(u, chef) else int(u.get("team", 0))
+
+
+func _ball_pickup() -> void:
+	# 球在地上：谁先碰到谁拿（踢球的人刚踢出的 0.45 秒内自己捡不回来）
+	var best: Dictionary = {}
+	var best_d: float = BALL_GRAB_R
+	var cands: Array = []
+	if not chef.is_empty() and float(chef.get("down", 0.0)) <= 0.0:
+		cands.append(chef)
+	for b in bots:
+		if float(b["down"]) <= 0.0:
+			cands.append(b)
+	for u in cands:
+		# 刚踢出的前 0.2 秒谁都接不住（球先飞出去），踢球的人自己 0.45 秒内接不住
+		if ball_lock > 0.25 or (ball_lock > 0.0 and is_same(u, ball_kicker)):
+			continue
+		var d: Vector3 = (u["pos"] as Vector3) - ball_pos
+		d.y = 0.0
+		if d.length() < best_d:
+			best_d = d.length()
+			best = u
+	if best.is_empty():
+		return
+	if demo:
+		print("ZTBALL pickup ", "chef" if is_same(best, chef) else String(best.get("name", "?")), " team=", _ball_team(best) if not best.is_empty() else -1, " pos=", ball_pos.snapped(Vector3(0.1,0.1,0.1)), " t=", snappedf(clock, 0.1))
+	ball_holder = best
+	ball_vel = Vector3.ZERO
+	_sfx("coin")
+	if _c3():
+		_wave_ring(best["pos"], Color(1.0, 0.92, 0.45) if _ball_team(best) == 0 else Color(1.0, 0.45, 0.4), 1.3)
+	if is_same(best, chef):
+		_pop(chef["pos"] + Vector3(0, 2.2, 0), "拿到球！", Color(1.0, 0.92, 0.4), false)
+
+
+func _ball_kick(u: Dictionary, dir: Vector3, speed: float) -> void:
+	# 持球人把球踢出去
+	dir.y = 0.0
+	if dir.length() < 0.05:
+		var yw: float = float(u["yaw"])
+		dir = Vector3(sin(yw), 0.0, cos(yw))
+	dir = dir.normalized()
+	if demo:
+		print("ZTBALL kick ", "chef" if is_same(u, chef) else String(u.get("name", "?")), " team=", _ball_team(u) if not u.is_empty() else -1, " pos=", ball_pos.snapped(Vector3(0.1,0.1,0.1)), " t=", snappedf(clock, 0.1))
+	ball_holder = {}
+	ball_kicker = u
+	u["calm"] = 0.0   # 踢球也算出手
+	ball_lock = 0.45
+	ball_pos = (u["pos"] as Vector3) + dir * BALL_HOLD_FWD
+	ball_pos.y = 0.0
+	ball_vel = dir * speed
+	_burst(ball_pos + Vector3(0, BALL_D * 0.5, 0), Color(1.0, 0.85, 0.2), 10 if is_same(u, chef) else 6, 5.0)
+	if _c3():
+		_fx_parts("smoke", ball_pos + Vector3(0, 0.3, 0), 4, 2.4, 0.9, 0.5, 0.8, 60.0, 0.4)
+
+
+func _ball_drop() -> void:
+	# 持球人被击倒：球掉在原地，轻轻弹开一点
+	if demo:
+		print("ZTBALL drop ", "chef" if is_same(ball_holder, chef) else String(ball_holder.get("name", "?")), " team=", _ball_team(ball_holder) if not ball_holder.is_empty() else -1, " pos=", ball_pos.snapped(Vector3(0.1,0.1,0.1)), " t=", snappedf(clock, 0.1))
+	var a: float = randf() * TAU
+	ball_holder = {}
+	ball_kicker = {}
+	ball_lock = 0.0
+	ball_vel = Vector3(cos(a), 0.0, sin(a)) * 2.5
+
+
+func _ball_ring_make() -> void:
+	# 白色缺口圆环（照荒野乱斗：球在地上没人拿时，球周围有一圈慢慢转的白色弧线）
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform float arc = 0.78;
+uniform float alpha = 0.95;
+void fragment() {
+	vec2 c = UV - vec2(0.5);
+	float ang = atan(c.y, c.x) / 6.2831853 + 0.5;
+	float m = smoothstep(0.0, 0.015, arc - ang) * smoothstep(0.0, 0.015, ang);
+	vec4 t = texture(tex, UV);
+	ALBEDO = vec3(1.0);
+	ALPHA = t.a * m * alpha;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("arc", 0.78)
+	mat.set_shader_parameter("alpha", 0.95)
+	var rt: String = "res://assets/zt/fx/kp/circle_03.png"
+	if ResourceLoader.exists(rt):
+		mat.set_shader_parameter("tex", load(rt))
+	ball_ring = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(BALL_D * 1.85, BALL_D * 1.85)
+	q.orientation = PlaneMesh.FACE_Y
+	ball_ring.mesh = q
+	ball_ring.material_override = mat
+	ball_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ball_ring.position.y = 0.04
+	soccer_ball.add_child(ball_ring)
+
+
+func _ball_view(dt: float) -> void:
+	# 球的显示：滚动、持球时轻微上下颠、地上无人持球时的白圈。联机时也每帧调用（位置由服务器给）
+	if soccer_ball == null or ball_spin == null:
+		return
+	# 联机代码会直接转外层节点的 rotation.z；外层一转，抬高的球会绕地面画圈，所以把它清掉，滚动只转球体本身
+	soccer_ball.rotation = Vector3.ZERO
+	var mv: Vector3 = ball_pos - ball_view_last
+	mv.y = 0.0
+	ball_view_last = ball_pos
+	if mv.length() > 0.0005 and mv.length() < 3.0:
+		var ax: Vector3 = Vector3.UP.cross(mv.normalized())
+		ball_spin.transform.basis = Basis(ax, mv.length() / (BALL_D * 0.5)) * ball_spin.transform.basis
+		ball_spin.transform.basis = ball_spin.transform.basis.orthonormalized()
+	var held: bool = not ball_holder.is_empty()
+	var lift: float = BALL_D * 0.5
+	if held:
+		# 带球跑时球贴着脚前一颠一颠
+		var spd: float = mv.length() / maxf(dt, 0.0001)
+		lift += 0.12 + absf(sin(clock * 9.0)) * 0.16 * clampf(spd / 5.0, 0.0, 1.0)
+	ball_spin.position.y = lerpf(ball_spin.position.y, lift, 1.0 - exp(-dt * 18.0))
+	if ball_ring != null:
+		ball_ring.rotation.y -= dt * 2.2
+		var want_a: float = 0.0 if held else 0.95
+		var mat: ShaderMaterial = ball_ring.material_override
+		var a0: float = float(mat.get_shader_parameter("alpha"))
+		mat.set_shader_parameter("alpha", lerpf(a0, want_a, 1.0 - exp(-dt * 12.0)))
 
 
 func _sway_bushes(dt: float) -> void:
