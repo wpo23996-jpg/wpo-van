@@ -3549,27 +3549,43 @@ func _rats(dt: float) -> void:
 		r["bite"] = maxf(0.0, float(r["bite"]) - dt)
 		var pos: Vector3 = r["pos"]
 		var target: Vector3 = pos
-		if mode == "guard" and td_path.size() >= 2:
+		# 守卫战（照荒野乱斗的打怪逻辑，用户 2026-12-10 要求）：视野里有人（主厨或队友）就追上去咬人；
+		# 看不到人就沿路去奶酪台，到了就停在台边一口一口持续啃，直到被打死，不再"碰到奶酪台扣 1 就消失"
+		var foe: Dictionary = _rat_foe(r, pos) if mode == "guard" else {}
+		var chew: bool = false
+		if not foe.is_empty():
+			target = foe["pos"]
+			if pos.distance_to(target) < RAT_BITE_R - 0.25:
+				target = pos
+		elif mode == "guard" and td_path.size() >= 2:
 			var wp_i: int = int(r.get("wp", 1))
 			if wp_i >= td_path.size():
-				r["dead"] = true
-				r["node"].queue_free()
-				lives -= 1
-				continue
-			target = td_path[wp_i]
-			if pos.distance_to(target) < 0.45:
-				r["wp"] = wp_i + 1
+				chew = true
+			else:
+				target = td_path[wp_i]
+				if pos.distance_to(target) < 0.45:
+					r["wp"] = wp_i + 1
 		else:
 			var c: Vector2i = _pos_cell(pos)
 			target = _cell_pos(_next_step(c))
 			if mode == "cheese" and chef["down"] <= 0.0 and pos.distance_to(chef["pos"]) < 2.8:
 				target = chef["pos"]
+			if mode == "guard" and _rat_at_cheese(pos):
+				chew = true
+				target = pos
+		r["chew"] = chew
 		var to: Vector3 = target - pos
 		to.y = 0.0
 		var speed: float = float(r["speed"]) * (0.45 if float(r["slow"]) > 0.0 else 1.0)
 		if to.length() > 0.05:
 			pos += to.normalized() * minf(speed * dt, to.length())
 			r["yaw"] = lerp_angle(r["yaw"], atan2(to.x, to.z), 1.0 - exp(-dt * 12.0))
+		else:
+			# 站定咬人或啃奶酪时，脸朝着咬的对象
+			var face: Vector3 = (foe["pos"] as Vector3) if not foe.is_empty() else (_cheese_center() if chew else pos)
+			var fd: Vector3 = face - pos
+			if Vector2(fd.x, fd.z).length() > 0.05:
+				r["yaw"] = lerp_angle(r["yaw"], atan2(fd.x, fd.z), 1.0 - exp(-dt * 12.0))
 		# thrown back by a hit, the throw dying away quickly
 		pos += r["push"] * dt
 		r["push"] = r["push"].lerp(Vector3.ZERO, 1.0 - exp(-dt * 9.0))
@@ -3615,13 +3631,25 @@ func _rats(dt: float) -> void:
 			r["turn"].rotation = Vector3(0.10 + cos(r_ph) * 0.09, r["yaw"], sin(r_ph) * 0.22)
 			r["turn"].scale = Vector3(1.0 - r_hop * 0.07, 1.0 + r_hop * 0.11, 1.0 + sin(r_ph) * 0.09)
 		if mode == "guard":
-			if goals.has(_pos_cell(pos)) and pos.distance_to(_cell_pos(_pos_cell(pos))) < 0.7:
-				r["dead"] = true
-				r["node"].queue_free()
+			if not foe.is_empty() and float(r["bite"]) <= 0.0 and pos.distance_to(foe["pos"]) < RAT_BITE_R:
+				# 咬人：每 0.9 秒一口
+				r["bite"] = RAT_BITE_CD
+				var push_d: Vector3 = (foe["pos"] as Vector3) - pos
+				push_d.y = 0.0
+				if String(foe["kind"]) == "chef":
+					_chef_hurt(RAT_BITE_DMG)
+				else:
+					_bot_hurt(foe["ref"], RAT_BITE_DMG * BOT_HP / 100.0, push_d.normalized() * 1.5, false)
+				_rat_bite_anim(r)
+			elif chew and float(r["bite"]) <= 0.0:
+				# 啃奶酪台：每秒一口，每口扣 1，老鼠不消失，一直啃到被打死
+				r["bite"] = RAT_CHEW_CD
 				lives -= 1
-				shake = 0.2
-				_pop(pos, "-1", Color(1.0, 0.35, 0.3), true)
-				continue
+				shake = maxf(shake, 0.06)
+				_pop(pos + Vector3(0, 0.6, 0), "-1", Color(1.0, 0.35, 0.3), false)
+				if _c3():
+					_fx_parts("crumb", _cheese_center().lerp(pos, 0.35) + Vector3(0, 0.6, 0), 3, 3.0, 0.35, 0.4, -12.0, 60.0, 0.1)
+				_rat_bite_anim(r)
 		else:
 			if chef["down"] <= 0.0 and float(chef["safe"]) <= 0.0 and float(r["bite"]) <= 0.0 and pos.distance_to(chef["pos"]) < 1.7:
 				r["bite"] = 0.9
@@ -3639,6 +3667,60 @@ func _rats(dt: float) -> void:
 					badge.position.y = 2.4
 					r["node"].add_child(badge)
 					_cheese_mesh(badge, 0.5)
+
+
+const RAT_SIGHT: float = 4.5      # 老鼠看到人的距离（进了这个距离就改去咬人）
+const RAT_LEASH: float = 7.0      # 已经在追的人跑出这个距离才放弃，回去啃奶酪
+const RAT_BITE_R: float = 1.6
+const RAT_BITE_CD: float = 0.9
+const RAT_BITE_DMG: float = 7.0   # 咬主厨一口 7（满血 100）；咬队友按血量比例换算
+const RAT_CHEW_CD: float = 1.5    # 啃奶酪台每 1.5 秒一口，每口扣 1（1 秒一口时大师档演示必输，比改前难太多）
+
+
+func _rat_foe(r: Dictionary, pos: Vector3) -> Dictionary:
+	# 守卫战老鼠的目标：视野内最近的人（主厨或我方人机）；已经在追的放宽到 RAT_LEASH
+	var reach: float = RAT_LEASH if bool(r.get("aggro", false)) else RAT_SIGHT
+	var best: Dictionary = {}
+	var best_d: float = reach
+	if not chef.is_empty() and float(chef["down"]) <= 0.0 and float(chef.get("safe", 0.0)) <= 0.0:
+		var d: float = pos.distance_to(chef["pos"])
+		if d < best_d:
+			best_d = d
+			best = {"kind": "chef", "ref": chef, "pos": chef["pos"]}
+	for b in bots:
+		if int(b["team"]) == 0 and float(b["down"]) <= 0.0 and float(b.get("safe", 0.0)) <= 0.0:
+			var d2: float = pos.distance_to(b["pos"])
+			if d2 < best_d:
+				best_d = d2
+				best = {"kind": "bot", "ref": b, "pos": b["pos"]}
+	r["aggro"] = not best.is_empty()
+	return best
+
+
+func _cheese_center() -> Vector3:
+	if goals.is_empty():
+		return Vector3.ZERO
+	var c := Vector3.ZERO
+	for g in goals:
+		c += _cell_pos(g)
+	return c / float(goals.size())
+
+
+func _rat_at_cheese(pos: Vector3) -> bool:
+	# 到了奶酪台的格子里，或者已经贴着奶酪台（被别的老鼠挤在外圈也算）
+	if goals.has(_pos_cell(pos)):
+		return true
+	for g in goals:
+		if pos.distance_to(_cell_pos(g)) < CELL * 1.05:
+			return true
+	return false
+
+
+func _rat_bite_anim(r: Dictionary) -> void:
+	var an: AnimationPlayer = r["anim"]
+	if an != null and an.has_animation("attack"):
+		an.play("attack", 0.05)
+		an.queue("idle" if an.has_animation("idle") else "walk")
 
 
 func _ensure_idle(anim: AnimationPlayer) -> void:
@@ -5601,6 +5683,13 @@ func _demo(_dt: float) -> void:
 	var stop: float = 2.2
 	var fight: Dictionary = _nearest_rat(here, 40.0)
 	if mode == "guard":
+		# 演示：有老鼠在啃奶酪台就先回去救（真人玩家也会这样），否则照旧先建塔再迎击
+		for rr in rats:
+			if not rr["dead"] and bool(rr.get("chew", false)):
+				fight = rr
+				break
+		if not fight.is_empty() and bool(fight.get("chew", false)):
+			goal = fight["pos"]
 		# spend on the nearest empty pad first, then go and meet the rats
 		var want_pad: int = -1
 		var best: float = 999.0

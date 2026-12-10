@@ -121,4 +121,4 @@ func _process(_dt: float) -> bool:
 			print("ZTMATCH ", JSON.stringify(res))
 		if after >= 90:
 			return true
-	return n > 30 * 200
+	return n > 30 * 420
