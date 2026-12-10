@@ -848,6 +848,9 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
+	evo_ui = load("res://scripts/zt_evo_ui.gd").new()
+	evo_ui.m = self
+	add_child(evo_ui)
 	_build_home()
 	_build_pass()
 	_build_modes()
@@ -858,6 +861,7 @@ func _ready() -> void:
 	_build_wardrobe()
 	_build_pay()
 	_build_help()
+	evo_ui.attach(self)
 	_build_team()
 	_build_social()
 	_build_settings()
@@ -1476,6 +1480,7 @@ func _build_home() -> void:
 			_vtap(g, _open.bind("wardrobe"))
 		else:
 			_vtap(g, _show_page.bind(String(it[3]), false))
+	evo_ui.lobby_tile(lc)
 	# invite slots either side of the hero
 	for cx in [353.0, 917.0]:
 		var g := _vgroup(mid, Rect2(cx - 80.0, 188, 160, 214))
@@ -1906,6 +1911,7 @@ var match_count_lab: Label = null
 var match_cancel_btn: Button = null
 var match_spin: Control = null
 var match_names: Array = []
+var evo_ui: Node = null   # 进化鼠的情报本和图鉴，见 scripts/zt_evo_ui.gd
 var net_ui: Node = null   # 联机大厅部分，见 scripts/pvp/pvp_menu_link.gd
 var vs_box: Control = null
 const MATCH_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
@@ -4035,6 +4041,8 @@ func _open(name_: String) -> void:
 		_fill_settings()
 	elif name_ == "lang":
 		_fill_lang()
+	elif name_ == "evo_news" or name_ == "evo_dex":
+		evo_ui.fill(name_)
 	elif name_ == "friends":
 		_fill_friends(bool(get_meta("social_search", false)))
 		set_meta("social_search", false)
