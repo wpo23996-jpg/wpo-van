@@ -66,6 +66,12 @@ func _process(_dt: float) -> bool:
 			ev.global_position = t["pos"]
 			ev.pressed = int(t["frame"]) == n
 			Input.warp_mouse(t["pos"])
+			if "--touch" in OS.get_cmdline_user_args():
+				# 像真手机：先来一个触摸事件，再来系统模拟出的鼠标事件（iOS 上两种都会送到界面）
+				var te := InputEventScreenTouch.new()
+				te.position = t["pos"]
+				te.pressed = ev.pressed
+				root.push_input(te)
 			root.push_input(ev)
 	for d in drags:
 		var f0: int = int(d["frame"])

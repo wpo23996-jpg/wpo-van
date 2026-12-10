@@ -30,6 +30,7 @@ var team_body: Control = null
 var region_card: Control = null
 var region_body: Control = null
 var region_catch: Control = null
+var region_open_ms: int = 0
 var code_input: LineEdit = null
 var matching: bool = false
 var fallback: bool = false
@@ -185,8 +186,11 @@ func _build_chip() -> void:
 	chip_lab.size = Vector2(172, 28)
 	chip_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	chip.add_child(chip_lab)
+	# 真机修正（用户 2026-12-11 录屏：点了列表一闪就没）：iPhone 上一次点击会同时送来触摸事件和系统模拟的鼠标事件，
+	# 第一个事件打开了下拉框，第二个落在刚盖上来的「点外面收起」层上又把它关了。现在只认鼠标左键（触摸会被模拟成它），
+	# 而且打开后 0.3 秒内不许收起
 	chip.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed or ev is InputEventScreenTouch and ev.pressed:
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed and not _region_open():
 			_open_region())
 
 
@@ -304,7 +308,7 @@ func _build_region_popup() -> void:
 	region_catch.visible = false
 	add_child(region_catch)
 	region_catch.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed or ev is InputEventScreenTouch and ev.pressed:
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed and Time.get_ticks_msec() - region_open_ms > 300:
 			_close_region())
 	region_card = Panel.new()
 	region_card.add_theme_stylebox_override("panel", menu.call("_box", Color(0.06, 0.08, 0.17, 0.95), 12, Color(0.02, 0.03, 0.08), 3, 4))
@@ -331,6 +335,7 @@ func _card_art(card: Control, name_: String) -> void:
 
 
 func _open_region() -> void:
+	region_open_ms = Time.get_ticks_msec()
 	_fill_region()
 	region_catch.visible = true
 	region_catch.move_to_front()
@@ -503,7 +508,7 @@ func _fill_region() -> void:
 				row.add_child(bar)
 		if not sel:
 			row.gui_input.connect(func(ev):
-				if ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT or ev is InputEventScreenTouch and not ev.pressed:
+				if ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 					_pick_region(id)
 					menu.call("_sfx", "click"))
 		y += ROW
