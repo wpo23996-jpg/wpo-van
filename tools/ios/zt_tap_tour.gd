@@ -21,6 +21,7 @@ extends SceneTree
 #   until 文字 最多帧数      一直等到看得见这段字
 #   scene                  记下当前场景
 #   tapnode 节点名          按节点名字点（图标按钮没有字时用）
+#   aim dx dy 帧数 截图名    按住攻击摇杆往 (dx,dy) 拖，松手前一帧截图（看瞄准指示/投掷落点），松手即出手
 #   dragnode 节点名 起 终 帧数  在按名字找到的控件上横向拖（起、终是控件宽度的比例，比如回放进度条 ReplayTrack 0.1 0.6 20）
 # 输出：每张截图 PNG，和 tour_log.txt（每步结果，失败的以 FAIL 开头）。
 
@@ -195,7 +196,7 @@ func _do(st: String) -> void:
 			var y: float = cc.size.y * 0.5
 			active = {"a": cxf2 * Vector2(cc.size.x * float(ps[1]), y), "b": cxf2 * Vector2(cc.size.x * float(ps[2]), y), "n": int(ps[3]), "k": 0, "hold": false}
 			_log("dragnode " + arg)
-		"stick", "fire", "ult":
+		"stick", "fire", "ult", "aim":
 			# 战斗按钮按战场自己算的位置点（随安全区变），坐标从战场画布换算到窗口
 			var sc2: Node = current_scene
 			if sc2 == null or not sc2.has_method("_stick_home"):
@@ -205,6 +206,11 @@ func _do(st: String) -> void:
 			if cmd == "stick":
 				var h: Vector2 = sc2.call("_stick_home", true)
 				active = {"a": cxf * h, "b": cxf * (h + Vector2(nums[0], nums[1])), "n": int(nums[2]), "k": 0, "hold": true}
+			elif cmd == "aim":
+				# 攻击摇杆按住拖向 (dx, dy)，松手前一帧截图（看瞄准指示）：aim dx dy 帧数 截图名
+				var ha: Vector2 = sc2.call("_stick_home", false)
+				var an: PackedStringArray = arg.split(" ", false)
+				active = {"a": cxf * ha, "b": cxf * (ha + Vector2(nums[0], nums[1])), "n": int(nums[2]), "k": 0, "hold": true, "shot": an[3] if an.size() > 3 else ""}
 			elif cmd == "fire":
 				_tap(cxf * sc2.call("_stick_home", false))
 				wait_left = 24
@@ -343,6 +349,11 @@ func _run_active() -> void:
 		dr.position = at
 		dr.relative = at - a.lerp(b, clampf(float(k - 1) / float(maxi(1, move_n)), 0.0, 1.0))
 		Input.parse_input_event(dr)
+	if k == n - 1 and String(active.get("shot", "")) != "":
+		shot_n += 1
+		var fn: String = "%03d_%s.png" % [shot_n, String(active["shot"])]
+		root.get_viewport().get_texture().get_image().save_png(out_dir.path_join(fn))
+		_log("shot " + fn)
 	if k >= n:
 		_touch(at, false)
 		active = {}
