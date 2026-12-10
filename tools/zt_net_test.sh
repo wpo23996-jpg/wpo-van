@@ -12,7 +12,7 @@ O=$1; M=$2; N=$3; L=$4; J=$5; LS=$6
 G=${GODOT:-godot}
 P=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$O"; rm -f "$O"/*.txt "$O"/*.out "$O"/*.trace "$O"/party.code
-"$G" --headless --path "$P" res://zt_pvp.tscn -- --pvp=server --port=${PORT:-24680} --quit-after-matches=1 --fill-wait=${FILL_WAIT:-8} --log="$O/server.txt" > "$O/server.out" 2>&1 &
+"$G" --headless --path "$P" res://zt_pvp.tscn -- --pvp=server --port=${PORT:-24680} --quit-after-matches=1 --fill-wait=${FILL_WAIT:-8} --rtt-extra=$(( ${BAD_LAG:-$L} + 2 * ${BAD_JIT:-$J} )) --log="$O/server.txt" > "$O/server.out" 2>&1 &
 SP=$!
 for k in $(seq 1 60); do grep -q "PVP_SERVER ready" "$O/server.out" 2>/dev/null && break; sleep 0.5; done
 for i in $(seq 0 $((N-1))); do

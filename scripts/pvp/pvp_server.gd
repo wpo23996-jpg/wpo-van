@@ -34,6 +34,13 @@ var next_match: int = 1
 var finished: int = 0
 var rng := RandomNumberGenerator.new()
 var max_tick_ms: float = 0.0
+# 防外挂（服务器只收操作，伤害、比分都在这里算；下面几项再堵几个口子）
+var rtt_extra_ms: float = 0.0     # 测试用：弱网模拟的延迟在应用层，ENet 量不到，压测时补上
+var rate: Dictionary = {}         # peer -> {"t": 本秒开始, "in": 操作包数, "lobby": 大厅包数, "bad": 连续超限秒数}
+const RATE_INPUT: int = 120       # 每秒最多收这么多条操作包（正常 30）
+const RATE_LOBBY: int = 6         # 每秒最多这么多次排队/组队操作
+const RATE_BAD_KICK: int = 3      # 连续 3 秒超限就断开
+const NAME_MAX: int = 16
 
 
 func _ready() -> void:
@@ -46,6 +53,8 @@ func _ready() -> void:
 			quit_after = int(a.substr(21))
 		elif a.begins_with("--log="):
 			log_path = a.substr(6)
+		elif a.begins_with("--rtt-extra="):
+			rtt_extra_ms = float(a.substr(12))
 	rng.randomize()
 	Engine.max_fps = 240
 	var peer := ENetMultiplayerPeer.new()
@@ -130,15 +139,73 @@ func _peer(id: int, nm: String = "") -> Dictionary:
 	return peers[id]
 
 
+# 名字：去掉控制字符、换行，最多 16 个字
+static func _clean_name(nm: String) -> String:
+	var out: String = ""
+	for i in nm.length():
+		var c: int = nm.unicode_at(i)
+		if c < 32 or c == 127 or (c >= 0x200B and c <= 0x200F) or (c >= 0x202A and c <= 0x202E):
+			continue
+		out += nm[i]
+		if out.length() >= NAME_MAX:
+			break
+	out = out.strip_edges()
+	return out if out != "" else "玩家"
+
+
+# 每个连接每秒的包数：超了就丢，连续几秒都超就断开（防刷包卡服务器）
+func _rate_ok(from: int, kind: String, cap: int) -> bool:
+	var now: float = W.now()
+	if not rate.has(from):
+		rate[from] = {"t": now, "in": 0, "lobby": 0, "bad": 0, "over": false}
+	var r: Dictionary = rate[from]
+	if now - float(r["t"]) >= 1.0:
+		r["bad"] = int(r["bad"]) + 1 if bool(r["over"]) else 0
+		r["t"] = now
+		r["in"] = 0
+		r["lobby"] = 0
+		r["over"] = false
+		if int(r["bad"]) >= RATE_BAD_KICK:
+			_out("PVP_SERVER peer %d kicked: flooding" % from)
+			rate.erase(from)
+			(multiplayer.multiplayer_peer as ENetMultiplayerPeer).disconnect_peer(from)
+			return false
+	r[kind] = int(r[kind]) + 1
+	if int(r[kind]) > cap:
+		r["over"] = true
+		return false
+	return true
+
+
+# 命中倒回上限按这个人的真实延迟算：单程延迟的步数 + 画面插值 3 步 + 2 步余量，不超过 REWIND_MAX。
+# 这样谎报“我看到的是 0.4 秒前”也拿不到比真实网络更多的便宜
+func _rewind_cap(pid: int) -> int:
+	var ep := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if ep == null:
+		return R.REWIND_MAX
+	var pp: ENetPacketPeer = ep.get_peer(pid)
+	if pp == null:
+		return R.REWIND_MAX
+	var rtt: float = pp.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) + rtt_extra_ms
+	var one_way: int = ceili(rtt * 0.5 / (1000.0 / float(R.TICK_RATE)))
+	return clampi(one_way + 3 + 2, 3, R.REWIND_MAX)
+
+
 func _handle(from: int, bytes: PackedByteArray) -> void:
 	if bytes.is_empty():
 		return
 	var b := W.rd(bytes)
 	var typ: int = b.get_u8()
+	if typ == W.T_INPUT:
+		if not _rate_ok(from, "in", RATE_INPUT):
+			return
+	elif typ == W.T_QUEUE or typ == W.T_PARTY or typ == W.T_CANCEL:
+		if not _rate_ok(from, "lobby", RATE_LOBBY):
+			return
 	match typ:
 		W.T_QUEUE:
 			var mode: String = W.get_str(b)
-			var nm: String = W.get_str(b)
+			var nm: String = _clean_name(W.get_str(b))
 			var tok: int = b.get_u64()
 			var diff: int = b.get_u8() if b.get_available_bytes() > 0 else 1
 			_peer(from, nm)
@@ -180,10 +247,10 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			var op: int = b.get_u8()
 			match op:
 				0:
-					_party_create(from, W.get_str(b))
+					_party_create(from, _clean_name(W.get_str(b)))
 				1:
 					var code: String = W.get_str(b).strip_edges().to_upper()
-					_party_join(from, code, W.get_str(b))
+					_party_join(from, code.left(8), _clean_name(W.get_str(b)))
 				2:
 					_unqueue(from)
 					_party_leave(from)
@@ -209,8 +276,11 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			if mt2 == null:
 				return
 			var slot2: int = int(peers[from]["slot"])
-			var n: int = b.get_u8()
+			var n: int = mini(b.get_u8(), 8)   # 一包最多 8 条（正常是本条 + 几条重发）
+			mt2.rewind_cap[slot2] = _rewind_cap(from)
 			for i in n:
+				if b.get_available_bytes() <= 0:
+					break
 				mt2.push_input(slot2, W.get_input(b))
 		W.T_PING:
 			var o2 := W.buf()

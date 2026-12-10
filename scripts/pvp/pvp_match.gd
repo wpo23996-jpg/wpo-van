@@ -104,6 +104,7 @@ var crate_hp: Dictionary = {}
 var winner: int = -2           # -2 未结束，-1 平局，0/1 获胜队伍（守卫战 0 = 守住，1 = 失守）
 var inq: Dictionary = {}
 var last_seq: Dictionary = {}
+var rewind_cap: Dictionary = {}     # 座位 -> 这个人最多能倒回几步（服务器按真实延迟算，见 pvp_server._rewind_cap）
 var last_in: Dictionary = {}
 var starved: Dictionary = {}
 var skipped: Dictionary = {}
@@ -188,7 +189,11 @@ func controlled_by_ai(slot: int) -> bool:
 func push_input(slot: int, inp: Dictionary) -> void:
 	var q: Dictionary = inq[slot]
 	var s: int = int(inp["seq"])
-	if s > int(last_seq[slot]) and not q.has(s):
+	# seq 一下子跳太远（>120 步，比如手机切后台几秒）：不把中间的空洞当缺包等，直接从这条接上，队列清空，防止伪造序号把队列撑大
+	if s > int(last_seq[slot]) + 120:
+		q.clear()
+		last_seq[slot] = s - 1
+	if s > int(last_seq[slot]) and not q.has(s) and q.size() < 64:
 		q[s] = inp
 
 
@@ -346,7 +351,7 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 	# 倒回到出手玩家画面上看到的那一刻（AI 不需要倒回）
 	var view_f: float = float(tick)
 	if not controlled_by_ai(int(att["slot"])):
-		view_f = clampf(float(inp.get("view", tick)), float(tick - R.REWIND_MAX), float(tick))
+		view_f = clampf(float(inp.get("view", tick)), float(tick - int(rewind_cap.get(int(att["slot"]), R.REWIND_MAX))), float(tick))
 	var t0: int = int(floor(view_f))
 	var fr: float = view_f - float(t0)
 	var ha: Array = _hist_at(t0)
