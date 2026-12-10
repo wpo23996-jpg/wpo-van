@@ -1,0 +1,34 @@
+# 捏角色：零件列表手指拖动（拖动不误选）、锁住的零件点开精选套装、分享解锁
+wait 60
+tap 厨师
+wait 30
+tap 捏角色
+untilscene zt_cc 200
+wait 40
+tap 脸和发型
+wait 30
+shot cc_head_top
+drag 900 600 900 260 10
+wait 30
+shot cc_head_dragged
+drag 900 600 900 200 4
+wait 60
+shot cc_head_fling
+expect 武器：平底锅
+tap 吸血鬼
+wait 30
+shot cc_locked_tap
+expect 分享游戏
+tap 分享游戏
+wait 20
+shot cc_shared
+wait 30
+tap 吸血鬼
+wait 30
+shot cc_vampire_on
+tap 精选套装
+wait 30
+shot cc_shop_after
+tap 关闭
+wait 30
+shot cc_closed

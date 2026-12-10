@@ -229,6 +229,16 @@ func rename(nm: String, cb: Callable) -> void:
 		cb.call(r))
 
 
+# 填好友的邀请码（回调 {"ok": true/false, "why": none/self/old/done/auth/offline/timeout}）
+func invite(code: String, cb: Callable) -> void:
+	_send({"t": "invite", "id": my_id, "secret": my_secret, "code": code}, func(r: Dictionary) -> void:
+		if bool(r.get("ok", false)) and r.get("me") is Dictionary:
+			var d: Dictionary = r["me"]
+			d["ticket"] = ticket
+			_set_me(d)
+		cb.call(r))
+
+
 func report(tag: String, cb: Callable) -> void:
 	_send({"t": "report_name", "id": my_id, "secret": my_secret, "tag": tag}, cb)
 

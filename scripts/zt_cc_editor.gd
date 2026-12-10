@@ -34,6 +34,9 @@ var dragging: bool = false
 var info: Label
 var toast: Label
 var sfx: Dictionary = {}
+var shop: Control          # 精选套装弹窗
+var inv_status: Label
+var inv_edit: LineEdit
 
 
 func _ready() -> void:
@@ -67,6 +70,14 @@ func _ready() -> void:
 	_rebuild_model()
 	_show_tab("preset")
 	_enter()
+	# 邀请奖励：排位中心说好友打完第一局了（或我是被邀请的那个）就解锁
+	var rk: Node = _rank_node()
+	if rk != null:
+		rk.me_changed.connect(_check_invite)
+	_check_invite()
+	for a in OS.get_cmdline_user_args():
+		if a == "--cc-shop":   # 测试：直接打开精选套装弹窗
+			_open_shop.call_deferred("")
 
 
 func _font() -> void:
@@ -312,7 +323,7 @@ func _rebuild_model() -> void:
 	anim = model.find_child("AnimationPlayer", true, false)
 	_play_motion(motion if motion in ["lobby_idle", "walk", "run", "cheer"] else "lobby_idle")
 	var w: Array = ZtCC.weapon_row(cfg)
-	info.text = "武器：%s · %s" % [String(w[1]), "远程" if String(w[4]) == "ranged" else "近战"]
+	info.text = "武器：%s · %s" % [String(w[1]), {"ranged": "远程", "throw": "投掷"}.get(String(w[4]), "近战")]
 	# 换上的那一下弹一弹
 	model.scale *= 0.92
 	model.create_tween().tween_property(model, "scale", model.scale / 0.92, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -348,6 +359,10 @@ func _build_top() -> void:
 	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tp.add_child(tag)
 	frame.add_child(tp)
+	var bund := _btn("精选套装", Vector2(170, 62), Color(0.95, 0.36, 0.42), 24, -0.08)
+	bund.position = Vector2(696, 8)
+	bund.pressed.connect(_open_shop.bind(""))
+	frame.add_child(bund)
 	var rnd := _btn("随机", Vector2(130, 62), Color(0.64, 0.38, 0.96), 26, -0.08)
 	rnd.position = Vector2(880, 8)
 	rnd.pressed.connect(_random)
@@ -401,6 +416,8 @@ func _build_grid() -> void:
 	grid_box.size = Vector2(686, 476)
 	grid_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	frame.add_child(grid_box)
+	# 手指按在零件格子（按钮）上也能拖着滚（scripts/zt_drag_scroll.gd，拖动时不会误选零件）
+	preload("res://scripts/zt_drag_scroll.gd").attach(grid_box)
 	grid = GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 10)
@@ -426,7 +443,7 @@ func _show_tab(t: String, anim_in: bool = true) -> void:
 		grid.columns = 4
 		for i in ZtCC.PRESETS.size():
 			var p: Array = ZtCC.PRESETS[i]
-			grid.add_child(_card("preset", str(i), String(p[0]), Vector2(160, 196), false))
+			grid.add_child(_card("preset", str(i), String(p[0]), Vector2(160, 196), false, false, ZtCC.cfg_lock(p[1])))
 	else:
 		grid.columns = 5
 		for o in ZtCC.options(t):
@@ -437,7 +454,7 @@ func _show_tab(t: String, anim_in: bool = true) -> void:
 				blocked = true
 			if t == "offhand" and id != "none" and not ZtCC.offhand_ok(cfg):
 				blocked = true
-			grid.add_child(_card(t, id, String(o[1]), Vector2(126, 150), id == cur, blocked))
+			grid.add_child(_card(t, id, String(o[1]), Vector2(126, 150), id == cur, blocked, ZtCC.lock_of(id)))
 	if not anim_in:
 		return
 	# 格子依次弹进来
@@ -455,7 +472,7 @@ func _keep_scroll(v: int) -> void:
 	grid_box.scroll_vertical = v
 
 
-func _card(cat: String, id: String, text: String, size: Vector2, on: bool, blocked: bool = false) -> Control:
+func _card(cat: String, id: String, text: String, size: Vector2, on: bool, blocked: bool = false, lock: String = "") -> Control:
 	var b := Button.new()
 	b.custom_minimum_size = size
 	b.focus_mode = Control.FOCUS_NONE
@@ -495,6 +512,25 @@ func _card(cat: String, id: String, text: String, size: Vector2, on: bool, block
 		bl.size = Vector2(size.x, 24)
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_child(bl)
+	if lock != "":
+		# 精选套装里的零件：图变暗，顶上挂一块“分享送 / 邀请送”的牌子
+		for c in b.get_children():
+			if c is TextureRect:
+				(c as TextureRect).modulate = Color(0.55, 0.55, 0.65, 0.9)
+		var tag := _label("分享送" if lock == "share" else "邀请送", 15, INK, 0)
+		var tp := Panel.new()
+		tp.add_theme_stylebox_override("panel", _box(YELLOW if lock == "share" else Color(0.45, 0.9, 1.0), 8, INK, 3, 2, -0.1))
+		tp.position = Vector2(size.x - 72, -4)
+		tp.size = Vector2(70, 26)
+		tp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.size = Vector2(70, 24)
+		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tp.add_child(tag)
+		b.add_child(tp)
+		b.pressed.connect(_open_shop.bind(lock))
+		_juicy(b)
+		return b
 	b.pressed.connect(_pick.bind(cat, id, blocked))
 	_juicy(b)
 	return b
@@ -561,11 +597,11 @@ func _random() -> void:
 	_sfx("pick")
 	var c: Dictionary = {}
 	for cat in ["head", "body", "legs", "back", "weapon"]:
-		var o: Array = ZtCC.options(cat)
+		var o: Array = _free_options(cat)
 		c[cat] = String(o[randi() % o.size()][0])
 	# 帽子、眼镜、盾一半概率不戴，看起来不会太花
 	for cat in ["hat", "face", "offhand"]:
-		var o: Array = ZtCC.options(cat)
+		var o: Array = _free_options(cat)
 		c[cat] = String(o[randi() % o.size()][0]) if randf() < 0.5 else "none"
 	if not ZtCC.hat_ok(String(c["head"]), String(c["hat"])):
 		c["hat"] = "none"
@@ -588,8 +624,8 @@ func _build_toast() -> void:
 	sb.content_margin_left = 30
 	sb.content_margin_right = 30
 	toast.add_theme_stylebox_override("normal", sb)
-	toast.position = Vector2(390, 560)
-	toast.size = Vector2(500, 56)
+	toast.position = Vector2(320, 560)
+	toast.size = Vector2(640, 56)
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	toast.visible = false
@@ -621,7 +657,14 @@ func _enter() -> void:
 	tw.tween_property(grid_box, "modulate:a", 1.0, 0.22)
 
 
+func _free_options(cat: String) -> Array:
+	return ZtCC.options(cat).filter(func(o): return ZtCC.lock_of(String(o[0])) == "")
+
+
 func _leave(save: bool) -> void:
+	if save and ZtCC.cfg_lock(cfg) != "":
+		_open_shop(ZtCC.cfg_lock(cfg))
+		return
 	if save:
 		_sfx("save")
 		ZtCC.save_def(cfg, "我的角色")
@@ -641,3 +684,217 @@ func _leave(save: bool) -> void:
 		fade.go("res://zt_menu.tscn")
 	else:
 		get_tree().change_scene_to_file("res://zt_menu.tscn")
+
+
+# ---------- 精选套装：分享送一套，邀请好友再送一套
+
+func _rank_node() -> Node:
+	var n: Node = get_node_or_null("/root/ZtRank")
+	if n == null and ResourceLoader.exists("res://scripts/pvp/pvp_rank_client.gd"):
+		n = load("res://scripts/pvp/pvp_rank_client.gd").find(get_tree())
+	return n
+
+
+func _my_tag() -> String:
+	var rk: Node = _rank_node()
+	if rk == null:
+		return ""
+	return String((rk.get("me") as Dictionary).get("tag", ""))
+
+
+func _check_invite() -> void:
+	var rk: Node = _rank_node()
+	if rk == null:
+		return
+	var me: Dictionary = rk.get("me")
+	if bool(me.get("inv_ok", false)) or int(me.get("inv_n", 0)) > 0:
+		if ZtCC.unlock("invite"):
+			_got("invite")
+
+
+func _got(bundle: String, extra: String = "") -> void:
+	_sfx("save")
+	_say("解锁了「%s」！%s" % [String(ZtCC.BUNDLES[bundle]["name"]), extra])
+	_show_tab(tab, false)
+	if shop != null:
+		_close_shop()
+
+
+func _open_shop(focus: String) -> void:
+	if shop != null:
+		return
+	_sfx("click")
+	shop = Control.new()
+	shop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shop.z_index = 40
+	add_child(shop)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.03, 0.1, 0.7)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(ev: InputEvent):
+		if (ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed) or (ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed):
+			_close_shop())
+	shop.add_child(dim)
+	var box := Control.new()
+	box.size = Vector2(1100, 600)
+	box.position = (get_viewport_rect().size - box.size) * 0.5
+	box.pivot_offset = box.size * 0.5
+	shop.add_child(box)
+	var title := _label("精选套装", 40, Color(1, 1, 1), 10)
+	title.position = Vector2(0, 0)
+	title.size = Vector2(1100, 54)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	var x: float = 0.0
+	for k in ["share", "invite"]:
+		box.add_child(_bundle_card(String(k), Vector2(x, 66), k == focus))
+		x += 560.0
+	var close := _btn("关闭", Vector2(160, 56), SLATE, 24, -0.08, 6)
+	close.position = Vector2(470, 562)
+	close.pressed.connect(_close_shop)
+	box.add_child(close)
+	# 0.22 秒弹出（不硬切）
+	box.scale = Vector2(0.86, 0.86)
+	box.modulate.a = 0.0
+	dim.modulate.a = 0.0
+	var tw := shop.create_tween().set_parallel(true)
+	tw.tween_property(box, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(box, "modulate:a", 1.0, 0.16)
+	tw.tween_property(dim, "modulate:a", 1.0, 0.22)
+
+
+func _close_shop() -> void:
+	if shop == null:
+		return
+	var s: Control = shop
+	shop = null
+	inv_status = null
+	inv_edit = null
+	var tw := s.create_tween()
+	tw.tween_property(s, "modulate:a", 0.0, 0.18)
+	tw.tween_callback(s.queue_free)
+
+
+func _bundle_card(k: String, pos: Vector2, focus: bool) -> Control:
+	var bd: Dictionary = ZtCC.BUNDLES[k]
+	var have: bool = ZtCC.unlocked().has(k)
+	var card := Panel.new()
+	card.position = pos
+	card.size = Vector2(540, 484)
+	var col: Color = Color(0.32, 0.14, 0.3) if k == "share" else Color(0.1, 0.26, 0.46)
+	card.add_theme_stylebox_override("panel", _box(col, 24, YELLOW if focus else INK, 6 if focus else 5, 8, -0.04))
+	var nm := _label(String(bd["name"]), 30, YELLOW if k == "share" else Color(0.55, 0.95, 1.0), 8)
+	nm.position = Vector2(24, 14)
+	card.add_child(nm)
+	var how := _label("已拥有" if have else String(bd["how"]), 17, Color(0.9, 0.93, 1.0), 5)
+	how.position = Vector2(24, 58)
+	how.size = Vector2(492, 46)
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card.add_child(how)
+	# 套装里的推荐搭配缩略图
+	var px: float = 22.0
+	for i in ZtCC.PRESETS.size():
+		var p: Array = ZtCC.PRESETS[i]
+		if not _bundle_has_preset(k, p[1]):
+			continue
+		var f: String = THUMBS + "preset_%d.png" % i
+		var pic := TextureRect.new()
+		if ResourceLoader.exists(f):
+			pic.texture = load(f)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.position = Vector2(px, 104)
+		pic.size = Vector2(160, 196)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(pic)
+		var pl := _label(String(p[0]), 17, Color(1, 1, 1), 6)
+		pl.position = Vector2(px, 292)
+		pl.size = Vector2(160, 26)
+		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card.add_child(pl)
+		px += 166.0
+	if k == "share":
+		var sb := _btn("已拥有" if have else "分享游戏", Vector2(300, 74), YELLOW, 32, -0.08, 8)
+		sb.position = Vector2(120, 360)
+		sb.disabled = have
+		sb.pressed.connect(_do_share)
+		card.add_child(sb)
+	else:
+		var tag: String = _my_tag()
+		var mine := _label("我的邀请码  " + ("#" + tag if tag != "" else "（连上服务器后显示）"), 20, Color(1, 1, 1), 6)
+		mine.position = Vector2(24, 330)
+		card.add_child(mine)
+		if tag != "":
+			var cp := _btn("复制", Vector2(90, 40), SLATE, 18, -0.08, 4)
+			cp.position = Vector2(420, 324)
+			cp.pressed.connect(func():
+				DisplayServer.clipboard_set("#" + tag)
+				_say("邀请码已复制"))
+			card.add_child(cp)
+		inv_edit = LineEdit.new()
+		inv_edit.placeholder_text = "填好友的邀请码"
+		inv_edit.position = Vector2(24, 376)
+		inv_edit.size = Vector2(330, 54)
+		inv_edit.max_length = 12
+		inv_edit.add_theme_font_override("font", font)
+		inv_edit.add_theme_font_size_override("font_size", 22)
+		inv_edit.add_theme_stylebox_override("normal", _box(CREAM, 12, INK, 4, 0))
+		inv_edit.add_theme_stylebox_override("focus", _box(CREAM, 12, YELLOW, 4, 0))
+		inv_edit.add_theme_color_override("font_color", INK)
+		inv_edit.add_theme_color_override("font_placeholder_color", Color(0.4, 0.4, 0.45))
+		card.add_child(inv_edit)
+		var ok := _btn("确定", Vector2(150, 58), Color(0.45, 0.9, 1.0), 24, -0.08, 6)
+		ok.position = Vector2(368, 374)
+		ok.pressed.connect(_do_invite)
+		card.add_child(ok)
+		inv_status = _label("", 16, Color(1, 0.86, 0.5), 5)
+		inv_status.position = Vector2(24, 438)
+		inv_status.size = Vector2(492, 26)
+		card.add_child(inv_status)
+		var me: Dictionary = {}
+		var rk: Node = _rank_node()
+		if rk != null:
+			me = rk.get("me")
+		if bool(me.get("ref", false)) and not have:
+			inv_status.text = "已填好友的码：打完第一局联机就送"
+	return card
+
+
+func _bundle_has_preset(k: String, pcfg: Dictionary) -> bool:
+	# 用零件表判断推荐搭配属于哪套（解锁后也能显示）
+	for key in ZtCC.CFG_KEYS:
+		if (ZtCC.BUNDLES[k]["parts"] as Array).has(String(pcfg.get(key, ""))):
+			return true
+	return false
+
+
+func _do_share() -> void:
+	var how: String = ZtShare.share(ZtShare.text_for(_my_tag()))
+	var note: String = "分享文字已复制，发给朋友吧" if how == "copied" else ""
+	if ZtCC.unlock("share"):
+		_got("share", "文字已复制" if note != "" else "")
+	elif note != "":
+		_say(note)
+
+
+func _do_invite() -> void:
+	if inv_edit == null:
+		return
+	var code: String = inv_edit.text.strip_edges()
+	if code == "":
+		inv_status.text = "先填好友的邀请码"
+		return
+	var rk: Node = _rank_node()
+	if rk == null or not rk.call("available"):
+		inv_status.text = "连不上服务器，等会儿再试"
+		return
+	inv_status.text = "正在核对……"
+	rk.call("invite", code, func(r: Dictionary) -> void:
+		if inv_status == null:
+			return
+		if bool(r.get("ok", false)):
+			inv_status.text = "填好了！打完第一局联机，你们俩都送这套"
+			_check_invite()
+			return
+		inv_status.text = {"none": "没有这个邀请码", "self": "不能填自己的码", "old": "只有新玩家（还没打过联机）能填",
+			"done": "你已经填过邀请码了", "offline": "连不上服务器，等会儿再试", "timeout": "连不上服务器，等会儿再试"}.get(String(r.get("why", "")), "没填成功，等会儿再试"))

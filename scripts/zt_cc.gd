@@ -192,7 +192,23 @@ const PRESETS: Array = [
 	["狼人吉他手", {"head": "Werewolf_Wolf", "body": "Werewolf_Wolf", "legs": "Werewolf_Wolf", "hat": "none", "face": "none", "back": "none", "weapon": "guitar", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["拾荒者", {"head": "Hoarder", "body": "Hoarder", "legs": "Hoarder", "hat": "none", "face": "Hoarder_FaceMask", "back": "Hoarder_Backpack", "weapon": "grenade", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["伐木大叔", {"head": "Werewolf_Man", "body": "Werewolf_Man", "legs": "Werewolf_Man", "hat": "none", "face": "none", "back": "none", "weapon": "wood_axe", "offhand": "barndoor", "outfit": 0, "hair": 0, "skin": 0}],
+	# 精选套装（BUNDLES）里的推荐搭配：没解锁时格子上挂锁
+	["暗夜伯爵", {"head": "Vampire", "body": "Vampire", "legs": "Vampire", "hat": "none", "face": "none", "back": "Vampire_Wings", "weapon": "vampire_sword", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["夜视狙击手", {"head": "Marksman", "body": "Marksman", "legs": "Marksman", "hat": "none", "face": "Marksman_NightvisionGoggles", "back": "none", "weapon": "rifle", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["超级英雄", {"head": "Superhero", "body": "Superhero", "legs": "Superhero", "hat": "none", "face": "none", "back": "Superhero_Cape", "weapon": "minigun", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 ]
+
+# 精选套装（用户 2026-12-11）：比较酷、比较帅的零件先不免费给。
+# share：点“分享游戏”就送（不检查真的发出去没有，苹果审核规定不能强制分享）。
+# invite：好友填你的邀请码（= 排位中心的玩家标签）并打完第一局联机，排位中心确认后两人都得。以后卖不卖再定。
+const SAVE_UNLOCK: String = "user://zt_save.cfg"
+const BUNDLES: Dictionary = {
+	"share": {"name": "暗夜猎手套装", "how": "分享游戏就送",
+		"parts": ["Vampire", "Vampire_Wings", "vampire_sword", "Marksman", "Marksman_NightvisionGoggles", "rifle"]},
+	"invite": {"name": "星际英雄套装", "how": "好友填你的邀请码并打完第一局联机，你们俩都送",
+		"parts": ["SpaceRanger", "SpaceRanger_Helmet", "SpaceRanger_Jetpack", "space_blade", "space_rifle", "Superhero", "Superhero_Cape", "minigun"]},
+}
+const CFG_KEYS: Array = ["head", "body", "legs", "hat", "face", "back", "weapon", "offhand"]
 
 static var _meta: Dictionary = {}
 
@@ -343,7 +359,59 @@ static func has_saved() -> bool:
 static func load_cfg() -> Dictionary:
 	var d: Dictionary = ZtHero.load_def(SAVE_PATH)
 	var c = d.get("cc", null)
-	return (c as Dictionary).duplicate() if c is Dictionary else default_cfg()
+	return sanitize((c as Dictionary).duplicate() if c is Dictionary else default_cfg())
+
+
+# ---------- 精选套装解锁
+
+static func unlocked() -> Array:
+	var c := ConfigFile.new()
+	c.load(SAVE_UNLOCK)
+	return c.get_value("cc", "unlocked", [])
+
+
+static func unlock(bundle: String) -> bool:
+	if not BUNDLES.has(bundle):
+		return false
+	var c := ConfigFile.new()
+	c.load(SAVE_UNLOCK)   # 先读再写：大厅也在用这个存档
+	var u: Array = c.get_value("cc", "unlocked", [])
+	if u.has(bundle):
+		return false
+	u.append(bundle)
+	c.set_value("cc", "unlocked", u)
+	c.save(SAVE_UNLOCK)
+	return true
+
+
+# 这个零件属于哪个还没解锁的套装（"" = 能用）
+static func lock_of(id: String) -> String:
+	var u: Array = unlocked()
+	for k in BUNDLES:
+		if not u.has(k) and (BUNDLES[k]["parts"] as Array).has(id):
+			return String(k)
+	return ""
+
+
+static func cfg_lock(cfg: Dictionary) -> String:
+	for k in CFG_KEYS:
+		var b: String = lock_of(String(cfg.get(k, "")))
+		if b != "":
+			return b
+	return ""
+
+
+# 存档里有没解锁的零件（比如套装上线前就选了）：换回第一个推荐搭配里同类的零件
+static func sanitize(cfg: Dictionary) -> Dictionary:
+	var base: Dictionary = default_cfg()
+	for k in CFG_KEYS:
+		if lock_of(String(cfg.get(k, ""))) != "":
+			cfg[k] = base[k]
+	if not hat_ok(String(cfg.get("head", "")), String(cfg.get("hat", "none"))):
+		cfg["hat"] = "none"
+	if not offhand_ok(cfg):
+		cfg["offhand"] = "none"
+	return cfg
 
 
 static func spawn_cfg(cfg: Dictionary) -> Node3D:

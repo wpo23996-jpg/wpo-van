@@ -219,6 +219,8 @@ func _handle(peer: ENetPacketPeer, data: PackedByteArray) -> void:
 			_reply(peer, _rename(m).merged({"t": "renamed", "rq": rq}))
 		"report_name":
 			_reply(peer, _report_name(m).merged({"t": "reported", "rq": rq}))
+		"invite":
+			_reply(peer, _invite(m).merged({"t": "invited", "rq": rq}))
 		"test_week":
 			if test_hooks and addr == "127.0.0.1":
 				fake_now = int(m.get("now", now()))
@@ -345,6 +347,10 @@ func _public(pid: String, p: Dictionary, mine: bool) -> Dictionary:
 		"rank": _rank_of(pid, "pts", ""), "rank_cc": _rank_of(pid, "pts", String(p.get("cc", "")))}
 	if mine:
 		d["id"] = pid
+		# 邀请奖励（捏角色的星际英雄套装）：inv_ok = 我填了别人的码并打完第一局；inv_n = 有几个我邀请的人打完了第一局
+		d["inv_ok"] = bool(p.get("inv_ok", false))
+		d["inv_n"] = int(p.get("inv_n", 0))
+		d["ref"] = p.has("ref")
 	return d
 
 
@@ -459,6 +465,14 @@ func _report(m: Dictionary, addr: String) -> bool:
 		var got_cheese: int = RW.cheese_of(score, int(s.get("picks", 0)))
 		p["wk_cheese"] = int(p["wk_cheese"]) + got_cheese
 		p["cheese"] = int(p.get("cheese", 0)) + got_cheese
+		# 邀请码：被邀请的人打完第一局联机（对战服报上来的才算），两边都记上
+		p["mp"] = int(p.get("mp", 0)) + 1
+		if p.has("ref") and not bool(p.get("inv_ok", false)):
+			p["inv_ok"] = true
+			var rp: Variant = players.get(String(p["ref"]))
+			if rp is Dictionary:
+				rp["inv_n"] = int(rp.get("inv_n", 0)) + 1
+			print("RANK_SERVER invite done %s <- %s" % [String(rp["tag"]) if rp is Dictionary else "?", String(p["tag"])])
 		if not ranked:
 			continue
 		# 对面：真人按各自排位分，人机按这局真人平均分
@@ -621,3 +635,24 @@ func _report_name(m: Dictionary) -> Dictionary:
 		t["reports"] = {}
 		top_cache.clear()
 	return {"ok": true}
+
+
+# 填邀请码：只有还没打过联机的新账号（7 天内注册）能填，一个账号只能填一次，不能填自己，不能互相填
+func _invite(m: Dictionary) -> Dictionary:
+	var pid: String = _auth(m)
+	if pid == "":
+		return {"ok": false, "why": "auth"}
+	var p: Dictionary = db["players"][pid]
+	if p.has("ref"):
+		return {"ok": false, "why": "done"}
+	if int(p.get("mp", 0)) > 0 or now() - int(p.get("made", now())) > 7 * 86400:
+		return {"ok": false, "why": "old"}
+	var tid: String = String((db.get("tags", {}) as Dictionary).get(String(m.get("code", "")).strip_edges().trim_prefix("#").to_upper(), ""))
+	if tid == "":
+		return {"ok": false, "why": "none"}
+	if tid == pid or String((db["players"][tid] as Dictionary).get("ref", "")) == pid:
+		return {"ok": false, "why": "self"}
+	p["ref"] = tid
+	dirty = true
+	print("RANK_SERVER invite code %s used by %s" % [String(db["players"][tid]["tag"]), String(p["tag"])])
+	return {"ok": true, "me": _public(pid, p, true)}

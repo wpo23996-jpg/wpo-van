@@ -104,6 +104,13 @@ func _hit(p: Vector2) -> bool:
 
 # 已经在拖了：给按住的那一行补一个屏幕外的松开，它就不会在真正松手时触发点击
 func _cancel_press() -> void:
+	# 先送一个移到屏幕外的“鼠标移动”：按钮只在移动事件里更新“手指还在不在我上面”，
+	# 光送屏幕外松开，按钮仍以为手指在里面，会照样触发点击（捏角色的小格子拖一下就被选中，2026-12-11 实测）
+	var mv := InputEventMouseMotion.new()
+	mv.button_mask = MOUSE_BUTTON_MASK_LEFT
+	mv.position = Vector2(-99999, -99999)
+	mv.global_position = mv.position
+	_push_fake.call_deferred(mv)
 	var up := InputEventMouseButton.new()
 	up.button_index = MOUSE_BUTTON_LEFT
 	up.pressed = false
@@ -112,7 +119,7 @@ func _cancel_press() -> void:
 	_push_fake.call_deferred(up)
 
 
-func _push_fake(up: InputEventMouseButton) -> void:
+func _push_fake(up: InputEvent) -> void:
 	faking = true
 	sc.get_viewport().push_input(up)
 	faking = false
