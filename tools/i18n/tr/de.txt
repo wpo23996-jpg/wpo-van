@@ -774,3 +774,5 @@
 773|Der Teamcode hat 7 Zeichen
 774|Das Team deines Freundes ist auf dem Server {0}. Du wurdest umgestellt (Ping {1} ms)
 775|Das Team deines Freundes ist auf dem Server {0}. Du wurdest umgestellt
+776|Bauchrempler!
+777|Steckt fest!

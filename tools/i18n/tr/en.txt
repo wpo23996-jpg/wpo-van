@@ -774,3 +774,5 @@
 773|Team code must be 7 characters
 774|Your friend's team is on the {0} server. Switched you there (ping {1} ms)
 775|Your friend's team is on the {0} server. Switched you there
+776|Belly Bump!
+777|Stuck!

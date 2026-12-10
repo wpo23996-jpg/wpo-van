@@ -774,3 +774,5 @@
 773|Takım kodu 7 karakterdir
 774|Arkadaşının takımı {0} sunucusunda. Oraya geçirildin (ping {1} ms)
 775|Arkadaşının takımı {0} sunucusunda. Oraya geçirildin
+776|Göbek Darbesi!
+777|Sıkıştı!

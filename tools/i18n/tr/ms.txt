@@ -774,3 +774,5 @@
 773|Kod pasukan mempunyai 7 aksara
 774|Pasukan rakan anda di pelayan {0}. Anda telah dipindahkan ke sana (ping {1} ms)
 775|Pasukan rakan anda di pelayan {0}. Anda telah dipindahkan ke sana
+776|Rempuh Perut!
+777|Tersangkut!

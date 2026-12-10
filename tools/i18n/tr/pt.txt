@@ -774,3 +774,5 @@
 773|O código de equipe tem 7 caracteres
 774|A equipe do seu amigo está no servidor {0}. Você foi transferido para lá (ping {1} ms)
 775|A equipe do seu amigo está no servidor {0}. Você foi transferido para lá
+776|Barrigada!
+777|Entalado!

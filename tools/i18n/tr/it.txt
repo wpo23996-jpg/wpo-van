@@ -774,3 +774,5 @@
 773|Il codice squadra ha 7 caratteri
 774|La squadra del tuo amico è sul server {0}. Ti abbiamo spostato lì (ping {1} ms)
 775|La squadra del tuo amico è sul server {0}. Ti abbiamo spostato lì
+776|Panciata!
+777|Incastrato!

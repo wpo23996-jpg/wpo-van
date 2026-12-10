@@ -774,3 +774,5 @@
 773|Lagkoden har 7 tegn
 774|Vennens lag er på {0}-serveren. Du er flyttet dit (ping {1} ms)
 775|Vennens lag er på {0}-serveren. Du er flyttet dit
+776|Magestøt!
+777|Sitter fast!

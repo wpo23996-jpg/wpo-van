@@ -13,6 +13,7 @@ extends RefCounted
 const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
+const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」（和单机 zt_arena、手机预测共用数字）
 
 const PH_WAIT: int = 0     # 等手机加载完（最多 12 秒）
 const PH_COUNT: int = 1    # 开局倒数 3 秒
@@ -119,7 +120,7 @@ var ready: Dictionary = {}
 var history: Array = []
 var out_events: Array = []     # [slot 或 -1 表示全体, PackedByteArray]
 var bot_state: Dictionary = {}
-var stats: Dictionary = {"hits": 0, "kos": 0, "swings": 0, "goals": 0, "picks": 0, "rat_kills": 0, "leaks": 0, "crates": 0, "turrets": 0}
+var stats: Dictionary = {"hits": 0, "kos": 0, "swings": 0, "goals": 0, "picks": 0, "rat_kills": 0, "leaks": 0, "crates": 0, "turrets": 0, "fat_bump": 0, "fat_spit": 0}
 
 
 static func guard_diff(d: int) -> Dictionary:
@@ -146,6 +147,7 @@ func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Ar
 	for i in size:
 		var team: int = 0 if (mode == "guard" or i < 3) else 1
 		players.append(R.new_player(i, team, homes[i]))
+		players[i]["fat"] = mode == "cheese"
 		inq[i] = {}
 		last_seq[i] = 0
 		last_in[i] = {"mx": 0.0, "mz": 0.0, "aim": 0.0, "atk": false, "ult": false, "build": false, "build_h": false, "upg": false, "view": 0.0}
@@ -506,9 +508,15 @@ func _bodies() -> void:
 				continue
 			var gap: Vector3 = (a["pos"] as Vector3) - (b["pos"] as Vector3)
 			gap.y = 0.0
-			if gap.length() < BODY_GAP:
+			var body: float = BODY_GAP
+			if mode == "cheese":
+				body = BODY_GAP * 0.5 * (FAT.body_k(int(a["carry"])) + FAT.body_k(int(b["carry"])))
+			if gap.length() < body:
 				var gn: Vector3 = gap.normalized() if gap.length() > 0.001 else Vector3(1, 0, 0).rotated(Vector3.UP, float(i) * 2.1)
-				var ov: float = minf(BODY_GAP - gap.length(), 0.3)
+				var ov: float = minf(body - gap.length(), 0.3)
+				if mode == "cheese" and int(a["team"]) != int(b["team"]):
+					_fat_bump(a, b, -gn)
+					_fat_bump(b, a, gn)
 				# 真人和 AI 挤在一起时只推 AI（真人的手机预测里没有别人，推真人会让他的角色被拉回）；同类各让一半
 				var ka: float = 0.5
 				var ai_a: bool = controlled_by_ai(i)
@@ -577,6 +585,8 @@ func _damage_player(att: Dictionary, v: Dictionary, dmg: float, knock: float = R
 	_ev_all(_ev(W.EV_HIT, [["u8", int(att["slot"]) if not att.is_empty() else 255], ["u8", 0], ["u16", int(v["slot"])], ["f", dmg], ["f", maxf(0.0, float(v["hp"]))], ["pos", v["pos"]]]))
 	if float(v["hp"]) <= 0.0:
 		_ko(v, int(att["slot"]) if not att.is_empty() else -1)
+	elif dmg >= 1.0:
+		_fat_spit(v, dir)
 
 
 func _ko(v: Dictionary, by: int) -> void:
@@ -595,6 +605,28 @@ func _ko(v: Dictionary, by: int) -> void:
 		var a: float = rng.randf() * TAU
 		var to: Vector3 = R.push_out(lay, (v["pos"] as Vector3) + Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.6, 2.2), 0.4)
 		_spawn_cheese(v["pos"], to)
+
+
+# 越吃越胖：a 用肚子撞 b（dir 是 a 指向 b）。a 身上 ≥5 块奶酪、正在走、1 秒冷却
+func _fat_bump(a: Dictionary, b: Dictionary, dir: Vector3) -> void:
+	if int(a["carry"]) < FAT.BUMP_N or float(a.get("bump_t", -9.0)) > clock - FAT.BUMP_CD:
+		return
+	if (a.get("vel", Vector3.ZERO) as Vector3).length() < FAT.BUMP_MIN_V or float(b.get("safe", 0.0)) > 0.0:
+		return
+	a["bump_t"] = clock
+	stats["fat_bump"] = int(stats.get("fat_bump", 0)) + 1
+	_damage_player(a, b, FAT.BUMP_DMG, FAT.BUMP_KNOCK, dir)
+
+
+# 越吃越胖：被打中（没被放倒）吐出 1 块奶酪，落在挨打方向后面；每人 1.2 秒最多 1 块
+func _fat_spit(v: Dictionary, dir: Vector3) -> void:
+	if mode != "cheese" or int(v["carry"]) <= 0 or float(v.get("spit_t", -9.0)) > clock - FAT.SPIT_CD:
+		return
+	v["spit_t"] = clock
+	stats["fat_spit"] = int(stats.get("fat_spit", 0)) + 1
+	v["carry"] = int(v["carry"]) - 1
+	var d: Vector3 = dir.rotated(Vector3.UP, rng.randf_range(-0.5, 0.5))
+	_spawn_cheese(v["pos"], R.push_out(lay, (v["pos"] as Vector3) + d * FAT.SPIT_DIST, 0.4))
 
 
 # 奶酪争霸 3v3：k = 1 + 0.06 × min(身上奶酪, 10)；其他模式 1
@@ -1275,6 +1307,15 @@ func _bot_input(slot: int) -> Dictionary:
 			bs["stuck"] = 0.6
 		bs["last"] = pos
 	bs["stuck"] = float(bs["stuck"]) - R.DT
+	# 越吃越胖：胖子（≥6 块）前面 1.6 米是窄门就往侧面绕开，除非目标就在门里
+	if mode == "cheese" and int(me["carry"]) >= FAT.DOOR_N and float(bs["stuck"]) <= 0.0 and mv.length() > 0.5:
+		R.fat_k(lay, me)
+		var doors: Dictionary = lay.get("fat_doors", {})
+		var ahead: Vector2i = R.pos_cell(lay, pos + mv.normalized() * 1.6)
+		if doors.has(ahead) and not doors.has(R.pos_cell(lay, pos)) and R.pos_cell(lay, target) != ahead:
+			var sd := Vector3(-mv.z, 0, mv.x).normalized()
+			bs["dir"] = sd if sd.dot(target - pos) >= 0.0 else -sd
+			bs["stuck"] = 0.6
 	if float(bs["stuck"]) > 0.0:
 		mv = bs["dir"]
 	if mv.length() < 0.6:

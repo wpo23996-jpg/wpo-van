@@ -774,3 +774,5 @@
 773|De teamcode heeft 7 tekens
 774|Het team van je vriend zit op de server {0}. Je bent overgezet (ping {1} ms)
 775|Het team van je vriend zit op de server {0}. Je bent overgezet
+776|Buikbots!
+777|Vast!

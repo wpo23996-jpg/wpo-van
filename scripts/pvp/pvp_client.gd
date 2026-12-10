@@ -855,6 +855,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 	var srv: Dictionary = ps[slot]
 	if me.is_empty():
 		me = srv.duplicate()
+		me["fat"] = String(info.get("mode", "")) == "cheese"
 		prev_pos = me["pos"]
 		last_t = W.now()
 		acc = 0.0
@@ -872,6 +873,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 			m_pred_err.append(e)
 	var old_pos: Vector3 = me["pos"]
 	me = srv.duplicate()
+	me["fat"] = String(info.get("mode", "")) == "cheese"   # 越吃越胖：预测和服务器同样按奶酪变慢
 	var still: Array = []
 	if not lay.is_empty():
 		for inp in pending:

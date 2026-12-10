@@ -7,6 +7,10 @@ extends Node3D
 
 const SAD_POSE = preload("res://scripts/zt_sad_pose.gd")
 const Outfit = preload("res://scripts/zt_skin.gd")
+const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」的数字（单机、服务器、手机预测共用）
+var fat_doors: Dictionary = {}   # 越吃越胖：窄门格（胖子会卡住）
+var fat_show: float = -1.0   # 测试录屏用（--show=fat）：主厨直接带 8 块奶酪，走去挤窄门、再去撞人
+var fat_stat: Dictionary = {"bump": 0, "spit": 0, "door": 0, "max": 0}   # 测试日志用
 const A: String = "res://assets/zt/"
 const SAVE: String = "user://zt_save.cfg"
 var COLS: int = 12             # 奶酪争霸 3v3 大地图时在 _ready 里改成 20 × 11，其余模式不变
@@ -34,10 +38,11 @@ const CHEESE_MAPS: Array = [
 # 2D 回退（--map=2d）的底图上画的是原来的障碍物，所以 2D 仍用上面的 CHEESE_MAPS。
 # 2026-12-09 照参考影片：3v3 的地图比一屏大，镜头跟着主角走。20 × 11 格，金锅在正中（第 10 列第 5 行），两队出生点左右对称
 # 2026-12-10 用户要求 3v3 地图再变大：奶酪争霸 20 × 11 → 24 × 13（金锅仍在 x = 1 米，两队关于金锅对称）
+# 2026-12-11 新玩法「越吃越胖」：去掉两张岛台缝正上方 / 正下方的木箱（第 3、11 行第 13 列），岛台中间的一格缝才是能穿过去的窄门（胖子会卡住）
 const CHEESE_MAP_BIG: Array = [
 	"..ggg...................",
 	"..gg..BB.gg.T....BB.....",
-	"......B.....C.....B.....",
+	"......B...........B.....",
 	".C....gg..II.II........C",
 	"....CC.g...........CC...",
 	"..B...................B.",
@@ -45,7 +50,7 @@ const CHEESE_MAP_BIG: Array = [
 	"..B...................B.",
 	"....CC..........g..CC...",
 	".C........II.II.gg.....C",
-	"......B.....C.....B.....",
+	"......B...........B.....",
 	"......BB....Tgg..BB.gg..",
 	"...................ggg.."]
 # 奶酪足球 3v3 大地图 24 × 13：两边球门在左右墙正中，障碍物关于场地中心点对称（两队公平）
@@ -711,6 +716,8 @@ func _ready() -> void:
 			power_lv = clampi(int(a.substr(8)), 1, POWER_MAX)
 		elif a == "--chef=idle":
 			demo_idle = true
+		elif a == "--show=fat":
+			fat_show = 0.0
 		elif a.begins_with("--endat="):
 			end_at = float(a.substr(8))
 		elif a.begins_with("--diff="):
@@ -776,6 +783,8 @@ func _ready() -> void:
 	_make_chef()
 	_spawn_allies()
 	_spawn_bots()
+	if mode == "cheese" and not bots.is_empty():
+		fat_doors = FAT.doors(solid, COLS, ROWS)
 	if not bots.is_empty():
 		# 照新影片：开场弹出「开始！」；一局时长比荒野乱斗对应模式（2:30）多 1 分钟
 		# 开场倒计时 3、2、1，再弹「开始！」，倒计时期间双方都不能动
@@ -2979,7 +2988,7 @@ func _process(dt: float) -> void:
 	report_t -= dt
 	if demo and report_t <= 0.0:
 		report_t = 5.0
-		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1))
+		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1), " fat=", fat_stat)
 	if limit > 0.0 and clock >= limit:
 		print("ZTARENA limit reached")
 		get_tree().quit()
@@ -3093,9 +3102,12 @@ func _chef(dt: float) -> void:
 	_regen(chef, 100.0, dt)
 	chef["ammo"] = minf(3.0, float(chef["ammo"]) + dt / 1.1)
 	var mv := Vector3(joy.x, 0.0, joy.y)
-	var desired: Vector3 = mv * 6.2
+	var desired: Vector3 = mv * 6.2 * _fat_mv(chef)
 	chef["vel"] = chef["vel"].lerp(desired, 1.0 - exp(-dt * (11.0 if mv.length() > 0.05 else 14.0)))
-	chef["pos"] = _push_out(chef["pos"] + chef["vel"] * dt, 0.6)
+	var c_push: Vector3 = chef.get("push", Vector3.ZERO)
+	chef["push"] = c_push.lerp(Vector3.ZERO, 1.0 - exp(-dt * 9.0))
+	chef["pos"] = _push_out(chef["pos"] + (chef["vel"] + c_push) * dt, 0.6)
+	_fat_door_fx(chef)
 	if chef["state"] != "attack" and mv.length() > 0.1:
 		chef["yaw"] = lerp_angle(chef["yaw"], atan2(mv.x, mv.z), 1.0 - exp(-dt * 16.0))
 	dust.emitting = chef["vel"].length() > 2.2
@@ -3473,6 +3485,168 @@ func _cheese_k(u: Dictionary) -> float:
 	if mode != "cheese" or bots.is_empty() or u.is_empty():
 		return 1.0
 	return 1.0 + CHEESE_BUFF * float(mini(int(u.get("carry", 0)), CHEESE_BUFF_MAX))
+
+
+# ---------- 新玩法 ③ 越吃越胖（只在 3v3 奶酪争霸；数字在 scripts/pvp/zt_fat.gd）
+
+func _fat_on() -> bool:
+	return mode == "cheese" and not bots.is_empty()
+
+
+func _fat_n(u: Dictionary) -> int:
+	return int(u.get("carry", 0)) if _fat_on() else 0
+
+
+func _fat_mv(u: Dictionary) -> float:
+	# 走速倍数：越胖越慢，胖子挤窄门更慢
+	if not _fat_on():
+		return 1.0
+	return FAT.move_k(_fat_n(u), fat_doors.has(_pos_cell(u["pos"])))
+
+
+func _fat_size(d: Dictionary, dt: float) -> Vector3:
+	# 模型缩放：平滑地胖上去 / 瘦下来（吐奶酪时先“噗”一下缩）；挤在窄门里左右压扁、上下拉长
+	if not _fat_on() or not d.has("carry"):
+		return Vector3.ONE
+	var want: Vector3 = FAT.size(_fat_n(d))
+	var cur: Vector3 = d.get("fat_v", Vector3.ONE)
+	cur = cur.lerp(want, 1.0 - exp(-dt * 6.0))
+	d["fat_v"] = cur
+	var out: Vector3 = cur
+	if float(d.get("fat_sq", 0.0)) > 0.0:
+		var w: float = sin(clock * 22.0) * 0.06
+		var door: String = String(fat_doors.get(_pos_cell(d["pos"]), ""))
+		out = Vector3(out.x * (0.82 + w), out.y * (1.08 - w), out.z * (0.92 + w)) if door == "lr" else Vector3(out.x * (0.92 + w), out.y * (1.08 - w), out.z * (0.82 + w))
+	return out
+
+
+func _fat_up(u: Dictionary) -> float:
+	# 变胖也变高：头顶血条跟着抬高，不压在头上
+	if not _fat_on():
+		return 0.0
+	return _hero_h() * ((u.get("fat_v", Vector3.ONE) as Vector3).y - 1.0)
+
+
+func _fat_gap(a: Dictionary, b: Dictionary) -> float:
+	# 两人中心的最小距离按两人的胖瘦放大
+	if not _fat_on():
+		return BODY_GAP
+	return BODY_GAP * 0.5 * (FAT.body_k(_fat_n(a)) + FAT.body_k(_fat_n(b)))
+
+
+func _fat_team(u: Dictionary) -> int:
+	return 0 if is_same(u, chef) else int(u.get("team", 0))
+
+
+func _fat_bump(a: Dictionary, b: Dictionary, dir: Vector3) -> void:
+	# a 用肚子撞 b（dir 是 a 指向 b）：a 够胖、在走、两人不同队才撞得出去
+	if not _fat_on() or _fat_n(a) < FAT.BUMP_N or _fat_team(a) == _fat_team(b):
+		return
+	if float(a.get("down", 0.0)) > 0.0 or float(b.get("down", 0.0)) > 0.0 or float(a.get("bump_t", -9.0)) > clock - FAT.BUMP_CD:
+		return
+	var spd: float = (a["vel"] as Vector3).length() if is_same(a, chef) else float(a.get("v", 0.0))
+	if spd < FAT.BUMP_MIN_V:
+		return
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		return
+	dir = dir.normalized()
+	a["bump_t"] = clock
+	fat_stat["bump"] += 1
+	atk_src = {} if is_same(a, chef) else a
+	if is_same(b, chef):
+		chef["push"] = dir * FAT.BUMP_KNOCK
+		_chef_hurt(FAT.BUMP_DMG)
+	else:
+		_bot_hurt(b, FAT.BUMP_DMG * _cheese_k(a), dir * FAT.BUMP_KNOCK, is_same(a, chef))
+	atk_src = {}
+	var at: Vector3 = ((a["pos"] as Vector3) + (b["pos"] as Vector3)) * 0.5 + Vector3(0.0, 1.0, 0.0)
+	_hit_star(at, 1.6)
+	_fx_parts("smoke", at - Vector3(0.0, 0.8, 0.0), 5, 3.0, 1.0, 0.45, 1.0, 180.0, 0.3)
+	_pop(at + Vector3(0.0, 0.6, 0.0), "肚子撞！", Color(1.0, 0.86, 0.3), true)
+	_sfx("boom")
+	shake = maxf(shake, 0.22)
+
+
+func _fat_spit(u: Dictionary, dir: Vector3) -> void:
+	# 被打中吐出 1 块奶酪（每人每 1.2 秒最多 1 块），落在挨打方向的后面，谁都能捡
+	if not _fat_on() or int(u.get("carry", 0)) <= 0 or float(u.get("spit_t", -9.0)) > clock - FAT.SPIT_CD:
+		return
+	u["spit_t"] = clock
+	fat_stat["spit"] += 1
+	u["carry"] = int(u["carry"]) - 1
+	if _fat_team(u) == 0:
+		held = maxi(0, held - 1)
+	else:
+		held_e = maxi(0, held_e - 1)
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		dir = Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0))
+	dir = dir.normalized().rotated(Vector3.UP, randf_range(-0.5, 0.5))
+	var at: Vector3 = u["pos"]
+	_drop_cheese(at, at + dir * FAT.SPIT_DIST)
+	_pop(at + Vector3(0.0, 2.2, 0.0), "-1", Color(1.0, 0.85, 0.3), false)
+
+
+func _fat_show_demo(dt: float) -> void:
+	# 录屏演示：开场把 8 块奶酪塞给主厨、6 块给对面一个人机，主厨先走去最近的窄门挤过去，再去找最近的敌人撞
+	if fat_show == 0.0:
+		chef["carry"] = 8
+		held += 8
+		for b in bots:
+			if int(b["team"]) == 1:
+				b["carry"] = 6
+				held_e += 6
+				break
+		var best_d: float = 999.0
+		for c in fat_doors:
+			var d: float = _cell_pos(c).distance_to(_cell_pos(pot_cell)) + _cell_pos(c).distance_to(chef["pos"]) * 0.1   # 金锅旁边的门（镜头不贴墙，看得清）
+			if d < best_d:
+				best_d = d
+				chef["show_door"] = c
+	fat_show += dt
+	var here: Vector3 = chef["pos"]
+	var dc: Vector2i = chef["show_door"]
+	var door: Vector3 = _cell_pos(dc)
+	var along: Vector3 = Vector3(0.0, 0.0, 1.0) if String(fat_doors[dc]) == "lr" else Vector3(1.0, 0.0, 0.0)
+	var side: float = signf((here - door).dot(along)) if int(chef.get("show_leg", 0)) == 0 else float(chef.get("show_side", 1.0))
+	var goal: Vector3 = here
+	match int(chef.get("show_leg", 0)):
+		0:
+			chef["show_side"] = side if side != 0.0 else 1.0
+			goal = door + along * float(chef["show_side"]) * 2.4
+			if here.distance_to(goal) < 0.8:
+				chef["show_leg"] = 1
+		1:
+			goal = door - along * float(chef["show_side"]) * 2.0
+			if here.distance_to(goal) < 0.8:
+				chef["show_leg"] = 2
+		_:
+			var fb: Dictionary = {}
+			var fd: float = 99.0
+			for b in bots:
+				if int(b["team"]) == 1 and float(b["down"]) <= 0.0 and here.distance_to(b["pos"]) < fd:
+					fd = here.distance_to(b["pos"])
+					fb = b
+			if not fb.is_empty():
+				goal = fb["pos"]
+				if fd < 3.0:
+					atk_buf = 0.12
+	var to: Vector3 = goal - here
+	to.y = 0.0
+	joy = Vector2(to.x, to.z).normalized() if to.length() > 0.3 else Vector2.ZERO
+
+
+func _fat_door_fx(u: Dictionary) -> void:
+	# 胖子挤进窄门：头上冒「卡住了！」，身子左右压扁抖动（_fat_size 里做）
+	if fat_doors.is_empty():
+		return
+	var stuck: bool = _fat_n(u) >= FAT.DOOR_N and fat_doors.has(_pos_cell(u["pos"]))
+	if stuck and float(u.get("fat_sq", 0.0)) <= 0.0:
+		_pop((u["pos"] as Vector3) + Vector3(0.0, 2.4, 0.0), "卡住了！", Color(1.0, 0.55, 0.3), true)
+		fat_stat["door"] += 1
+	fat_stat["max"] = maxi(int(fat_stat["max"]), _fat_n(u))
+	u["fat_sq"] = 1.0 if stuck else 0.0
 
 
 func _atk_k(by_chef: bool) -> float:
@@ -3915,6 +4089,9 @@ func _chef_hurt(dmg: float) -> void:
 			chef["hit_t"] = minf(0.32, h_an.get_animation("hit").length)
 	shake = maxf(shake, 0.18)
 	_pop(chef["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg)), Color(1.0, 0.4, 0.35), false)
+	if float(chef["hp"]) > 0.0 and dmg >= 1.0:
+		var sp_dir: Vector3 = (chef["pos"] as Vector3) - (atk_src["pos"] as Vector3) if not atk_src.is_empty() else Vector3.ZERO
+		_fat_spit(chef, sp_dir)
 	if float(chef["hp"]) <= 0.0:
 		chef["down"] = 3.0
 		me_d += 1
@@ -5533,13 +5710,13 @@ func _draw_hud() -> void:
 			_bar(r["pos"] + Vector3(0, (((RAT_V2_H + 1.0) if ResourceLoader.exists(A + RAT_V2) else (C3_RAT_H + 1.0)) if _c3() else 1.85) + ev_up, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
 	# 几个人挤在一起时头顶的名字和血条会叠成一团看不清：后画的往上错开一层
 	var kb0: float = get_viewport().get_visible_rect().size.y / 720.0
-	var used: Array = [cam.unproject_position(chef["pos"] + Vector3(0, _hero_h() + 1.1, 0))]
+	var used: Array = [cam.unproject_position(chef["pos"] + Vector3(0, _hero_h() + 1.1 + _fat_up(chef), 0))]
 	for b in bots:
 		if float(b["down"]) <= 0.0 and not (int(b["team"]) == 1 and _hid(b)):
 			var foe_b: bool = int(b["team"]) == 1
 			var lift: float = 0.0
 			for try in 3:
-				var sp: Vector2 = cam.unproject_position(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift, 0))
+				var sp: Vector2 = cam.unproject_position(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift + _fat_up(b), 0))
 				var clash: bool = false
 				for u in used:
 					if absf((u as Vector2).x - sp.x) < 96.0 * kb0 and absf((u as Vector2).y - sp.y) < 40.0 * kb0:
@@ -5548,8 +5725,8 @@ func _draw_hud() -> void:
 				if not clash:
 					break
 				lift += 0.85
-			used.append(cam.unproject_position(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift, 0)))
-			var bp: Vector2 = _bar(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift, 0), 64.0, float(b["hp"]) / BOT_HP, Color(0.95, 0.25, 0.25) if foe_b else Color(0.30, 0.62, 1.0))
+			used.append(cam.unproject_position(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift + _fat_up(b), 0)))
+			var bp: Vector2 = _bar(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift + _fat_up(b), 0), 64.0, float(b["hp"]) / BOT_HP, Color(0.95, 0.25, 0.25) if foe_b else Color(0.30, 0.62, 1.0))
 			var kb: float = get_viewport().get_visible_rect().size.y / 720.0
 			var fs: int = int(13.0 * kb)   # 照参考影片：别人头顶的名字和血条都很小，不抢人物
 			var np2 := Vector2(bp.x - 90.0 * kb, bp.y - 6.0 * kb)
@@ -5567,7 +5744,7 @@ func _draw_hud() -> void:
 		hud.draw_string_outline(font, pt, "%d / 10" % held_e, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), int(6.0 * kt), Color(0.10, 0.05, 0.08))
 		hud.draw_string(font, pt, "%d / 10" % held_e, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), Color(1, 1, 1))
 	if chef["down"] <= 0.0:
-		var p: Vector2 = _bar(chef["pos"] + Vector3(0, (_hero_h() + 1.1) if _c3() else 2.8, 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
+		var p: Vector2 = _bar(chef["pos"] + Vector3(0, ((_hero_h() + 1.1) if _c3() else 2.8) + _fat_up(chef), 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
 		if _c3():
 			_lv_badge(p, 92.0, lv, get_viewport().get_visible_rect().size.y / 720.0, 1.0 if lv >= LV_MAX else xp / float(LV_NEED[lv]), false)
 		if not bots.is_empty():
@@ -5867,6 +6044,9 @@ func _go(scene: String) -> void:
 # ---------- self-play, for the recorded runs
 
 func _demo(_dt: float) -> void:
+	if fat_show >= 0.0 and mode == "cheese" and not fat_doors.is_empty():
+		_fat_show_demo(_dt)
+		return
 	if demo_idle:
 		joy = Vector2.ZERO
 		return
@@ -6631,7 +6811,13 @@ func _bots(dt: float) -> void:
 				b["side_t"] = float(b["side_t"]) - dt
 				dir = (dir * 0.4 + b["side"]).normalized()
 			# 起步有加速，不是一下子满速；出手时不急停，只是慢下来边走边打
-			var v_want: float = BOT_SPEED * (0.4 if float(b["atk_t"]) > 0.0 else 1.0) * lerpf(0.88, 1.06, clampf((float(bot_k[int(b["team"])]) - 0.5) / 0.75, 0.0, 1.0))
+			var v_want: float = BOT_SPEED * (0.4 if float(b["atk_t"]) > 0.0 else 1.0) * lerpf(0.88, 1.06, clampf((float(bot_k[int(b["team"])]) - 0.5) / 0.75, 0.0, 1.0)) * _fat_mv(b)
+			# 越吃越胖：胖子前面 1.6 米是窄门就绕开（会卡两秒），除非要去的地方就在门里
+			if int(b.get("carry", 0)) >= FAT.DOOR_N and not fat_doors.is_empty() and float(b["side_t"]) <= 0.0:
+				var ahead: Vector2i = _pos_cell(pos + dir * 1.6)
+				if fat_doors.has(ahead) and _pos_cell(goal) != ahead and not fat_doors.has(_pos_cell(pos)):
+					b["side_t"] = 0.9
+					b["side"] = Vector3(-dir.z, 0.0, dir.x) * (1.0 if (Vector3(-dir.z, 0.0, dir.x)).dot(goal - pos) >= 0.0 else -1.0)
 			# 换方向是拐弯过去，不是瞬间折线；掉头时先减速
 			var old_dir: Vector3 = b.get("vdir", dir)
 			if old_dir.dot(dir) < -0.2:
@@ -6669,24 +6855,30 @@ func _bots(dt: float) -> void:
 		# 人机之间各让一半，人机和主厨之间人机让七成、主厨让三成（主厨也不能穿过人机）；每帧最多推 0.3 米，避免瞬移
 		var cg: Vector3 = pos - chef["pos"]
 		cg.y = 0.0
-		if float(chef.get("down", 0.0)) <= 0.0 and cg.length() < BODY_GAP:
+		var gap_c: float = _fat_gap(b, chef)
+		if float(chef.get("down", 0.0)) <= 0.0 and cg.length() < gap_c:
 			var cn: Vector3 = cg.normalized() if cg.length() > 0.001 else Vector3(1, 0, 0).rotated(Vector3.UP, float(b["idx"]) * 2.1 + float(b["team"]))
-			var ov: float = minf(BODY_GAP - cg.length(), 0.3)
+			var ov: float = minf(gap_c - cg.length(), 0.3)
+			_fat_bump(b, chef, -cn)
+			_fat_bump(chef, b, cn)
 			pos += cn * ov * 0.7
 			chef["pos"] = _push_out(chef["pos"] - cn * ov * 0.3, 0.6)
 		for o in bots:
 			if not is_same(o, b) and float(o["down"]) <= 0.0:
 				var gap: Vector3 = pos - o["pos"]
 				gap.y = 0.0
-				if gap.length() < BODY_GAP:
+				var gap_o: float = _fat_gap(b, o)
+				if gap.length() < gap_o:
 					var gn: Vector3 = gap.normalized() if gap.length() > 0.001 else Vector3(1, 0, 0).rotated(Vector3.UP, float(b["idx"]) * 2.1 + float(b["team"]))
-					var ov2: float = minf(BODY_GAP - gap.length(), 0.3)
+					var ov2: float = minf(gap_o - gap.length(), 0.3)
+					_fat_bump(b, o, -gn)
 					pos += gn * ov2 * 0.5
 					o["pos"] = _push_out((o["pos"] as Vector3) - gn * ov2 * 0.5, 0.55)
 					(o["node"] as Node3D).position = o["pos"]
 		pos = _push_out(pos, 0.55)
 		b["pos"] = pos
 		b["node"].position = pos
+		_fat_door_fx(b)
 		b["yaw_show"] = lerp_angle(float(b.get("yaw_show", b["yaw"])), float(b["yaw"]), 1.0 - exp(-dt * 13.0))
 		_lively(b, b["turn"], dt, v_now, float(b["yaw_show"]), (1.0 - float(b["atk_t"]) / ATTACK_TIME) if float(b["atk_t"]) > 0.0 else -1.0)
 		if float(b["atk_t"]) <= 0.0:
@@ -6768,6 +6960,7 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	un.tween_callback(_unflash.bind(lit))
 	var an: AnimationPlayer = b["anim"]
 	if float(b["hp"]) > 0.0:
+		_fat_spit(b, push)
 		if an != null and an.has_animation("hit") and float(b["atk_t"]) <= 0.0:
 			an.speed_scale = 1.0
 			an.play("hit", 0.05)
@@ -7192,7 +7385,7 @@ func _lively(d: Dictionary, turn_n: Node3D, dt: float, spd: float, yaw: float, a
 	var sq: float = sin(float(d["j_sq"]) * PI) * 0.07 - sin(float(d["j_go"]) * PI) * 0.05
 	var lunge: float = sin(clampf(atk, 0.0, 1.0) * PI) if atk >= 0.0 else 0.0
 	turn_n.rotation = Vector3(float(d["j_lean"]) + lunge * 0.20 - sin(float(d["j_sq"]) * PI) * 0.10, yaw, float(d["j_bank"]))
-	turn_n.scale = Vector3(1.0 + sq + lunge * 0.05, 1.0 - sq - lunge * 0.05, 1.0 + sq + lunge * 0.05)
+	turn_n.scale = Vector3(1.0 + sq + lunge * 0.05, 1.0 - sq - lunge * 0.05, 1.0 + sq + lunge * 0.05) * _fat_size(d, dt)
 	turn_n.position = Vector3(sin(yaw), 0.0, cos(yaw)) * lunge * 0.45
 
 

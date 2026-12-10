@@ -774,3 +774,5 @@
 773|Mã đội gồm 7 ký tự
 774|Đội của bạn bè ở máy chủ {0}. Đã chuyển bạn sang đó (ping {1} ms)
 775|Đội của bạn bè ở máy chủ {0}. Đã chuyển bạn sang đó
+776|Húc bụng!
+777|Kẹt rồi!

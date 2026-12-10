@@ -39,6 +39,18 @@ const LV_NEED: Array = [0, 60, 90, 120, 150, 180, 210, 240, 270, 300]
 const LV_DMG: Array = [0.0, 0.58, 0.64, 0.70, 0.76, 0.82, 0.88, 0.94, 1.00, 1.06, 1.12]         # 命中判定最多倒回 12 步（0.4 秒）：延迟 250ms 以内的玩家都能“看到打中就是打中”
 
 
+const FAT = preload("res://scripts/pvp/zt_fat.gd")
+
+
+# 越吃越胖：p["fat"] 为真（奶酪争霸）时按身上奶酪变慢、胖子挤窄门更慢。窄门表按碰撞图算一次存在 lay 里
+static func fat_k(lay: Dictionary, p: Dictionary) -> float:
+	if not bool(p.get("fat", false)):
+		return 1.0
+	if not lay.has("fat_doors"):
+		lay["fat_doors"] = FAT.doors(lay["solid"], int(lay["cols"]), int(lay["rows"]))
+	return FAT.move_k(int(p.get("carry", 0)), (lay["fat_doors"] as Dictionary).has(pos_cell(lay, p["pos"])))
+
+
 static func quant_axis(v: float) -> float:
 	# 摇杆量化到 1/100，手机发出去的和本机预测用的完全是同一个数
 	return float(clampi(roundi(v * 100.0), -100, 100)) / 100.0
@@ -147,7 +159,7 @@ static func step_player(lay: Dictionary, p: Dictionary, input: Dictionary) -> in
 		mv = mv.normalized()
 	# 和单机 _chef 同一个手感：速度朝目标速度指数逼近（起步 11、松手 14）
 	var vel: Vector3 = p.get("vel", Vector3.ZERO)
-	vel = vel.lerp(mv * SPEED, 1.0 - exp(-DT * (ACCEL if mv.length() > 0.05 else DECEL)))
+	vel = vel.lerp(mv * SPEED * fat_k(lay, p), 1.0 - exp(-DT * (ACCEL if mv.length() > 0.05 else DECEL)))
 	if vel.length() < 0.01:
 		vel = Vector3.ZERO
 	p["vel"] = vel
