@@ -4276,7 +4276,25 @@ func _fill_workshop() -> void:
 	up.pressed.connect(_upgrade.bind(kind, cost))
 	wk_root.add_child(up)
 	if lv < 5 and not by_point:
-		up.add_child(_pic(ART + "icon_cheese.png", Vector2(214, 18), Vector2(52, 46)))
+		var ico := _pic(ART + "icon_cheese.png", Vector2(214, 18), Vector2(52, 46))
+		up.add_child(ico)
+		# 奶酪图标放进文字里留的空格处（各语言「升级」长短不同，按实际译文和字号量位置）
+		up.draw.connect(_wk_icon_place.bind(up, ico))
+
+
+func _wk_icon_place(up: Button, ico: Control) -> void:
+	var shown: String = tr(up.text)
+	var gap: int = shown.find("      ")
+	if gap < 0:
+		return
+	var f: Font = up.get_theme_font("font")
+	var fs: int = up.get_theme_font_size("font_size")
+	var total: float = f.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var pre: float = f.get_string_size(shown.substr(0, gap), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var sp: float = f.get_string_size("      ", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var h: float = 46.0 * float(fs) / 38.0
+	ico.size = Vector2(h * 52.0 / 46.0, h)
+	ico.position = Vector2((up.size.x - total) * 0.5 + pre + (sp - ico.size.x) * 0.5, (up.size.y - h) * 0.5 - 6.0)
 
 
 func _pick_tower(i: int) -> void:

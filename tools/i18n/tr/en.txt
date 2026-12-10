@@ -1,0 +1,591 @@
+0|Front Hall Arena
+1|Blazing Grill Arena
+2|Prep Workshop
+3|Cold Storage Arena
+4|Central Kitchen Arena
+5|Wine Cellar Maze
+6|Caramel Dessert Furnace
+7|Conveyor Kitchen
+8|Grand Imperial Hall
+9|Boss Challenge: Rat King Arena
+10|Grab the Cheese + Raids
+11|Chef Freestyle (Chef Strikes Back)
+12|Endless Rat Swarm + Global Ranking
+13|Front Prep Counter
+14|Grill Back Alley
+15|Cold Storage Hall
+16|Bakery Workshop
+17|Seafood Stall
+18|Midnight Kitchen
+19|Golden Soup Hall
+20|Spice Market
+21|Cheese Cellar
+22|Green Kitchen
+23|Hot Oven Field
+24|Stove Defense
+25|Cheese Clash
+26|Cheese Soccer
+27|Action Tower Defense · Build towers, survive 5 waves
+28|Cheese Brawl · Shrinking fog, collect 10
+29|Kitchen Pitch · Swing the pan to smash the cheese ball into the oven goal
+30|Campaign
+31|Nine kitchens, all the way to the Imperial Hall
+32|Boss Challenge
+33|Rat King Arena, three waves decide it
+34|Grab the Cheese
+35|Grab the cheese in the middle, watch for raids
+36|Chef Strikes Back
+37|No towers, just the chef and a pan
+38|Endless Swarm
+39|No end in sight. How many waves can you last?
+40|Chili Blaster
+41|Meatball Catapult
+42|Honey Pot
+43|Classic White Chef
+44|White chef coat · Silver-black wok
+45|Golden Chef
+46|Golden wok and scarf · Starlight aura
+47|Blazing Chef
+48|Crimson robe · Wok on fire
+49|Mecha Chef
+50|Melee knockback · Photon frying pan
+51|Chili Girl
+52|Ranged burn · Super-spicy fireball
+53|Honey Tank
+54|Tank slow · Golden honeycomb
+55|Frost Smoothie Maker
+56|Team heal · Frosty shake
+57|Sushi Ninja
+58|Agile assassin · Gale slash
+59|Rare
+60|Epic
+61|Legendary
+62|Honey slow plus chili fire triggers a Caramel Sear crit!
+63|Meatballs on burning rats cause a "Sizzle Blast" with bigger splash
+64|Hit honey-slowed rats with meatballs to leave a Sticky Trap
+65|Break crates for cheese. Oil barrels explode when hit
+66|Towers upgrade twice and change look when maxed
+67|Mute
+68|Sound
+69|New Hero
+70|My Character
+71|Custom Character
+72|300 Gems
+73|Choose Battle
+74|Chef Pass
+75|Tower Workshop
+76|Chef Shop
+77|Rookie Chef
+78|Leaderboard coming soon
+79|Friends
+80|Club
+81|Chat
+82|Level
+83|Shop
+84|Workshop
+85|Invite
+86|Time left: 14 days
+87|4-Player Online
+88|Play
+89|Chefs
+90|Ranks
+91|Select
+92|Suggested
+93|Completed
+94|Deck
+95|3v3 Battle
+96|Tomato Chef
+97|Spatula Pro
+98|Chili Sauce
+99|Cheese Hunter
+100|Honey Jar
+101|Egg Man
+102|Dumpling King
+103|Pepper
+104|Sushi Roll
+105|Drumstick
+106|Cheese Ball
+107|Soup Bun
+108|4-Player Co-op
+109|Finding players
+110|Leave
+111|Match found!
+112|Tabby Cat Chef
+113|Apron Chef
+114|Armored Rat King
+115|Bomb Rat
+116|Shield Rat
+117|Me
+118|Go!
+119|4-player co-op: guard the stove and beat back the rats!
+120|Grab 10 cheese and hold on to win!
+121|Kick the cheese ball into the enemy goal!
+122|Fight!
+123|Map · {0}
+124|Heating the pans… 0%
+125|4-player co-op: guard the stove, beat back the rats!
+126|Special Stage
+127|Stop the rats stealing the cheese!
+128|Swing to score, blast the red oven!
+129|Extreme Stage
+130|Solo · Defense Stage 6
+131|Solo · Defense Stage 5
+132|Tower Defense · Kitchen Defense Campaign (6 stages)
+133|Start Defense!
+134|Normal
+135|Hard
+136|Expert
+137|Master
+138|{0} rat holes · {1} waves
+139|4 rat holes · Stronger rats
+140|Win "{0}" to unlock "{1}"
+141|Clear Defense stage {0} first to enter stage {1}
+142|Stage {0}
+143|Clear the previous stage to unlock
+144|Tower Defense · Stage {0} {1}  |  5 waves · Chili/Honey towers
+145|2 chests (300 cheese)
+146|50 Gems
+147|Flip Box
+148|100 Cheese
+149|150 Cheese
+150|10 Gems
+151|Chef Hat (Pass XP +100)
+152|Claimed
+153|Tap to claim
+154|Locked
+155|Back to Lobby
+156|Free\nRewards
+157|Deluxe\nPass
+158|Final Reward
+159|Final Reward +45
+160|Lv.30 unlocks: Mecha Chef
+161|Daily Quests
+162|Defeat 15 rats in Stove Defense
+163|Collect 50 cheese in total
+164|Place 4 defense towers
+165|Activate Deluxe
+166|Deluxe active, time left: 14 days
+167|Deluxe Pass activated!
+168|Activate Deluxe to claim
+169|Flip Box: 400 cheese
+170|Flip Box: 30 gems
+171|Flip Box: Pass XP +150
+172|Got: {0}
+173|Pass XP +60
+174|Team
+175|AI Chef {0}
+176|Empty
+177|Leader
+178|AI Teammate
+179|Online in development
+180|Add AI teammate
+181|AI teammates full
+182|Clear team
+183|Online play is in development; this version is solo only
+184|Note: online play is in development. Only the number of AI teammates is saved here.
+185|Settings
+186|On
+187|Off
+188|How to Play
+189|Stove Brawl V1 Beta
+190|Locked
+191|Clear stage {0} first
+192|Game Guide
+193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate steal cheese; lose all 20 and you lose\n· Break crates for cheese; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on cheese left; more stars, more rewards\n· Spend cheese in the Workshop to permanently upgrade towers
+194|Chef Skins
+195|Create
+196|Mix your own\nhair, outfit, hat\nweapon, colors
+197|Tap model to rotate
+198|In Battle
+199|Select
+200|{0} Gems
+201|Cheese +100
+202|Not enough gems
+203|Hero switched
+204|New skin equipped
+205|Selected
+206|Attack
+207|Fire Rate
+208|Range
+209|Honey + Meatball =
+210|Honey + Chili =
+211|Sticky Trap
+212|Caramel Sear Crit
+213|Workshop Lv {0}/5 · Each level: Attack +8% Range +3%
+214|Max Level
+215|Upgrade Points ×{0}
+216|Upgrade ({0}      )
+217|Not enough cheese. Play a stage or check the shop
+218|Upgraded! Takes effect next battle
+219|Daily Deal Box
+220|300 Gems + 500 Cheese
+221|Bought today
+222|¥12  70% OFF
+223|Daily Free Cheese
+224|Come back tomorrow
+225|Claim free
+226|60 Gems
+227|980 Gems
+228|1000 Cheese
+229|3000 Cheese
+230|Gem Top-up · Test
+231|Cheese & Boxes
+232|Legendary skins · Cheese · Upgrade points
+233|Not enough gems. Top up above
+234|Cheese +{0}
+235|Test Payment
+236|Beta test payment: no real money is charged, items arrive right away.\nWill be replaced by App Store purchases before release.
+237|Cancel
+238|Confirm
+239|Deluxe Pass unlocked
+240|Gems +{0} received
+241|Legendary Chef Skin
+242|Tower Upgrade Points
+243|A pile of cheese
+244|{0} · Added to Chef Skins
+245|×{0} · Free upgrade in the Tower Workshop
+246|+{0} Cheese
+247|Collect
+248|Heating the pans… {0}%
+249|Wok Alliance
+250|Cheese Knights
+251|Spicy Squad
+252|Honey Works
+253|Midnight Diner
+254|Let's play!
+255|Guard the cheese!
+256|I'll start a party
+257|Thanks!
+258|Nice game!
+259|One more
+260|On my way!
+261|Charge!
+262|Just finished a match, give me a sec
+263|Which Insane level did you reach in Defense today?
+264|Leave the cheese to me
+265|I'll open a room
+266|My Friends {0}
+267|Trophies {0}  ·  Online (AI)
+268|Message
+269|No friends yet. Search on the right to add some
+270|Find Players
+271|Enter a name, e.g. Sushi
+272|Online isn't live yet: friends are AI chefs, invite = add an AI teammate
+273|Trophies {0}
+274|Add
+275|No match for "{0}"
+276|Already friends with everyone
+277|Added friend "{0}"
+278|Team full
+279|"{0}" joined the team (AI teammate)
+280|Create Club
+281|Club name
+282|Create
+283|My Kitchen
+284|Suggested Clubs
+285|Members {0}/30  ·  Requires {1} trophies
+286|Join
+287|Not enough trophies
+288|{0} more trophies needed
+289|Members {0}/30  ·  Club trophies {1}
+290|Club Chat
+291|Leave Club
+292|Me (Rookie Chef)
+293|Trophies {0}  ·  Leader
+294|Trophies {0}  ·  Member (AI)
+295|Online isn't live yet: club members are AI chefs stored on this device
+296|Joined club "{0}"
+297|Left the club
+298|Add friends or join a club first
+299|Say something…
+300|Send
+301|Online isn't live yet: they're AI and reply automatically
+302|Honey plus chili triggers a Caramel Sear crit!
+303|Cheese Clash: grab 10 cheese and hold on to win.
+304|Get knocked out and you drop your cheese. Be careful.
+305|Save your Super until it's full and turn the tide.
+306|Stove Brawl
+307|Start!
+308|Difficulty: {0} · {1} rat holes · {2} waves
+309|Blazing Flip
+310|Knocked out! Dropped {0} cheese, back in 3s
+311|Wave {0} incoming!
+312|Not enough cheese coins. Defeat rats to earn more
+313|Tower Lv{0}
+314|Not enough cheese coins. Defeat rats and break crates to earn more
+315|10 cheese! Hold on for {0}s
+316|Enemies have 10 cheese! Knock them out
+317|Chili Flamer  60
+318|Honey Pot  50
+319|Meatball Toss  70
+320|Wave {0}/{1}
+321|Next wave: 0:{0}
+322|Rats left: {0}
+323|Cheese coins {0}
+324|Hold on {0}s!
+325|   Enemy needs {0}s
+326|SUPER
+327|Victory!
+328|Defeat
+329|"{0}" complete!
+330|"{0}" failed
+331|Held {0}/{1} · Repelled {2}
+332|Cheese {0} · Repelled {1}
+333|Play Again
+334|{0} knocked out {1}
+335|You
+336|Teammate
+337|VICTORY
+338|DEFEAT
+339|Downs {0}
+340|Damage {0}
+341|Most damage
+342|Most knockouts
+343|Play Again
+344|Continue
+345|Goal! {0} - {1}
+346|Enemy scored! {0} - {1}
+347|The rats scored! {0} - {1}
+348|Got the ball!
+349|Red Bandana Tough Guy
+350|Bird Swordsman
+351|Bald Graybeard
+352|Wild Man
+353|Priest
+354|Clown
+355|Driver
+356|Antler Hood
+357|Red-Bearded Uncle
+358|Farmer Uncle
+359|Farm Boy
+360|Overalls
+361|Blonde Elf
+362|Ginger Elf
+363|Hiker
+364|Knight
+365|White-Bearded Grandpa
+366|Mage
+367|Magical Girl
+368|Hooded Sniper
+369|Dino Suit Kid
+370|Dinosaur
+371|Ninja
+372|Paladin
+373|Leaf Warrior
+374|Cap Girl
+375|Backwards-Cap Boy
+376|Ranger
+377|Robot A
+378|Robot B
+379|Green Hood
+380|Brown-Haired Heroine
+381|Astronaut
+382|Superhero
+383|Veteran
+384|Little Devil
+385|Toy Soldier
+386|Vampire
+387|Red-Haired Girl
+388|Red Bandana
+389|Bear Hat
+390|Clown Hat
+391|Sunglasses
+392|Goggles
+393|Straw Hat
+394|Straw Hat (Wide)
+395|Elf Hat
+396|Elf Hat (Flower)
+397|Baseball Cap
+398|Knight Helmet
+399|Round Glasses
+400|Wizard Hat
+401|Night Goggles
+402|Ninja Headband
+403|Ninja Mask
+404|Paladin Helmet
+405|Big Glasses
+406|Face Scarf
+407|Space Helmet
+408|Tall Shako
+409|Small Round Glasses
+410|Pointed Hat
+411|Feather Cloak
+412|Bird Tail
+413|Herb Pouch
+414|Tool Backpack
+415|Hiking Pack
+416|Red Cape
+417|Purple Cape
+418|Paladin Cape
+419|Leaf Cloak
+420|School Bag
+421|Sports Backpack
+422|Blue Cape
+423|Quiver
+424|Green Cloak
+425|Green Cape
+426|Jetpack
+427|Hero Cape
+428|Devil Tail
+429|Wind-up Key
+430|Bat Wings
+431|Bare Hands
+432|Frying Pan
+433|Kitchen Knife
+434|Sword
+435|Axe
+436|Dagger
+437|Big Wrench
+438|Big Mug
+439|Toy Hammer
+440|War Hammer
+441|Mallet
+442|Katana
+443|Light Saber
+444|Scimitar
+445|Rapier
+446|Feather Sword
+447|Candy Cane
+448|Spiked Club
+449|Pestle
+450|Greatsword
+451|Great Axe
+452|Spear
+453|Pitchfork
+454|Broom
+455|Staff
+456|Elder Staff
+457|Wand
+458|Star Wand
+459|Hand Crossbow
+460|Pistol
+461|Shotgun
+462|Laser Gun
+463|Sniper Rifle
+464|Toy Gun
+465|Jam Jar
+466|Flying Pot
+467|Flying Plate
+468|Chili Potion
+469|Pickle Potion
+470|Clown Bomb
+471|Smoke Bomb
+472|None
+473|Round Shield
+474|Crest Shield
+475|Square Shield
+476|Spiked Shield
+477|Paladin Shield
+478|Cross Shield
+479|Leaf Shield
+480|Iron Shield
+481|Riot Shield
+482|Spatula Girl
+483|Wrench Uncle
+484|Purple Robe Mage
+485|Iron Knight
+486|Shades Driver
+487|Bomb Clown
+488|Dino Kid
+489|Elf Kid
+490|Bear Hat Bruiser
+491|Potion Witch
+492|Frisbee Cook
+493|None
+494|None
+495|Custom Character (Beta)
+496|Presets
+497|Face & Hair
+498|Top
+499|Pants & Shoes
+500|Hat
+501|Glasses & Masks
+502|Back
+503|Weapon
+504|Shield
+505|Colors
+506|Idle
+507|Walk
+508|Run
+509|Attack
+510|Cheer
+511|Hit
+512|Drag to rotate
+513|Weapon: {0} · {1}
+514|Ranged
+515|Melee
+516|Preview
+517|Random
+518|Save & Use
+519|This head can't wear that
+520|Two-handed
+521|This combo doesn't fit. Try another
+522|Outfit Color
+523|Hair / Beard
+524|Skin
+525|Original
+526|Blue {0}   {1}:{2}   {3} Red
+527|Ping {0} ms{1}
+528|  Weak network
+529|Player
+530|Team code not found
+531|Team is full
+532|Online match couldn't find /root/ZtNet, playing offline
+533|Unstable network, reconnecting…
+534|Knocked out! Back in 3s
+535|Overtime!
+536|Overtime: next goal wins!
+537|{0} disconnected, AI is filling in
+538|{0} is back
+539|Chef{0}
+540|Test Server
+541|Offline · vs AI
+542|Connecting…
+543|Offline · vs AI
+544|{0} unreachable · vs AI
+545|Server
+546|Auto (fastest)
+547|Ping
+548|No online server yet, all matches are vs AI
+549|Unreachable
+550|Auto (fastest): connects you to the lowest-ping server.\nManual: only the server you pick; finding players may take longer.
+551|Members
+552|The leader taps "Play" and the whole team queues for {0}; AI fills empty slots
+553|(Same team)
+554|Start a team and send the code to friends, or enter a friend's code to join
+555|Start a Team
+556|Team Code
+557|Copy Code
+558|Copied team code {0}. Send it to friends to join
+559|Leave Team
+560|Join a Friend's Team
+561|Enter 6-digit team code
+562|Team code must be 6 digits
+563|Waiting for the leader to start
+564|Online server not responding, playing vs AI this time
+565|Can't reach the online server, playing vs AI this time
+566|Not enough players, AI filling in
+567|The leader canceled matchmaking
+568|Hawk Hood Kid (WIP)
+569|Hawk hood and spring boots. Bare-handed and bouncy.
+570|Spring Punches
+571|Barrel Gunner (WIP)
+572|Lobs bottles from a barrel cannon.
+573|Bottle Shot
+574|Language
+575|{0}  {1}
+576|{0}/{1} Completed
+577|{0}   Enemy needs {1}s
+578|4-Player Co-op · {0}
+579|{0} AI
+580|Tip: {0}
+581|Next: {0}
+582|Difficulty: {0}
+583|Defense · Stage {0} {1}
+584|Insane {0}
+585|Selected: {0}
+586|Club: {0}
+587|Ammo {0}
+588|US
+589|ENEMY
+590|vs AI

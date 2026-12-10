@@ -173,7 +173,84 @@ class ZtTranslation extends Translation:
 		return false
 
 
+# ---- 自动缩字：界面是按中文排的，外语往往更长。每 0.2 秒检查一次有字的 Label/Button，
+# 译文比「原来中文占的宽度」和它所在面板的空间都宽时，把这一个控件的字号缩小（最小到 55%），不溢出也不改排版。
+var _fit: Array = []
+var _fit_t: float = 0.0
+
+
+func _on_node_added(n: Node) -> void:
+	if locale == "zh_CN":
+		return
+	if n is Label or n is Button:
+		_fit.append(weakref(n))
+
+
+func _process(dt: float) -> void:
+	_fit_t -= dt
+	if _fit_t > 0.0 or locale == "zh_CN":
+		return
+	_fit_t = 0.2
+	var keep: Array = []
+	for w in _fit:
+		var c: Control = (w as WeakRef).get_ref()
+		if c == null:
+			continue
+		keep.append(w)
+		if c.is_visible_in_tree():
+			_fit_one(c)
+	_fit = keep
+
+
+func _fit_one(c: Control) -> void:
+	var src: String = String(c.get("text"))
+	if src == "" or not ZtTranslation.has_cjk(src) or c.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED:
+		return
+	if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+		return
+	var fs_now: int = c.get_theme_font_size("font_size")
+	var stamp := "%s|%d|%d|%d" % [src, int(c.size.x), fs_now, int(c.custom_minimum_size.x)]
+	if c.get_meta("zl_stamp", "") == stamp:
+		return
+	# 字号基准：我们没动过就是代码给的字号；代码后来自己改了字号就以新的为准
+	var base: int = fs_now
+	if c.has_meta("zl_fs") and int(c.get_meta("zl_fs")) == fs_now:
+		base = int(c.get_meta("zl_fs0"))
+	var shown := String(TranslationServer.translate(src))
+	var f: Font = c.get_theme_font("font")
+	var w := _text_w(f, shown, base)
+	var w0 := _text_w(font_for("zh_CN"), src, base)
+	# 能用的宽度：按钮看它设计的宽度；Label 默认允许比中文原来宽 3 个字，但不超出所在面板
+	var room: float = w0 + 3.0 * float(base)
+	var par := c.get_parent() as Control
+	if c is Button and c.custom_minimum_size.x > 0.0:
+		room = c.custom_minimum_size.x - 24.0
+	elif c.size.x > w + 2.0:
+		room = c.size.x
+	elif par != null and not (par is Container) and par.size.x > 0.0 and par.size.x < get_viewport().get_visible_rect().size.x * 0.9:
+		var free_w: float = par.size.x - maxf(c.position.x, 0.0) - 6.0
+		room = maxf(minf(room, free_w), w0)
+	var want: int = base
+	if w > room and w > 0.0:
+		want = maxi(int(floor(float(base) * maxf(0.55, room / w))), 8)
+	if want != fs_now:
+		c.add_theme_font_size_override("font_size", want)
+	c.set_meta("zl_fs0", base)
+	c.set_meta("zl_fs", want)
+	c.set_meta("zl_stamp", "%s|%d|%d|%d" % [src, int(c.size.x), want, int(c.custom_minimum_size.x)])
+
+
+func _text_w(f: Font, s: String, fs: int) -> float:
+	if f == null:
+		return 0.0
+	var best := 0.0
+	for line in s.split("\n"):
+		best = maxf(best, f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	return best
+
+
 func _enter_tree() -> void:
+	get_tree().node_added.connect(_on_node_added)
 	var want := ""
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if a.begins_with("--lang="):
