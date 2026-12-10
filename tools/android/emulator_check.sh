@@ -7,17 +7,19 @@ adb wait-for-device
 adb shell getprop ro.build.version.release > "$OUT/android_version.txt"
 adb shell wm size > "$OUT/screen.txt"
 adb install -r "$APK" > "$OUT/install.txt" 2>&1; cat "$OUT/install.txt"
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "shot $1 $(stat -c %s "$OUT/$1.png")"; }
-for t in 05 10 15 25 40 60; do
+# 模拟器是软件渲染，很慢：开机画面和加载要一两分钟
+for t in 010 030 060 090 120 150 180; do
   sleep_for=$(( 10#$t - ${last:-0} )); last=$(( 10#$t )); sleep $sleep_for; shot "t${t}s"
 done
 adb shell dumpsys window | grep -E "mCurrentRotation|mDisplayCutout|cutout" | head -5 > "$OUT/window.txt"
 # 点屏幕几个位置（横屏坐标），每次之后截图
 adb shell wm size | tail -1
 for p in "1700 900" "1200 540" "2200 950" "300 120"; do
-  adb shell input tap $p; sleep 4; shot "tap_${p/ /_}"
+  adb shell input tap $p; sleep 12; shot "tap_${p/ /_}"
 done
 adb shell pidof $PKG > "$OUT/pid.txt" || echo "app not running" > "$OUT/pid.txt"
 adb logcat -d -v time > "$OUT/logcat_all.txt"
