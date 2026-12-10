@@ -34,17 +34,17 @@ wait 20
 shot 服务器列表
 tapany 新加坡|东京
 wait 30
-shot 服务器已切换
-tapany 连不上|悉尼|新加坡|东京|美国
-wait 30
-shot 服务器列表收起
+shot 服务器已切换_应已自动收起
 # ---- 通行证：拖动、领奖、返回 ----
 tap 厨神通行证
 wait 60
 shot 通行证
-tap 点击领取
+tapn 点击领取 1
 wait 50
 shot 通行证_领奖
+tap 点击领取
+wait 50
+shot 通行证_豪华未激活提示
 drag 900 300 350 300 24
 wait 40
 shot 通行证_拖动后
