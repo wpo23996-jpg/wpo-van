@@ -10,7 +10,7 @@ const RP = preload("res://scripts/zt_replay.gd")
 const MODE_INFO: Dictionary = {
 	"cheese": ["奶酪争霸", "res://assets/zt/ui/hex_cheese.png"],
 	"soccer": ["奶酪足球", "res://assets/zt/ui/hex_soccer.png"],
-	"guard": ["守卫战", "res://assets/zt/ui/hex_guard.png"]}
+	"guard": ["灶台守卫战", "res://assets/zt/ui/hex_guard.png"]}
 const ROW_W: float = 1086.0
 const ROW_H: float = 172.0
 
@@ -199,15 +199,25 @@ func _row(en: Dictionary) -> Control:
 				_lab(sp, String(items[j][1]), 18, Rect2(ix + 4.0, 4, sw - 8.0, 38), Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER, 5)
 	# 回放按钮
 	var has_rp: bool = bool(en.get("replay", false)) and RP.has_replay(String(en.get("id", "")))
-	var rb: Button = m._btn("回放" if has_rp else "无回放", Vector2(138, 98), Color(1.0, 0.78, 0.16) if has_rp else Color(0.36, 0.38, 0.46), 26, 0.0, 6)
-	rb.position = Vector2(934, 54)
+	# 有高光时刻的局：回放按钮变矮，下面加紫色「高光 N」按钮（一段段只放精彩片段）
+	var hl: Array = RP.hl_of(en) if has_rp else []
+	var rb: Button = m._btn("回放" if has_rp else "无回放", Vector2(138, 98 if hl.is_empty() else 62), Color(1.0, 0.78, 0.16) if has_rp else Color(0.36, 0.38, 0.46), 26, 0.0, 6)
+	rb.position = Vector2(934, 54 if hl.is_empty() else 40)
 	rb.disabled = not has_rp
 	var ic: String = "res://assets/zt/ui/replay/replay.png"
 	if has_rp and ResourceLoader.exists(ic):
 		rb.text = ""
-		_pic(rb, ic, Rect2(14, 8, 110, 76))
-	rb.pressed.connect(_watch.bind(String(en.get("id", ""))))
+		_pic(rb, ic, Rect2(14, 6, 110, rb.size.y - 16.0))
+	rb.pressed.connect(_watch.bind(String(en.get("id", "")), -1))
 	row.add_child(rb)
+	if not hl.is_empty():
+		var hb: Button = m._btn("高光 %d" % hl.size(), Vector2(138, 50), Color(0.72, 0.36, 1.0), 22, 0.0, 6)
+		hb.position = Vector2(934, 112)
+		var hic: String = "res://assets/zt/ui/replay/highlight.png"
+		if ResourceLoader.exists(hic):
+			_pic(hb, hic, Rect2(6, 4, 40, 40))
+		hb.pressed.connect(_watch.bind(String(en.get("id", "")), 0))
+		row.add_child(hb)
 	return row
 
 
@@ -222,8 +232,15 @@ func _face(row: Control, p: Dictionary, at: Vector2, is_mvp: bool) -> void:
 	_lab(row, String(p.get("n", "")), 14, Rect2(at + Vector2(-4, 76), Vector2(86, 20)), Color(1.0, 0.86, 0.3) if me else Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER, 4)
 
 
-func _watch(id: String) -> void:
-	if not RP.enter(id):
+func _watch(id: String, hl: int) -> void:
+	var at: float = 0.0
+	if hl >= 0:
+		for e in RP.load_log():
+			if String((e as Dictionary).get("id", "")) == id:
+				var h: Array = RP.hl_of(e)
+				if not h.is_empty():
+					at = float(h[0]["a"])
+	if not RP.enter(id, at, hl):
 		m.call("_say", "这局的回放读不出来")
 		return
 	m._close()

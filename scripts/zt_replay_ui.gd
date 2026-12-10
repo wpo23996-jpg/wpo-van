@@ -2,6 +2,9 @@ extends CanvasLayer
 # 回放时盖在战斗画面上的播放条（战斗场景看到 Engine meta zt_replay 才挂上）：
 #   右上「返回」+「回放」标签；底部正中：播放/暂停、倍速（1x → 2x → 4x → 0.5x）、可拖动的进度条、时间；
 #   放完弹出「回放结束」：重看 / 返回战绩。
+# 高光时刻（Engine meta zt_replay_hl = 从第几段开始）：只放 entry["hl"] 里挑好的几段，一段放完白闪一下跳到下一段，
+#   顶上弹出这段的标题（双杀、精彩进球……），右上标签显示「高光 1/3」；拖进度条就变回普通回放；
+#   全部放完弹出「高光结束」：重看高光 / 完整回放 / 返回战绩。进度条上的金色小竖条标出每段高光最精彩的那一刻。
 # 暂停 = 整棵场景树暂停（人物动作、特效一起停），本层设成暂停时照常运行。
 # 往前拖：直接跳过去；往回拖：重新载入战斗场景，从拖到的时间开始（场景里已经打碎的木箱回不去，只能重载）。
 # 图标：assets/zt/ui/replay/<名>.png 有图就用图，没有先用文字（缺图清单 tools/replay/缺图清单.md）。
@@ -25,6 +28,10 @@ var end_box: Control = null
 var dragging: bool = false
 var drag_t: float = -1.0
 var speed_i: int = 0
+var hl: Array = []          # 这局的高光段落
+var hl_i: int = -1          # 正在放第几段；-1 = 普通回放
+var hl_title: Label = null
+var flash: ColorRect = null
 
 
 func attach(arena: Node) -> void:
@@ -38,7 +45,13 @@ func attach(arena: Node) -> void:
 	speed_i = clampi(int(Engine.get_meta("zt_replay_speed", 0)), 0, SPEEDS.size() - 1)
 	Engine.time_scale = float(SPEEDS[speed_i])
 	_hide_battle_buttons()
+	if client != null:
+		hl = RP.hl_of(client.get("entry"))
+	if Engine.has_meta("zt_replay_hl") and not hl.is_empty():
+		hl_i = clampi(int(Engine.get_meta("zt_replay_hl")), 0, hl.size() - 1)
 	_build()
+	if hl_i >= 0:
+		_hl_show()
 
 
 func _hide_battle_buttons() -> void:
@@ -165,6 +178,7 @@ func _build() -> void:
 	var tx: float = 220.0
 	var tw: float = bw - tx - 160.0
 	track = Control.new()
+	track.name = "ReplayTrack"
 	track.position = Vector2(tx, 18)
 	track.size = Vector2(tw, 44)
 	track.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -182,6 +196,15 @@ func _build() -> void:
 	fill.size = Vector2(0, 12)
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	track.add_child(fill)
+	# 高光标记：金色小竖条
+	var te0: float = maxf(0.01, float(client.get("t_end"))) if client != null else 1.0
+	for h in hl:
+		var mk := Panel.new()
+		mk.add_theme_stylebox_override("panel", _box(Color(1.0, 0.86, 0.2), 2, Color(0.03, 0.04, 0.08), 2))
+		mk.size = Vector2(8, 30)
+		mk.position = Vector2(track.size.x * clampf(float(h["p"]) / te0, 0.0, 1.0) - 4.0, 7)
+		mk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		track.add_child(mk)
 	knob = Panel.new()
 	knob.add_theme_stylebox_override("panel", _box(Color(1, 1, 1), 15, Color(0.03, 0.04, 0.08), 3))
 	knob.size = Vector2(30, 30)
@@ -194,6 +217,19 @@ func _build() -> void:
 	time_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	time_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(time_lab)
+	# 高光：顶上的段落标题、换段时的白闪
+	hl_title = _lab("", 54, Color(1.0, 0.84, 0.2), 12)
+	hl_title.position = Vector2(sr.position.x, sr.position.y + 118.0)
+	hl_title.size = Vector2(sr.size.x, 80)
+	hl_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hl_title.pivot_offset = hl_title.size * 0.5
+	hl_title.modulate.a = 0.0
+	root.add_child(hl_title)
+	flash = ColorRect.new()
+	flash.color = Color(1, 1, 1, 0)
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(flash)
 	if client == null or float(client.get("t_end")) <= 0.0:
 		_say_broken()
 
@@ -226,8 +262,54 @@ func _process(_dt: float) -> void:
 	fill.size.x = maxf(0.0, (track.size.x - 6.0) * u)
 	knob.position.x = track.size.x * u - 15.0
 	time_lab.text = "%s / %s" % [_fmt(tn), _fmt(te)]
+	if hl_i >= 0 and end_box == null and not dragging and (tn >= float(hl[hl_i]["b"]) - 0.01 or bool(client.get("ended"))):
+		_hl_next()
+		return
 	if bool(client.get("ended")) and end_box == null and not dragging:
 		_show_end()
+
+
+# ---------------- 高光时刻 ----------------
+
+func _hl_show() -> void:
+	tag.text = "高光 %d/%d" % [hl_i + 1, hl.size()]
+	var h: Dictionary = hl[hl_i]
+	var k: String = String(h.get("k", "精彩时刻"))
+	hl_title.text = k % int(h.get("n", 0)) if k.contains("%d") else k
+	hl_title.scale = Vector2(0.6, 0.6)
+	var tw := hl_title.create_tween()
+	tw.tween_property(hl_title, "modulate:a", 1.0, 0.12)
+	tw.parallel().tween_property(hl_title, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(1.6)
+	tw.tween_property(hl_title, "modulate:a", 0.0, 0.3)
+
+
+func _hl_next() -> void:
+	if hl_i + 1 >= hl.size():
+		_show_end()
+		return
+	hl_i += 1
+	Engine.set_meta("zt_replay_hl", hl_i)
+	var to: float = float(hl[hl_i]["a"])
+	if to >= float(client.get("t")):
+		client.call("jump", to)
+	else:
+		_reload(to)
+		return
+	flash.color.a = 0.85
+	var tw := flash.create_tween()
+	tw.tween_property(flash, "color:a", 0.0, 0.22)
+	_hl_show()
+
+
+func _hl_off() -> void:
+	if hl_i < 0:
+		return
+	hl_i = -1
+	if Engine.has_meta("zt_replay_hl"):
+		Engine.remove_meta("zt_replay_hl")
+	tag.text = "回放"
+	hl_title.modulate.a = 0.0
 
 
 func _toggle_pause() -> void:
@@ -251,6 +333,7 @@ func _track_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var mb: InputEventMouseButton = ev
 		if mb.pressed:
+			_hl_off()   # 自己拖进度条 = 不按高光跳了
 			dragging = true
 			drag_t = clampf(mb.position.x / track.size.x, 0.0, 1.0) * te
 		elif dragging:
@@ -308,6 +391,9 @@ func _show_end() -> void:
 	card.pivot_offset = card.size * 0.5
 	end_box.add_child(card)
 	var win: bool = bool(entry.get("win", false))
+	if hl_i >= 0:
+		_show_hl_end(card)
+		return
 	var h := _lab("胜利" if win else "战败", 56, Color(1.0, 0.74, 0.20) if win else Color(1.0, 0.56, 0.22), 12)
 	h.size = Vector2(520, 80)
 	h.position = Vector2(0, 14)
@@ -330,3 +416,48 @@ func _show_end() -> void:
 	tw.set_parallel(true)
 	tw.tween_property(card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(card, "modulate:a", 1.0, 0.14)
+
+
+# 高光放完：重看高光 / 完整回放 / 返回战绩
+func _show_hl_end(card: Panel) -> void:
+	card.size = Vector2(600, 250)
+	card.position = Vector2(-300, -170)
+	card.pivot_offset = card.size * 0.5
+	var h := _lab("高光时刻", 52, Color(1.0, 0.84, 0.2), 12)
+	h.size = Vector2(600, 80)
+	h.position = Vector2(0, 14)
+	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(h)
+	var s2 := _lab("高光结束", 26, Color(0.85, 0.9, 1.0), 6)
+	s2.size = Vector2(600, 36)
+	s2.position = Vector2(0, 92)
+	s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(s2)
+	var again: Button = _button("重看高光", "replay", Vector2(176, 70), Color(0.72, 0.36, 1.0), Color(1, 1, 1), _hl_again)
+	again.position = Vector2(14, 152)
+	card.add_child(again)
+	var full: Button = _button("完整回放", "", Vector2(176, 70), Color(1.0, 0.82, 0.12), Color(0.08, 0.07, 0.05), _full_replay)
+	full.position = Vector2(212, 152)
+	card.add_child(full)
+	var back: Button = _button("返回战绩", "", Vector2(176, 70), Color(0.16, 0.56, 1.0), Color(1, 1, 1), _leave)
+	back.position = Vector2(410, 152)
+	card.add_child(back)
+	for b in [again, full, back]:
+		(b as Button).set_meta("zl_maxw", 160.0)
+	card.scale = Vector2(0.8, 0.8)
+	card.modulate.a = 0.0
+	var tw := card.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(card, "modulate:a", 1.0, 0.14)
+
+
+func _hl_again() -> void:
+	Engine.set_meta("zt_replay_hl", 0)
+	_reload(float(hl[0]["a"]))
+
+
+func _full_replay() -> void:
+	if Engine.has_meta("zt_replay_hl"):
+		Engine.remove_meta("zt_replay_hl")
+	_reload(0.0)

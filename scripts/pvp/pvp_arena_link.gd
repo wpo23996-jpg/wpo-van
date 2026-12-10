@@ -58,7 +58,7 @@ func attach(a: Node) -> void:
 		add_child(client)
 		client.set("link", self)
 		if not client.call("open", String(Engine.get_meta("zt_replay", ""))):
-			push_warning("回放文件读不出来")
+			push_warning("replay file unreadable")
 	else:
 		client = get_node_or_null("/root/ZtNet")
 	if client == null:

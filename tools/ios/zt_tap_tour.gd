@@ -20,6 +20,7 @@ extends SceneTree
 #   call 方法 [参数]        直接调当前场景的方法（只在没有按钮可点时用）
 #   until 文字 最多帧数      一直等到看得见这段字
 #   scene                  记下当前场景
+#   dragnode 节点名 起 终 帧数  在按名字找到的控件上横向拖（起、终是控件宽度的比例，比如回放进度条 ReplayTrack 0.1 0.6 20）
 # 输出：每张截图 PNG，和 tour_log.txt（每步结果，失败的以 FAIL 开头）。
 
 var steps: Array = []
@@ -160,6 +161,18 @@ func _do(st: String) -> void:
 		"drag", "hold":
 			active = {"a": _design(Vector2(nums[0], nums[1])), "b": _design(Vector2(nums[2], nums[3])), "n": int(nums[4]), "k": 0, "hold": cmd == "hold"}
 			_log("%s %s" % [cmd, arg])
+		"dragnode":
+			# dragnode 节点名 起点比例 终点比例 帧数：在某个控件（按名字找，比如回放进度条 ReplayTrack）上横向拖动
+			var ps: PackedStringArray = arg.split(" ", false)
+			var nd: Node = current_scene.find_child(ps[0], true, false) if current_scene != null else null
+			if not (nd is Control):
+				_log("FAIL dragnode 找不到 " + ps[0])
+				return
+			var cc: Control = nd
+			var cxf2: Transform2D = cc.get_viewport().get_screen_transform() * cc.get_global_transform_with_canvas()
+			var y: float = cc.size.y * 0.5
+			active = {"a": cxf2 * Vector2(cc.size.x * float(ps[1]), y), "b": cxf2 * Vector2(cc.size.x * float(ps[2]), y), "n": int(ps[3]), "k": 0, "hold": false}
+			_log("dragnode " + arg)
 		"stick", "fire", "ult":
 			# 战斗按钮按战场自己算的位置点（随安全区变），坐标从战场画布换算到窗口
 			var sc2: Node = current_scene

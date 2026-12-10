@@ -151,7 +151,7 @@ func _apply() -> void:
 		var pos: Vector3 = pb if pa.distance_to(pb) > 3.0 else pa.lerp(pb, f)
 		nr[s] = {"slot": s, "pos": pos, "yaw": lerp_angle(float(ra[2]), float(rb[2]), f), "hp": float(ra[3]), "down": int(ra[4]) == 1,
 			"atk_n": int(ra[5]), "ult_n": int(ra[6]), "lv": int(ra[7]), "carry": int(ra[8]), "kos": int(ra[9]), "deaths": int(ra[10]),
-			"ammo": float(ra[11]), "ult": float(ra[12]), "xp": float(ra[13]), "moving": pa.distance_to(pb) > 0.01}
+			"ammo": float(ra[11]), "ult": float(ra[12]), "xp": float(ra[13]), "hid": ra.size() > 14 and int(ra[14]) == 1, "moving": pa.distance_to(pb) > 0.01}
 	render = nr
 	me = render.get(int(info.get("slot", 0)), {})
 	# 老鼠

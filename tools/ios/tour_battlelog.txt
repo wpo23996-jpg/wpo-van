@@ -1,0 +1,67 @@
+# 战绩记录 + 对局回放自检（2026-12-11）：主页 → 战绩记录 → 上下滑 → 回放 → 倍速 → 暂停/播放 → 往后拖、往回拖 → 放完 → 重看 → 返回（自动回到战绩）→ 关闭
+# 跑之前先在存档里放几局战绩（打几局，或把别处录好的 user://zt_battles/ 拷进来）。
+wait 60
+shot 大厅
+tapwin 200 60
+wait 50
+expect 战绩记录
+shot 个人主页
+tap 战绩记录
+wait 120
+expect 回放
+shot 战绩列表
+drag 640 560 640 260 20
+wait 40
+shot 战绩列表_下滑
+drag 640 260 640 560 20
+wait 40
+tapn 回放 1
+untilscene zt_arena 300
+wait 150
+expect 暂停
+expect 1x
+shot 回放_开始
+tap 1x
+wait 20
+expect 2x
+shot 回放_2倍
+tap 2x
+wait 20
+expect 4x
+tap 4x
+wait 20
+expect 0.5x
+tap 0.5x
+wait 20
+expect 1x
+tap 暂停
+wait 30
+expect 播放
+shot 回放_暂停
+wait 60
+shot 回放_暂停2秒后
+tap 播放
+wait 30
+expect 暂停
+dragnode ReplayTrack 0.1 0.6 20
+wait 90
+shot 回放_往后拖到六成
+dragnode ReplayTrack 0.6 0.2 20
+wait 300
+expect 暂停
+shot 回放_往回拖到两成
+dragnode ReplayTrack 0.2 1.0 12
+until 回放结束 1200
+shot 回放_结束
+tap 重看
+wait 300
+expect 暂停
+shot 回放_重看
+tap 返回
+untilscene zt_menu 400
+wait 150
+expect 战绩记录
+shot 回大厅自动打开战绩
+tap ×
+wait 40
+shot 关闭战绩

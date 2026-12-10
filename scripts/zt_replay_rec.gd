@@ -178,12 +178,12 @@ func _frame_online() -> Array:
 	for s in n_slots:
 		var rs: Dictionary = client.render.get(s, {})
 		if rs.is_empty():
-			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0])
+			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
 			continue
 		var p: Vector3 = rs["pos"]
 		sv.append_array([p.x, p.z, wrapf(float(rs.get("yaw", 0.0)), -PI, PI), float(rs.get("hp", 0.0)), 1 if bool(rs.get("down", false)) else 0,
 			int(rs.get("atk_n", 0)) % 30000, int(rs.get("ult_n", 0)) % 30000, int(rs.get("lv", 1)), int(rs.get("carry", 0)),
-			int(rs.get("kos", 0)), int(rs.get("deaths", 0)), float(rs.get("ammo", 0.0)), float(rs.get("ult", 0.0)), float(rs.get("xp", 0.0))])
+			int(rs.get("kos", 0)), int(rs.get("deaths", 0)), float(rs.get("ammo", 0.0)), float(rs.get("ult", 0.0)), float(rs.get("xp", 0.0)), 1 if bool(rs.get("hid", false)) else 0])
 	var rv: Array = []
 	for id in client.rats_r:
 		var r: Dictionary = client.rats_r[id]
@@ -242,16 +242,16 @@ func _frame_local() -> Array:
 	for s in slots.size():
 		var d: Dictionary = slots[s]
 		if d.is_empty():
-			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0])
+			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
 			continue
 		var p: Vector3 = d["pos"]
 		if s == 0:
 			sv.append_array([p.x, p.z, wrapf(float(d.get("yaw", 0.0)), -PI, PI), float(d["hp"]), 1 if float(d["down"]) > 0.0 else 0,
 				int(atk_n.get(0, 0)), int(ult_n.get(0, 0)), int(a.get("lv")), int(d.get("carry", 0)), int(a.get("me_k")), int(a.get("me_d")),
-				float(d.get("ammo", 3.0)), clampf(float(d.get("energy", 0.0)) / 100.0, 0.0, 1.0), float(a.get("xp"))])
+				float(d.get("ammo", 3.0)), clampf(float(d.get("energy", 0.0)) / 100.0, 0.0, 1.0), float(a.get("xp")), 1 if bool(d.get("hid", false)) else 0])
 		else:
 			sv.append_array([p.x, p.z, wrapf(float(d.get("yaw", 0.0)), -PI, PI), float(d["hp"]) * _bot_hp_k(), 1 if float(d["down"]) > 0.0 else 0,
-				int(atk_n.get(s, 0)), 0, int(d.get("lv", 1)), int(d.get("carry", 0)), int(d.get("k", 0)), int(d.get("d", 0)), 3.0, 0.0, 0.0])
+				int(atk_n.get(s, 0)), 0, int(d.get("lv", 1)), int(d.get("carry", 0)), int(d.get("k", 0)), int(d.get("d", 0)), 3.0, 0.0, 0.0, 1 if bool(d.get("hid", false)) else 0])
 	var rv: Array = []
 	for r in a.get("rats"):
 		if bool(r["dead"]):
@@ -315,6 +315,7 @@ func _detect() -> void:
 		carry0[s] = cy
 	# 老鼠
 	var now: Dictionary = {}
+	var died: Dictionary = {}
 	for r in a.get("rats"):
 		var id: int = _id(r, "rp_id")
 		var dead: bool = bool(r["dead"])
@@ -326,9 +327,16 @@ func _detect() -> void:
 			if hpf < float(old["hp"]) - 0.01:
 				_ev(W.EV_HIT, {"by": 0 if mine else -1, "pos": r["pos"], "dmg": float(old["hp"]) - maxf(hpf, 0.0), "rat": true, "id": id})
 		if dead and rat0.has(id):
-			_ev(W.EV_RATDIE, {"id": id})
+			_ev(W.EV_RATDIE, {"id": id, "pos": r["pos"]})
+			died[id] = true
 	for id in rat0:
-		if not now.has(id) and not bool((rat0[id]["ref"] as Dictionary)["dead"]):
+		if now.has(id) or died.has(id):
+			continue
+		# 不在场上了：被打死的（死掉当帧就从列表里拿走的也算）放死亡特效，没死的是跑掉/被收走
+		var ref: Dictionary = rat0[id]["ref"]
+		if bool(ref["dead"]):
+			_ev(W.EV_RATDIE, {"id": id, "pos": ref["pos"]})
+		else:
 			_ev(W.EV_RATGONE, {"id": id})
 	var nr: Dictionary = {}
 	for id in now:
@@ -499,5 +507,6 @@ func finish(win: bool) -> void:
 	if frames.size() > 2:
 		meta["slots"] = n_slots
 		rp = {"v": RP.VERSION, "meta": meta, "frames": frames, "events": events, "entry": entry}
+		entry["hl"] = RP.highlights(rp)   # 高光时刻：打完就挑好（rp 里的 entry 是同一份，一起存）
 	RP.add(entry, rp)
-	print("ZTREPLAY saved id=", id, " frames=", frames.size(), " events=", events.size(), " online=", online)
+	print("ZTREPLAY saved id=", id, " frames=", frames.size(), " events=", events.size(), " online=", online, " hl=", entry.get("hl", []))
