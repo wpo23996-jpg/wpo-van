@@ -832,3 +832,4 @@
 831|Werk de game bij om deze modus met je team te spelen
 832|Spartel
 833|Tik snel om los te komen! {0}%
+834|{0} op rij in de pan

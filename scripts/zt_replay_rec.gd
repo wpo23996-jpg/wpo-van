@@ -44,12 +44,19 @@ var lives0: int = 0
 var me_k0: int = 0
 var me_dmg0: float = 0.0
 var evo_names: Array = []
+var t0_ms: int = -1
+var rule: String = ""           # 新玩法规则（zt_arena.rule，比如 stew 把对手下锅）；战绩里显示的模式 = 规则名
+var fl_keys: Array = []         # 人物状态位的名字（第几位是什么），见 _flags_online / _flags_local
+var stew0: Dictionary = {}      # 人机局下锅模式：上一帧每个座位的 [汤圆, 被谁扛(-1), 扛着谁(-1)]
+# 联机快照里这些开关是老玩法本来就有的（单独记了），其他 true/false 的都当新玩法状态位记下
+const BASE_BOOLS: Array = ["down", "moving", "ai", "hid"]
 
 
 func start(arena: Node) -> void:
 	a = arena
 	online = arena.get("net") != null and get_node_or_null("/root/ZtNet") != null
 	var mode: String = String(a.get("mode"))
+	rule = String(a.get("rule")) if a.get("rule") != null else ""
 	var names: Array = []
 	if online:
 		client = get_node("/root/ZtNet")
@@ -88,6 +95,10 @@ func start(arena: Node) -> void:
 	# 回放时重建同一个场景要用的设置：模式、地图、难度、名单、每个位置的模型、自己用的英雄
 	var em: Dictionary = {}
 	em["zt_arena_mode"] = mode
+	for k in Engine.get_meta_list():   # 玩法规则（zt_arena_rule）和以后新模式加的 zt_arena_ 设置一起存
+		if String(k).begins_with("zt_arena_") and not em.has(String(k)):
+			em[String(k)] = Engine.get_meta(k)
+	em["zt_arena_rule"] = rule
 	em["zt_arena_stage"] = int(a.get("stage"))
 	em["zt_guard_diff"] = int(a.get("diff"))
 	if Engine.has_meta("zt_hero_json"):
@@ -110,7 +121,8 @@ func start(arena: Node) -> void:
 		mn.append(String(b3.get("name", "")))
 	em["zt_match_roster"] = roster
 	em["zt_match_names"] = mn
-	var info: Dictionary = {"mode": mode, "slot": my_slot, "names": names, "ranked": false}
+	# 新玩法（rule）：画面层按联机那套认模式名（info.mode = "stew"），和联机局一样
+	var info: Dictionary = {"mode": rule if rule != "" else mode, "slot": my_slot, "names": names, "ranked": false}
 	var lay: Dictionary = {"cols": int(a.get("COLS")), "rows": int(a.get("ROWS")), "cell": float(a.get("CELL"))}
 	if online:
 		info = (client.info as Dictionary).duplicate(true)
@@ -140,7 +152,13 @@ func _process(dt: float) -> void:
 		return
 	if bool(a.get("over")):
 		return
-	t += dt
+	if online:
+		# 联机局按真实时间记（服务器是按真实时间跑的；手机卡顿时 dt 会被引擎截短，按 dt 累加会比实际慢）
+		if t0_ms < 0:
+			t0_ms = Time.get_ticks_msec()
+		t = float(Time.get_ticks_msec() - t0_ms) / 1000.0
+	else:
+		t += dt
 	if not online:
 		_detect()
 	acc += dt
@@ -178,12 +196,12 @@ func _frame_online() -> Array:
 	for s in n_slots:
 		var rs: Dictionary = client.render.get(s, {})
 		if rs.is_empty():
-			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0])
 			continue
 		var p: Vector3 = rs["pos"]
 		sv.append_array([p.x, p.z, wrapf(float(rs.get("yaw", 0.0)), -PI, PI), float(rs.get("hp", 0.0)), 1 if bool(rs.get("down", false)) else 0,
 			int(rs.get("atk_n", 0)) % 30000, int(rs.get("ult_n", 0)) % 30000, int(rs.get("lv", 1)), int(rs.get("carry", 0)),
-			int(rs.get("kos", 0)), int(rs.get("deaths", 0)), float(rs.get("ammo", 0.0)), float(rs.get("ult", 0.0)), float(rs.get("xp", 0.0)), 1 if bool(rs.get("hid", false)) else 0])
+			int(rs.get("kos", 0)), int(rs.get("deaths", 0)), float(rs.get("ammo", 0.0)), float(rs.get("ult", 0.0)), float(rs.get("xp", 0.0)), 1 if bool(rs.get("hid", false)) else 0, _flags_online(rs)])
 	var rv: Array = []
 	for id in client.rats_r:
 		var r: Dictionary = client.rats_r[id]
@@ -242,16 +260,16 @@ func _frame_local() -> Array:
 	for s in slots.size():
 		var d: Dictionary = slots[s]
 		if d.is_empty():
-			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0])
 			continue
 		var p: Vector3 = d["pos"]
 		if s == 0:
 			sv.append_array([p.x, p.z, wrapf(float(d.get("yaw", 0.0)), -PI, PI), float(d["hp"]), 1 if float(d["down"]) > 0.0 else 0,
 				int(atk_n.get(0, 0)), int(ult_n.get(0, 0)), int(a.get("lv")), int(d.get("carry", 0)), int(a.get("me_k")), int(a.get("me_d")),
-				float(d.get("ammo", 3.0)), clampf(float(d.get("energy", 0.0)) / 100.0, 0.0, 1.0), float(a.get("xp")), 1 if bool(d.get("hid", false)) else 0])
+				float(d.get("ammo", 3.0)), clampf(float(d.get("energy", 0.0)) / 100.0, 0.0, 1.0), float(a.get("xp")), 1 if bool(d.get("hid", false)) else 0, _flags_local(d)])
 		else:
 			sv.append_array([p.x, p.z, wrapf(float(d.get("yaw", 0.0)), -PI, PI), float(d["hp"]) * _bot_hp_k(), 1 if float(d["down"]) > 0.0 else 0,
-				int(atk_n.get(s, 0)), 0, int(d.get("lv", 1)), int(d.get("carry", 0)), int(d.get("k", 0)), int(d.get("d", 0)), 3.0, 0.0, 0.0, 1 if bool(d.get("hid", false)) else 0])
+				int(atk_n.get(s, 0)), 0, int(d.get("lv", 1)), int(d.get("carry", 0)), int(d.get("k", 0)), int(d.get("d", 0)), 3.0, 0.0, 0.0, 1 if bool(d.get("hid", false)) else 0, _flags_local(d)])
 	var rv: Array = []
 	for r in a.get("rats"):
 		if bool(r["dead"]):
@@ -289,6 +307,8 @@ func _detect() -> void:
 	var mine: bool = me_dmg > me_dmg0 + 0.001
 	var mode: String = String(a.get("mode"))
 	var at_time: float = float(a.get("ATTACK_TIME"))
+	if rule == "stew":
+		_stew_detect()
 	for s in slots.size():
 		var d: Dictionary = slots[s]
 		if d.is_empty():
@@ -496,17 +516,106 @@ func finish(win: bool) -> void:
 			score = [int(a.get("score_p")), int(a.get("score_e"))]
 		"guard":
 			score = [int(a.get("wave")), int(a.get("waves_n")), int(a.get("lives")), int(a.get("lives_max"))]
+	# 联机两队模式：以服务器结束时报的比分为准（最后一球/最后一锅的比分快照可能还没到，画面上的数会少 1）
+	if online and mode != "guard" and client.get("end_data") is Dictionary:
+		var ed: Dictionary = client.get("end_data")
+		if ed.has("a") and ed.has("b"):
+			score = [int(ed["a"]), int(ed["b"])] if my_team == 0 else [int(ed["b"]), int(ed["a"])]
 	var ranked: bool = online and bool(client.info.get("ranked", false))
 	_ev(W.EV_END, {"winner": winner, "players": []})
 	var id: String = str(int(Time.get_unix_time_from_system() * 1000.0))
-	var entry: Dictionary = {"id": id, "ts": int(Time.get_unix_time_from_system()), "mode": mode, "win": win, "online": online, "ranked": ranked,
+	var entry: Dictionary = {"id": id, "ts": int(Time.get_unix_time_from_system()), "mode": rule if rule != "" else mode, "win": win, "online": online, "ranked": ranked,
 		"diff": int(a.get("diff")), "stage": int(a.get("stage")), "trophy": int(a.get("trophy_delta")), "dur": int(t), "score": score,
 		"players": players, "mvp": best, "replay": frames.size() > 2,
 		"diff_name": String((a.call("_gd", int(a.get("diff"))) as Dictionary).get("name", "")) if mode == "guard" and bool(a.get("big_map")) else ""}
 	var rp: Dictionary = {}
 	if frames.size() > 2:
 		meta["slots"] = n_slots
+		meta["fl_keys"] = fl_keys
 		rp = {"v": RP.VERSION, "meta": meta, "frames": frames, "events": events, "entry": entry}
 		entry["hl"] = RP.highlights(rp)   # 高光时刻：打完就挑好（rp 里的 entry 是同一份，一起存）
 	RP.add(entry, rp)
 	print("ZTREPLAY saved id=", id, " frames=", frames.size(), " events=", events.size(), " online=", online, " hl=", entry.get("hl", []))
+
+
+
+# ---------------- 新玩法的人物状态位 ----------------
+
+func _bit(key: String) -> int:
+	var i: int = fl_keys.find(key)
+	if i < 0:
+		if fl_keys.size() >= 15:
+			return 0
+		fl_keys.append(key)
+		i = fl_keys.size() - 1
+	return 1 << i
+
+
+# 联机：快照里除老玩法开关以外的 true/false（下锅模式的 dump_on/carried/carrying，以后的新模式加的也自动记）
+func _flags_online(rs: Dictionary) -> int:
+	var f: int = 0
+	for k in rs:
+		var v: Variant = rs[k]
+		if v is bool and not BASE_BOOLS.has(String(k)):
+			var b: int = _bit(String(k))
+			if bool(v):
+				f |= b
+	return f
+
+
+# 人机局：按规则对象的状态算出和联机快照同名的开关。
+# 新玩法规则对象（arena 上和 rule 同名的变量，如 arena.stew）如果有 rp_flags(人) -> {名字: true/false}，就直接用它的；
+# 下锅模式没有这个方法，这里按 zt_stew.gd 的字段（dump、carried_by、carry_v）照联机 pvp_stew 的意思算。
+func _flags_local(d: Dictionary) -> int:
+	if rule == "":
+		return 0
+	var fd: Dictionary = {}
+	var ro: Variant = a.get(rule)
+	if ro is Object and (ro as Object).has_method("rp_flags"):
+		fd = (ro as Object).call("rp_flags", d)
+	elif rule == "stew":
+		var cb: Dictionary = d.get("carried_by", {})
+		fd = {"dump_on": float(d.get("dump", 0.0)) > 0.0 and cb.is_empty(), "carried": not cb.is_empty(), "carrying": not (d.get("carry_v", {}) as Dictionary).is_empty()}
+	var f: int = 0
+	for k in fd:
+		var b: int = _bit(String(k))
+		if bool(fd[k]):
+			f |= b
+	return f
+
+
+# 人机局下锅模式：前后两帧比较，推出和联机服务器一样的 EV_STEW 事件（k：0 变汤圆、1 扛起、2 挣脱、3 掉下、4 下锅、5 复活；a、b 见 pvp_arena_link._stew_event）
+func _stew_detect() -> void:
+	var st: Variant = a.get("stew")
+	for s in slots.size():
+		var d: Dictionary = slots[s]
+		if d.is_empty():
+			continue
+		var cb: Dictionary = d.get("carried_by", {})
+		var now: Array = [float(d.get("dump", 0.0)) > 0.0 and cb.is_empty(), _slot_of(cb) if not cb.is_empty() else -1, _slot_of(d.get("carry_v", {}))]
+		var old: Array = stew0.get(s, [false, -1, -1])
+		var p: Vector3 = d["pos"]
+		if int(now[1]) >= 0 and int(old[1]) < 0:
+			_ev(W.EV_STEW, {"k": 1, "a": int(now[1]), "b": s, "pos": p})
+		elif int(old[1]) >= 0 and int(now[1]) < 0:
+			if bool(now[0]):
+				_ev(W.EV_STEW, {"k": 3, "a": s, "b": int(old[1]), "pos": p})
+			elif float(d["hp"]) > 0.0 and float(d.get("down", 0.0)) <= 0.0:
+				_ev(W.EV_STEW, {"k": 2, "a": s, "b": int(old[1]), "pos": p})
+			else:
+				var team: int = 0 if int(old[1]) < 3 else 1
+				var pp: Vector3 = p
+				if st != null and (st.pots as Array).size() > team:
+					pp = (st.pots as Array)[team]["pos"]
+				_ev(W.EV_STEW, {"k": 4, "a": int(old[1]), "b": s, "pos": pp})
+		elif bool(now[0]) and not bool(old[0]) and int(old[1]) < 0:
+			_ev(W.EV_STEW, {"k": 0, "a": s, "b": 255, "pos": p})
+		elif not bool(now[0]) and bool(old[0]) and int(now[1]) < 0:
+			_ev(W.EV_STEW, {"k": 5, "a": s, "b": 255, "pos": p})
+		stew0[s] = now
+
+
+# 给新玩法规则用：人机局里自己发一个和联机服务器同样的事件进录像（联机局不用，服务器事件自动录）
+func ev(kind: int, d: Dictionary) -> void:
+	if not online and not done:
+		_ev(kind, d)

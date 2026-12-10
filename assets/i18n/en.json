@@ -743,6 +743,7 @@
 "远程": "Ranged",
 "远程灼烧 · 爆辣火球": "Ranged burn · Super-spicy fireball",
 "连上排位服务器后显示": "Shown once connected to the ranking server",
+"连下 %d 锅": "Stewed {0} in a row",
 "连不上": "Unreachable",
 "连不上 · 人机": "Offline · vs AI",
 "连不上排位服务器": "Can't reach the ranking server",

@@ -832,3 +832,4 @@
 831|Bu modu takımınla oynamak için oyunu güncelle
 832|Çırpın
 833|Kurtulmak için hızlı dokun! {0}%
+834|Art arda {0} kazana

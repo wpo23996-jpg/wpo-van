@@ -832,3 +832,4 @@
 831|Actualiza el juego para jugar este modo con tu equipo
 832|Forcejeo
 833|¡Toca rápido para soltarte! {0}%
+834|{0} a la olla seguidos

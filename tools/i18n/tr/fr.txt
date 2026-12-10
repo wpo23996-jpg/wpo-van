@@ -832,3 +832,4 @@
 831|Mets le jeu à jour pour jouer à ce mode avec ton équipe
 832|Débats-toi
 833|Tape vite pour te libérer ! {0}%
+834|{0} à la marmite d'affilée

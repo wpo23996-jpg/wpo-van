@@ -743,6 +743,7 @@
 "远程": "Kauko",
 "远程灼烧 · 爆辣火球": "Kaukopoltto · Tulinen tulipallo",
 "连上排位服务器后显示": "Näkyy, kun tulospalvelin on yhdistetty",
+"连下 %d 锅": "{0} pataan putkeen",
 "连不上": "Ei saatavilla",
 "连不上 · 人机": "Ilman verkkoa · tekoälyä vastaan",
 "连不上排位服务器": "Tulospalvelimeen ei saada yhteyttä",

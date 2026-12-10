@@ -832,3 +832,4 @@
 831|Aktualisiere das Spiel, um diesen Modus mit deinem Team zu spielen
 832|Zappeln
 833|Schnell tippen zum Befreien! {0}%
+834|{0}× in den Topf

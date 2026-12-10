@@ -832,3 +832,4 @@
 831|Cập nhật trò chơi để chơi chế độ này cùng đội
 832|Vùng vẫy
 833|Chạm liên tục để thoát! {0}%
+834|Liên tiếp {0} người vào nồi

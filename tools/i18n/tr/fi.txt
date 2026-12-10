@@ -832,3 +832,4 @@
 831|Päivitä peli pelataksesi tätä tilaa tiimisi kanssa
 832|Rimpuile
 833|Napauta nopeasti päästäksesi irti! {0}%
+834|{0} pataan putkeen

@@ -149,6 +149,7 @@ func _build() -> void:
 	# 右上：回放标签 + 返回
 	var back: Button = _button("返回", "back", Vector2(132, 58), Color(0.16, 0.56, 1.0), Color(1, 1, 1), _leave)
 	back.position = Vector2(sr.end.x - 150.0, sr.position.y + 12.0)
+	back.name = "ReplayBack"   # 换成图标后按钮上没有字，点击自检按名字点
 	root.add_child(back)
 	var tg := Panel.new()
 	tg.add_theme_stylebox_override("panel", _box(Color(0.86, 0.16, 0.14, 0.95), 6, Color(0.05, 0.03, 0.05), 3))
@@ -171,6 +172,7 @@ func _build() -> void:
 	root.add_child(bar)
 	play_btn = _button("暂停", "pause", Vector2(96, 58), Color(1.0, 0.82, 0.12), Color(0.08, 0.07, 0.05), _toggle_pause)
 	play_btn.position = Vector2(12, 9)
+	play_btn.name = "ReplayPlay"
 	bar.add_child(play_btn)
 	speed_btn = _button("%sx" % _sp_txt(), "", Vector2(84, 58), Color(0.16, 0.56, 1.0), Color(1, 1, 1), _next_speed)
 	speed_btn.position = Vector2(118, 9)
@@ -406,6 +408,7 @@ func _show_end() -> void:
 	card.add_child(s)
 	var again: Button = _button("重看", "replay", Vector2(200, 70), Color(1.0, 0.82, 0.12), Color(0.08, 0.07, 0.05), _reload.bind(0.0))
 	again.position = Vector2(40, 152)
+	again.name = "ReplayAgain"
 	card.add_child(again)
 	var back: Button = _button("返回战绩", "", Vector2(200, 70), Color(0.16, 0.56, 1.0), Color(1, 1, 1), _leave)
 	back.position = Vector2(280, 152)
@@ -438,6 +441,7 @@ func _show_hl_end(card: Panel) -> void:
 	card.add_child(s2)
 	var again: Button = _button("重看高光", "replay", Vector2(176, 70), Color(0.72, 0.36, 1.0), Color(1, 1, 1), _hl_again)
 	again.position = Vector2(14, 152)
+	again.name = "ReplayAgain"
 	card.add_child(again)
 	var full: Button = _button("完整回放", "", Vector2(176, 70), Color(1.0, 0.82, 0.12), Color(0.08, 0.07, 0.05), _full_replay)
 	full.position = Vector2(212, 152)

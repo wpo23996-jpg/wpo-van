@@ -832,3 +832,4 @@
 831|Kemas kini permainan untuk main mod ini bersama pasukan
 832|Meronta
 833|Ketik laju untuk lepas! {0}%
+834|{0} masuk periuk berturut-turut

@@ -832,3 +832,4 @@
 831|Aggiorna il gioco per giocare questa modalità con la squadra
 832|Divincolati
 833|Tocca veloce per liberarti! {0}%
+834|{0} in pentola di fila

@@ -832,3 +832,4 @@
 831|Oppdater spillet for å spille denne modusen med laget
 832|Sprell
 833|Trykk fort for å slite deg løs! {0}%
+834|{0} i gryta på rad

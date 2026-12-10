@@ -71,8 +71,16 @@ func fill(_name: String) -> void:
 		return
 	var vb: VBoxContainer = m._scroll_list(body, Rect2(30, 76, 1110, 548))
 	vb.add_theme_constant_override("separation", 12)
-	for en in list:
-		vb.add_child(_row(en))
+	for i in list.size():
+		var row: Control = _row(list[i])
+		# 按钮换成图标后没有字：起名字给点击自检用（第 1 行 BattleReplay1 / BattleHL1……）
+		var rbn: Node = row.get_meta("rp_btn", null)
+		var hbn: Node = row.get_meta("hl_btn", null)
+		if rbn != null:
+			rbn.name = "BattleReplay%d" % (i + 1)
+		if hbn != null:
+			hbn.name = "BattleHL%d" % (i + 1)
+		vb.add_child(row)
 	m._stagger(vb.get_children().slice(0, 4), 0.05)
 
 
@@ -123,10 +131,24 @@ func _panel(parent: Control, rect: Rect2, col: Color, radius: int = 10, edge: Co
 	return p
 
 
+# 模式名和六边形图标：老三种写死；新玩法（把对手下锅……）名字取大厅的 ARENA_TITLE，
+# 图标有 hex_<模式>.png 就用，没有就用它借的基础模式（ARENA_BASE）的图标。以后加新模式不用改这里。
+func _mode_info(mode: String) -> Array:
+	if MODE_INFO.has(mode):
+		return MODE_INFO[mode]
+	var cm: Dictionary = (load("res://scripts/zt_menu.gd") as Script).get_script_constant_map()
+	var nm: String = String((cm.get("ARENA_TITLE", {}) as Dictionary).get(mode, mode))
+	var hx: String = "res://assets/zt/ui/hex_%s.png" % mode
+	if not ResourceLoader.exists(hx):
+		var base: String = String((cm.get("ARENA_BASE", {}) as Dictionary).get(mode, "cheese"))
+		hx = String((MODE_INFO.get(base, MODE_INFO["cheese"]) as Array)[1])
+	return [nm, hx]
+
+
 func _row(en: Dictionary) -> Control:
 	var win: bool = bool(en.get("win", false))
 	var mode: String = String(en.get("mode", "cheese"))
-	var mi: Array = MODE_INFO.get(mode, MODE_INFO["cheese"])
+	var mi: Array = _mode_info(mode)
 	var row := Control.new()
 	row.custom_minimum_size = Vector2(ROW_W, ROW_H)
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -181,6 +203,8 @@ func _row(en: Dictionary) -> Control:
 		st = "奶酪 %d : %d" % [int(sc[0]), int(sc[1])]
 	elif mode == "guard" and sc.size() >= 2:
 		st = "第 %d/%d 波" % [int(sc[0]), int(sc[1])]
+	elif sc.size() >= 2:   # 新玩法：两队比分
+		st = "%d : %d" % [int(sc[0]), int(sc[1])]
 	_lab(row, st, 30, Rect2(mid_x, 56, mid_w, 44), Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER, 8)
 	var me_p: Dictionary = {}
 	for p2 in players:
@@ -210,6 +234,7 @@ func _row(en: Dictionary) -> Control:
 		_pic(rb, ic, Rect2(14, 6, 110, rb.size.y - 16.0))
 	rb.pressed.connect(_watch.bind(String(en.get("id", "")), -1))
 	row.add_child(rb)
+	row.set_meta("rp_btn", rb)
 	if not hl.is_empty():
 		var hb: Button = m._btn("高光 %d" % hl.size(), Vector2(138, 50), Color(0.72, 0.36, 1.0), 22, 0.0, 6)
 		hb.position = Vector2(934, 112)
@@ -218,6 +243,7 @@ func _row(en: Dictionary) -> Control:
 			_pic(hb, hic, Rect2(6, 4, 40, 40))
 		hb.pressed.connect(_watch.bind(String(en.get("id", "")), 0))
 		row.add_child(hb)
+		row.set_meta("hl_btn", hb)
 	return row
 
 

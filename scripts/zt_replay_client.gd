@@ -39,6 +39,7 @@ var dec_a: Array = []
 var dec_b: Array = []
 var ended: bool = false
 var link: Node = null
+var fl_keys: Array = []
 
 
 func open(rid: String) -> bool:
@@ -50,6 +51,7 @@ func open(rid: String) -> bool:
 	events = data.get("events", [])
 	meta = data.get("meta", {})
 	entry = data.get("entry", {})
+	fl_keys = meta.get("fl_keys", [])
 	info = (meta.get("info", {}) as Dictionary).duplicate(true)
 	lay = meta.get("lay", {})
 	if frames.is_empty():
@@ -152,6 +154,10 @@ func _apply() -> void:
 		nr[s] = {"slot": s, "pos": pos, "yaw": lerp_angle(float(ra[2]), float(rb[2]), f), "hp": float(ra[3]), "down": int(ra[4]) == 1,
 			"atk_n": int(ra[5]), "ult_n": int(ra[6]), "lv": int(ra[7]), "carry": int(ra[8]), "kos": int(ra[9]), "deaths": int(ra[10]),
 			"ammo": float(ra[11]), "ult": float(ra[12]), "xp": float(ra[13]), "hid": ra.size() > 14 and int(ra[14]) == 1, "moving": pa.distance_to(pb) > 0.01}
+		# 新玩法状态位（下锅模式的 dump_on/carried/carrying……）按录制时的名字放回快照
+		var fl: int = int(ra[15]) if ra.size() > 15 else 0
+		for bi in fl_keys.size():
+			(nr[s] as Dictionary)[String(fl_keys[bi])] = (fl & (1 << bi)) != 0
 	render = nr
 	me = render.get(int(info.get("slot", 0)), {})
 	# 老鼠

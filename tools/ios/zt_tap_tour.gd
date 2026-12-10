@@ -20,6 +20,7 @@ extends SceneTree
 #   call 方法 [参数]        直接调当前场景的方法（只在没有按钮可点时用）
 #   until 文字 最多帧数      一直等到看得见这段字
 #   scene                  记下当前场景
+#   tapnode 节点名          按节点名字点（图标按钮没有字时用）
 #   dragnode 节点名 起 终 帧数  在按名字找到的控件上横向拖（起、终是控件宽度的比例，比如回放进度条 ReplayTrack 0.1 0.6 20）
 # 输出：每张截图 PNG，和 tour_log.txt（每步结果，失败的以 FAIL 开头）。
 
@@ -161,6 +162,27 @@ func _do(st: String) -> void:
 		"drag", "hold":
 			active = {"a": _design(Vector2(nums[0], nums[1])), "b": _design(Vector2(nums[2], nums[3])), "n": int(nums[4]), "k": 0, "hold": cmd == "hold"}
 			_log("%s %s" % [cmd, arg])
+		"tapnode":
+			# tapnode 节点名：按节点名字点（按钮换成图标、没有字时用，比如回放的 ReplayBack、战绩第 1 行的 BattleReplay1）
+			var nd2: Node = current_scene.find_child(arg.strip_edges(), true, false) if current_scene != null else null
+			if not (nd2 is Control) or not (nd2 as Control).is_visible_in_tree():
+				_log("FAIL tapnode 找不到 " + arg)
+				return
+			# 在滚动列表里、被挡在外面：先滚到能看见（相当于真人先把列表划到那一行），下一帧再点
+			var scn: Node = nd2.get_parent()
+			while scn != null and not (scn is ScrollContainer):
+				scn = scn.get_parent()
+			if scn is ScrollContainer:
+				var vis: Rect2 = (scn as Control).get_global_rect()
+				if not vis.encloses((nd2 as Control).get_global_rect()):
+					(scn as ScrollContainer).ensure_control_visible(nd2)
+					_log("tapnode %s 先滚到能看见" % arg)
+					i -= 1   # 这一步下一帧再做一次
+					wait_left = 10
+					return
+			_tap(_center(nd2))
+			_log("tapnode %s at %s" % [arg, _center(nd2).round()])
+			wait_left = 24
 		"dragnode":
 			# dragnode 节点名 起点比例 终点比例 帧数：在某个控件（按名字找，比如回放进度条 ReplayTrack）上横向拖动
 			var ps: PackedStringArray = arg.split(" ", false)

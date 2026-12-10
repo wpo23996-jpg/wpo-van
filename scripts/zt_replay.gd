@@ -12,11 +12,12 @@ extends RefCounted
 const DIR: String = "user://zt_battles/"
 const LOG: String = "user://zt_battles/log.json"
 const KEEP: int = 25
-const VERSION: int = 2
+const VERSION: int = 3   # 3：每个座位多一列状态位；2 的旧回放也能读（没有状态位）
 const HZ: float = 15.0
 
-# 每个座位一帧记这些（int16，乘了倍数）：x z 朝向 血量 倒地 出手次数 大招次数 等级 身上奶酪 击倒 被击倒 弹药 大招能量 经验 藏在草里
-const SLOT_K: Array = [100.0, 100.0, 1000.0, 10.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 100.0, 1000.0, 10.0, 1.0]
+# 每个座位一帧记这些（int16，乘了倍数）：x z 朝向 血量 倒地 出手次数 大招次数 等级 身上奶酪 击倒 被击倒 弹药 大招能量 经验 藏在草里 状态位
+# 状态位：新玩法的人物开关（下锅模式的汤圆/被扛/扛人……），哪一位是什么记在回放 meta["fl_keys"]，录制时遇到新的就往后加
+const SLOT_K: Array = [100.0, 100.0, 1000.0, 10.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 100.0, 1000.0, 10.0, 1.0, 1.0]
 # 老鼠：编号 x z 朝向 血量比例 叼着奶酪 进化种类(-1=普通) 看得见
 const RAT_K: Array = [1.0, 100.0, 100.0, 1000.0, 1000.0, 1.0, 1.0, 1.0]
 # 奶酪：编号 x z 起点x 起点z 还在飞
@@ -121,7 +122,7 @@ static func load_replay(id: String) -> Dictionary:
 	if f == null:
 		return {}
 	var v: Variant = f.get_var()
-	if not (v is Dictionary) or int((v as Dictionary).get("v", 0)) != VERSION:
+	if not (v is Dictionary) or not (int((v as Dictionary).get("v", 0)) in [2, VERSION]):
 		return {}
 	return v
 
@@ -135,7 +136,7 @@ static func enter(id: String, at: float = 0.0, hl: int = -1) -> bool:
 		return false
 	var meta: Dictionary = rp.get("meta", {})
 	var saved: Dictionary = {}
-	for k in ["zt_arena_mode", "zt_arena_stage", "zt_guard_diff", "zt_match_names", "zt_match_roster", "zt_hero_json", "zt_net_match", "zt_auto_demo"]:
+	for k in _scene_keys(["zt_guard_diff", "zt_match_names", "zt_match_roster", "zt_hero_json", "zt_net_match", "zt_auto_demo"]):
 		if Engine.has_meta(k):
 			saved[k] = Engine.get_meta(k)
 			Engine.remove_meta(k)
@@ -153,8 +154,20 @@ static func enter(id: String, at: float = 0.0, hl: int = -1) -> bool:
 	return true
 
 
+# 战斗场景开打前读的设置：固定几项 + 所有 zt_arena_ 开头的（模式、地图、玩法规则 zt_arena_rule……新模式加了新设置也会一起存/还原）
+static func _scene_keys(extra: Array) -> Array:
+	var out: Array = extra.duplicate()
+	for k in ["zt_arena_mode", "zt_arena_stage", "zt_arena_rule"]:
+		if not out.has(k):
+			out.append(k)
+	for k2 in Engine.get_meta_list():
+		if String(k2).begins_with("zt_arena_") and not out.has(String(k2)):
+			out.append(String(k2))
+	return out
+
+
 static func leave() -> void:
-	for k in ["zt_replay", "zt_replay_at", "zt_replay_hl", "zt_arena_mode", "zt_arena_stage", "zt_guard_diff", "zt_match_names", "zt_match_roster", "zt_hero_json"]:
+	for k in _scene_keys(["zt_replay", "zt_replay_at", "zt_replay_hl", "zt_guard_diff", "zt_match_names", "zt_match_roster", "zt_hero_json"]):
 		if Engine.has_meta(k):
 			Engine.remove_meta(k)
 	if Engine.has_meta("zt_replay_saved"):
@@ -169,7 +182,7 @@ static func leave() -> void:
 # 从回放记录里自动挑出“我”的精彩片段：打完一局时算一次存进战绩（entry["hl"]），旧战绩没有就看的时候补算。
 # 挑法：把我做的事按时间排开，彼此相隔不到 4 秒的算一段（一段最长 10 秒），按分数取最好的最多 5 段，每段前留 3 秒、后留 2 秒：
 #   我击倒对手 2 分（2 个=双杀、3 个=三杀）；我进球 4 分（最后持球/踢球的是我）；我方进球 1.5 分；
-#   我打死老鼠 0.7 分（3 只起叫“清场”）；我捡奶酪 0.35 分；我放大招 0.6 分；赢下这局的最后几秒 1 分。
+#   我把对手下锅 4 分、扛起汤圆 0.8 分；我打死老鼠 0.7 分（3 只起叫“清场”）；我捡奶酪 0.35 分；我放大招 0.6 分；赢下这局的最后几秒 1 分。
 #   一段满 2 分才算高光（也就是至少一次击倒，或者大招连着打死好几只老鼠这种）。
 # 结果是 [{a 开始秒, b 结束秒, p 最精彩那一刻, k 标题原文, n 数量, s 分数}]，按时间先后排。
 const HL_GAP: float = 4.0
@@ -179,7 +192,7 @@ const HL_POST: float = 2.0
 const HL_MAX: int = 5
 const HL_TOTAL: float = 45.0
 const HL_MIN_SCORE: float = 2.0
-const HL_W: Dictionary = {"ko": 2.0, "goal": 4.0, "tgoal": 1.5, "rat": 0.7, "pick": 0.35, "ult": 0.6, "win": 1.0}
+const HL_W: Dictionary = {"ko": 2.0, "goal": 4.0, "tgoal": 1.5, "rat": 0.7, "pick": 0.35, "ult": 0.6, "win": 1.0, "cook": 4.0, "lift": 0.8}
 
 
 static func highlights(rp: Dictionary) -> Array:
@@ -229,6 +242,12 @@ static func highlights(rp: Dictionary) -> Array:
 					c.append([et, "pick"])
 			8:   # 踢球
 				last_touch = int(d.get("slot", -1))
+			26:  # 把对手下锅：1 = 扛起来，4 = 下锅（a 是扛人的人）
+				if int(d.get("a", -1)) == me:
+					if int(d.get("k", -1)) == 4:
+						c.append([et, "cook"])
+					elif int(d.get("k", -1)) == 1:
+						c.append([et, "lift"])
 			11:  # 进球
 				if int(d.get("team", -1)) == my_team:
 					var who: int = _holder_before(frames, et)
@@ -313,6 +332,10 @@ static func _holder_before(frames: Array, et: float) -> int:
 
 # 段落标题：用原文（界面上再翻译），n 是数字（模板里的 %d）
 static func _hl_title(n: Dictionary) -> Array:
+	if int(n.get("cook", 0)) >= 2:
+		return ["连下 %d 锅", int(n["cook"])]
+	if int(n.get("cook", 0)) == 1:
+		return ["把对手下锅", 0]
 	if int(n.get("goal", 0)) > 0:
 		return ["精彩进球", 0]
 	var ko: int = int(n.get("ko", 0))

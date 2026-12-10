@@ -5,6 +5,9 @@ func _init() -> void:
 	var t0 := Time.get_ticks_msec()
 	for e in RP.load_log():
 		var rp: Dictionary = RP.load_replay(String(e["id"]))
+		if rp.is_empty():
+			print("HL ", e["id"], " 读不出回放")
+			continue
 		if "--dbg" in OS.get_cmdline_user_args():
 			var cnt: Dictionary = {}
 			var me: int = int(rp["meta"]["info"].get("slot", 0))

@@ -832,3 +832,4 @@
 831|Perbarui game untuk main mode ini bersama tim
 832|Meronta
 833|Ketuk cepat untuk lepas! {0}%
+834|{0} masuk panci beruntun
