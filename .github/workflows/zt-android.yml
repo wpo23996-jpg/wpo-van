@@ -1,7 +1,7 @@
 # 灶台乱斗 安卓打包（只能手动触发，不会在推送时自动跑）
 # 出一个可以直接装到安卓手机上的 APK（arm64），放进草稿发布（只有仓库管理者能看到）。
-# 签名密钥：仓库密钥 ZT_ANDROID_KEYSTORE_B64（keystore 文件的 base64）和 ZT_ANDROID_KEYSTORE_PASS 都配好时用正式密钥；
-# 没配时用这次临时生成的测试密钥（换成正式密钥后，手机上要先卸载旧包再装）。
+# 签名密钥：正式密钥放在私有草稿发布 zt-android-signing-private 里（只有仓库管理者能看到，用户 2026-12-11 选定）。
+# 第一次运行时自动生成并存进去，以后每次都从那里取同一把。这个草稿不能删、不能发布：以后更新安装包必须用同一把密钥。
 # emulator=true 时另外出一个 x86_64 测试包，在安卓模拟器里装上、启动、点几下并截图。
 name: zt-android
 on:
@@ -24,13 +24,36 @@ permissions:
   contents: write
 
 jobs:
+  signing_key:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Make sure the formal signing key exists in the private draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R: ${{ github.repository }}
+        run: |
+          N=$(gh api "repos/$R/releases?per_page=100" --jq '[.[] | select(.tag_name=="zt-android-signing-private")] | length')
+          if [ "$N" = "0" ]; then
+            P=$(openssl rand -hex 16); echo "::add-mask::$P"
+            mkdir -p ks && keytool -genkeypair -keystore ks/zaotai-release.keystore -alias zaotai -keyalg RSA -keysize 4096 -validity 36500 \
+              -storepass "$P" -keypass "$P" -dname "CN=Zaotai Brawl, O=Zaotai, C=AU" > /dev/null 2>&1
+            printf '%s' "$P" > ks/pw.txt
+            gh release create zt-android-signing-private --repo "$R" --target "$GITHUB_SHA" --draft --prerelease \
+              --title "安卓签名密钥（私有草稿，勿发布、勿删除）" \
+              --notes "只有仓库管理者能看到。打包工作流从这里取安卓正式签名密钥。不要发布、不要删除：以后更新安装包必须用同一把密钥。" \
+              ks/zaotai-release.keystore ks/pw.txt
+            echo "created a new formal key"
+          else
+            echo "formal key already stored"
+          fi
+
   apk:
+    needs: signing_key
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
       GODOT_VER: 4.3-stable
-      KS_B64: ${{ secrets.ZT_ANDROID_KEYSTORE_B64 }}
-      KS_PASS: ${{ secrets.ZT_ANDROID_KEYSTORE_PASS }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,19 +95,16 @@ jobs:
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
           echo "COMMIT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
           echo "COMMIT_TIME=$(git log -1 --format=%cI)" >> $GITHUB_ENV
-          KS="$RUNNER_TEMP/release.keystore"
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
-            printf '%s' "$KS_B64" | base64 -d > "$KS"
-            echo "::add-mask::$KS_PASS"
-            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> $GITHUB_ENV
-            echo "ZT_KEY_KIND=formal" >> $GITHUB_ENV
-          else
-            P=$(openssl rand -hex 16)
-            echo "::add-mask::$P"
-            keytool -genkeypair -keystore "$KS" -alias zaotai -keyalg RSA -keysize 2048 -validity 3650 -storepass "$P" -keypass "$P" -dname "CN=Zaotai Test" > /dev/null 2>&1
-            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$P" >> $GITHUB_ENV
-            echo "ZT_KEY_KIND=temporary-test-key" >> $GITHUB_ENV
-          fi
+          ID=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select(.tag_name=="zt-android-signing-private") | .id' | head -1)
+          for f in zaotai-release.keystore pw.txt; do
+            A=$(gh api "repos/${GITHUB_REPOSITORY}/releases/$ID/assets" --jq ".[] | select(.name==\"$f\") | .id")
+            gh api -H 'Accept: application/octet-stream' "repos/${GITHUB_REPOSITORY}/releases/assets/$A" > "$RUNNER_TEMP/$f"
+          done
+          KS="$RUNNER_TEMP/zaotai-release.keystore"; KS_PASS=$(cat "$RUNNER_TEMP/pw.txt"); rm -f "$RUNNER_TEMP/pw.txt"
+          echo "::add-mask::$KS_PASS"
+          keytool -list -keystore "$KS" -storepass "$KS_PASS" -alias zaotai > /dev/null
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> $GITHUB_ENV
+          echo "ZT_KEY_KIND=formal" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KS" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=zaotai" >> $GITHUB_ENV
 
@@ -182,13 +202,13 @@ jobs:
   # 加密版：Godot 4.3 安卓导出本身不加密文件，所以把整个游戏打成一个加密资源包 zt.cfb 放进安装包，
   # 引擎（用同一把密钥编译）启动时用 --main-pack 读它。安装包里看不到任何原图、模型、脚本。
   apk_encrypted:
+    needs: signing_key
     if: inputs.encrypt != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
       GODOT_VER: 4.3-stable
-      KS_B64: ${{ secrets.ZT_ANDROID_KEYSTORE_B64 }}
-      KS_PASS: ${{ secrets.ZT_ANDROID_KEYSTORE_PASS }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -279,15 +299,16 @@ jobs:
           mkdir -p ~/.config/godot
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$J" > ~/.config/godot/editor_settings-4.3.tres
           echo "COMMIT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
-          KS="$RUNNER_TEMP/release.keystore"
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
-            printf '%s' "$KS_B64" | base64 -d > "$KS"; echo "::add-mask::$KS_PASS"
-            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> $GITHUB_ENV; echo "ZT_KEY_KIND=formal" >> $GITHUB_ENV
-          else
-            P=$(openssl rand -hex 16); echo "::add-mask::$P"
-            keytool -genkeypair -keystore "$KS" -alias zaotai -keyalg RSA -keysize 2048 -validity 3650 -storepass "$P" -keypass "$P" -dname "CN=Zaotai Test" > /dev/null 2>&1
-            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$P" >> $GITHUB_ENV; echo "ZT_KEY_KIND=temporary-test-key" >> $GITHUB_ENV
-          fi
+          ID=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select(.tag_name=="zt-android-signing-private") | .id' | head -1)
+          for f in zaotai-release.keystore pw.txt; do
+            A=$(gh api "repos/${GITHUB_REPOSITORY}/releases/$ID/assets" --jq ".[] | select(.name==\"$f\") | .id")
+            gh api -H 'Accept: application/octet-stream' "repos/${GITHUB_REPOSITORY}/releases/assets/$A" > "$RUNNER_TEMP/$f"
+          done
+          KS="$RUNNER_TEMP/zaotai-release.keystore"; KS_PASS=$(cat "$RUNNER_TEMP/pw.txt"); rm -f "$RUNNER_TEMP/pw.txt"
+          echo "::add-mask::$KS_PASS"
+          keytool -list -keystore "$KS" -storepass "$KS_PASS" -alias zaotai > /dev/null
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> $GITHUB_ENV
+          echo "ZT_KEY_KIND=formal" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KS" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=zaotai" >> $GITHUB_ENV
 
