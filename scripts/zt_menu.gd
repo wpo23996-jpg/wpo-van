@@ -145,6 +145,7 @@ var sel_info: Label
 var sel_cards: Array = []
 var pass_root: Control
 var pass_cards: Array = []
+var pass_buy_btn: Control = null    # 通行证页的「激活豪华版」按钮（点没激活的豪华奖励时让它跳一下，告诉玩家该点哪）
 var pass_lane: Control = null       # 通行证的奖励轨道（scripts/zt_drag_lane.gd，可左右拖）
 var pass_keep_x: float = NAN         # 重新铺页面（比如领完奖）时保留滑到的位置
 var drag_block_until: int = 0       # 刚拖完轨道的这一下不算点击
@@ -3669,6 +3670,7 @@ func _fill_pass() -> void:
 	_vlab(buy, "剩余时间：14天", 16, Rect2(995, 660, 264, 26), HORIZONTAL_ALIGNMENT_CENTER, Color(0.33, 0.22, 0.08), 0)
 	_shine(bp, 2.6)
 	_vtap(buy, _pass_buy.bind(buy))
+	pass_buy_btn = buy
 	# sparkles at the lower left as the page opens, and a sparkle trail that sweeps over the track now and then
 	for i in 6:
 		_twinkle(mid, Vector2(20 + randf() * 120.0, 470 + randf() * 120.0), 14.0 + randf() * 10.0, randf() * 1.5)
@@ -3729,6 +3731,14 @@ func _pass_take(n: int, plus: bool, card: Control = null) -> void:
 		pass_keep_x = pass_lane.track.position.x
 	if plus and not bool(cfg.get_value("pass", "plus", false)):
 		_say("激活豪华版后才能领取")
+		_sfx("pop")
+		# 光有一行小字容易看漏：让「激活豪华版」按钮连跳三下，玩家一眼知道该点哪
+		if pass_buy_btn != null and is_instance_valid(pass_buy_btn):
+			pass_buy_btn.pivot_offset = pass_buy_btn.size * 0.5
+			var bt := pass_buy_btn.create_tween()
+			for i in 3:
+				bt.tween_property(pass_buy_btn, "scale", Vector2(1.16, 1.16), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				bt.tween_property(pass_buy_btn, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		return
 	took.append(n)
 	cfg.set_value("pass", key, took)
