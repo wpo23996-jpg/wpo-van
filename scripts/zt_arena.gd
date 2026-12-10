@@ -337,6 +337,10 @@ var move_id: int = -1
 var move_from: Vector2 = Vector2.ZERO
 var joy: Vector2 = Vector2.ZERO
 var aim_id: int = -1
+var ult_id: int = -1                  # 按住大招键的那根手指（松手才放大招，按住时地上显示范围圈）
+var ult_prev: MeshInstance3D = null
+const AIM_PULL := 70.0                # 攻击摇杆：手指拖多远算推满（像素，设计分辨率）
+const AIM_KNOB := 62.0                # 摇杆头最多离开底座中心多远（跟着手指走，不超出外圈）
 var aim_from: Vector2 = Vector2.ZERO
 var aim: Vector2 = Vector2.ZERO
 var atk_buf: float = 0.0
@@ -3222,6 +3226,15 @@ func _chef(dt: float) -> void:
 		holder.position = chef["pos"]
 		turn_n.rotation = Vector3(0.0, chef["yaw"], br * 0.03)
 		turn_n.scale = Vector3(1.0 - br * 0.025, 1.0 + br * 0.04, 1.0 - br * 0.025)
+	# 按住大招键（能量满）：脚下显示大招范围圈，松手才放
+	var ult_show: bool = ult_id != -1 and float(chef["energy"]) >= 100.0
+	if ult_show and ult_prev == null:
+		ult_prev = _ring(Color(1.0, 0.84, 0.25, 0.85), 5.6, 0.16)
+		add_child(ult_prev)
+	if ult_prev != null:
+		ult_prev.visible = ult_show
+		if ult_show:
+			ult_prev.position = chef["pos"] + Vector3(0.0, 0.06, 0.0)
 	# aiming fan follows the right stick
 	var aiming: bool = aim_id != -1 and aim.length() > 0.25
 	var hpj: Dictionary = chef_hero.get("projectile", {}) if mode != "soccer" else {}
@@ -5148,8 +5161,8 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch:
 		var t: InputEventScreenTouch = ev
 		if t.pressed:
-			if t.position.distance_to(_ult_home()) < 70.0:
-				want_ult = true
+			if t.position.distance_to(_ult_home()) < 80.0 and ult_id == -1:
+				ult_id = t.index
 			elif t.position.x > vs.x * 0.55 and t.position.y > vs.y * 0.35 and aim_id == -1:
 				aim_id = t.index
 				aim_from = t.position
@@ -5162,6 +5175,9 @@ func _input(ev: InputEvent) -> void:
 			if t.index == move_id:
 				move_id = -1
 				joy = Vector2.ZERO
+			elif t.index == ult_id:
+				ult_id = -1
+				want_ult = true
 			elif t.index == aim_id:
 				aim_id = -1
 				# let go: swing where the stick pointed, or at the nearest rat after a plain tap
@@ -5174,7 +5190,7 @@ func _input(ev: InputEvent) -> void:
 		if d.index == move_id:
 			joy = ((d.position - move_from) / 70.0).limit_length(1.0)
 		elif d.index == aim_id:
-			aim = ((d.position - aim_from) / 60.0).limit_length(1.0)
+			aim = ((d.position - aim_from) / AIM_PULL).limit_length(1.0)
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.keycode == KEY_J or ev.keycode == KEY_SPACE:
 			atk_dir = Vector3.ZERO
@@ -5546,10 +5562,12 @@ func _draw_hud() -> void:
 	var lk: Vector2 = lh + joy * 46.0
 	if tex_joy_knob != null:
 		hud.draw_texture_rect(tex_joy_knob, Rect2(lk - Vector2(47, 47), Vector2(94, 94)), false)
-	var rh: Vector2 = aim_from if aim_id != -1 else _stick_home(false)
+	# 攻击摇杆（照荒野乱斗）：底座固定在原位，摇杆头跟着手指拖到外圈边上；按下时底座亮一点
+	var rh: Vector2 = _stick_home(false)
 	if tex_atk_bg != null:
-		hud.draw_texture_rect(tex_atk_bg, Rect2(rh - Vector2(92, 92), Vector2(184, 184)), false)
-	var rk: Vector2 = rh + aim * 44.0
+		var ra: float = 1.18 if aim_id != -1 else 1.0
+		hud.draw_texture_rect(tex_atk_bg, Rect2(rh - Vector2(92, 92) * ra, Vector2(184, 184) * ra), false)
+	var rk: Vector2 = rh + aim * AIM_KNOB
 	if tex_atk_knob != null:
 		hud.draw_texture_rect(tex_atk_knob, Rect2(rk - Vector2(46, 46), Vector2(92, 92)), false)
 	if mode == "soccer" and is_same(ball_holder, chef) and cheese_icon != null:
@@ -5563,7 +5581,7 @@ func _draw_hud() -> void:
 		var br: float = 84.0 * pulse
 		hud.draw_texture_rect(tex_ult_bg, Rect2(uh - Vector2(br, br), Vector2(br * 2.0, br * 2.0)), false, Color(1, 1, 1, 1.0 if charged else (0.55 if _c3() else 0.78)))
 	if tex_ult_knob != null:
-		var kr: float = 44.0 * pulse
+		var kr: float = 44.0 * pulse * (0.9 if ult_id != -1 else 1.0)
 		hud.draw_texture_rect(tex_ult_knob, Rect2(uh - Vector2(kr, kr), Vector2(kr * 2.0, kr * 2.0)), false, Color(1, 1, 1, 1.0) if (charged or not _c3()) else Color(0.72, 0.72, 0.78, 0.92))
 	if _c3():
 		# 大招充能环（这类对战手游的通用做法）：没充满时按钮压暗，外圈一段金色弧线显示充能进度；充满后整圈亮起并呼吸
