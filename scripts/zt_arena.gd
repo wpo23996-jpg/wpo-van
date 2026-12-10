@@ -405,6 +405,18 @@ var tex_ult_knob: Texture2D
 var fan: MeshInstance3D
 var aim_ray: MeshInstance3D    # 远程英雄拖动瞄准时地上的弹道条
 var aim_spot: MeshInstance3D   # 投掷英雄拖动瞄准时的落点圈
+var aim_arc: MeshInstance3D    # 投掷英雄拖动瞄准时的抛物线
+const AIM_SPOT_SHADER := """shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+void fragment() {
+	float r = length(UV - vec2(0.5)) * 2.0;
+	if (r > 1.0) { discard; }
+	float fill = mix(0.06, 0.30, smoothstep(0.15, 0.97, r));
+	float rim = smoothstep(0.86, 0.94, r) * (1.0 - smoothstep(0.97, 1.0, r));
+	ALBEDO = vec3(1.0);
+	ALPHA = max(fill, rim * 0.85);
+}
+"""
 var aim_k: float = -1.0        # 松手时摇杆推了多远（0..1，投掷落点距离用）；-1 = 点一下自动瞄准
 var slash_mesh: ArrayMesh
 var slash_shader: Shader
@@ -2861,17 +2873,34 @@ func _make_chef() -> void:
 	aim_ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	aim_ray.visible = false
 	holder.add_child(aim_ray)
+	# 投掷落点（照荒野乱斗投掷类：中间几乎透明、越往外越亮、一圈白边，像个扣在地上的玻璃泡；不是一块白底圆盘）
 	aim_spot = MeshInstance3D.new()
-	var scm := CylinderMesh.new()
-	scm.top_radius = 1.0
-	scm.bottom_radius = 1.0
-	scm.height = 0.02
-	scm.radial_segments = 40
-	aim_spot.mesh = scm
-	aim_spot.material_override = _fx_mat(Color(1, 1, 1, 0.42), false)
+	var spm := PlaneMesh.new()
+	spm.size = Vector2(2.0, 2.0)
+	aim_spot.mesh = spm
+	var ssh := Shader.new()
+	ssh.code = AIM_SPOT_SHADER
+	var smat := ShaderMaterial.new()
+	smat.shader = ssh
+	smat.render_priority = 2
+	aim_spot.material_override = smat
 	aim_spot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	aim_spot.visible = false
 	holder.add_child(aim_spot)
+	# 投掷弹道：从手上高高抛到落点的一条半透明白色弧线（照荒野乱斗），每帧按落点重画
+	aim_arc = MeshInstance3D.new()
+	aim_arc.mesh = ImmediateMesh.new()
+	var amat := StandardMaterial3D.new()
+	amat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	amat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	amat.vertex_color_use_as_albedo = true
+	amat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	amat.no_depth_test = true
+	amat.render_priority = 3
+	aim_arc.material_override = amat
+	aim_arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aim_arc.visible = false
+	holder.add_child(aim_arc)
 
 
 # ---------- finding the way
@@ -5439,22 +5468,45 @@ func _aim_view() -> void:
 	if fan.visible:
 		fan.rotation.y = atan2(aim.x, aim.y) - hy
 	if aim_ray != null:
-		aim_ray.visible = aiming and not hpj.is_empty()
-		aim_spot.visible = aim_ray.visible and bool(hpj.get("lob", false))
-		if aim_ray.visible:
+		var lob: bool = bool(hpj.get("lob", false))
+		var show: bool = aiming and not hpj.is_empty()
+		aim_ray.visible = show and not lob   # 直线远程：地上弹道条
+		aim_spot.visible = show and lob      # 投掷：落点泡 + 空中抛物线，不画地上的白条
+		aim_arc.visible = show and lob
+		if show:
 			var ay: float = atan2(aim.x, aim.y) - hy
 			var arng: float = float(hpj.get("range", 7.0))
 			var ad: float = arng
-			if aim_spot.visible:
+			if lob:
 				# 投掷：摇杆推多远就扔多远
 				ad = arng * clampf((aim.length() - 0.25) / 0.75, 0.15, 1.0)
 				var br: float = float(hpj.get("blast", 1.8))
-				aim_spot.position = Vector3(sin(ay) * ad, 0.08, cos(ay) * ad)
+				var end := Vector3(sin(ay) * ad, 0.09, cos(ay) * ad)
+				aim_spot.position = end
 				aim_spot.scale = Vector3(br, 1.0, br)
-			aim_ray.rotation.y = ay
-			aim_ray.scale = Vector3(0.5 if aim_spot.visible else 1.0, 1.0, maxf(0.1, ad))
-			aim_ray.position = Vector3(sin(ay) * ad * 0.5, 0.075, cos(ay) * ad * 0.5)
+				_aim_arc_draw(Vector3(0.0, 1.0, 0.0), end + Vector3(0.0, 0.3, 0.0), 1.2 + 1.3 * clampf(ad / maxf(arng, 0.1), 0.0, 1.0), ay)
+			else:
+				aim_ray.rotation.y = ay
+				aim_ray.scale = Vector3(1.0, 1.0, maxf(0.1, ad))
+				aim_ray.position = Vector3(sin(ay) * ad * 0.5, 0.075, cos(ay) * ad * 0.5)
 
+
+func _aim_arc_draw(a: Vector3, b: Vector3, h: float, ay: float) -> void:
+	# 抛物线做成一条平放的细带子：两头淡、中间亮，宽 0.22 米
+	var im: ImmediateMesh = aim_arc.mesh
+	im.clear_surfaces()
+	var side := Vector3(cos(ay), 0.0, -sin(ay)) * 0.11
+	var n: int = 24
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in n + 1:
+		var t: float = float(i) / float(n)
+		var p: Vector3 = a.lerp(b, t) + Vector3(0.0, 4.0 * h * t * (1.0 - t), 0.0)
+		var al: float = 0.75 * smoothstep(0.0, 0.18, t) * (1.0 - 0.35 * smoothstep(0.7, 1.0, t))
+		im.surface_set_color(Color(1, 1, 1, al))
+		im.surface_add_vertex(p - side)
+		im.surface_set_color(Color(1, 1, 1, al))
+		im.surface_add_vertex(p + side)
+	im.surface_end()
 
 func _ult_home() -> Vector2:
 	var sr: Rect2 = _safe()
