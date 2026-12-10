@@ -362,6 +362,9 @@ var tex_atk_knob: Texture2D
 var tex_ult_bg: Texture2D
 var tex_ult_knob: Texture2D
 var fan: MeshInstance3D
+var aim_ray: MeshInstance3D    # 远程英雄拖动瞄准时地上的弹道条
+var aim_spot: MeshInstance3D   # 投掷英雄拖动瞄准时的落点圈
+var aim_k: float = -1.0        # 松手时摇杆推了多远（0..1，投掷落点距离用）；-1 = 点一下自动瞄准
 var slash_mesh: ArrayMesh
 var slash_shader: Shader
 var flash_mat: StandardMaterial3D
@@ -2767,6 +2770,26 @@ func _make_chef() -> void:
 	fan.visible = false
 	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(fan)
+	# 远程 / 投掷英雄的瞄准提示（照荒野乱斗：拖动时地上一条半透明弹道条，投掷类多一个落点圈）
+	aim_ray = MeshInstance3D.new()
+	var rbm := BoxMesh.new()
+	rbm.size = Vector3(0.5, 0.02, 1.0)
+	aim_ray.mesh = rbm
+	aim_ray.material_override = _fx_mat(Color(1, 1, 1, 0.38), false)
+	aim_ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aim_ray.visible = false
+	holder.add_child(aim_ray)
+	aim_spot = MeshInstance3D.new()
+	var scm := CylinderMesh.new()
+	scm.top_radius = 1.0
+	scm.bottom_radius = 1.0
+	scm.height = 0.02
+	scm.radial_segments = 40
+	aim_spot.mesh = scm
+	aim_spot.material_override = _fx_mat(Color(1, 1, 1, 0.42), false)
+	aim_spot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aim_spot.visible = false
+	holder.add_child(aim_spot)
 
 
 # ---------- finding the way
@@ -3060,11 +3083,15 @@ func _chef(dt: float) -> void:
 			# 持球点一下攻击：自动朝对方球门中间踢
 			dir = Vector3(float(COLS) * CELL * 0.5, 0.0, 0.0) - chef["pos"]
 		if dir.length() < 0.1:
-			var near: Dictionary = _nearest_rat(chef["pos"], 4.5)
+			# 点一下 = 自动瞄准最近的敌人；远程 / 投掷英雄按自己武器的射程找
+			var auto_r: float = 4.5
+			if mode != "soccer" and chef_hero.has("projectile"):
+				auto_r = maxf(4.5, float((chef_hero["projectile"] as Dictionary).get("range", 7.0)))
+			var near: Dictionary = _nearest_rat(chef["pos"], auto_r)
 			var near_d: float = 9.0 if near.is_empty() else chef["pos"].distance_to(near["pos"])
 			for ob in bots:
 				# 自动瞄准也认对手厨师（远程够得着的 8.5 米内）
-				if int(ob["team"]) == 1 and float(ob["down"]) <= 0.0 and chef["pos"].distance_to(ob["pos"]) < minf(near_d, 8.5):
+				if int(ob["team"]) == 1 and float(ob["down"]) <= 0.0 and chef["pos"].distance_to(ob["pos"]) < minf(near_d, maxf(8.5, auto_r)):
 					near_d = chef["pos"].distance_to(ob["pos"])
 					near = {"pos": ob["pos"]}
 			if not near.is_empty():
@@ -3164,9 +3191,27 @@ func _chef(dt: float) -> void:
 		turn_n.rotation = Vector3(0.0, chef["yaw"], br * 0.03)
 		turn_n.scale = Vector3(1.0 - br * 0.025, 1.0 + br * 0.04, 1.0 - br * 0.025)
 	# aiming fan follows the right stick
-	fan.visible = aim_id != -1 and aim.length() > 0.25
+	var aiming: bool = aim_id != -1 and aim.length() > 0.25
+	var hpj: Dictionary = chef_hero.get("projectile", {}) if mode != "soccer" else {}
+	fan.visible = aiming and hpj.is_empty()
 	if fan.visible:
 		fan.rotation.y = atan2(aim.x, aim.y)
+	if aim_ray != null:
+		aim_ray.visible = aiming and not hpj.is_empty()
+		aim_spot.visible = aim_ray.visible and bool(hpj.get("lob", false))
+		if aim_ray.visible:
+			var ay: float = atan2(aim.x, aim.y)
+			var arng: float = float(hpj.get("range", 7.0))
+			var ad: float = arng
+			if aim_spot.visible:
+				# 投掷：摇杆推多远就扔多远
+				ad = arng * clampf((aim.length() - 0.25) / 0.75, 0.15, 1.0)
+				var br: float = float(hpj.get("blast", 1.8))
+				aim_spot.position = Vector3(sin(ay) * ad, 0.08, cos(ay) * ad)
+				aim_spot.scale = Vector3(br, 1.0, br)
+			aim_ray.rotation.y = ay
+			aim_ray.scale = Vector3(0.5 if aim_spot.visible else 1.0, 1.0, maxf(0.1, ad))
+			aim_ray.position = Vector3(sin(ay) * ad * 0.5, 0.075, cos(ay) * ad * 0.5)
 	# crates and cheese
 	if mode == "cheese":
 		for ch in cheeses.duplicate():
@@ -4954,6 +4999,7 @@ func _input(ev: InputEvent) -> void:
 				aim_id = -1
 				# let go: swing where the stick pointed, or at the nearest rat after a plain tap
 				atk_dir = Vector3(aim.x, 0, aim.y) if aim.length() > 0.25 else Vector3.ZERO
+				aim_k = clampf((aim.length() - 0.25) / 0.75, 0.15, 1.0) if aim.length() > 0.25 else -1.0
 				atk_buf = 0.12
 				aim = Vector2.ZERO
 	elif ev is InputEventScreenDrag:
@@ -4965,6 +5011,7 @@ func _input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.keycode == KEY_J or ev.keycode == KEY_SPACE:
 			atk_dir = Vector3.ZERO
+			aim_k = -1.0
 			atk_buf = 0.12
 		elif ev.keycode == KEY_K:
 			want_ult = true
@@ -6452,6 +6499,10 @@ func _hero_lob(b: Dictionary, by_chef: bool, pj: Dictionary) -> void:
 	var base: Vector3 = Vector3((b["pos"] as Vector3).x, 0.0, (b["pos"] as Vector3).z)
 	var to: Vector3 = base + fw * rng
 	var best: float = rng + 0.01
+	if by_chef and aim_k > 0.0:
+		# 玩家自己拖动瞄准：扔到摇杆指的那个距离，不再吸附敌人
+		to = base + fw * rng * aim_k
+		best = -1.0
 	var cands: Array = []
 	for r in rats:
 		if not r["dead"]:
@@ -6462,7 +6513,7 @@ func _hero_lob(b: Dictionary, by_chef: bool, pj: Dictionary) -> void:
 	for cp in cands:
 		var v: Vector3 = (cp as Vector3) - base
 		v.y = 0.0
-		if v.length() < best and v.length() > 0.5 and fw.dot(v.normalized()) > 0.8:
+		if best > 0.0 and v.length() < best and v.length() > 0.5 and fw.dot(v.normalized()) > 0.8:
 			best = v.length()
 			to = Vector3((cp as Vector3).x, 0.0, (cp as Vector3).z)
 	var node := Node3D.new()
