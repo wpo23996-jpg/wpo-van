@@ -2105,16 +2105,82 @@ func _match_done() -> void:
 	if match_cancel_btn != null:
 		match_cancel_btn.disabled = true
 		match_cancel_btn.create_tween().tween_property(match_cancel_btn, "modulate:a", 0.0, 0.14)
-	_burst(match_count_lab.global_position + match_count_lab.size * 0.5, 1.4)
-	_sfx("upgrade")
+	_match_found_band()
 	# 每局随机一张地图（守卫战在已解锁的地图里随机）
 	if arena_mode == "guard":
 		arena_stage = randi_range(1, clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size()))
 	else:
 		arena_stage = 1
 	var tw := create_tween()
-	tw.tween_interval(0.45)
+	tw.tween_interval(0.85)
 	tw.tween_callback(_vs_show)
+
+
+func _match_found_band() -> void:
+	# 用户 2026-12-10 嫌原来的星星迸散不好看。改成 Valorant「MATCH FOUND」那种：
+	# 屏幕正中一条全宽深色横带从中线撑开，上下细线（左蓝右红），白光从左扫到右，
+	# 大字「匹配成功」字距拉开、从放大落定，下面一行小字写模式；0.85 秒后接 VS 亮相
+	var band := Control.new()
+	band.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	match_box.add_child(band)
+	var mid: Control = _corner(band, Control.PRESET_CENTER, Vector2(640, 360))
+	var bar := ColorRect.new()
+	bar.color = Color(0.03, 0.05, 0.13, 0.9)
+	bar.position = Vector2(-400, 290)
+	bar.size = Vector2(2080, 140)
+	bar.pivot_offset = Vector2(1040, 70)
+	bar.scale = Vector2(1, 0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(bar)
+	var lines: Array = []
+	for k in 2:
+		for side in 2:
+			var ln := ColorRect.new()
+			ln.color = Color(0.35, 0.75, 1.0) if side == 0 else Color(1.0, 0.4, 0.38)
+			ln.position = Vector2(-400 + side * 1040, 290 + k * 137)
+			ln.size = Vector2(1040, 3)
+			ln.pivot_offset = Vector2(1040 if side == 0 else 0, 1.5)
+			ln.scale = Vector2(0, 1)
+			ln.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mid.add_child(ln)
+			lines.append(ln)
+	var sweep := ColorRect.new()   # 扫过的白光
+	sweep.color = Color(1, 1, 1, 0.35)
+	sweep.size = Vector2(90, 140)
+	sweep.position = Vector2(-500, 290)
+	sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(sweep)
+	var sp := FontVariation.new()
+	var big := _vl("匹配成功", 66, Color(1, 1, 1), 12)
+	sp.base_font = vfont
+	sp.spacing_glyph = 16
+	big.add_theme_font_override("font", sp)
+	big.size = Vector2(900, 90)
+	big.position = Vector2(190, 300)
+	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	big.pivot_offset = big.size * 0.5
+	big.scale = Vector2(1.35, 1.35)
+	big.modulate.a = 0.0
+	mid.add_child(big)
+	var sp2 := FontVariation.new()
+	sp2.base_font = font
+	sp2.spacing_glyph = 8
+	var sub := _label("%s · %s" % [String(ARENA_TITLE[arena_mode]), "3V3" if match_total == 6 else "4人合作"], 20, Color(1.0, 0.86, 0.3), 5)
+	sub.add_theme_font_override("font", sp2)
+	sub.size = Vector2(900, 30)
+	sub.position = Vector2(190, 388)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.modulate.a = 0.0
+	mid.add_child(sub)
+	var tw := band.create_tween().set_parallel(true)
+	tw.tween_property(bar, "scale:y", 1.0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for ln in lines:
+		tw.tween_property(ln, "scale:x", 1.0, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(0.06)
+	tw.tween_property(big, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.08)
+	tw.tween_property(big, "modulate:a", 1.0, 0.12).set_delay(0.08)
+	tw.tween_property(sub, "modulate:a", 1.0, 0.18).set_delay(0.22)
+	tw.tween_property(sweep, "position:x", 1780.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.16)
 
 
 func _match_cancel() -> void:
