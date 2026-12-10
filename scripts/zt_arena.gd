@@ -236,6 +236,7 @@ var me_dmg: float = 0.0
 var atk_src: Dictionary = {}   # 正在出手的人机，用来记伤害和击倒
 var win_cam: bool = false
 var bolts: Array = []
+var net: Node = null           # 联机对局：scripts/pvp/pvp_arena_link.gd（规则听服务器的，这里只负责画）
 var start_t: float = 0.0
 var end_at: float = 0.0        # --endat=秒：测试用，到点直接判胜，用来检查结算画面
 var chef_stride: Dictionary = {}   # 主角模型一个走/跑循环迈出的距离（模型单位），用来让步频跟随移动速度
@@ -789,6 +790,10 @@ func _ready() -> void:
 	var tw := veil.create_tween()
 	tw.tween_property(veil, "modulate:a", 0.0, 0.45 * fast).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	print("ZTARENA start mode=", mode, " stage=", stage, " pads=", pads.size(), " spawns=", spawns.size(), " reach=", _reachable())
+	if Engine.has_meta("zt_net_match"):
+		net = load("res://scripts/pvp/pvp_arena_link.gd").new()
+		add_child(net)
+		net.attach(self)
 
 
 func _build_world() -> void:
@@ -2828,6 +2833,9 @@ func _process(dt: float) -> void:
 	if over and win_cam:
 		_camera(real)
 	if over or paused:
+		return
+	if net != null:
+		net.frame(dt, real)
 		return
 	if start_t > 0.0:
 		start_t -= real

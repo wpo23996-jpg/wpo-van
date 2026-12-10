@@ -12,6 +12,9 @@ signal matched(info: Dictionary)
 signal net_event(kind: int, data: Dictionary)
 signal gone()
 signal connection(ok: bool)
+signal party(info: Dictionary)       # 队伍变化：{code, mode, diff, members: [{name, leader, me}]}；code 为空 = 不在队里
+signal party_error(msg: String)
+signal lobby_cancelled()             # 队长或队友取消了排队
 
 const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
@@ -28,6 +31,12 @@ var log_path: String = ""
 var seed_v: int = 7
 var quit_after_end: bool = false
 var auto_mode: String = ""          # 测试：启动后直接排这个模式
+var auto_diff: int = 1
+var party_file: String = ""         # 测试组队：文件不存在就开队并把队伍码写进去，存在就读码进队
+var party_size: int = 0             # 测试组队：队长等队里凑够这么多人再开始排
+var use_arena: bool = false         # 匹配成功后进 zt_arena 战斗画面（手机正式流程；测试加 --arena）
+var auto_arena: bool = true         # 匹配成功后自己切到战斗场景（菜单接管时关掉，由菜单播 VS 再进）
+var hero_model: String = ""         # 自己选的英雄模型（res:// 路径），发给服务器，别人的画面里也用它
 var drop_at: float = -1.0           # 测试：对局开始后第几秒主动断线
 var drop_for: float = 0.0           # 测试：断多少秒再重连
 var lag_ms: float = 0.0
@@ -38,6 +47,9 @@ var input_source: Callable          # 画面层提供的读操作函数：func(m
 
 var state: String = "idle"          # idle / connecting / queued / matched / playing / ended / reconnecting
 var want_mode: String = ""
+var want_diff: int = 1
+var party_info: Dictionary = {}
+var pending_ops: Array = []         # 连上服务器之前点的组队操作，连上后补发
 var token: int = 0
 var info: Dictionary = {}           # 匹配结果：id, mode, stage, slot, names, ai
 var lay: Dictionary = {}
@@ -120,6 +132,12 @@ func _ready() -> void:
 			my_name = a.substr(7)
 		elif a.begins_with("--queue="):
 			auto_mode = a.substr(8)
+		elif a.begins_with("--diff="):
+			auto_diff = int(a.substr(7))
+		elif a.begins_with("--party-file="):
+			party_file = a.substr(13)
+		elif a.begins_with("--party-size="):
+			party_size = int(a.substr(13))
 		elif a.begins_with("--lag="):
 			lag_ms = float(a.substr(6))
 		elif a.begins_with("--jitter="):
@@ -134,6 +152,8 @@ func _ready() -> void:
 			drop_at = float(a.substr(10))
 		elif a.begins_with("--drop-for="):
 			drop_for = float(a.substr(11))
+		elif a == "--arena":
+			use_arena = true
 		elif a == "--quit-after-end":
 			quit_after_end = true
 		elif a.begins_with("--trace="):
@@ -144,8 +164,26 @@ func _ready() -> void:
 	last_t = W.now()
 	if DisplayServer.get_name() == "headless":
 		Engine.max_fps = 60   # 无界面测试时按手机 60 帧刷新
-	if auto_mode != "":
-		queue(auto_mode)
+	if party_file != "":
+		party.connect(_test_party)
+		if FileAccess.file_exists(party_file):
+			party_join(FileAccess.get_file_as_string(party_file).strip_edges())
+		else:
+			party_create()
+	elif auto_mode != "":
+		queue(auto_mode, auto_diff)
+
+
+func _test_party(pi: Dictionary) -> void:
+	if pi.is_empty():
+		return
+	_out("PVP_CLIENT party code=%s members=%d leader=%s" % [pi["code"], (pi["members"] as Array).size(), party_leader()])
+	if party_leader() and not FileAccess.file_exists(party_file):
+		var f := FileAccess.open(party_file, FileAccess.WRITE)
+		f.store_string(String(pi["code"]))
+		f.close()
+	if party_leader() and (pi["members"] as Array).size() >= party_size and state != "queued" and auto_mode != "":
+		queue(auto_mode, auto_diff)
 
 
 func _out(s: String) -> void:
@@ -191,13 +229,72 @@ func _connect() -> bool:
 
 
 # 匹配界面调用：开始排队（会先连服务器）
-func queue(mode: String) -> void:
+func is_online() -> bool:
+	return wire != null and multiplayer.multiplayer_peer != null and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer) \
+		and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+func queue(mode: String, diff: int = 1) -> void:
 	want_mode = mode
-	state = "connecting"
-	if multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
+	want_diff = diff
+	if is_online():
 		_send_queue()
-	elif not _connect():
-		connection.emit(false)
+	else:
+		state = "connecting"
+		if not _connect():
+			connection.emit(false)
+
+
+# 组队：先连上服务器再发
+func party_create() -> void:
+	_party_op(0, [])
+
+
+func party_join(code: String) -> void:
+	_party_op(1, [code])
+
+
+func party_leave() -> void:
+	_party_op(2, [])
+	party_info = {}
+
+
+func party_mode(mode: String, diff: int) -> void:
+	_party_op(3, [mode, diff])
+
+
+func _party_op(op: int, args: Array) -> void:
+	if not is_online():
+		pending_ops.append([op, args])
+		if state == "idle" or state == "ended":
+			state = "connecting_party"
+			if not _connect():
+				connection.emit(false)
+		return
+	var o := W.buf()
+	o.put_u8(W.T_PARTY)
+	o.put_u8(op)
+	match op:
+		0:
+			W.put_str(o, my_name)
+		1:
+			W.put_str(o, String(args[0]))
+			W.put_str(o, my_name)
+		3:
+			W.put_str(o, String(args[0]))
+			o.put_u8(int(args[1]))
+	wire.send(1, o.data_array, true)
+
+
+func in_party() -> bool:
+	return String(party_info.get("code", "")) != ""
+
+
+func party_leader() -> bool:
+	for m in party_info.get("members", []):
+		if bool(m["me"]):
+			return bool(m["leader"])
+	return true
 
 
 func cancel() -> void:
@@ -211,6 +308,12 @@ func cancel() -> void:
 
 func _on_connected() -> void:
 	connection.emit(true)
+	if state == "connecting_party":
+		state = "idle"
+	var ops: Array = pending_ops.duplicate()
+	pending_ops.clear()
+	for op in ops:
+		_party_op(int(op[0]), op[1])
 	if state == "reconnecting":
 		_send_queue(token)
 	elif state == "connecting":
@@ -228,6 +331,8 @@ func _on_failed() -> void:
 
 func _on_lost() -> void:
 	_out("PVP_CLIENT server lost")
+	party_info = {}
+	party.emit(party_info)
 	if state == "reconnecting":
 		return
 	if state == "playing" or state == "matched":
@@ -250,6 +355,7 @@ func _send_queue(tok: int = 0) -> void:
 	W.put_str(o, want_mode)
 	W.put_str(o, my_name)
 	o.put_u64(tok)
+	o.put_u8(want_diff)
 	wire.send(1, o.data_array, true)
 	if state != "reconnecting":
 		state = "queued"
@@ -287,7 +393,8 @@ func _on_matched(b: StreamPeerBuffer) -> void:
 		var x: int = b.get_u8()
 		var y: int = b.get_u8()
 		gone_c.append(Vector2i(x, y))
-	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed}
+	var mdiff: int = b.get_u8() if b.get_available_bytes() > 0 else 1
+	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed, "diff": mdiff}
 	_save_token()
 	clock_off = float(st) - W.now() * float(R.TICK_RATE)
 	render_off = clock_off
@@ -303,10 +410,40 @@ func _on_matched(b: StreamPeerBuffer) -> void:
 		m_reconnects += 1
 	_out("PVP_CLIENT matched id=%d mode=%s stage=%d slot=%d resumed=%s names=%s ai=%s" % [mid, mode, stage, slot, resumed, str(names), str(ai)])
 	matched.emit(info)
+	if use_arena:
+		if auto_arena:
+			goto_arena()
+		return
 	if bot or input_source.is_null() and DisplayServer.get_name() == "headless":
 		# 无界面测试：自己读地图（相当于手机加载战斗场景）
-		var layout: Dictionary = await L.extract(get_tree(), mode, stage)
+		var layout: Dictionary = await L.extract(get_tree(), mode, stage, mdiff)
 		set_ready(layout)
+
+
+# 战斗场景用的名单：zt_arena 读 zt_match_names（第 0 个是自己，接着我方，第 4 个起是对方）
+func arena_names() -> Array:
+	var names: Array = info.get("names", [])
+	var mine: Array = []
+	var foes: Array = []
+	for s in names.size():
+		if s == slot:
+			continue
+		var team_s: int = 0 if info["mode"] == "guard" else (0 if s < 3 else 1)
+		var my_t: int = 0 if info["mode"] == "guard" else (0 if slot < 3 else 1)
+		(mine if team_s == my_t else foes).append(String(names[s]))
+	var out: Array = [String(names[slot])] + mine
+	while out.size() < 4:
+		out.append("")
+	return out + foes
+
+
+func goto_arena() -> void:
+	Engine.set_meta("zt_arena_mode", info["mode"])
+	Engine.set_meta("zt_arena_stage", info["stage"])
+	Engine.set_meta("zt_guard_diff", clampi(int(info.get("diff", 1)), 1, 14))
+	Engine.set_meta("zt_match_names", arena_names())
+	Engine.set_meta("zt_net_match", true)
+	get_tree().change_scene_to_file("res://zt_arena.tscn")
 
 
 # ---------------- 每帧 ----------------
@@ -367,7 +504,8 @@ func _make_input() -> Dictionary:
 	else:
 		inp = {"mx": 0.0, "mz": 0.0, "aim": 0.0, "atk": false}
 	return {"mx": R.quant_axis(float(inp.get("mx", 0.0))), "mz": R.quant_axis(float(inp.get("mz", 0.0))), "aim": R.quant_yaw(float(inp.get("aim", 0.0))),
-		"atk": bool(inp.get("atk", false)), "ult": bool(inp.get("ult", false)), "build": bool(inp.get("build", false))}
+		"atk": bool(inp.get("atk", false)), "ult": bool(inp.get("ult", false)), "build": bool(inp.get("build", false)),
+		"build_h": bool(inp.get("build_h", false)), "upg": bool(inp.get("upg", false))}
 
 
 func _local_tick() -> void:
@@ -455,9 +593,10 @@ func _bot_input() -> Dictionary:
 		"guard":
 			if not rat.is_empty():
 				target = rat["pos"]
-	if aim_at == Vector3.INF and not foe.is_empty() and fd < R.REACH + 0.3:
+	var shoot_r: float = R.REACH + 0.3 if String(info["mode"]) == "soccer" else 7.5
+	if aim_at == Vector3.INF and not foe.is_empty() and fd < shoot_r:
 		aim_at = foe["pos"]
-	if aim_at == Vector3.INF and not rat.is_empty() and rd < R.REACH + 0.3:
+	if aim_at == Vector3.INF and not rat.is_empty() and rd < shoot_r:
 		aim_at = rat["pos"]
 	var mv: Vector3 = (target - mypos)
 	mv.y = 0.0
@@ -467,7 +606,7 @@ func _bot_input() -> Dictionary:
 	if aim_at != Vector3.INF:
 		aim = atan2(aim_at.x - mypos.x, aim_at.z - mypos.z)
 		atk = rng.randf() < 0.5
-	return {"mx": mv.x, "mz": mv.z, "aim": aim, "atk": atk, "ult": float(me.get("ult", 0.0)) >= 1.0 and aim_at != Vector3.INF, "build": String(info["mode"]) == "guard" and int(world.get("gold", 0)) >= 50}
+	return {"mx": mv.x, "mz": mv.z, "aim": aim, "atk": atk, "ult": float(me.get("ult", 0.0)) >= 1.0 and aim_at != Vector3.INF, "build": String(info["mode"]) == "guard" and int(world.get("gold", 0)) >= 60, "build_h": String(info["mode"]) == "guard" and int(world.get("gold", 0)) >= 50}
 
 
 # ---------------- 收包 ----------------
@@ -483,7 +622,29 @@ func _handle(bytes: PackedByteArray) -> void:
 			var cap: int = b.get_u8()
 			var wl: float = b.get_float()
 			m_lobby_msgs += 1
+			if cap == 0:
+				if state == "queued":
+					state = "idle"
+				lobby_cancelled.emit()
+				return
+			if state == "idle" or state == "ended":
+				state = "queued"   # 队长替整队点了开始
+				want_mode = String(party_info.get("mode", want_mode))
 			lobby.emit(found, cap, wl)
+		W.T_PARTYINFO:
+			var code: String = W.get_str(b)
+			var pmode: String = W.get_str(b)
+			var pdiff: int = b.get_u8()
+			var mem: Array = []
+			for i in b.get_u8():
+				var nm: String = W.get_str(b)
+				var ld: bool = b.get_u8() == 1
+				var mine: bool = b.get_u8() == 1
+				mem.append({"name": nm, "leader": ld, "me": mine})
+			party_info = {} if code == "" else {"code": code, "mode": pmode, "diff": pdiff, "members": mem}
+			party.emit(party_info)
+		W.T_PARTYERR:
+			party_error.emit(W.get_str(b))
 		W.T_MATCHED:
 			_on_matched(b)
 		W.T_GONE:
@@ -521,6 +682,10 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 	w["wave"] = b.get_16()
 	w["gold"] = b.get_16()
 	w["overtime"] = b.get_u8() == 1
+	w["safe_r"] = b.get_float()
+	w["lives_max"] = b.get_16()
+	w["diff"] = b.get_u8()
+	w["waves_n"] = b.get_u8()
 	var n: int = b.get_u8()
 	var ps: Dictionary = {}
 	for i in n:
@@ -534,7 +699,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 		var pos: Vector3 = W.get_pos(b)
 		var yaw: float = float(b.get_u8()) / 256.0 * TAU
 		var hp: float = float(b.get_u8()) / 255.0
-		var carry: bool = b.get_u8() == 1
+		var carry: int = b.get_u8()
 		rs[id] = {"id": id, "pos": pos, "yaw": yaw, "hp": hp, "carry": carry}
 	var nc: int = b.get_u8()
 	var cs: Array = []
@@ -549,7 +714,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 	var nt: int = b.get_u8()
 	var ts: Array = []
 	for i in nt:
-		ts.append(b.get_u8())
+		ts.append({"pad": b.get_u8(), "kind": b.get_u8(), "lv": b.get_u8()})
 	w["ball_v"] = ballv
 	world = w
 	cheeses_r = cs
@@ -670,13 +835,21 @@ func _on_event(b: StreamPeerBuffer) -> void:
 		W.EV_OVERTIME:
 			d = {}
 		W.EV_TURRET:
-			d = {"pad": b.get_u8(), "slot": b.get_u8()}
+			d = {"pad": b.get_u8(), "slot": b.get_u8(), "kind": b.get_u8()}
+		W.EV_TURRETUP:
+			d = {"pad": b.get_u8(), "lv": b.get_u8()}
+		W.EV_BOLT:
+			d = {"id": b.get_u16(), "pos": W.get_pos(b), "yaw": b.get_float(), "team": b.get_u8(), "slot": b.get_u8()}
+		W.EV_BOLTEND:
+			d = {"id": b.get_u16(), "pos": W.get_pos(b)}
+		W.EV_LEVEL:
+			d = {"slot": b.get_u8(), "lv": b.get_u8()}
 		W.EV_SHOT:
 			d = {"pad": b.get_u8(), "id": b.get_u16()}
 		W.EV_WAVE:
 			d = {"wave": b.get_u8()}
 		W.EV_LEAK:
-			d = {"id": b.get_u16(), "lives": b.get_u8()}
+			d = {"id": b.get_u16(), "lives": b.get_u16()}
 		W.EV_RATGONE:
 			d = {"id": b.get_u16()}
 		W.EV_RATGRAB:
@@ -788,7 +961,7 @@ func _render(dt: float, alpha: float) -> void:
 			rows.append([int(s2), snappedf(r3["pos"].x, 0.001), snappedf(r3["pos"].z, 0.001), snappedf(float(r3["yaw"]), 0.001), 1 if r3["down"] else 0, 1 if r3["moving"] else 0, int(r3["atk_n"]), snappedf(float(r3["hp"]), 0.1), int(r3["carry"])])
 		var rr: Array = []
 		for id2 in rats_r:
-			rr.append([int(id2), snappedf(rats_r[id2]["pos"].x, 0.01), snappedf(rats_r[id2]["pos"].z, 0.01), snappedf(float(rats_r[id2]["yaw"]), 0.01), 1 if rats_r[id2]["carry"] else 0])
+			rr.append([int(id2), snappedf(rats_r[id2]["pos"].x, 0.01), snappedf(rats_r[id2]["pos"].z, 0.01), snappedf(float(rats_r[id2]["yaw"]), 0.01), int(rats_r[id2]["carry"])])
 		var cc: Array = []
 		for ch in cheeses_r:
 			cc.append([int(ch["id"]), snappedf(ch["pos"].x, 0.01), snappedf(ch["pos"].z, 0.01), snappedf(float(ch["fly"]), 0.01)])

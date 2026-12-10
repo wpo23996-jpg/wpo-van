@@ -1,0 +1,717 @@
+extends Node
+# 联机对局的画面接口：把服务器的结果摆进单机战斗场景 zt_arena（同一套地图、人物、特效、HUD），
+# 联机时 zt_arena 只负责“画”，不再自己算规则（伤害、刷怪、计分都听服务器的）。
+#   · 自己的角色 = arena.chef：位置来自本机预测（pvp_client），按下就动，不等服务器；
+#   · 其他座位 = arena.bots：队友在 bots 的我方、对手在对方，位置是服务器结果平滑插值后的显示位置；
+#   · 老鼠、奶酪、球、刀光、炮塔、比分、倒计时、毒雾：按服务器快照和事件摆放；
+#   · 出手手感：本机按下立刻播挥锅动作、刀光和扇形提示，命中数字、击倒等等服务器确认后再出。
+# zt_arena.gd 里只有三处挂钩：_ready 末尾挂上本节点、_process 里交给 frame()、一个 net 变量。
+
+const R = preload("res://scripts/pvp/pvp_rules.gd")
+const W = preload("res://scripts/pvp/pvp_wire.gd")
+const L = preload("res://scripts/pvp/pvp_layout.gd")
+const BOLT_SPEED: float = 20.0
+
+var arena: Node = null
+var client: Node = null
+var info: Dictionary = {}
+var mode: String = "cheese"
+var my_slot: int = 0
+var my_team: int = 0
+var slot_bot: Dictionary = {}       # 座位 -> arena.bots 里的那个人
+var rat_map: Dictionary = {}        # 服务器老鼠编号 -> arena.rats 里的那只
+var cheese_map: Dictionary = {}     # 服务器奶酪编号 -> arena.cheeses 里的那块
+var bolt_map: Dictionary = {}       # 服务器刀光编号 -> {node, pos, dir}
+var my_pending_bolts: Array = []    # 本机先放出去、还没对上服务器编号的刀光
+var turret_seen: Dictionary = {}    # 炮塔位 -> 等级
+var last_atk: Dictionary = {}       # 座位 -> 上次看到的出手次数
+var last_ult: Dictionary = {}
+var was_down: Dictionary = {}
+var my_prev: Vector3 = Vector3.ZERO
+var my_speed: float = 0.0
+var want_build: String = ""
+var want_upg: bool = false
+var ended: bool = false
+var hud_names: Dictionary = {}
+
+
+func attach(a: Node) -> void:
+	arena = a
+	client = get_node_or_null("/root/ZtNet")
+	if client == null:
+		push_warning("联机对局没有找到 /root/ZtNet，按单机进行")
+		arena.set("net", null)
+		queue_free()
+		return
+	info = client.info
+	mode = String(info.get("mode", "cheese"))
+	my_slot = int(info.get("slot", 0))
+	my_team = 0 if mode == "guard" else (0 if my_slot < 3 else 1)
+	# 座位和场景里人物的对应：我方其他人按座位号依次对应队友，对方依次对应对手
+	var allies: Array = []
+	var enemies: Array = []
+	for b in arena.get("bots"):
+		if int(b["team"]) == 0:
+			allies.append(b)
+		else:
+			enemies.append(b)
+	var size: int = (info.get("names", []) as Array).size()
+	var ai: int = 0
+	var ei: int = 0
+	for s in size:
+		if s == my_slot:
+			continue
+		var team: int = 0 if mode == "guard" else (0 if s < 3 else 1)
+		if team == my_team and ai < allies.size():
+			slot_bot[s] = allies[ai]
+			ai += 1
+		elif team != my_team and ei < enemies.size():
+			slot_bot[s] = enemies[ei]
+			ei += 1
+	# 多出来的人机（人数对不上时）藏起来
+	for b in allies.slice(ai) + enemies.slice(ei):
+		(b["node"] as Node3D).visible = false
+		b["down"] = 9999.0
+	# 场景开场自己摆的奶酪、老鼠清掉，全部以服务器为准；炮塔按快照对齐
+	for ch in arena.get("cheeses"):
+		if is_instance_valid(ch["node"]):
+			(ch["node"] as Node3D).queue_free()
+	(arena.get("cheeses") as Array).clear()
+	for r in arena.get("rats"):
+		if is_instance_valid(r["node"]):
+			(r["node"] as Node3D).queue_free()
+	(arena.get("rats") as Array).clear()
+	# 重连时已经打碎的木箱
+	for c in info.get("gone_crates", []):
+		_break_crate(c, false)
+	# 守卫战的造炮塔、升级按钮：改成发给服务器
+	_rewire_buttons()
+	client.input_source = Callable(self, "_input_for")
+	if not client.net_event.is_connected(_on_event):
+		client.net_event.connect(_on_event)
+	client.set_ready(L.from_arena(arena))
+	my_prev = arena.get("chef")["pos"]
+
+
+func _exit_tree() -> void:
+	if client != null and is_instance_valid(client):
+		client.input_source = Callable()
+		if client.net_event.is_connected(_on_event):
+			client.net_event.disconnect(_on_event)
+	if Engine.has_meta("zt_net_match"):
+		Engine.remove_meta("zt_net_match")
+
+
+func _rewire_buttons() -> void:
+	var row: Control = arena.get("build_row")
+	if row != null:
+		for btn in row.find_children("*", "BaseButton", true, false):
+			for c in (btn as BaseButton).get_signal_connection_list("pressed"):
+				var cb: Callable = c["callable"]
+				var args: Array = cb.get_bound_arguments()
+				if cb.get_method() == "_build" and not args.is_empty():
+					(btn as BaseButton).pressed.disconnect(cb)
+					(btn as BaseButton).pressed.connect(func(): want_build = String(args[0]))
+	var up: BaseButton = arena.get("up_btn")
+	if up != null:
+		for c in up.get_signal_connection_list("pressed"):
+			var cb2: Callable = c["callable"]
+			if cb2.get_method() == "_upgrade_tower":
+				up.pressed.disconnect(cb2)
+				up.pressed.connect(func(): want_upg = true)
+
+
+# pvp_client 每一步来要操作：读 zt_arena 的双摇杆（_input 已经把触摸、键盘写进 joy / atk_buf / atk_dir / want_ult）
+func _input_for(me: Dictionary) -> Dictionary:
+	var joy: Vector2 = arena.get("joy")
+	var out: Dictionary = {"mx": joy.x, "mz": joy.y, "aim": float(me.get("yaw", 0.0)), "atk": false, "ult": false}
+	var atk_buf: float = arena.get("atk_buf")
+	# 0.12 秒输入缓冲：按下后 0.12 秒内只要能出手就出（和单机一样）
+	if atk_buf > 0.0 and float(me.get("cd", 0.0)) <= 0.0 and float(me.get("ammo", 0.0)) >= 1.0 and float(me.get("down", 0.0)) <= 0.0:
+		arena.set("atk_buf", 0.0)
+		var dir: Vector3 = arena.get("atk_dir")
+		if dir.length() < 0.1:
+			dir = _auto_aim(me)
+		out["aim"] = atan2(dir.x, dir.z)
+		out["atk"] = true
+	if bool(arena.get("want_ult")):
+		arena.set("want_ult", false)
+		if float(me.get("ult", 0.0)) >= 1.0:
+			out["ult"] = true
+	if want_build != "":
+		out["build" if want_build == "chili" else "build_h"] = true
+		want_build = ""
+	if want_upg:
+		out["upg"] = true
+		want_upg = false
+	return out
+
+
+func _auto_aim(me: Dictionary) -> Vector3:
+	# 轻点攻击：自动瞄最近的敌人或老鼠（8.5 米内），没有就朝面前
+	var pos: Vector3 = me["pos"]
+	var best: Vector3 = Vector3.INF
+	var bd: float = 8.5
+	for s in client.render:
+		var rs: Dictionary = client.render[s]
+		if int(s) == my_slot or bool(rs["down"]) or _team_of(int(s)) == my_team:
+			continue
+		var d: float = pos.distance_to(rs["pos"])
+		if d < bd:
+			bd = d
+			best = rs["pos"]
+	for id in client.rats_r:
+		var d2: float = pos.distance_to(client.rats_r[id]["pos"])
+		if d2 < minf(bd, 4.5):
+			bd = d2
+			best = client.rats_r[id]["pos"]
+	if best != Vector3.INF:
+		return best - pos
+	var yaw: float = float(me.get("yaw", 0.0))
+	return Vector3(sin(yaw), 0, cos(yaw))
+
+
+func _team_of(s: int) -> int:
+	return 0 if mode == "guard" else (0 if s < 3 else 1)
+
+
+func _local_team(s: int) -> int:
+	return 0 if _team_of(s) == my_team else 1
+
+
+# ---------------- 每帧（zt_arena._process 交过来） ----------------
+
+func frame(dt: float, real: float) -> void:
+	var w: Dictionary = client.world
+	if float(arena.get("start_t")) > 0.0:
+		arena.set("start_t", float(arena.get("start_t")) - real)
+	arena.set("clock", float(arena.get("clock")) + dt)
+	_me(dt)
+	_others(dt)
+	_rats(dt)
+	_cheeses()
+	_bolts(dt)
+	if mode == "soccer":
+		_ball(dt)
+	if mode == "guard":
+		_turrets()
+	if not w.is_empty():
+		_hud_values(w)
+	arena.call("_camera", real)
+	arena.call("_hud_text")
+
+
+func _me(dt: float) -> void:
+	var chef: Dictionary = arena.get("chef")
+	if not client.render.has(my_slot):
+		return
+	var rs: Dictionary = client.render[my_slot]
+	var pos: Vector3 = rs["pos"]
+	var v: Vector3 = (pos - my_prev) / maxf(dt, 0.0001)
+	v.y = 0.0
+	my_prev = pos
+	my_speed = lerpf(my_speed, v.length(), 1.0 - exp(-dt * 12.0))
+	chef["pos"] = pos
+	chef["vel"] = v
+	chef["hp"] = float(rs["hp"])
+	chef["ammo"] = float(rs["ammo"])
+	chef["energy"] = float(rs["ult"]) * 100.0
+	arena.set("lv", int(rs.get("lv", 1)))
+	arena.set("xp", float(rs.get("xp", 0.0)))
+	var holder: Node3D = chef["node"]
+	var anim: AnimationPlayer = chef["anim"]
+	var down: bool = bool(rs["down"])
+	if down != bool(was_down.get(my_slot, false)):
+		was_down[my_slot] = down
+		if down:
+			chef["down"] = 3.0
+			_die(anim, holder)
+		else:
+			chef["down"] = 0.0
+			holder.visible = true
+			if anim != null and anim.has_animation("idle"):
+				anim.speed_scale = 1.0
+				anim.play("idle")
+	if down:
+		return
+	# 出手：本机预测出手的那一步就播（不等服务器）
+	var an_n: int = int(rs["atk_n"])
+	var un_n: int = int(rs["ult_n"])
+	var atk_prog: float = -1.0
+	if an_n != int(last_atk.get(my_slot, an_n)):
+		chef["state"] = "attack"
+		chef["t"] = 0.0
+		if anim != null and anim.has_animation("attack"):
+			anim.speed_scale = anim.get_animation("attack").length / float(arena.get("ATTACK_TIME"))
+			anim.play("attack", 0.03)
+		arena.call("_sfx", "swing")
+		var yaw: float = float(rs["yaw"])
+		if mode != "soccer":
+			arena.call("_ground_fx", pos, yaw, R.REACH + 1.0, 0.70, Color(1.0, 0.84, 0.30, 0.72), 0.55)
+			# 本机先飞出自己的刀光，服务器的编号到了再对上
+			arena.call("_bolt", pos, yaw, 0, 0.0, {}, true)
+			var bl: Array = arena.get("bolts")
+			if not bl.is_empty():
+				var bo: Dictionary = bl.pop_back()   # 从 arena 的列表里拿出来自己管（arena 不再算刀光）
+				my_pending_bolts.append({"node": bo["node"], "pos": pos, "dir": Vector3(sin(yaw), 0, cos(yaw)), "t": 0.0})
+		arena.call("_fx_crescent", pos, yaw, 2.7, 0.95, 0.26)
+	last_atk[my_slot] = an_n
+	if un_n != int(last_ult.get(my_slot, un_n)):
+		chef["state"] = "attack"
+		chef["t"] = 0.0
+		if anim != null and anim.has_animation("attack"):
+			anim.play("attack", 0.03)
+		arena.call("_ult_fx", pos, R.ULT_RADIUS)
+		arena.call("_sfx", "boom")
+	last_ult[my_slot] = un_n
+	if String(chef.get("state", "idle")) == "attack":
+		chef["t"] = float(chef["t"]) + dt
+		atk_prog = float(chef["t"]) / 0.36
+		if float(chef["t"]) >= 0.36:
+			chef["state"] = "idle"
+			atk_prog = -1.0
+	var stride_proxy: Dictionary = {"anim": anim, "inst": chef["inst"], "stride": {}}
+	if String(chef.get("state", "idle")) != "attack":
+		arena.call("_bot_anim", stride_proxy, "walk" if my_speed > 0.9 else "idle", my_speed)
+	chef["yaw"] = float(rs["yaw"])
+	chef["yaw_show"] = lerp_angle(float(chef.get("yaw_show", chef["yaw"])), float(chef["yaw"]), 1.0 - exp(-dt * 13.0))
+	holder.position = pos
+	arena.call("_lively", chef, chef["turn"], dt, my_speed, float(chef["yaw_show"]), atk_prog)
+	var dust: CPUParticles3D = arena.get("dust")
+	if dust != null:
+		dust.emitting = my_speed > 2.2
+	if mode == "guard":
+		arena.call("_pad_check")
+
+
+func _die(anim: AnimationPlayer, holder: Node3D) -> void:
+	if anim != null and anim.has_animation("die"):
+		anim.speed_scale = anim.get_animation("die").length / 1.05
+		anim.play("die", 0.05)
+		var tw := holder.create_tween()
+		tw.tween_interval(1.1)
+		tw.tween_callback(func(): holder.visible = false)
+	else:
+		holder.visible = false
+	arena.call("_burst", holder.position + Vector3(0, 0.8, 0), Color(1, 1, 1), 20, 6.0)
+
+
+func _others(dt: float) -> void:
+	var bot_hp: float = float(arena.get("BOT_HP"))
+	for s in slot_bot:
+		var b: Dictionary = slot_bot[s]
+		if not client.render.has(s):
+			continue
+		var rs: Dictionary = client.render[s]
+		var node: Node3D = b["node"]
+		var pos: Vector3 = rs["pos"]
+		var spd: float = ((pos - (b["pos"] as Vector3)) / maxf(dt, 0.0001)).length()
+		b["v"] = lerpf(float(b.get("v", 0.0)), spd, 1.0 - exp(-dt * 10.0))
+		b["pos"] = pos
+		b["hp"] = float(rs["hp"]) * bot_hp / R.HP_MAX
+		b["lv"] = int(rs.get("lv", 1))
+		b["carry"] = int(rs["carry"])
+		b["k"] = int(rs["kos"])
+		b["d"] = int(rs["deaths"])
+		var down: bool = bool(rs["down"])
+		if down != bool(was_down.get(s, false)):
+			was_down[s] = down
+			if down:
+				b["down"] = 3.0
+				_die(b["anim"], node)
+			else:
+				b["down"] = 0.0
+				b["safe"] = 0.0
+				node.visible = true
+				node.scale = Vector3.ONE
+				arena.call("_bot_anim", b, "idle", 0.0)
+		if down:
+			continue
+		b["down"] = 0.0
+		node.position = pos
+		b["yaw"] = float(rs["yaw"])
+		b["yaw_show"] = lerp_angle(float(b.get("yaw_show", b["yaw"])), float(b["yaw"]), 1.0 - exp(-dt * 13.0))
+		var an_n: int = int(rs["atk_n"])
+		if an_n != int(last_atk.get(s, an_n)):
+			b["atk_t"] = float(arena.get("ATTACK_TIME"))
+			arena.call("_bot_anim", b, "attack", 0.0)
+			if mode != "soccer":
+				arena.call("_fx_crescent", pos, float(b["yaw"]), 2.7, 0.95, 0.26)
+		last_atk[s] = an_n
+		var un_n: int = int(rs["ult_n"])
+		if un_n != int(last_ult.get(s, un_n)):
+			arena.call("_ult_fx", pos, R.ULT_RADIUS)
+		last_ult[s] = un_n
+		b["atk_t"] = maxf(0.0, float(b.get("atk_t", 0.0)) - dt)
+		var at: float = float(arena.get("ATTACK_TIME"))
+		arena.call("_lively", b, b["turn"], dt, float(b["v"]), float(b["yaw_show"]), (1.0 - float(b["atk_t"]) / at) if float(b["atk_t"]) > 0.0 else -1.0)
+		if float(b["atk_t"]) <= 0.0:
+			arena.call("_bot_anim", b, "walk" if float(b["v"]) > 0.8 else "idle", float(b["v"]))
+
+
+func _rats(dt: float) -> void:
+	var rats: Array = arena.get("rats")
+	for id in client.rats_r:
+		var rs: Dictionary = client.rats_r[id]
+		if not rat_map.has(id):
+			arena.call("_spawn_rat", rs["pos"], 100.0, 3.0)
+			var r: Dictionary = rats[rats.size() - 1]
+			r["nid"] = id
+			rat_map[id] = r
+		var r2: Dictionary = rat_map[id]
+		var pos: Vector3 = rs["pos"]
+		var spd: float = Vector2(pos.x - (r2["pos"] as Vector3).x, pos.z - (r2["pos"] as Vector3).z).length() / maxf(dt, 0.0001)
+		r2["v_show"] = lerpf(float(r2.get("v_show", spd)), spd, 1.0 - exp(-dt * 10.0))
+		r2["pos"] = pos
+		r2["yaw"] = float(rs["yaw"])
+		r2["hp"] = float(rs["hp"]) * float(r2["max"])
+		(r2["node"] as Node3D).position = pos
+		(r2["turn"] as Node3D).rotation = Vector3(0.0, float(rs["yaw"]), 0.0)
+		var an: AnimationPlayer = r2["anim"]
+		if an != null:
+			var cur: String = String(an.current_animation)
+			if cur != "attack" and cur != "die":
+				var want: String = "walk" if float(r2["v_show"]) > 0.35 else "idle"
+				if an.has_animation(want) and cur != want:
+					an.play(want, 0.2)
+		_rat_badge(r2, int(rs["carry"]))
+	# 服务器上已经没有的老鼠（被打死、叼着奶酪跑掉、钻进奶酪台）
+	for id in rat_map.keys():
+		if not client.rats_r.has(id):
+			_rat_remove(id, false)
+
+
+func _rat_badge(r: Dictionary, n: int) -> void:
+	if int(r.get("carry_show", 0)) == n:
+		return
+	r["carry_show"] = n
+	var old: Node = (r["node"] as Node3D).get_node_or_null("carry_badge")
+	if old != null:
+		old.queue_free()
+	if n > 0:
+		var badge := Node3D.new()
+		badge.name = "carry_badge"
+		badge.position.y = 2.4
+		(r["node"] as Node3D).add_child(badge)
+		arena.call("_cheese_mesh", badge, 0.5)
+
+
+func _rat_remove(id: int, killed: bool) -> void:
+	if not rat_map.has(id):
+		return
+	var r: Dictionary = rat_map[id]
+	rat_map.erase(id)
+	(arena.get("rats") as Array).erase(r)
+	var node: Node3D = r["node"]
+	if not is_instance_valid(node):
+		return
+	if killed:
+		var an: AnimationPlayer = r["anim"]
+		arena.call("_burst", node.position + Vector3(0, 0.6, 0), Color(1.0, 0.9, 0.6), 12, 5.0)
+		if an != null and an.has_animation("die"):
+			an.play("die", 0.05)
+			var tw := node.create_tween()
+			tw.tween_interval(0.7)
+			tw.tween_property(node, "scale", Vector3(0.01, 0.01, 0.01), 0.18)
+			tw.tween_callback(node.queue_free)
+			return
+	node.queue_free()
+
+
+func _cheeses() -> void:
+	var have: Dictionary = {}
+	for ch in client.cheeses_r:
+		var id: int = int(ch["id"])
+		have[id] = true
+		if not cheese_map.has(id):
+			var from: Vector3 = ch["from"] if float(ch["fly"]) > 0.0 else ch["pos"]
+			arena.call("_drop_cheese", from, ch["pos"])
+			var cl: Array = arena.get("cheeses")
+			cheese_map[id] = cl[cl.size() - 1]
+	for id in cheese_map.keys():
+		if not have.has(id):
+			var c: Dictionary = cheese_map[id]
+			cheese_map.erase(id)
+			(arena.get("cheeses") as Array).erase(c)
+			if is_instance_valid(c["node"]):
+				(c["node"] as Node3D).queue_free()
+	for c in arena.get("cheeses"):
+		if is_instance_valid(c["node"]) and not bool(c["fly"]):
+			(c["node"] as Node3D).rotation.y += get_process_delta_time() * 2.0
+
+
+func _bolts(dt: float) -> void:
+	for k in bolt_map.keys():
+		var bo: Dictionary = bolt_map[k]
+		_move_bolt(bo, dt)
+	for bo in my_pending_bolts.duplicate():
+		_move_bolt(bo, dt)
+		bo["t"] = float(bo["t"]) + dt
+		if float(bo["t"]) > 1.5:
+			_free_bolt(bo, false)
+			my_pending_bolts.erase(bo)
+
+
+func _move_bolt(bo: Dictionary, dt: float) -> void:
+	bo["pos"] = (bo["pos"] as Vector3) + (bo["dir"] as Vector3) * BOLT_SPEED * dt
+	if is_instance_valid(bo["node"]):
+		(bo["node"] as Node3D).position = (bo["pos"] as Vector3) + Vector3(0, 1.0, 0)
+
+
+func _free_bolt(bo: Dictionary, spark: bool) -> void:
+	if spark:
+		arena.call("_fx_parts", "spark", (bo["pos"] as Vector3) + Vector3(0.0, 1.0, 0.0), 5, 6.0, 0.6, 0.2, 0.0, 180.0, 0.0)
+	if is_instance_valid(bo["node"]):
+		(bo["node"] as Node3D).queue_free()
+
+
+func _ball(dt: float) -> void:
+	var ball: Node3D = arena.get("soccer_ball")
+	var bp: Vector3 = client.ball_r
+	var old: Vector3 = arena.get("ball_pos")
+	arena.set("ball_pos", bp)
+	arena.set("ball_vel", (bp - old) / maxf(dt, 0.0001))
+	if ball != null:
+		ball.position = bp
+		ball.rotation.z -= (bp.x - old.x) * 0.6
+
+
+func _turrets() -> void:
+	var pads: Array = arena.get("pads")
+	var want: Dictionary = {}
+	for t in client.turrets_r:
+		want[int(t["pad"])] = t
+	for i in pads.size():
+		var p: Dictionary = pads[i]
+		if want.has(i) and p["tower"] == null:
+			var gold: int = arena.get("gold")
+			arena.set("gold", 99999)
+			arena.set("build_pad", i)
+			arena.call("_build", "chili" if int(want[i]["kind"]) == 0 else "honey")
+			arena.set("build_pad", -1)
+			arena.set("gold", gold)
+			turret_seen[i] = 1
+		elif not want.has(i) and p["tower"] != null:
+			var t0: Dictionary = p["tower"]
+			if is_instance_valid(t0["inst"]):
+				(t0["inst"] as Node3D).queue_free()
+			p["tower"] = null
+		if want.has(i) and p["tower"] != null:
+			while int((p["tower"] as Dictionary).get("lv", 1)) < int(want[i]["lv"]):
+				var gold2: int = arena.get("gold")
+				arena.set("gold", 99999)
+				arena.set("up_pad", i)
+				arena.call("_upgrade_tower")
+				arena.set("gold", gold2)
+
+
+func _hud_values(w: Dictionary) -> void:
+	var score: Array = w.get("score", [0, 0])
+	match mode:
+		"cheese":
+			arena.set("held", int(score[my_team]))
+			arena.set("held_e", int(score[1 - my_team]))
+			var ht: int = int(w["hold_team"])
+			arena.set("count_t", float(w["hold_left"]) if ht == my_team else -1.0)
+			arena.set("count_e", float(w["hold_left"]) if ht >= 0 and ht != my_team else -1.0)
+			arena.set("match_t", float(w["time"]))
+			arena.set("safe_r", float(w["safe_r"]))
+			var fm: ShaderMaterial = arena.get("fog_mat")
+			if fm != null:
+				fm.set_shader_parameter("safe", float(w["safe_r"]))
+		"soccer":
+			arena.set("score_p", int(score[my_team]))
+			arena.set("score_e", int(score[1 - my_team]))
+			arena.set("soccer_t", float(w["time"]))
+		"guard":
+			arena.set("wave", int(w["wave"]))
+			arena.set("waves_n", int(w["waves_n"]))
+			arena.set("lives", int(w["lives"]))
+			arena.set("lives_max", maxi(1, int(w["lives_max"])))
+			arena.set("gold", int(w["gold"]))
+			arena.set("to_spawn", 0)
+	if int(w["phase"]) < 2:
+		# 等人加载、开局倒数：主角不动（服务器也不动）
+		arena.set("joy", arena.get("joy"))
+
+
+# ---------------- 事件（服务器确认的命中、击倒、进球、结束…） ----------------
+
+func _pos_of(s: int) -> Vector3:
+	if s == my_slot:
+		return arena.get("chef")["pos"]
+	if slot_bot.has(s):
+		return slot_bot[s]["pos"]
+	return Vector3.ZERO
+
+
+func _on_event(kind: int, d: Dictionary) -> void:
+	if arena == null or not is_instance_valid(arena):
+		return
+	match kind:
+		W.EV_HIT:
+			var by: int = int(d["by"])
+			var at: Vector3 = d["pos"]
+			var dmg: float = float(d["dmg"])
+			if bool(d["rat"]):
+				var rid: int = int(d["id"])
+				arena.call("_hit_star", at + Vector3(0, 0.8, 0), 1.3 if by == my_slot else 0.9)
+				if by == my_slot:
+					arena.call("_pop_dmg", at + Vector3(0, 1.3, 0), "-" + str(int(dmg * float(arena.get("HP_SHOW")))))
+					arena.call("_sfx", "hit")
+					_hitstop()
+				if rat_map.has(rid):
+					_flash((rat_map[rid] as Dictionary)["inst"])
+			else:
+				var v: int = int(d["id"])
+				if v == my_slot:
+					arena.set("shake", maxf(float(arena.get("shake")), 0.18))
+					arena.call("_pop", at + Vector3(0, 1.6, 0), "-" + str(int(dmg * float(arena.get("HP_SHOW")))), Color(1.0, 0.4, 0.35), false)
+					_flash(arena.get("chef")["inst"])
+				else:
+					if by == my_slot:
+						arena.call("_pop_dmg", at + Vector3(0, 1.6, 0), "-" + str(int(dmg * float(arena.get("HP_SHOW")))))
+						arena.call("_hit_star", at + Vector3(0.0, 1.0, 0.0), 1.7 if dmg < 60.0 else 2.2)
+						arena.call("_fx_parts", "spark", at + Vector3(0.0, 1.0, 0.0), 7, 9.0, 0.9, 0.22, 0.0, 180.0, 0.0)
+						arena.call("_sfx", "hit")
+						_hitstop()
+					else:
+						arena.call("_hit_star", at + Vector3(0.0, 1.0, 0.0), 1.1)
+					if slot_bot.has(v):
+						_flash(slot_bot[v]["inst"])
+		W.EV_KO:
+			var vs: int = int(d["slot"])
+			if int(d["by"]) == my_slot and vs != my_slot:
+				arena.call("_ko_badge", _pos_of(vs) + Vector3(0, 1.6, 0))
+				arena.set("me_k", int(arena.get("me_k")) + 1)
+			if vs == my_slot:
+				arena.set("me_d", int(arena.get("me_d")) + 1)
+				arena.call("_say", "被放倒了，3 秒后回场")
+		W.EV_RATDIE:
+			_rat_remove(int(d["id"]), true)
+			arena.set("kills", int(arena.get("kills")) + 1)
+		W.EV_RATGONE:
+			_rat_remove(int(d["id"]), false)
+		W.EV_LEAK:
+			_rat_remove(int(d["id"]), false)
+			arena.set("shake", 0.2)
+			arena.call("_pop", arena.call("_cell_pos", arena.get("goals")[0]) if not (arena.get("goals") as Array).is_empty() else Vector3.ZERO, "-1", Color(1.0, 0.35, 0.3), true)
+		W.EV_PICK:
+			var cid: int = int(d["id"])
+			if int(d["slot"]) == my_slot:
+				var cp: Vector3 = arena.get("chef")["pos"]
+				arena.call("_sfx", "coin")
+				arena.call("_pop", cp, "+1", Color(1.0, 0.9, 0.3), false)
+				arena.call("_fx_parts", "crumb", cp + Vector3(0.0, 1.0, 0.0), 5, 4.5, 0.4, 0.5, -12.0, 50.0, 0.0)
+				arena.call("_wave_ring", cp, Color(1.0, 0.9, 0.35), 1.4)
+			if cheese_map.has(cid):
+				var c: Dictionary = cheese_map[cid]
+				cheese_map.erase(cid)
+				(arena.get("cheeses") as Array).erase(c)
+				if is_instance_valid(c["node"]):
+					(c["node"] as Node3D).queue_free()
+		W.EV_CRATE:
+			_break_crate(d["cell"], true)
+		W.EV_KICK:
+			arena.call("_burst", (arena.get("ball_pos") as Vector3) + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.2), 10, 5.0)
+			arena.call("_sfx", "hit")
+		W.EV_GOAL:
+			var mine: bool = int(d["team"]) == my_team
+			arena.call("_say", ("漂亮破门！ %d - %d" if mine else "对手进球了！ %d - %d") % [int(d["a"]) if my_team == 0 else int(d["b"]), int(d["b"]) if my_team == 0 else int(d["a"])])
+			if mine:
+				arena.call("_big_banner", "GOAL!!", Color(1.0, 0.78, 0.16), 104.0, 112)
+				arena.call("_confetti")
+				arena.call("_sfx", "win")
+		W.EV_OVERTIME:
+			arena.call("_say", "加时赛！" if mode == "cheese" else "加时赛：下一球定胜负！")
+		W.EV_WAVE:
+			if int(d["wave"]) > 1:
+				arena.call("_say", "第 %d 波来了！" % int(d["wave"]))
+		W.EV_BOLT:
+			var id: int = int(d["id"])
+			var yaw: float = float(d["yaw"])
+			var dir := Vector3(sin(yaw), 0, cos(yaw))
+			if int(d["slot"]) == my_slot and not my_pending_bolts.is_empty():
+				# 自己的刀光本机已经放出去了：对上编号，不再重复放
+				var mine2: Dictionary = my_pending_bolts.pop_front()
+				bolt_map[id] = mine2
+				return
+			arena.call("_bolt", d["pos"], yaw, _local_team(int(d["slot"])), 0.0, {}, false)
+			var bl: Array = arena.get("bolts")
+			if not bl.is_empty():
+				var bo: Dictionary = bl.pop_back()
+				# 补上网络延迟里刀光本该飞过的距离
+				var ahead: float = clampf(float(client.ping_ms()) * 0.5 / 1000.0, 0.0, 0.25) * BOLT_SPEED
+				bolt_map[id] = {"node": bo["node"], "pos": (d["pos"] as Vector3) + dir * ahead, "dir": dir}
+		W.EV_BOLTEND:
+			var id2: int = int(d["id"])
+			if bolt_map.has(id2):
+				var bo2: Dictionary = bolt_map[id2]
+				bo2["pos"] = d["pos"]
+				_free_bolt(bo2, true)
+				bolt_map.erase(id2)
+		W.EV_SHOT:
+			var rid2: int = int(d["id"])
+			if rat_map.has(rid2):
+				var rp: Vector3 = rat_map[rid2]["pos"]
+				arena.call("_burst", rp + Vector3(0, 0.5, 0), Color(1.0, 0.5, 0.15), 6, 3.5)
+				arena.call("_wave_ring", rp, Color(1.0, 0.6, 0.2), 0.9)
+		W.EV_LEVEL:
+			if int(d["slot"]) == my_slot:
+				arena.call("_level_up")
+		W.EV_AWAY:
+			var nm: String = String((info.get("names", []) as Array)[int(d["slot"])]) if int(d["slot"]) < (info.get("names", []) as Array).size() else "队友"
+			arena.call("_say", ("%s 掉线了，AI 先替他打" % nm) if bool(d["away"]) else ("%s 回来了" % nm))
+		W.EV_END:
+			_end(d)
+
+
+func _break_crate(c: Vector2i, fx: bool) -> void:
+	var crate_hp: Dictionary = arena.get("crate_hp")
+	var blocks: Dictionary = arena.get("blocks")
+	if blocks.has(c):
+		var node: Node3D = blocks[c]
+		if fx:
+			arena.call("_burst", (arena.call("_cell_pos", c) as Vector3) + Vector3(0, 0.7, 0), Color(0.85, 0.58, 0.3), 16, 5.0)
+		node.queue_free()
+		blocks.erase(c)
+	crate_hp.erase(c)
+	(arena.get("solid") as Dictionary).erase(c)
+
+
+func _flash(inst: Variant) -> void:
+	if inst == null or not is_instance_valid(inst):
+		return
+	var fm: StandardMaterial3D = arena.get("flash_mat")
+	if fm == null:
+		fm = StandardMaterial3D.new()
+		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fm.albedo_color = Color(1.0, 0.96, 0.85)
+		arena.set("flash_mat", fm)
+	var lit: Array = (inst as Node3D).find_children("*", "MeshInstance3D", true, false)
+	for mi in lit:
+		(mi as MeshInstance3D).material_overlay = fm
+	var tw := create_tween()
+	tw.tween_interval(0.08)
+	tw.tween_callback(func():
+		for mi in lit:
+			if is_instance_valid(mi):
+				(mi as MeshInstance3D).material_overlay = null)
+
+
+func _hitstop() -> void:
+	# 0.035 秒顿帧只在本机画面里做（不影响服务器和别人）
+	arena.set("shake", maxf(float(arena.get("shake")), 0.22))
+
+
+func _end(d: Dictionary) -> void:
+	if ended:
+		return
+	ended = true
+	var win: int = int(d["winner"])
+	var me_won: bool = win == my_team if mode != "guard" else win == 0
+	for p in d.get("players", []):
+		if int(p["slot"]) == my_slot:
+			arena.set("me_k", int(p["kos"]))
+			arena.set("me_d", int(p["deaths"]))
+	arena.call("_finish", me_won)

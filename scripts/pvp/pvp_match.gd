@@ -1,12 +1,13 @@
 extends RefCounted
 # 联机对局（服务器上的一局）。一台服务器可以同时跑很多局，每局一个 Match。
 # 三个模式的规则都在这里，只在服务器上算：
-#   cheese 奶酪争霸 3v3：金锅每 7 秒吐 1 块奶酪，走过去自动拾取；被击倒奶酪全部掉在原地；
-#          一队手上合计 ≥10 块且领先，开始 15 秒倒计时，守住就赢；2 分 30 秒到时奶酪多的一方赢，平局加时 30 秒；
-#          每 40 秒两侧鼠洞钻出 3 只老鼠，叼走地上的奶酪往回跑，打死老鼠奶酪掉出来。
-#   soccer 奶酪足球 3v3：碰到球带球，挥锅射门、大招大力射门；先进 3 球或 2 分 30 秒到时进球多的一方赢，平局加时 30 秒金球。
-#   guard  灶台守卫战 4 人合作：5 波老鼠沿路线冲向奶酪库，漏 1 只扣 1 条命（共 20 条）；打老鼠得金币，
-#          站在炮塔位旁按建造花 50 金币造辣椒炮塔；守完 5 波赢，命扣光输。
+# 数值和单机 zt_arena 对齐（2026-12-10）：主厨满速 6.2、近身一锅 34 + 同时飞出 9 米刀光 26、大招 5.6 米 90、局内等级 1–10 级伤害 58%–112%。
+#   cheese 奶酪争霸 3v3：金锅每 7 秒吐 1 块奶酪（地上最多 9 块），走过去自动拾取；被击倒掉一半；毒雾从 30 米收到 11 米；
+#          一队手上合计 ≥10 块且领先，开始 15 秒倒计时，守住就赢；3 分 30 秒到时奶酪多的一方赢，平局加时 30 秒；
+#          场边不断钻出老鼠：咬人、偷地上的奶酪（最多叼 2 块），打死掉出来。
+#   soccer 奶酪足球 3v3：碰到球带球，挥锅射门、大招大力射门；先进 2 球或 3 分 30 秒到时进球多的一方赢，平局加时金球。
+#   guard  灶台守卫战 4 人合作：难度（普通…疯狂 X）决定开几个鼠洞、几波、老鼠血量速度、奶酪台血量；老鼠按格子寻路冲向奶酪台，
+#          每只到达扣 1 点；打老鼠得奶酪币，站在炮塔位旁造辣椒炮（60）或蜂蜜炮（50，减速），站在炮塔旁可升级（最多 3 级）。
 # 空位和掉线玩家由服务器 AI 代打。
 
 const R = preload("res://scripts/pvp/pvp_rules.gd")
@@ -21,15 +22,21 @@ const PH_END: int = 3
 const CHEESE_EVERY: float = 7.0
 const CHEESE_WIN: int = 10
 const HOLD_TIME: float = 15.0
-const RAT_EVERY: float = 40.0
-const MATCH_TIME: float = 150.0
+const CHEESE_MAX: int = 9
+const MATCH_TIME: float = 210.0
 const OVERTIME: float = 30.0
-const GOALS_WIN: int = 3
-const TURRET_COST: int = 50
-const TURRET_RANGE: float = 5.5
-const TURRET_CD: float = 0.7
-const TURRET_DMG: float = 26.0
-const WAVES: int = 5
+const GOALS_WIN: int = 2
+const BODY_GAP: float = 1.4
+const SAFE_AFTER: float = 2.0
+# 守卫战难度：和 zt_arena.GUARD_DIFFS / _gd() 同一张表
+const GUARD_DIFFS: Array = [
+	{"name": "普通", "holes": 1, "hp": 0.80, "spd": 0.95, "waves": 5, "cheese": 60, "gold": 200},
+	{"name": "困难", "holes": 2, "hp": 1.00, "spd": 1.00, "waves": 6, "cheese": 80, "gold": 240},
+	{"name": "专家", "holes": 3, "hp": 1.25, "spd": 1.06, "waves": 7, "cheese": 100, "gold": 280},
+	{"name": "大师", "holes": 4, "hp": 1.55, "spd": 1.12, "waves": 8, "cheese": 120, "gold": 320}]
+const TURRET_KINDS: Array = ["chili", "honey"]
+const TURRET_COST: Array = [60, 50]
+const TURRET_REACH: Array = [5.4, 4.6]
 const LIVES: int = 20
 
 var id: int = 0
@@ -57,11 +64,19 @@ var score: Array = [0, 0]      # 奶酪：两队手上奶酪合计；足球：�
 var hold_team: int = -1
 var hold_left: float = 0.0
 var pot_t: float = 3.0
-var rat_t: float = 25.0
+var rat_t: float = 4.0
 var reset_t: float = 0.0       # 足球进球后的停顿
 var lives: int = LIVES
+var lives_max: int = LIVES
 var wave: int = 0
+var waves_n: int = 5
+var diff: int = 1
+var gd: Dictionary = {}
 var gold: int = 60
+var clock: float = 0.0
+var safe_r: float = 30.0
+var bolts: Array = []
+var flow: Dictionary = {}
 var to_spawn: int = 0
 var spawn_t: float = 0.0
 var gap_t: float = 3.0
@@ -79,8 +94,19 @@ var bot_state: Dictionary = {}
 var stats: Dictionary = {"hits": 0, "kos": 0, "swings": 0, "goals": 0, "picks": 0, "rat_kills": 0, "leaks": 0, "crates": 0, "turrets": 0}
 
 
-func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Array, seat_ai: Array, seed_v: int) -> void:
+static func guard_diff(d: int) -> Dictionary:
+	if d <= GUARD_DIFFS.size():
+		return GUARD_DIFFS[maxi(1, d) - 1]
+	var k: int = d - GUARD_DIFFS.size()
+	var g: Dictionary = (GUARD_DIFFS[GUARD_DIFFS.size() - 1] as Dictionary).duplicate()
+	g["hp"] = float(g["hp"]) * (1.0 + 0.12 * float(k))
+	g["spd"] = minf(1.30, float(g["spd"]) + 0.01 * float(k))
+	return g
+
+
+func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Array, seat_ai: Array, seed_v: int, difficulty: int = 1) -> void:
 	id = match_id
+	diff = maxi(1, difficulty)
 	mode = m
 	stage = st
 	lay = L.copy(layout)
@@ -94,7 +120,7 @@ func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Ar
 		players.append(R.new_player(i, team, homes[i]))
 		inq[i] = {}
 		last_seq[i] = 0
-		last_in[i] = {"mx": 0.0, "mz": 0.0, "aim": 0.0, "atk": false, "ult": false, "build": false, "view": 0.0}
+		last_in[i] = {"mx": 0.0, "mz": 0.0, "aim": 0.0, "atk": false, "ult": false, "build": false, "build_h": false, "upg": false, "view": 0.0}
 		starved[i] = 0
 		skipped[i] = 0
 		bot_state[i] = {"t": 0.0, "dir": Vector3.ZERO, "last": homes[i], "stuck": 0.0}
@@ -106,6 +132,24 @@ func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Ar
 		time_left = MATCH_TIME
 	elif mode == "guard":
 		time_left = 0.0
+		gd = guard_diff(diff)
+		waves_n = int(gd["waves"])
+		lives_max = int(gd["cheese"])
+		lives = lives_max
+		gold = int(gd["gold"])
+		_make_flow()
+		# 和单机一样先送两座炮塔：离出生点最近的两个炮塔位，一座辣椒、一座蜂蜜
+		var order: Array = range((lay["pads"] as Array).size())
+		var sp0: Vector3 = R.cell_pos(lay, lay["start"])
+		order.sort_custom(func(a, b): return (lay["pads"][a] as Vector3).distance_to(sp0) < (lay["pads"][b] as Vector3).distance_to(sp0))
+		for k in mini(2, order.size()):
+			turrets.append({"pad": int(order[k]), "cd": 0.3, "kind": k, "lv": 1})
+	elif mode == "cheese":
+		# 开场金锅左右各一块，两队离得一样远
+		var pp: Vector3 = R.cell_pos(lay, lay["pot"])
+		for k in 2:
+			var ang: float = TAU * float(k) / 2.0
+			_spawn_cheese(pp, pp + Vector3(cos(ang) * 2.1, 0.0, sin(ang) * 1.9))
 	ball_pos = Vector3.ZERO
 
 
@@ -154,6 +198,8 @@ func _next_input(slot: int) -> Dictionary:
 	rep["atk"] = false
 	rep["ult"] = false
 	rep["build"] = false
+	rep["build_h"] = false
+	rep["upg"] = false
 	return rep
 
 
@@ -190,18 +236,32 @@ func step() -> void:
 			R.step_player(lay, p, _next_input(int(p["slot"])))
 		_record_history()
 		return
+	clock += R.DT
 	var swings: Array = []
 	for p in players:
 		var s: int = int(p["slot"])
 		var inp: Dictionary = _next_input(s)
+		var was_down: bool = float(p["down"]) > 0.0
 		var kind: int = R.step_player(lay, p, inp)
+		if was_down and float(p["down"]) <= 0.0:
+			p["safe"] = SAFE_AFTER
+		p["safe"] = maxf(0.0, float(p.get("safe", 0.0)) - R.DT)
 		if kind > 0:
 			swings.append([p, inp, kind])
-		if bool(inp.get("build", false)) and mode == "guard":
-			_try_build(p)
+		if mode == "guard":
+			if bool(inp.get("build", false)):
+				_try_build(p, 0)
+			elif bool(inp.get("build_h", false)):
+				_try_build(p, 1)
+			elif bool(inp.get("upg", false)):
+				_try_upgrade(p)
+		# 局内等级：每秒都有一点经验
+		_xp(p, R.DT * (1.0 if mode == "soccer" else 0.6))
+	_bodies()
 	_record_history()
 	for sw in swings:
 		_resolve_swing(sw[0], sw[1], sw[2])
+	_bolts_step()
 	match mode:
 		"cheese":
 			_cheese_rules()
@@ -267,14 +327,14 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 			if _hits(apos, ayaw, v["pos"], ult):
 				hit_now.append(vs)
 		for vs in hit_comp:
-			_damage_player(att, players[vs], R.ULT_DAMAGE if ult else R.DAMAGE)
+			_damage_player(att, players[vs], (R.ULT_DAMAGE if ult else R.DAMAGE) * R.lv_k(att), R.ULT_KNOCK if ult else R.KNOCK)
 			any_hit = true
 	for r in rats.duplicate():
 		var rp: Vector3 = r["pos"]
 		if not ha.is_empty() and not hb.is_empty() and (ha[2] as Dictionary).has(int(r["id"])) and (hb[2] as Dictionary).has(int(r["id"])):
 			rp = (ha[2][int(r["id"])] as Vector3).lerp(hb[2][int(r["id"])], fr)
 		if _hits(apos, ayaw, rp, ult):
-			_damage_rat(att, r, R.ULT_DAMAGE if ult else R.DAMAGE)
+			_damage_rat(att, r, (R.ULT_DAMAGE if ult else R.DAMAGE) * R.lv_k(att))
 			any_hit = true
 	if any_hit:
 		att["ult"] = minf(1.0, float(att["ult"]) + R.ULT_PER_HIT)
@@ -286,13 +346,22 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 			if int(crate_hp[c]) <= 0:
 				crate_hp.erase(c)
 				(lay["solid"] as Dictionary).erase(c)
+				if mode == "guard":
+					_make_flow()
+					gold += 20
 				stats["crates"] = int(stats["crates"]) + 1
 				_ev_all(_ev(W.EV_CRATE, [["u8", c.x], ["u8", c.y]]))
 	if mode == "soccer":
-		if _hits(apos, ayaw, ball_pos, ult, 0.7):
+		# 和单机 _swing_lands 一样：球在 REACH + 1.2 米内就按朝向踢出去
+		var tb: Vector3 = ball_pos - apos
+		tb.y = 0.0
+		if tb.length() < R.REACH + 1.2:
 			var dir: Vector3 = Vector3(sin(ayaw), 0, cos(ayaw))
-			ball_vel = dir * (24.0 if ult else 16.0)
+			ball_vel = dir * (24.0 if ult else 16.5)
+			_xp(att, 4.0)
 			_ev_all(_ev(W.EV_KICK, [["u8", int(att["slot"])], ["u8", 1 if ult else 0]]))
+	elif not ult:
+		_spawn_bolt(att)
 	if not controlled_by_ai(int(att["slot"])):
 		var e: StreamPeerBuffer = _ev_buf(W.EV_ATK)
 		e.put_u32(int(inp.get("seq", 0)))
@@ -313,16 +382,95 @@ func _hits(apos: Vector3, ayaw: float, target: Vector3, ult: bool, extra: float 
 	return R.in_arc(apos, ayaw, target, extra)
 
 
-func _damage_player(att: Dictionary, v: Dictionary, dmg: float) -> void:
+# ---------------- 经验、身体边界、刀光 ----------------
+
+func _xp(p: Dictionary, amt: float) -> void:
+	if not p.has("lv"):
+		return
+	var up: int = R.add_xp(p, amt)
+	if up > 0:
+		p["hp"] = minf(R.HP_MAX, float(p["hp"]) + 15.0 * float(up))   # 升级回一点血（和单机一样）
+		_ev_all(_ev(W.EV_LEVEL, [["u8", int(p["slot"])], ["u8", int(p["lv"])]]))
+
+
+# 角色之间的边界（单机 BODY_GAP 1.4）：中心距不小于 1.4 米，每步最多推 0.3 米
+func _bodies() -> void:
+	for i in players.size():
+		var a: Dictionary = players[i]
+		if float(a["down"]) > 0.0:
+			continue
+		for j in range(i + 1, players.size()):
+			var b: Dictionary = players[j]
+			if float(b["down"]) > 0.0:
+				continue
+			var gap: Vector3 = (a["pos"] as Vector3) - (b["pos"] as Vector3)
+			gap.y = 0.0
+			if gap.length() < BODY_GAP:
+				var gn: Vector3 = gap.normalized() if gap.length() > 0.001 else Vector3(1, 0, 0).rotated(Vector3.UP, float(i) * 2.1)
+				var ov: float = minf(BODY_GAP - gap.length(), 0.3)
+				# 真人和 AI 挤在一起时只推 AI（真人的手机预测里没有别人，推真人会让他的角色被拉回）；同类各让一半
+				var ka: float = 0.5
+				var ai_a: bool = controlled_by_ai(i)
+				var ai_b: bool = controlled_by_ai(j)
+				if ai_a != ai_b:
+					ka = 1.0 if ai_a else 0.0
+				a["pos"] = R.push_out(lay, (a["pos"] as Vector3) + gn * ov * ka, R.RADIUS)
+				b["pos"] = R.push_out(lay, (b["pos"] as Vector3) - gn * ov * (1.0 - ka), R.RADIUS)
+
+
+func _spawn_bolt(att: Dictionary) -> void:
+	var yaw: float = float(att["yaw"])
+	var bo: Dictionary = {"id": next_id, "pos": att["pos"], "dir": Vector3(sin(yaw), 0, cos(yaw)), "left": R.BOLT_RANGE,
+		"team": int(att["team"]), "slot": int(att["slot"]), "dmg": R.BOLT_DAMAGE * R.lv_k(att)}
+	next_id += 1
+	bolts.append(bo)
+	_ev_all(_ev(W.EV_BOLT, [["u16", int(bo["id"])], ["pos", bo["pos"]], ["f", yaw], ["u8", int(bo["team"])], ["u8", int(bo["slot"])]]))
+
+
+func _bolts_step() -> void:
+	var hw: float = R.half_w(lay)
+	var hd: float = R.half_d(lay)
+	for bo in bolts.duplicate():
+		var step_l: float = R.BOLT_SPEED * R.DT
+		var pos: Vector3 = (bo["pos"] as Vector3) + (bo["dir"] as Vector3) * step_l
+		bo["pos"] = pos
+		bo["left"] = float(bo["left"]) - step_l
+		var done: bool = float(bo["left"]) <= 0.0 or absf(pos.x) > hw or absf(pos.z) > hd or (lay["solid"] as Dictionary).has(R.pos_cell(lay, pos))
+		var att: Dictionary = players[int(bo["slot"])]
+		if not done:
+			for r in rats:
+				if pos.distance_to(r["pos"]) < R.BOLT_HIT_R:
+					_damage_rat(att, r, float(bo["dmg"]))
+					done = true
+					break
+		if not done and mode != "guard":
+			for v in players:
+				if int(v["team"]) != int(bo["team"]) and float(v["down"]) <= 0.0 and float(v.get("safe", 0.0)) <= 0.0 and pos.distance_to(v["pos"]) < R.BOLT_HIT_R:
+					_damage_player(att, v, float(bo["dmg"]), 4.0, bo["dir"])
+					att["ult"] = minf(1.0, float(att["ult"]) + R.ULT_PER_HIT)
+					done = true
+					break
+		if done:
+			bolts.erase(bo)
+			_ev_all(_ev(W.EV_BOLTEND, [["u16", int(bo["id"])], ["pos", pos]]))
+
+
+func _damage_player(att: Dictionary, v: Dictionary, dmg: float, knock: float = R.KNOCK, dir_in: Vector3 = Vector3.ZERO) -> void:
+	if float(v.get("safe", 0.0)) > 0.0 or float(v["down"]) > 0.0:
+		return
 	v["hp"] = float(v["hp"]) - dmg
-	var dir: Vector3 = (v["pos"] as Vector3) - (att["pos"] as Vector3)
+	var dir: Vector3 = dir_in
+	if dir == Vector3.ZERO and not att.is_empty():
+		dir = (v["pos"] as Vector3) - (att["pos"] as Vector3)
 	dir.y = 0.0
-	dir = dir.normalized() if dir.length() > 0.01 else Vector3(sin(float(att["yaw"])), 0, cos(float(att["yaw"])))
-	v["kv"] = dir * R.KNOCK
+	dir = dir.normalized() if dir.length() > 0.01 else Vector3(sin(float(v["yaw"])), 0, cos(float(v["yaw"])))
+	v["kv"] = dir * knock
+	if not att.is_empty():
+		_xp(att, dmg * 0.08)
 	stats["hits"] = int(stats["hits"]) + 1
-	_ev_all(_ev(W.EV_HIT, [["u8", int(att["slot"])], ["u8", 0], ["u16", int(v["slot"])], ["f", dmg], ["f", maxf(0.0, float(v["hp"]))], ["pos", v["pos"]]]))
+	_ev_all(_ev(W.EV_HIT, [["u8", int(att["slot"]) if not att.is_empty() else 255], ["u8", 0], ["u16", int(v["slot"])], ["f", dmg], ["f", maxf(0.0, float(v["hp"]))], ["pos", v["pos"]]]))
 	if float(v["hp"]) <= 0.0:
-		_ko(v, int(att["slot"]))
+		_ko(v, int(att["slot"]) if not att.is_empty() else -1)
 
 
 func _ko(v: Dictionary, by: int) -> void:
@@ -334,9 +482,9 @@ func _ko(v: Dictionary, by: int) -> void:
 		players[by]["kos"] = int(players[by]["kos"]) + 1
 	stats["kos"] = int(stats["kos"]) + 1
 	_ev_all(_ev(W.EV_KO, [["u8", int(v["slot"])], ["u8", by if by >= 0 else 255]]))
-	# 奶酪争霸：身上的奶酪全部撒在原地
-	var n: int = int(v["carry"])
-	v["carry"] = 0
+	# 奶酪争霸：身上的奶酪掉一半（向上取整，和单机一样）撒在原地
+	var n: int = int(ceil(float(v["carry"]) * 0.5))
+	v["carry"] = int(v["carry"]) - n
 	for i in n:
 		var a: float = rng.randf() * TAU
 		var to: Vector3 = R.push_out(lay, (v["pos"] as Vector3) + Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.6, 2.2), 0.4)
@@ -345,6 +493,8 @@ func _ko(v: Dictionary, by: int) -> void:
 
 func _damage_rat(att: Dictionary, r: Dictionary, dmg: float) -> void:
 	r["hp"] = float(r["hp"]) - dmg
+	if not att.is_empty():
+		_xp(att, dmg * 0.08)
 	var dir: Vector3 = Vector3.ZERO if att.is_empty() else (r["pos"] as Vector3) - (att["pos"] as Vector3)
 	dir.y = 0.0
 	if dir.length() > 0.01:
@@ -362,8 +512,8 @@ func _rat_die(r: Dictionary, att: Dictionary) -> void:
 		gold += 5
 	if not att.is_empty() and att.has("ult"):
 		att["ult"] = minf(1.0, float(att["ult"]) + R.ULT_PER_HIT)
-	if bool(r["carry"]):
-		_spawn_cheese(r["pos"], R.push_out(lay, (r["pos"] as Vector3) + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)), 0.4))
+	for i in int(r["carry"]):
+		_spawn_cheese(r["pos"], R.push_out(lay, (r["pos"] as Vector3) + Vector3(rng.randf_range(-1.2, 1.2), 0, rng.randf_range(-1.2, 1.2)), 0.4))
 
 
 # ---------------- 奶酪争霸 ----------------
@@ -382,7 +532,7 @@ func _cheese_rules() -> void:
 			on_floor += 1
 	if pot_t <= 0.0:
 		pot_t = CHEESE_EVERY
-		if on_floor < 12:
+		if on_floor < CHEESE_MAX:
 			var pot: Vector2i = lay["pot"]
 			for tries in 16:
 				var c := Vector2i(pot.x + rng.randi_range(-3, 3), pot.y + rng.randi_range(-2, 2))
@@ -396,6 +546,7 @@ func _cheese_rules() -> void:
 		for p in players:
 			if float(p["down"]) <= 0.0 and (p["pos"] as Vector3).distance_to(ch["pos"]) < 1.1:
 				p["carry"] = int(p["carry"]) + 1
+				_xp(p, 4.0)
 				cheeses.erase(ch)
 				stats["picks"] = int(stats["picks"]) + 1
 				_ev_all(_ev(W.EV_PICK, [["u8", int(p["slot"])], ["u16", int(ch["id"])]]))
@@ -416,13 +567,25 @@ func _cheese_rules() -> void:
 		if hold_left <= 0.0:
 			_finish(hold_team)
 			return
+	# 场边钻出老鼠（和单机一样：越往后越密，最多 5 + 关卡号 只）
 	rat_t -= R.DT
-	if rat_t <= 0.0:
-		rat_t = RAT_EVERY
-		for k in 3:
-			var col: int = 0 if k % 2 == 0 else int(lay["cols"]) - 1
-			var row: int = 0 if k < 2 else int(lay["rows"]) - 1
-			_spawn_rat(R.cell_pos(lay, L._free_near(lay, Vector2i(col, row))), 70.0, 3.4)
+	if rat_t <= 0.0 and rats.size() < 5 + stage:
+		rat_t = maxf(2.2, 4.5 - clock * 0.02)
+		var ang: float = rng.randf() * TAU
+		var rad: float = minf(safe_r - 0.5, 15.0)
+		var at: Vector3 = R.push_out(lay, Vector3(cos(ang) * rad, 0, sin(ang) * rad * 0.6), 0.5)
+		if not (lay["solid"] as Dictionary).has(R.pos_cell(lay, at)):
+			_spawn_rat(at, 60.0 + 8.0 * float(stage), 2.9)
+	# 毒雾：3v3 大地图 150 秒内从 30 米收到 11 米，站在雾里每 0.5 秒掉 7 点
+	safe_r = lerpf(30.0, 11.0, clampf(clock / 150.0, 0.0, 1.0))
+	for p in players:
+		if float(p["down"]) <= 0.0 and Vector2(p["pos"].x, p["pos"].z).length() > safe_r:
+			p["fog"] = float(p.get("fog", 0.0)) + R.DT
+			if float(p["fog"]) >= 0.5:
+				p["fog"] = 0.0
+				_damage_player({}, p, 7.0, 0.0)
+		else:
+			p["fog"] = 0.0
 	if time_left <= 0.0:
 		if score[0] != score[1]:
 			_finish(0 if score[0] > score[1] else 1)
@@ -467,6 +630,9 @@ func _soccer_rules() -> void:
 	if scored >= 0:
 		score[scored] += 1
 		stats["goals"] = int(stats["goals"]) + 1
+		for p in players:
+			if int(p["team"]) == scored:
+				_xp(p, 25.0)
 		_ev_all(_ev(W.EV_GOAL, [["u8", scored], ["u8", score[0]], ["u8", score[1]]]))
 		if score[scored] >= GOALS_WIN or overtime:
 			_finish(scored)
@@ -479,10 +645,10 @@ func _soccer_rules() -> void:
 		reset_t = 2.0
 		return
 	for p in players:
-		if float(p["down"]) <= 0.0 and (p["pos"] as Vector3).distance_to(ball_pos) < 1.25:
+		if float(p["down"]) <= 0.0 and (p["pos"] as Vector3).distance_to(ball_pos) < 1.35:
 			var push: Vector3 = ball_pos - (p["pos"] as Vector3)
 			push.y = 0.0
-			if push.length() > 0.01 and ball_vel.length() < 8.0:
+			if push.length() > 0.01 and ball_vel.length() < 8.0 and (p["pos"] as Vector3).distance_to(ball_pos) < 1.35:
 				ball_vel = push.normalized() * 8.0
 	if time_left <= 0.0:
 		if score[0] != score[1]:
@@ -497,62 +663,125 @@ func _soccer_rules() -> void:
 
 # ---------------- 守卫战 ----------------
 
-func _try_build(p: Dictionary) -> void:
-	if gold < TURRET_COST or float(p["down"]) > 0.0:
+func _pad_free(i: int) -> bool:
+	for t in turrets:
+		if int(t["pad"]) == i:
+			return false
+	return true
+
+
+func _try_build(p: Dictionary, kind: int) -> void:
+	if float(p["down"]) > 0.0 or gold < int(TURRET_COST[kind]):
 		return
 	var pads: Array = lay["pads"]
 	for i in pads.size():
-		var used: bool = false
-		for t in turrets:
-			if int(t["pad"]) == i:
-				used = true
-		if not used and (pads[i] as Vector3).distance_to(p["pos"]) < 2.3:
-			gold -= TURRET_COST
-			turrets.append({"pad": i, "cd": 0.0})
+		if _pad_free(i) and (pads[i] as Vector3).distance_to(p["pos"]) < 2.3:
+			gold -= int(TURRET_COST[kind])
+			turrets.append({"pad": i, "cd": 0.3, "kind": kind, "lv": 1})
 			stats["turrets"] = int(stats["turrets"]) + 1
-			_ev_all(_ev(W.EV_TURRET, [["u8", i], ["u8", int(p["slot"])]]))
+			_ev_all(_ev(W.EV_TURRET, [["u8", i], ["u8", int(p["slot"])], ["u8", kind]]))
 			return
+
+
+func up_cost(t: Dictionary) -> int:
+	return 80 * int(t["lv"])
+
+
+func _try_upgrade(p: Dictionary) -> void:
+	if float(p["down"]) > 0.0:
+		return
+	var pads: Array = lay["pads"]
+	for t in turrets:
+		if int(t["lv"]) < 3 and (pads[int(t["pad"])] as Vector3).distance_to(p["pos"]) < 2.3 and gold >= up_cost(t):
+			gold -= up_cost(t)
+			t["lv"] = int(t["lv"]) + 1
+			_ev_all(_ev(W.EV_TURRETUP, [["u8", int(t["pad"])], ["u8", int(t["lv"])]]))
+			return
+
+
+# 守卫战老鼠的格子寻路：从奶酪台往外数步数，老鼠每格往步数更小的邻格走（木箱打碎后重算）
+func _make_flow() -> void:
+	flow.clear()
+	var solid: Dictionary = lay["solid"]
+	var q: Array = []
+	for g in lay["goals"]:
+		flow[g] = 0
+		q.append(g)
+	var cols: int = lay["cols"]
+	var rows: int = lay["rows"]
+	while not q.is_empty():
+		var c: Vector2i = q.pop_front()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if n.x < 0 or n.y < 0 or n.x >= cols or n.y >= rows or flow.has(n) or (solid.has(n) and not (lay["goals"] as Array).has(n)):
+				continue
+			flow[n] = int(flow[c]) + 1
+			q.append(n)
+
+
+func _flow_next(c: Vector2i) -> Vector2i:
+	var best: Vector2i = c
+	var bd: int = int(flow.get(c, 9999))
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var n: Vector2i = c + d
+		if flow.has(n) and int(flow[n]) < bd:
+			bd = int(flow[n])
+			best = n
+	return best
 
 
 func _guard_rules() -> void:
 	time_left += R.DT
+	var holes: Array = lay["spawns"]
 	if to_spawn > 0:
 		spawn_t -= R.DT
 		if spawn_t <= 0.0:
-			spawn_t = maxf(0.45, 1.1 - 0.08 * float(wave))
-			to_spawn -= 1
-			var path: Array = lay["path"]
-			var at: Vector3 = path[0] if not path.is_empty() else R.cell_pos(lay, lay["spawns"][0])
-			_spawn_rat(at + Vector3(0, 0, rng.randf_range(-0.4, 0.4)), 52.0 + 16.0 * float(wave) + 10.0 * float(stage), 2.3 + 0.12 * float(wave))
+			spawn_t = maxf(0.45, 1.1 - 0.08 * float(wave)) * 1.25
+			for h in holes:
+				if to_spawn <= 0:
+					break
+				to_spawn -= 1
+				_spawn_rat(R.cell_pos(lay, h) + Vector3(rng.randf_range(-0.3, 0.3), 0, rng.randf_range(-0.3, 0.3)),
+					(52.0 + 16.0 * float(wave) + 10.0 * float(stage)) * float(gd["hp"]), (2.3 + 0.12 * float(wave)) * float(gd["spd"]))
 	elif rats.is_empty():
-		if wave >= WAVES:
+		if wave >= waves_n:
 			_finish(0)
 			return
 		gap_t -= R.DT
 		if gap_t <= 0.0:
 			wave += 1
-			to_spawn = 5 + wave * 2 + stage
+			to_spawn = (4 + wave * 2 + stage / 2) * maxi(1, holes.size())
 			spawn_t = 0.3
 			gap_t = 4.0
 			if wave > 1:
 				gold += 30
+				for p in players:
+					_xp(p, 10.0)
 			_ev_all(_ev(W.EV_WAVE, [["u8", wave]]))
+	var pads: Array = lay["pads"]
 	for t in turrets:
 		t["cd"] = float(t["cd"]) - R.DT
 		if float(t["cd"]) > 0.0:
 			continue
-		var tp: Vector3 = lay["pads"][int(t["pad"])]
+		var tp: Vector3 = pads[int(t["pad"])]
+		var kind: int = int(t["kind"])
 		var best: Dictionary = {}
-		var bd: float = TURRET_RANGE
+		var bd: float = float(TURRET_REACH[kind]) + 0.6 * float(int(t["lv"]) - 1)
 		for r in rats:
 			var d: float = tp.distance_to(r["pos"])
-			if d < bd:
+			# 蜂蜜炮优先打还没被减速的老鼠（和单机一样）
+			if d < bd and (kind == 0 or float(r.get("slow", 0.0)) <= 0.2):
 				bd = d
 				best = r
-		if not best.is_empty():
-			t["cd"] = TURRET_CD
-			_ev_all(_ev(W.EV_SHOT, [["u8", int(t["pad"])], ["u16", int(best["id"])]]))
-			_damage_rat({}, best, TURRET_DMG)
+		if best.is_empty():
+			continue
+		var lvl: int = int(t["lv"])
+		t["cd"] = (0.55 if kind == 0 else 1.2) * pow(0.85, float(lvl - 1))
+		var mult: float = 1.0 + 0.6 * float(lvl - 1)
+		_ev_all(_ev(W.EV_SHOT, [["u8", int(t["pad"])], ["u16", int(best["id"])]]))
+		if kind == 1:
+			best["slow"] = 2.2
+		_damage_rat({}, best, (13.0 if kind == 0 else 6.0) * mult)
 	if lives <= 0:
 		_finish(1)
 
@@ -560,51 +789,51 @@ func _guard_rules() -> void:
 # ---------------- 老鼠 ----------------
 
 func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
-	rats.append({"id": next_id, "pos": at, "home": at, "yaw": 0.0, "hp": hp, "max": hp, "speed": speed, "carry": false, "wp": 1, "stuck": 0.0, "detour": Vector3.ZERO, "bite": 0.0})
+	rats.append({"id": next_id, "pos": at, "home": at, "yaw": 0.0, "hp": hp, "max": hp, "speed": speed, "carry": 0, "stuck": 0.0, "detour": Vector3.ZERO, "bite": 0.0, "slow": 0.0})
 	next_id += 1
 
 
 func _rats_step() -> void:
 	for r in rats.duplicate():
-		var target: Vector3 = r["pos"]
+		r["slow"] = maxf(0.0, float(r.get("slow", 0.0)) - R.DT)
+		r["bite"] = maxf(0.0, float(r["bite"]) - R.DT)
+		var rpos: Vector3 = r["pos"]
+		var target: Vector3 = rpos
 		if mode == "guard":
-			var path: Array = lay["path"]
-			var wp: int = int(r["wp"])
-			if wp >= path.size():
+			var c: Vector2i = R.pos_cell(lay, rpos)
+			if (lay["goals"] as Array).has(c) and rpos.distance_to(R.cell_pos(lay, c)) < 0.7:
 				rats.erase(r)
 				lives -= 1
 				stats["leaks"] = int(stats["leaks"]) + 1
-				_ev_all(_ev(W.EV_LEAK, [["u16", int(r["id"])], ["u8", maxi(0, lives)]]))
+				_ev_all(_ev(W.EV_LEAK, [["u16", int(r["id"])], ["u16", maxi(0, lives)]]))
 				continue
-			target = path[wp]
-			if (r["pos"] as Vector3).distance_to(target) < 0.6:
-				r["wp"] = wp + 1
+			target = R.cell_pos(lay, _flow_next(c))
 		else:
-			if bool(r["carry"]):
-				target = r["home"]
-				if (r["pos"] as Vector3).distance_to(target) < 0.8:
-					rats.erase(r)   # 叼着奶酪钻回鼠洞：这块奶酪没了
-					_ev_all(_ev(W.EV_RATGONE, [["u16", int(r["id"])]]))
-					continue
-			else:
-				var best: Dictionary = {}
-				var bd: float = 999.0
-				for ch in cheeses:
-					if float(ch["fly"]) > 0.0:
-						continue
-					var d: float = (r["pos"] as Vector3).distance_to(ch["pos"])
-					if d < bd:
-						bd = d
-						best = ch
+			# 奶酪争霸：身边 2.8 米有人就扑上去咬；否则去叼地上的奶酪（最多 2 块），叼满了往金锅那边晃
+			var prey: Dictionary = {}
+			var pd: float = 2.8
+			for p in players:
+				if float(p["down"]) <= 0.0 and rpos.distance_to(p["pos"]) < pd:
+					pd = rpos.distance_to(p["pos"])
+					prey = p
+			if not prey.is_empty():
+				target = prey["pos"]
+				if pd < 1.7 and float(r["bite"]) <= 0.0 and float(prey.get("safe", 0.0)) <= 0.0:
+					r["bite"] = 0.9
+					_damage_player({}, prey, 9.0, 2.0, (prey["pos"] as Vector3) - rpos)
+			elif int(r["carry"]) < 2:
+				var best: Dictionary = _nearest_cheese(rpos)
 				if best.is_empty():
 					target = R.cell_pos(lay, lay["pot"])
 				else:
 					target = best["pos"]
-					if bd < 0.9:
+					if rpos.distance_to(best["pos"]) < 0.9:
 						cheeses.erase(best)
-						r["carry"] = true
+						r["carry"] = int(r["carry"]) + 1
 						_ev_all(_ev(W.EV_RATGRAB, [["u16", int(r["id"])], ["u16", int(best["id"])]]))
-		var dir: Vector3 = target - (r["pos"] as Vector3)
+			else:
+				target = r["home"]
+		var dir: Vector3 = target - rpos
 		dir.y = 0.0
 		if (r["detour"] as Vector3) != Vector3.ZERO:
 			dir = r["detour"]
@@ -612,21 +841,22 @@ func _rats_step() -> void:
 			if float(r["stuck"]) <= 0.0:
 				r["detour"] = Vector3.ZERO
 		if dir.length() > 0.05:
-			var before: Vector3 = r["pos"]
-			var step_v: Vector3 = dir.normalized() * float(r["speed"]) * R.DT
-			r["pos"] = R.push_out(lay, before + step_v, 0.45)
-			r["yaw"] = atan2(dir.x, dir.z)
-			if (r["pos"] as Vector3).distance_to(before) < step_v.length() * 0.3 and (r["detour"] as Vector3) == Vector3.ZERO:
-				var side: Vector3 = Vector3(-dir.z, 0, dir.x).normalized() * (1.0 if rng.randf() < 0.5 else -1.0)
-				r["detour"] = side
+			var spd: float = float(r["speed"]) * (0.45 if float(r["slow"]) > 0.0 else 1.0)
+			var step_v: Vector3 = dir.normalized() * minf(spd * R.DT, dir.length())
+			var np: Vector3 = R.push_out(lay, rpos + step_v, 0.45)
+			r["yaw"] = lerp_angle(float(r["yaw"]), atan2(dir.x, dir.z), 1.0 - exp(-R.DT * 12.0))
+			if mode != "guard" and np.distance_to(rpos) < step_v.length() * 0.3 and (r["detour"] as Vector3) == Vector3.ZERO:
+				r["detour"] = Vector3(-dir.z, 0, dir.x).normalized() * (1.0 if rng.randf() < 0.5 else -1.0)
 				r["stuck"] = 0.6
-		# 守卫战老鼠碰到人会咬（每秒 8 点）
-		if mode == "guard":
-			for p in players:
-				if float(p["down"]) <= 0.0 and (p["pos"] as Vector3).distance_to(r["pos"]) < 1.0:
-					p["hp"] = float(p["hp"]) - 8.0 * R.DT
-					if float(p["hp"]) <= 0.0:
-						_ko(p, -1)
+			rpos = np
+		# 老鼠之间互相让开（单机 1.05 米）
+		for o in rats:
+			if not is_same(o, r):
+				var gap: Vector3 = rpos - (o["pos"] as Vector3)
+				gap.y = 0.0
+				if gap.length() < 1.05 and gap.length() > 0.001:
+					rpos += gap.normalized() * (1.05 - gap.length()) * 0.65
+		r["pos"] = R.push_out(lay, rpos, 0.45)
 
 
 # ---------------- AI 代打 ----------------
@@ -639,6 +869,8 @@ func _bot_input(slot: int) -> Dictionary:
 	var aim_at: Vector3 = Vector3.INF
 	var atk: bool = false
 	var build: bool = false
+	var build_h: bool = false
+	var upg: bool = false
 	var enemy: Dictionary = _nearest_enemy(me)
 	var rat: Dictionary = _nearest_rat(pos)
 	match mode:
@@ -667,22 +899,30 @@ func _bot_input(slot: int) -> Dictionary:
 				# 对准球门才大脚射门，否则多数时候带球调整
 				atk = lined and rng.randf() < 0.25 or (not lined and rng.randf() < 0.05)
 		"guard":
+			# 座位 0、2 的 AI 负责造炮塔（钱够辣椒炮就造辣椒炮，否则蜂蜜炮），其余追老鼠
 			var pads: Array = lay["pads"]
-			if gold >= TURRET_COST and turrets.size() < pads.size() and slot % 2 == 0:
+			var want_pad: int = -1
+			if gold >= int(TURRET_COST[1]) and turrets.size() < pads.size() and slot % 2 == 0 and (rat.is_empty() or pos.distance_to(rat["pos"]) > 4.0):
+				var bdp: float = 999.0
 				for i in pads.size():
-					var used: bool = false
-					for t in turrets:
-						if int(t["pad"]) == i:
-							used = true
-					if not used:
-						target = pads[i]
-						build = pos.distance_to(pads[i]) < 2.0
-						break
+					if _pad_free(i) and pos.distance_to(pads[i]) < bdp:
+						bdp = pos.distance_to(pads[i])
+						want_pad = i
+			if want_pad >= 0:
+				target = pads[want_pad]
+				if pos.distance_to(pads[want_pad]) < 2.0:
+					build = gold >= int(TURRET_COST[0])
+					build_h = not build
 			elif not rat.is_empty():
 				target = rat["pos"]
-	if aim_at == Vector3.INF and not enemy.is_empty() and pos.distance_to(enemy["pos"]) < R.REACH + 0.3:
+			for t in turrets:
+				if pos.distance_to(pads[int(t["pad"])]) < 2.2 and int(t["lv"]) < 3 and gold >= up_cost(t) + 60:
+					upg = true
+	# 远程刀光 9 米：敌人或老鼠进了 7.5 米就出手
+	var shoot_r: float = R.REACH + 0.3 if mode == "soccer" else 7.5
+	if aim_at == Vector3.INF and not enemy.is_empty() and pos.distance_to(enemy["pos"]) < shoot_r:
 		aim_at = enemy["pos"]
-	if aim_at == Vector3.INF and mode == "guard" and not rat.is_empty() and pos.distance_to(rat["pos"]) < R.REACH + 0.3:
+	if aim_at == Vector3.INF and mode != "soccer" and not rat.is_empty() and pos.distance_to(rat["pos"]) < shoot_r:
 		aim_at = rat["pos"]
 	var aim: float = float(me["yaw"])
 	if aim_at != Vector3.INF:
@@ -706,7 +946,8 @@ func _bot_input(slot: int) -> Dictionary:
 		mv = Vector3.ZERO
 	elif mv.length() > 1.0:
 		mv = mv.normalized()
-	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and aim_at != Vector3.INF, "build": build, "view": float(tick)}
+	var ult_ok: bool = aim_at != Vector3.INF and pos.distance_to(aim_at) < R.ULT_RADIUS
+	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "upg": upg, "view": float(tick)}
 
 
 func _nearest_enemy(me: Dictionary) -> Dictionary:
@@ -758,7 +999,7 @@ func _finish(win: int) -> void:
 	winner = win
 	var e: StreamPeerBuffer = _ev_buf(W.EV_END)
 	e.put_8(win)
-	e.put_16(score[0] if mode != "guard" else lives)
+	e.put_16(score[0] if mode != "guard" else maxi(0, lives))
 	e.put_16(score[1] if mode != "guard" else wave)
 	e.put_u8(players.size())
 	for p in players:
@@ -815,6 +1056,10 @@ func snapshot_body() -> PackedByteArray:
 	b.put_16(wave)
 	b.put_16(gold)
 	b.put_u8(1 if overtime else 0)
+	b.put_float(safe_r)
+	b.put_16(lives_max)
+	b.put_u8(diff)
+	b.put_u8(waves_n)
 	b.put_u8(players.size())
 	for p in players:
 		W.put_player(b, p)
@@ -826,7 +1071,7 @@ func snapshot_body() -> PackedByteArray:
 		W.put_pos(b, r["pos"])
 		b.put_u8(posmod(roundi(float(r["yaw"]) / TAU * 256.0), 256))
 		b.put_u8(clampi(roundi(float(r["hp"]) / maxf(1.0, float(r["max"])) * 255.0), 0, 255))
-		b.put_u8(1 if bool(r["carry"]) else 0)
+		b.put_u8(int(r["carry"]))
 	b.put_u8(mini(255, cheeses.size()))
 	for i in mini(255, cheeses.size()):
 		var ch: Dictionary = cheeses[i]
@@ -839,4 +1084,6 @@ func snapshot_body() -> PackedByteArray:
 	b.put_u8(turrets.size())
 	for t in turrets:
 		b.put_u8(int(t["pad"]))
+		b.put_u8(int(t["kind"]))
+		b.put_u8(int(t["lv"]))
 	return b.data_array

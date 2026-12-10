@@ -15,6 +15,10 @@ const T_MATCHED: int = 12    # 服务器 -> 手机：匹配成功（对局号、
 const T_CANCEL: int = 13     # 手机 -> 服务器：取消排队
 const T_READY: int = 14      # 手机 -> 服务器：战斗场景加载完了
 const T_GONE: int = 15       # 服务器 -> 手机：令牌对应的对局已经结束
+# 组队（队伍码，照组队乱斗手游的“队伍代码”：队长开队，把 6 位码发给好友，好友输入码进队，队长点开始一起排）
+const T_PARTY: int = 16      # 手机 -> 服务器：0 开队 / 1 进队（码）/ 2 退队 / 3 队长改模式
+const T_PARTYINFO: int = 17  # 服务器 -> 手机：队伍码、模式、难度、成员（名字、是否队长、是不是自己）
+const T_PARTYERR: int = 18   # 服务器 -> 手机：进队失败的原因
 
 const EV_HIT: int = 1
 const EV_KO: int = 2
@@ -35,6 +39,10 @@ const EV_LEAK: int = 16
 const EV_RATGONE: int = 17
 const EV_RATGRAB: int = 18
 const EV_AWAY: int = 19     # 某个座位掉线（AI 代打）/ 回来了
+const EV_BOLT: int = 20     # 飞出一道远程刀光（编号、起点、朝向、队伍、出手座位）
+const EV_BOLTEND: int = 21  # 刀光结束（打中或飞到头）
+const EV_LEVEL: int = 22    # 某人升级
+const EV_TURRETUP: int = 23 # 炮塔升级
 
 var mp: SceneMultiplayer
 var lag_ms: float = 0.0       # 往返延迟（每个方向一半）
@@ -155,7 +163,8 @@ static func put_input(b: StreamPeerBuffer, inp: Dictionary) -> void:
 	b.put_8(roundi(float(inp["mx"]) * 100.0))
 	b.put_8(roundi(float(inp["mz"]) * 100.0))
 	b.put_u16(posmod(roundi(float(inp["aim"]) / TAU * 4096.0), 4096))
-	b.put_u8((1 if bool(inp.get("atk", false)) else 0) | (2 if bool(inp.get("ult", false)) else 0) | (4 if bool(inp.get("build", false)) else 0))
+	b.put_u8((1 if bool(inp.get("atk", false)) else 0) | (2 if bool(inp.get("ult", false)) else 0) | (4 if bool(inp.get("build", false)) else 0)
+		| (8 if bool(inp.get("build_h", false)) else 0) | (16 if bool(inp.get("upg", false)) else 0))
 	b.put_float(float(inp["view"]))
 
 
@@ -166,7 +175,7 @@ static func get_input(b: StreamPeerBuffer) -> Dictionary:
 	var aim: float = float(b.get_u16()) / 4096.0 * TAU
 	var fl: int = b.get_u8()
 	var view: float = b.get_float()
-	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": (fl & 1) != 0, "ult": (fl & 2) != 0, "build": (fl & 4) != 0, "view": view}
+	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": (fl & 1) != 0, "ult": (fl & 2) != 0, "build": (fl & 4) != 0, "build_h": (fl & 8) != 0, "upg": (fl & 16) != 0, "view": view}
 
 
 static func put_pos(b: StreamPeerBuffer, p: Vector3) -> void:
@@ -216,6 +225,11 @@ static func put_player(b: StreamPeerBuffer, p: Dictionary) -> void:
 	b.put_float(float(p["ult"]))
 	b.put_u16(int(p["ult_n"]) & 0xffff)
 	b.put_u8(mini(255, int(p["carry"])))
+	var vel: Vector3 = p.get("vel", Vector3.ZERO)
+	b.put_float(vel.x)
+	b.put_float(vel.z)
+	b.put_u8(int(p.get("lv", 1)))
+	b.put_u8(clampi(roundi(float(p.get("xp", 0.0))), 0, 255))
 
 
 static func get_player(b: StreamPeerBuffer) -> Dictionary:
@@ -239,6 +253,10 @@ static func get_player(b: StreamPeerBuffer) -> Dictionary:
 	var ult: float = b.get_float()
 	var ult_n: int = b.get_u16()
 	var carry: int = b.get_u8()
+	var vx: float = b.get_float()
+	var vz: float = b.get_float()
+	var lv: int = b.get_u8()
+	var xp: float = float(b.get_u8())
 	return {"slot": slot, "team": team, "pos": Vector3(x, 0, z), "home": Vector3(hx, 0, hz), "kv": Vector3(kx, 0, kz), "yaw": yaw,
 		"hp": hp, "ammo": ammo, "cd": cd, "down": down, "atk_n": atk_n, "kos": kos, "deaths": deaths, "moving": moving,
-		"ult": ult, "ult_n": ult_n, "carry": carry}
+		"ult": ult, "ult_n": ult_n, "carry": carry, "vel": Vector3(vx, 0, vz), "lv": lv, "xp": xp}

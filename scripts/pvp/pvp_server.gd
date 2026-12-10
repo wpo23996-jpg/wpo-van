@@ -1,7 +1,8 @@
 extends Node
-# 联机服务器（裁判 + 大厅）。在海外云服务器上以无界面方式运行同一个 Godot 工程：
+# 联机服务器（裁判 + 大厅 + 组队）。在海外云服务器上以无界面方式运行同一个 Godot 工程：
 #   godot --headless --path . res://zt_pvp.tscn -- --pvp=server [--port=24680] [--fill-wait=8]
-# 大厅：手机按模式排队；凑满（3v3 6 人、守卫战 4 人）立刻开局，等了 --fill-wait 秒还不满就用 AI 补齐开局。
+# 大厅：手机按模式排队（守卫战再按难度分开排）；凑满（3v3 6 人、守卫战 4 人）立刻开局，等了 --fill-wait 秒还不满就用 AI 补齐开局。
+# 组队：队长开队拿到 6 位队伍码，好友输入码进队；队长点开始，整队一起排，开局时同一队的人一定分在同一边。
 # 一台服务器同时跑多局，每局固定每秒算 30 步。伤害、比分、随机数只在这里算；没有任何一台手机当房主。
 # 掉线：座位一直保留到这局结束，期间 AI 代打；手机重新连上并带上令牌就回到原座位继续打。
 
@@ -11,6 +12,7 @@ const L = preload("res://scripts/pvp/pvp_layout.gd")
 const M = preload("res://scripts/pvp/pvp_match.gd")
 const AI_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
 const MODES: Array = ["cheese", "soccer", "guard"]
+const CODE_CHARS: String = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # 去掉容易看错的 0/O、1/I
 
 var port: int = 24680
 var fill_wait: float = 8.0
@@ -20,8 +22,9 @@ var wire: W
 var acc: float = 0.0
 var last_t: float = 0.0
 var layouts_ready: bool = false
-var peers: Dictionary = {}        # peer -> {name, mode, at, match, slot}
-var queues: Dictionary = {"cheese": [], "soccer": [], "guard": []}
+var peers: Dictionary = {}        # peer -> {name, at, match, slot, party}
+var queues: Dictionary = {}       # 排队键（cheese / soccer / guard:难度）-> [{peers, at, mode, diff}]
+var parties: Dictionary = {}      # 队伍码 -> {leader, members: [peer], mode, diff}
 var matches: Dictionary = {}      # id -> Match
 var match_peers: Dictionary = {}  # id -> {slot: peer}
 var tokens: Dictionary = {}       # token -> [match id, slot]
@@ -46,7 +49,7 @@ func _ready() -> void:
 	rng.randomize()
 	Engine.max_fps = 240
 	var peer := ENetMultiplayerPeer.new()
-	var err: int = peer.create_server(port, 64)
+	var err: int = peer.create_server(port, 256)
 	if err != OK:
 		_out("PVP_SERVER error create_server %d" % err)
 		get_tree().quit(1)
@@ -59,10 +62,12 @@ func _ready() -> void:
 	last_t = W.now()
 	_out("PVP_SERVER listening port=%d fill_wait=%.0fs" % [port, fill_wait])
 	# 预先读好所有地图（从 zt_arena 场景读，和画面同一张图）
+	await get_tree().process_frame   # 根节点搭好后才能往里加临时的战斗场景
 	for m in MODES:
 		for st in range(1, int(L.STAGES[m]) + 1):
-			var lay: Dictionary = await L.extract(get_tree(), m, st)
-			_out("PVP_SERVER layout %s:%d solid=%d crates=%d pads=%d path=%d" % [m, st, (lay["solid"] as Dictionary).size(), (lay["crates"] as Array).size(), (lay["pads"] as Array).size(), (lay["path"] as Array).size()])
+			for d in (range(1, 5) if m == "guard" else [1]):
+				var lay: Dictionary = await L.extract(get_tree(), m, st, d)
+				_out("PVP_SERVER layout %s:%d:%d %dx%d solid=%d crates=%d pads=%d holes=%d" % [m, st, d, int(lay["cols"]), int(lay["rows"]), (lay["solid"] as Dictionary).size(), (lay["crates"] as Array).size(), (lay["pads"] as Array).size(), (lay["spawns"] as Array).size()])
 	layouts_ready = true
 	last_t = W.now()
 	acc = 0.0
@@ -82,10 +87,9 @@ func _on_left(id: int) -> void:
 	if not peers.has(id):
 		return
 	var info: Dictionary = peers[id]
+	_unqueue(id)
+	_party_leave(id)
 	peers.erase(id)
-	for m in queues:
-		(queues[m] as Array).erase(id)
-	_lobby_updates()
 	if info.has("match") and matches.has(int(info["match"])):
 		var mid: int = int(info["match"])
 		var slot: int = int(info["slot"])
@@ -118,6 +122,14 @@ func _process(_dt: float) -> void:
 		acc = 0.0
 
 
+func _peer(id: int, nm: String = "") -> Dictionary:
+	if not peers.has(id):
+		peers[id] = {"name": "玩家", "at": W.now()}
+	if nm != "":
+		peers[id]["name"] = nm
+	return peers[id]
+
+
 func _handle(from: int, bytes: PackedByteArray) -> void:
 	if bytes.is_empty():
 		return
@@ -128,6 +140,8 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			var mode: String = W.get_str(b)
 			var nm: String = W.get_str(b)
 			var tok: int = b.get_u64()
+			var diff: int = b.get_u8() if b.get_available_bytes() > 0 else 1
+			_peer(from, nm)
 			if tok != 0 and _resume(from, tok, nm):
 				return
 			if tok != 0:
@@ -136,16 +150,49 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 				wire.send(from, g.data_array, true)
 			if not MODES.has(mode):
 				return
-			for m in queues:
-				(queues[m] as Array).erase(from)
-			peers[from] = {"name": nm if nm != "" else "玩家", "mode": mode, "at": W.now()}
-			(queues[mode] as Array).append(from)
-			_out("PVP_SERVER queue %s peer=%d name=%s size=%d" % [mode, from, nm, (queues[mode] as Array).size()])
+			_unqueue(from)
+			var group: Array = [from]
+			var pc: String = String(peers[from].get("party", ""))
+			if pc != "" and parties.has(pc):
+				var pt: Dictionary = parties[pc]
+				if int(pt["leader"]) != from:
+					return   # 只有队长能开始排队
+				pt["mode"] = mode
+				pt["diff"] = diff
+				group = (pt["members"] as Array).duplicate()
+				for pid in group:
+					_unqueue(pid)
+			var cap: int = 4 if mode == "guard" else 6
+			if group.size() > (cap if mode == "guard" else 3):
+				group = group.slice(0, cap if mode == "guard" else 3)
+			var qk: String = _qkey(mode, diff)
+			if not queues.has(qk):
+				queues[qk] = []
+			(queues[qk] as Array).append({"peers": group, "at": W.now(), "mode": mode, "diff": diff})
+			for pid in group:
+				peers[pid]["queue"] = qk
+			_out("PVP_SERVER queue %s peers=%s name=%s" % [qk, str(group), nm])
 			_lobby_updates()
 		W.T_CANCEL:
-			for m in queues:
-				(queues[m] as Array).erase(from)
+			_unqueue(from)
 			_lobby_updates()
+		W.T_PARTY:
+			var op: int = b.get_u8()
+			match op:
+				0:
+					_party_create(from, W.get_str(b))
+				1:
+					var code: String = W.get_str(b).strip_edges().to_upper()
+					_party_join(from, code, W.get_str(b))
+				2:
+					_unqueue(from)
+					_party_leave(from)
+				3:
+					var pc2: String = String(_peer(from).get("party", ""))
+					if parties.has(pc2) and int(parties[pc2]["leader"]) == from:
+						parties[pc2]["mode"] = W.get_str(b)
+						parties[pc2]["diff"] = b.get_u8()
+						_party_send(pc2)
 		W.T_READY:
 			if peers.has(from) and peers[from].has("match"):
 				var mt: M = matches.get(int(peers[from]["match"]))
@@ -172,6 +219,119 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			wire.send(from, o2.data_array, false)
 
 
+static func _qkey(mode: String, diff: int) -> String:
+	return "guard:%d" % maxi(1, diff) if mode == "guard" else mode
+
+
+# 把某人（和他所在的整组）从排队里拿出来
+func _unqueue(pid: int) -> void:
+	for qk in queues:
+		var q: Array = queues[qk]
+		for g in q.duplicate():
+			if (g["peers"] as Array).has(pid):
+				q.erase(g)
+				for o in g["peers"]:
+					if peers.has(o):
+						peers[o].erase("queue")
+						if o != pid:
+							var c := W.buf()
+							c.put_u8(W.T_LOBBY)
+							c.put_u8(0)
+							c.put_u8(0)
+							c.put_float(-1.0)   # 被队友取消了
+							wire.send(o, c.data_array, true)
+
+
+# ---------------- 组队 ----------------
+
+func _new_code() -> String:
+	for tries in 50:
+		var c: String = ""
+		for i in 6:
+			c += CODE_CHARS[rng.randi() % CODE_CHARS.length()]
+		if not parties.has(c):
+			return c
+	return str(rng.randi())
+
+
+func _party_create(pid: int, nm: String) -> void:
+	_peer(pid, nm)
+	_party_leave(pid)
+	var code: String = _new_code()
+	parties[code] = {"leader": pid, "members": [pid], "mode": "cheese", "diff": 1}
+	peers[pid]["party"] = code
+	_out("PVP_SERVER party %s created by %d" % [code, pid])
+	_party_send(code)
+
+
+func _party_join(pid: int, code: String, nm: String) -> void:
+	_peer(pid, nm)
+	if not parties.has(code):
+		_party_err(pid, "没有这个队伍码")
+		return
+	var pt: Dictionary = parties[code]
+	if (pt["members"] as Array).has(pid):
+		_party_send(code)
+		return
+	var cap: int = 4 if String(pt["mode"]) == "guard" else 3
+	if (pt["members"] as Array).size() >= cap:
+		_party_err(pid, "队伍满了")
+		return
+	_party_leave(pid)
+	_unqueue(int(pt["leader"]))
+	(pt["members"] as Array).append(pid)
+	peers[pid]["party"] = code
+	_party_send(code)
+
+
+func _party_leave(pid: int) -> void:
+	if not peers.has(pid):
+		return
+	var code: String = String(peers[pid].get("party", ""))
+	peers[pid].erase("party")
+	if code == "" or not parties.has(code):
+		return
+	var pt: Dictionary = parties[code]
+	(pt["members"] as Array).erase(pid)
+	_send_partyinfo(pid, "", {})
+	if (pt["members"] as Array).is_empty():
+		parties.erase(code)
+		return
+	if int(pt["leader"]) == pid:
+		pt["leader"] = (pt["members"] as Array)[0]
+	_party_send(code)
+
+
+func _party_err(pid: int, why: String) -> void:
+	var o := W.buf()
+	o.put_u8(W.T_PARTYERR)
+	W.put_str(o, why)
+	wire.send(pid, o.data_array, true)
+
+
+func _party_send(code: String) -> void:
+	var pt: Dictionary = parties[code]
+	for pid in pt["members"]:
+		_send_partyinfo(pid, code, pt)
+
+
+func _send_partyinfo(to: int, code: String, pt: Dictionary) -> void:
+	var o := W.buf()
+	o.put_u8(W.T_PARTYINFO)
+	W.put_str(o, code)
+	W.put_str(o, String(pt.get("mode", "")))
+	o.put_u8(int(pt.get("diff", 1)))
+	var mem: Array = pt.get("members", [])
+	o.put_u8(mem.size())
+	for pid in mem:
+		W.put_str(o, String(peers[pid]["name"]) if peers.has(pid) else "?")
+		o.put_u8(1 if int(pt["leader"]) == int(pid) else 0)
+		o.put_u8(1 if int(pid) == to else 0)
+	wire.send(to, o.data_array, true)
+
+
+# ---------------- 对局 ----------------
+
 func _resume(from: int, tok: int, nm: String) -> bool:
 	if not tokens.has(tok):
 		return false
@@ -184,7 +344,9 @@ func _resume(from: int, tok: int, nm: String) -> bool:
 	if old != -1 and old != from and peers.has(old):
 		peers[old].erase("match")
 	match_peers[mid][slot] = from
-	peers[from] = {"name": nm, "mode": mt.mode, "at": W.now(), "match": mid, "slot": slot}
+	_peer(from, nm)
+	peers[from]["match"] = mid
+	peers[from]["slot"] = slot
 	# 新连接的操作序号从 1 重新开始；手机重新加载完场景发 READY 后才收回 AI 的控制
 	mt.last_seq[slot] = 0
 	mt.inq[slot] = {}
@@ -194,19 +356,24 @@ func _resume(from: int, tok: int, nm: String) -> bool:
 
 
 func _lobby_updates() -> void:
-	for mode in queues:
-		var q: Array = queues[mode]
-		var cap: int = 4 if mode == "guard" else 6
+	for qk in queues:
+		var q: Array = queues[qk]
+		if q.is_empty():
+			continue
+		var cap: int = 4 if String(qk).begins_with("guard") else 6
 		var oldest: float = W.now()
-		for pid in q:
-			oldest = minf(oldest, float(peers[pid]["at"]))
-		for pid in q:
-			var o := W.buf()
-			o.put_u8(W.T_LOBBY)
-			o.put_u8(mini(cap, q.size()))
-			o.put_u8(cap)
-			o.put_float(maxf(0.0, fill_wait - (W.now() - oldest)))
-			wire.send(pid, o.data_array, true)
+		var n: int = 0
+		for g in q:
+			oldest = minf(oldest, float(g["at"]))
+			n += (g["peers"] as Array).size()
+		for g in q:
+			for pid in g["peers"]:
+				var o := W.buf()
+				o.put_u8(W.T_LOBBY)
+				o.put_u8(mini(cap, n))
+				o.put_u8(cap)
+				o.put_float(maxf(0.0, fill_wait - (W.now() - oldest)))
+				wire.send(pid, o.data_array, true)
 
 
 func _tick() -> void:
@@ -233,7 +400,7 @@ func _tick() -> void:
 				st["starved"] = mt.starved.duplicate()
 				st["skipped"] = mt.skipped.duplicate()
 				st["max_tick_ms"] = snappedf(max_tick_ms, 0.01)
-				_out("PVP_MATCH_FINAL " + JSON.stringify({"id": mid, "mode": mt.mode, "stage": mt.stage, "names": mt.names, "ai": mt.is_ai, "away": mt.away.keys(), "board": mt.board(), "stats": st}))
+				_out("PVP_MATCH_FINAL " + JSON.stringify({"id": mid, "mode": mt.mode, "diff": mt.diff, "names": mt.names, "ai": mt.is_ai, "away": mt.away.keys(), "board": mt.board(), "stats": st}))
 			ended_at[mid] = float(ended_at[mid]) + R.DT
 			if float(ended_at[mid]) > 0.5:
 				if float(ended_at[mid]) > 8.0:
@@ -260,31 +427,48 @@ func _close_match(mid: int) -> void:
 
 func _form_matches() -> void:
 	var changed: bool = false
-	for mode in queues:
-		var q: Array = queues[mode]
+	for qk in queues:
+		var q: Array = queues[qk]
 		if q.is_empty():
 			continue
-		var cap: int = 4 if mode == "guard" else 6
+		var guard: bool = String(qk).begins_with("guard")
+		var cap: int = 4 if guard else 6
+		var n: int = 0
 		var oldest: float = W.now()
-		for pid in q:
-			oldest = minf(oldest, float(peers[pid]["at"]))
-		if q.size() < cap and W.now() - oldest < fill_wait:
+		for g in q:
+			n += (g["peers"] as Array).size()
+			oldest = minf(oldest, float(g["at"]))
+		if n < cap and W.now() - oldest < fill_wait:
 			continue
-		var humans: Array = q.slice(0, mini(cap, q.size()))
-		for pid in humans:
-			q.erase(pid)
-		_start_match(mode, humans)
+		# 按排队先后把整组放进两队（3v3 每队 3 个座位，一组人一定在同一队）；放不下的组留着等下一局
+		var room: Array = [4, 0] if guard else [3, 3]
+		var teams: Array = [[], []]
+		for g in q.duplicate():
+			var sz: int = (g["peers"] as Array).size()
+			var t: int = 0 if int(room[0]) >= int(room[1]) else 1
+			if sz > int(room[t]):
+				t = 1 - t
+			if sz > int(room[t]):
+				continue
+			room[t] = int(room[t]) - sz
+			(teams[t] as Array).append_array(g["peers"])
+			q.erase(g)
+		if (teams[0] as Array).is_empty() and (teams[1] as Array).is_empty():
+			continue
+		var g0: Dictionary = {"mode": "guard" if guard else String(qk), "diff": int(String(qk).get_slice(":", 1)) if guard else 1}
+		for pid in teams[0] + teams[1]:
+			if peers.has(pid):
+				peers[pid].erase("queue")
+		_start_match(String(g0["mode"]), int(g0["diff"]), teams)
 		changed = true
 	if changed:
 		_lobby_updates()
 
 
-func _start_match(mode: String, humans: Array) -> void:
+func _start_match(mode: String, diff: int, teams: Array) -> void:
 	var cap: int = 4 if mode == "guard" else 6
 	var stage: int = rng.randi_range(1, int(L.STAGES[mode]))
-	var lay: Dictionary = L.cache[L.key(mode, stage)]
-	# 3v3 真人交替分到两队（蓝 0、红 3、蓝 1、红 4…），人少时两边尽量平均
-	var order: Array = [0, 3, 1, 4, 2, 5] if cap == 6 else [0, 1, 2, 3]
+	var lay: Dictionary = L.cache[L.key(mode, stage, diff)]
 	var seat_names: Array = []
 	var seat_ai: Array = []
 	var seat_peer: Dictionary = {}
@@ -292,11 +476,14 @@ func _start_match(mode: String, humans: Array) -> void:
 	for i in cap:
 		seat_names.append("")
 		seat_ai.append(true)
-	for k in humans.size():
-		var s: int = order[k]
-		seat_ai[s] = false
-		seat_names[s] = String(peers[humans[k]]["name"])
-		seat_peer[s] = humans[k]
+	for t in 2:
+		var base: int = 0 if t == 0 else 3
+		for k in (teams[t] as Array).size():
+			var s: int = base + k
+			var pid: int = teams[t][k]
+			seat_ai[s] = false
+			seat_names[s] = String(peers[pid]["name"]) if peers.has(pid) else "玩家"
+			seat_peer[s] = pid
 	for i in cap:
 		if seat_ai[i]:
 			seat_names[i] = String(ai_names[rng.randi() % ai_names.size()])
@@ -304,7 +491,7 @@ func _start_match(mode: String, humans: Array) -> void:
 	var mid: int = next_match
 	next_match += 1
 	var mt := M.new()
-	mt.setup(mid, mode, stage, lay, seat_names, seat_ai, rng.randi())
+	mt.setup(mid, mode, stage, lay, seat_names, seat_ai, rng.randi(), diff)
 	matches[mid] = mt
 	match_peers[mid] = seat_peer
 	match_tokens[mid] = {}
@@ -316,7 +503,7 @@ func _start_match(mode: String, humans: Array) -> void:
 		peers[pid]["match"] = mid
 		peers[pid]["slot"] = s
 		_send_matched(pid, mt, s, tok)
-	_out("PVP_SERVER match %d start mode=%s stage=%d humans=%d names=%s ai=%s" % [mid, mode, stage, humans.size(), str(seat_names), str(seat_ai)])
+	_out("PVP_SERVER match %d start mode=%s diff=%d humans=%d names=%s ai=%s" % [mid, mode, diff, seat_peer.size(), str(seat_names), str(seat_ai)])
 
 
 func _send_matched(pid: int, mt: M, slot: int, tok: int) -> void:
@@ -341,6 +528,7 @@ func _send_matched(pid: int, mt: M, slot: int, tok: int) -> void:
 	for c in gone:
 		o.put_u8(c.x)
 		o.put_u8(c.y)
+	o.put_u8(mt.diff)
 	wire.send(pid, o.data_array, true)
 
 

@@ -14,5 +14,10 @@ func _ready() -> void:
 		n = preload("res://scripts/pvp/pvp_server.gd").new()
 	else:
 		n = preload("res://scripts/pvp/pvp_client.gd").new()
-	n.name = "Net"
-	add_child(n)
+	if role == "server":
+		n.name = "Net"
+		add_child(n)
+	else:
+		# 手机端挂在根节点上（/root/ZtNet），切到战斗场景也不断线
+		n.name = "ZtNet"
+		get_tree().root.add_child.call_deferred(n)

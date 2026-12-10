@@ -3,31 +3,40 @@ extends RefCounted
 # 然后释放。这样服务器、手机预测和画面用的是同一张图，zt_arena 那边改了地图这里自动跟上，不用抄两份。
 
 const R = preload("res://scripts/pvp/pvp_rules.gd")
-const STAGES: Dictionary = {"cheese": 3, "soccer": 2, "guard": 6}
+# 3v3 和守卫战现在都是单张大地图（zt_arena big_map），关卡号只影响老鼠血量这类数值，联机统一用 1。
+# 守卫战的鼠洞个数跟难度走（难度 ≥ 洞的编号才开），所以按难度 1–4 各读一张（疯狂档和大师一样 4 个洞）。
+const STAGES: Dictionary = {"cheese": 1, "soccer": 1, "guard": 1}
 
 static var cache: Dictionary = {}
 
 
-static func key(mode: String, stage: int) -> String:
-	return "%s:%d" % [mode, stage]
+static func key(mode: String, stage: int, diff: int = 1) -> String:
+	return "%s:%d:%d" % [mode, stage, clampi(diff, 1, 4) if mode == "guard" else 1]
 
 
-static func extract(tree: SceneTree, mode: String, stage: int) -> Dictionary:
-	var k: String = key(mode, stage)
+static func extract(tree: SceneTree, mode: String, stage: int, diff: int = 1) -> Dictionary:
+	var k: String = key(mode, stage, diff)
 	if cache.has(k):
 		return cache[k]
-	var had_net: bool = Engine.has_meta("zt_net")
-	var net_v: Variant = Engine.get_meta("zt_net") if had_net else null
+	var had_net: bool = Engine.has_meta("zt_net_match")
+	var net_v: Variant = Engine.get_meta("zt_net_match") if had_net else null
 	if had_net:
-		Engine.remove_meta("zt_net")
+		Engine.remove_meta("zt_net_match")
 	var old_mode: Variant = Engine.get_meta("zt_arena_mode") if Engine.has_meta("zt_arena_mode") else null
 	var old_stage: Variant = Engine.get_meta("zt_arena_stage") if Engine.has_meta("zt_arena_stage") else null
+	var old_diff: Variant = Engine.get_meta("zt_guard_diff") if Engine.has_meta("zt_guard_diff") else null
 	Engine.set_meta("zt_arena_mode", mode)
 	Engine.set_meta("zt_arena_stage", stage)
+	Engine.set_meta("zt_guard_diff", clampi(diff, 1, 4))
 	var arena: Node = (load("res://zt_arena.tscn") as PackedScene).instantiate()
 	arena.set_process(false)
 	tree.root.add_child(arena)
 	await tree.process_frame
+	# 场景的 _ready 里可能还有 await（例如等全局过场层），最多再等 30 帧，直到地图格子搭好
+	for i in 30:
+		if not (arena.get("solid") as Dictionary).is_empty():
+			break
+		await tree.process_frame
 	var lay: Dictionary = from_arena(arena)
 	lay["stage"] = stage
 	lay["mode"] = mode
@@ -41,8 +50,12 @@ static func extract(tree: SceneTree, mode: String, stage: int) -> Dictionary:
 		Engine.set_meta("zt_arena_stage", old_stage)
 	else:
 		Engine.remove_meta("zt_arena_stage")
+	if old_diff != null:
+		Engine.set_meta("zt_guard_diff", old_diff)
+	else:
+		Engine.remove_meta("zt_guard_diff")
 	if had_net:
-		Engine.set_meta("zt_net", net_v)
+		Engine.set_meta("zt_net_match", net_v)
 	cache[k] = lay
 	return lay
 
