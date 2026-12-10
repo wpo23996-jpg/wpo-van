@@ -1,0 +1,21 @@
+wait 60
+shot home
+tap 厨师
+wait 30
+shot hero_page
+tap 选择出战
+wait 40
+shot hero_switched
+tap ×
+wait 40
+shot home_after_switch
+tap 厨师
+wait 30
+tapn 选择出战 1
+wait 40
+tap ×
+wait 40
+shot home_back_original
+tapany 悉尼|连不上|新加坡|东京|美国
+wait 20
+shot server_list

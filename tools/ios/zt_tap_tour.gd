@@ -1,0 +1,248 @@
+extends SceneTree
+# 出包前“像真人一样点手机”的自检：按步骤文件一步步点按钮、拖动、截图。
+# 点击走的是和 iPhone 一样的路：只送触摸事件，由引擎自己再模拟出鼠标事件（一次点击 = 触摸 + 模拟鼠标两个信号）。
+# 用法：
+#   xvfb-run -a -s "-screen 0 1700x1000x24" godot --path . --audio-driver Dummy --rendering-driver vulkan \
+#     --resolution 1559x720 --fixed-fps 30 --script res://tools/ios/zt_tap_tour.gd -- \
+#     --nosplash --safe=87,0,87,39 --steps=res://tools/ios/tour_steps.txt --out=/tmp/tour
+# 步骤文件一行一步（# 开头是注释）：
+#   shot 名字              截图
+#   wait 帧数              等待
+#   tap 文字               点屏幕上看得见的、文字里含这段字的控件（多个时点最上层的那个）
+#   tapn 文字 第几个        同上，按出现顺序点第几个（从 1 数）
+#   tapany 文字1|文字2      哪个先找到点哪个
+#   tapxy x y              按 1280x720 设计坐标点
+#   drag x1 y1 x2 y2 帧数   按住拖动（设计坐标）
+#   hold x1 y1 x2 y2 帧数   按住从 1 拖到 2 后一直按着，直到帧数用完才松手（摇杆）
+#   expect 文字             检查屏幕上看得见这段字，看不见记一条失败
+#   call 方法 [参数]        直接调当前场景的方法（只在没有按钮可点时用）
+#   until 文字 最多帧数      一直等到看得见这段字
+#   scene                  记下当前场景
+# 输出：每张截图 PNG，和 tour_log.txt（每步结果，失败的以 FAIL 开头）。
+
+var steps: Array = []
+var out_dir: String = "/tmp/tour"
+var i: int = 0
+var wait_left: int = 0
+var frame: int = 0
+var log_lines: PackedStringArray = []
+var fails: int = 0
+var active: Dictionary = {}   # 正在进行的拖动 / 按住
+var until_text: String = ""
+var until_left: int = 0
+var shot_n: int = 0
+
+
+func _initialize() -> void:
+	var steps_path: String = "res://tools/ios/tour_steps.txt"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--steps="):
+			steps_path = a.substr(8)
+		elif a.begins_with("--out="):
+			out_dir = a.substr(6)
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var f := FileAccess.open(steps_path, FileAccess.READ)
+	if f == null:
+		_log("FAIL 找不到步骤文件 " + steps_path)
+		return
+	for ln in f.get_as_text().split("\n"):
+		var t: String = ln.strip_edges()
+		if t == "" or t.begins_with("#"):
+			continue
+		steps.append(t)
+	change_scene_to_file("res://zt_menu.tscn")
+	wait_left = 90
+
+
+func _log(s: String) -> void:
+	var line: String = "[%05d] %s" % [frame, s]
+	print("TOUR " + line)
+	log_lines.append(line)
+	if s.begins_with("FAIL"):
+		fails += 1
+
+
+func _process(_dt: float) -> bool:
+	frame += 1
+	_run_active()
+	if until_text != "":
+		until_left -= 1
+		if _find(until_text, 0) != null:
+			_log("ok until 看到「%s」" % until_text)
+			until_text = ""
+		elif until_left <= 0:
+			_log("FAIL until 一直没看到「%s」" % until_text)
+			until_text = ""
+		return false
+	if not active.is_empty() or wait_left > 0:
+		wait_left = maxi(0, wait_left - 1)
+		return false
+	if i >= steps.size():
+		_log("完成：%d 步，失败 %d 条" % [steps.size(), fails])
+		var lf := FileAccess.open(out_dir.path_join("tour_log.txt"), FileAccess.WRITE)
+		lf.store_string("\n".join(log_lines) + "\n")
+		lf.close()
+		return true
+	var st: String = steps[i]
+	i += 1
+	_do(st)
+	return false
+
+
+func _do(st: String) -> void:
+	var sp: int = st.find(" ")
+	var cmd: String = st if sp < 0 else st.substr(0, sp)
+	var arg: String = "" if sp < 0 else st.substr(sp + 1).strip_edges()
+	var nums: PackedFloat64Array = []
+	for p in arg.split(" ", false):
+		nums.append(float(p))
+	match cmd:
+		"shot":
+			shot_n += 1
+			var img: Image = root.get_viewport().get_texture().get_image()
+			var fn: String = "%03d_%s.png" % [shot_n, arg]
+			img.save_png(out_dir.path_join(fn))
+			_log("shot " + fn)
+		"wait":
+			wait_left = int(arg)
+		"tap", "tapn", "tapany":
+			var want: String = arg
+			var nth: int = 0
+			if cmd == "tapn":
+				var k: int = arg.rfind(" ")
+				want = arg.substr(0, k)
+				nth = int(arg.substr(k + 1))
+			var c: Control = null
+			for w in want.split("|"):
+				c = _find(w, nth)
+				if c != null:
+					break
+			if c == null:
+				_log("FAIL tap 找不到「%s」" % want)
+				return
+			var at: Vector2 = _center(c)
+			_tap(at)
+			_log("tap 「%s」 at %s (%s)" % [want, at.round(), c.get_path()])
+			wait_left = 24
+		"tapxy":
+			var at2: Vector2 = _design(Vector2(nums[0], nums[1]))
+			_tap(at2)
+			_log("tapxy %s -> %s" % [arg, at2.round()])
+			wait_left = 24
+		"drag", "hold":
+			active = {"a": _design(Vector2(nums[0], nums[1])), "b": _design(Vector2(nums[2], nums[3])), "n": int(nums[4]), "k": 0, "hold": cmd == "hold"}
+			_log("%s %s" % [cmd, arg])
+		"expect":
+			if _find(arg, 0) != null:
+				_log("ok expect 看到「%s」" % arg)
+			else:
+				_log("FAIL expect 看不到「%s」" % arg)
+		"until":
+			var k2: int = arg.rfind(" ")
+			until_text = arg.substr(0, k2)
+			until_left = int(arg.substr(k2 + 1))
+		"call":
+			var parts: PackedStringArray = arg.split(" ", false)
+			var sc: Node = current_scene
+			if sc != null and sc.has_method(parts[0]):
+				var args: Array = []
+				for q in parts.slice(1):
+					args.append(q)
+				sc.callv(parts[0], args)
+				_log("call " + arg)
+			else:
+				_log("FAIL call 当前场景没有 " + parts[0])
+			wait_left = 24
+		"scene":
+			_log("scene " + (current_scene.scene_file_path if current_scene != null else "<none>"))
+		_:
+			_log("FAIL 不认识的步骤 " + st)
+
+
+# ---------- 找控件 ----------
+
+func _visible(c: Control) -> bool:
+	if not c.is_visible_in_tree():
+		return false
+	var n: Node = c
+	while n != null:
+		if n is CanvasItem and (n as CanvasItem).modulate.a < 0.05:
+			return false
+		n = n.get_parent()
+	var r: Rect2 = Rect2(_center(c) - Vector2(1, 1), Vector2(2, 2))
+	return Rect2(Vector2.ZERO, Vector2(root.size)).intersects(r)
+
+
+func _find(want: String, nth: int) -> Control:
+	var hits: Array = []
+	_collect(root, want, hits)
+	if hits.is_empty():
+		return null
+	if nth > 0:
+		return hits[nth - 1] if nth <= hits.size() else null
+	return hits[hits.size() - 1]
+
+
+func _collect(n: Node, want: String, hits: Array) -> void:
+	if n is Control:
+		var c: Control = n
+		var t = c.get("text")
+		if t is String and String(t).find(want) >= 0 and _visible(c):
+			hits.append(c)
+	for ch in n.get_children():
+		_collect(ch, want, hits)
+
+
+func _center(c: Control) -> Vector2:
+	var xf: Transform2D = c.get_viewport().get_screen_transform() * c.get_global_transform_with_canvas()
+	return xf * (c.size * 0.5)
+
+
+func _design(p: Vector2) -> Vector2:
+	return root.get_screen_transform() * p
+
+
+# ---------- 像手指一样输入：只送触摸，鼠标由引擎模拟（和 iPhone 一样） ----------
+
+func _touch(at: Vector2, pressed: bool) -> void:
+	var te := InputEventScreenTouch.new()
+	te.index = 0
+	te.position = at
+	te.pressed = pressed
+	Input.parse_input_event(te)
+
+
+func _tap(at: Vector2) -> void:
+	_touch(at, true)
+	active = {"a": at, "b": at, "n": 3, "k": 0, "hold": false, "tap": true}
+
+
+func _run_active() -> void:
+	if active.is_empty():
+		return
+	var k: int = int(active["k"])
+	var n: int = int(active["n"])
+	var a: Vector2 = active["a"]
+	var b: Vector2 = active["b"]
+	if active.has("tap"):
+		if k >= n:
+			_touch(a, false)
+			active = {}
+			return
+		active["k"] = k + 1
+		return
+	var move_n: int = n if not bool(active["hold"]) else mini(n, 12)
+	var at: Vector2 = a.lerp(b, clampf(float(k) / float(maxi(1, move_n)), 0.0, 1.0))
+	if k == 0:
+		_touch(at, true)
+	else:
+		var dr := InputEventScreenDrag.new()
+		dr.index = 0
+		dr.position = at
+		dr.relative = at - a.lerp(b, clampf(float(k - 1) / float(maxi(1, move_n)), 0.0, 1.0))
+		Input.parse_input_event(dr)
+	if k >= n:
+		_touch(at, false)
+		active = {}
+		return
+	active["k"] = k + 1
