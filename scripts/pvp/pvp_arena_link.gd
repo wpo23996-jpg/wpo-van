@@ -101,7 +101,7 @@ func attach(a: Node) -> void:
 	if not client.net_event.is_connected(_on_event):
 		client.net_event.connect(_on_event)
 	client.set_ready(L.from_arena(arena))
-	# 联机对局不能中途退出（照荒野乱斗）：把战斗右上角的「退出」按钮藏起来；结算页有自己的返回按钮
+	# 对局中不能中途退出（zt_arena 已对所有模式隐藏「退出」，这里再保险一次）；结算页有自己的返回按钮
 	var ui_l: Node = arena.get("ui")
 	if ui_l != null:
 		for c in ui_l.get_children():

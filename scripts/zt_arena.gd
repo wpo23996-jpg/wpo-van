@@ -4787,6 +4787,7 @@ func _build_hud() -> void:
 	quit.size = Vector2(76, 42)
 	quit.pressed.connect(_leave)
 	ui.add_child(quit)
+	quit.visible = false   # 用户 2026-12-10 决定：所有模式（人机和联机）对局中都不能中途退出，打完从结算页回大厅
 	# shown only while the chef stands by an empty pad
 	build_row = Control.new()
 	build_row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
