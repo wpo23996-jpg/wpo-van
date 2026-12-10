@@ -408,6 +408,7 @@ func _me(dt: float) -> void:
 	chef["pos"] = pos
 	chef["vel"] = v
 	chef["hp"] = float(rs["hp"])
+	chef["carry"] = int(rs.get("carry", 0))   # 血条下「攻击 +N%  血量 +N%」读它（奶酪争霸身上奶酪越多越强）
 	_heal_check(my_slot, float(rs["hp"]), bool(rs["down"]), pos, 1.0)
 	chef["ammo"] = float(rs["ammo"])
 	chef["energy"] = float(rs["ult"]) * 100.0

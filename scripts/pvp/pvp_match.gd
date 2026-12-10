@@ -519,6 +519,10 @@ func _bolts_step() -> void:
 func _damage_player(att: Dictionary, v: Dictionary, dmg: float, knock: float = R.KNOCK, dir_in: Vector3 = Vector3.ZERO) -> void:
 	if float(v.get("safe", 0.0)) > 0.0 or float(v["down"]) > 0.0:
 		return
+	# 奶酪争霸：身上奶酪越多越强（和单机 03c714b 一致）——出手乘攻击者的倍数，挨打除以自己的倍数
+	if not att.is_empty():
+		dmg *= _carry_k(att)
+	dmg /= _carry_k(v)
 	v["hp"] = float(v["hp"]) - dmg
 	v["calm"] = 0.0
 	var dir: Vector3 = dir_in
@@ -544,8 +548,8 @@ func _ko(v: Dictionary, by: int) -> void:
 		players[by]["kos"] = int(players[by]["kos"]) + 1
 	stats["kos"] = int(stats["kos"]) + 1
 	_ev_all(_ev(W.EV_KO, [["u8", int(v["slot"])], ["u8", by if by >= 0 else 255]]))
-	# 奶酪争霸：身上的奶酪掉一半（向上取整，和单机一样）撒在原地
-	var n: int = int(ceil(float(v["carry"]) * 0.5))
+	# 奶酪争霸 3v3：被放倒掉自己身上的全部奶酪，撒在原地（和单机 03c714b 一致；以前掉一半）
+	var n: int = int(v["carry"])
 	v["carry"] = int(v["carry"]) - n
 	for i in n:
 		var a: float = rng.randf() * TAU
@@ -553,7 +557,16 @@ func _ko(v: Dictionary, by: int) -> void:
 		_spawn_cheese(v["pos"], to)
 
 
+# 奶酪争霸 3v3：k = 1 + 0.06 × min(身上奶酪, 10)；其他模式 1
+func _carry_k(p: Dictionary) -> float:
+	if mode != "cheese":
+		return 1.0
+	return 1.0 + 0.06 * float(mini(int(p.get("carry", 0)), 10))
+
+
 func _damage_rat(att: Dictionary, r: Dictionary, dmg: float) -> void:
+	if not att.is_empty():
+		dmg *= _carry_k(att)
 	r["hp"] = float(r["hp"]) - dmg
 	if not att.is_empty():
 		_xp(att, dmg * 0.08)
