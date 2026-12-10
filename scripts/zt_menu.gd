@@ -1963,6 +1963,8 @@ func _start_battle() -> void:
 	_hand_off()
 	if loading != null or match_box != null or vs_box != null:
 		return
+	if net_ui != null and not net_ui.can_start():   # 正在连回上一局 / 中途离开太多次暂时不能匹配（联机层自己提示）
+		return
 	_matchmaking()
 
 

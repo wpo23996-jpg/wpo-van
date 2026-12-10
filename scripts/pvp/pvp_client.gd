@@ -92,6 +92,8 @@ var play_t: float = 0.0
 var dropped_once: bool = false
 var drop_left: float = 0.0
 var reconnect_t: float = 0.0
+var wall_last: float = 0.0       # 上一帧的系统时间（秒）：两帧之间隔太久 = 手机切后台回来了
+var snap_wall: float = 0.0       # 最后一次收到快照的系统时间
 
 # ---- 实测数据 ----
 var m_pred_err: Array = []
@@ -206,6 +208,11 @@ func _save_token() -> void:
 	cfg.set_value("net", "host", host)
 	cfg.set_value("net", "port", port)
 	cfg.set_value("net", "token", token)
+	cfg.set_value("net", "token_at", int(Time.get_unix_time_from_system()) if token != 0 else 0)   # 存整数：存小数会被写成 1.79692e+09 丢精度
+	# 重开游戏时判断“逃跑”要用：这局的模式、用的英雄、是不是排位
+	cfg.set_value("net", "token_mode", String(info.get("mode", "")) if token != 0 else "")
+	cfg.set_value("net", "token_hero", hero_model if token != 0 else "")
+	cfg.set_value("net", "token_ranked", bool(info.get("ranked", false)) if token != 0 else false)
 	cfg.save(CFG)
 
 
@@ -219,6 +226,10 @@ func _connect() -> bool:
 		return false
 	(multiplayer as SceneMultiplayer).server_relay = false
 	multiplayer.multiplayer_peer = peer
+	# 断线要快点发现（ENet 默认最长要等 30 秒）：最短 1.5 秒、最长 4 秒没回应就算断
+	var sp: ENetPacketPeer = peer.get_peer(1)
+	if sp != null:
+		sp.set_timeout(32, 1500, 4000)
 	if not multiplayer.connected_to_server.is_connected(_on_connected):
 		multiplayer.connected_to_server.connect(_on_connected)
 		multiplayer.connection_failed.connect(_on_failed)
@@ -429,6 +440,7 @@ func _on_matched(b: StreamPeerBuffer) -> void:
 	clock_off = float(st) - W.now() * float(R.TICK_RATE)
 	render_off = clock_off
 	clock_set = false
+	snap_wall = 0.0
 	snaps.clear()
 	last_snap_tick = -1
 	pending.clear()
@@ -480,14 +492,36 @@ func goto_arena() -> void:
 
 # ---------------- 每帧 ----------------
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_check_resume(1.0)
+
+
+# 用户 2026-12-11 真机：对局中切后台再回来，要等十几二十秒才恢复。原因是 iOS 在后台把游戏整个停住，
+# 回来时 ENet 还以为连着，要等它自己超时才发现断了。现在回到前台（或两帧之间隔了 3 秒以上、或 2.5 秒没收到快照；加载场景卡一下不算）
+# 就立刻丢掉旧连接、马上重连续上这一局（服务器在这期间让 AI 代打）
+func _check_resume(limit: float = 3.0) -> void:
+	var now_w: float = Time.get_unix_time_from_system()
+	var gap: float = now_w - wall_last if wall_last > 0.0 else 0.0
+	wall_last = now_w
+	if gap > limit and (state == "playing" or state == "matched") and not ended:
+		_out("PVP_CLIENT resumed from background after %.1fs -> reconnect now" % gap)
+		_begin_reconnect(0.0)
+
+
 func _process(dt: float) -> void:
 	if wire == null:
 		return
+	_check_resume()
+	if state == "playing" and not ended and snap_wall > 0.0 and Time.get_unix_time_from_system() - snap_wall > 2.5:
+		_out("PVP_CLIENT no snapshot for 2.5s -> reconnect now")
+		snap_wall = 0.0
+		_begin_reconnect(0.0)
 	if state == "reconnecting":
 		reconnect_t -= dt
 		drop_left -= dt
 		if reconnect_t <= 0.0 and drop_left <= 0.0:
-			reconnect_t = 3.0
+			reconnect_t = 2.0
 			_out("PVP_CLIENT reconnecting…")
 			_connect()
 	for m in wire.pump():
@@ -708,6 +742,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 		m_snaps_late += 1
 		return
 	last_snap_tick = tick
+	snap_wall = Time.get_unix_time_from_system()
 	var w: Dictionary = {}
 	w["phase"] = b.get_u8()
 	w["phase_t"] = b.get_float()
@@ -760,6 +795,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 	turrets_r = ts
 	if state == "matched" and int(w["phase"]) >= 1:
 		state = "playing"
+		_out("PVP_CLIENT playing tick=%d" % tick)
 	snaps.append({"tick": tick, "players": ps, "rats": rs, "ball": ball})
 	while snaps.size() > 40:
 		snaps.pop_front()

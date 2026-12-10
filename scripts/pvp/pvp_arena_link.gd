@@ -10,6 +10,7 @@ extends Node
 const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
+const ZT_LEAVE = preload("res://scripts/pvp/zt_leave.gd")
 const BOLT_SPEED: float = 20.0
 
 var arena: Node = null
@@ -104,6 +105,8 @@ func attach(a: Node) -> void:
 	client.input_source = Callable(self, "_input_for")
 	if not client.net_event.is_connected(_on_event):
 		client.net_event.connect(_on_event)
+	if not client.gone.is_connected(_on_gone):
+		client.gone.connect(_on_gone)
 	client.set_ready(L.from_arena(arena))
 	# 对局中不能中途退出（zt_arena 已对所有模式隐藏「退出」，这里再保险一次）；结算页有自己的返回按钮
 	var ui_l: Node = arena.get("ui")
@@ -120,6 +123,8 @@ func _exit_tree() -> void:
 		client.input_source = Callable()
 		if client.net_event.is_connected(_on_event):
 			client.net_event.disconnect(_on_event)
+		if client.gone.is_connected(_on_gone):
+			client.gone.disconnect(_on_gone)
 	if Engine.has_meta("zt_net_match"):
 		Engine.remove_meta("zt_net_match")
 
@@ -276,6 +281,19 @@ func _ping_show(real: float) -> void:
 	else:
 		lab.text = "%dms" % roundi(ms)
 	((ping_box.get_node("Dot") as Panel).get_theme_stylebox("panel") as StyleBoxFlat).bg_color = col
+
+
+# 切后台太久，回来重连时这局已经打完了：按输算（不记逃跑，人是回来了的），提示后回大厅。以前这里会一直卡在“重新连接中”
+func _on_gone() -> void:
+	if ended:
+		return
+	ended = true
+	var lost: int = ZT_LEAVE.count_loss(String(client.get("hero_model")), mode, 0, bool(info.get("ranked", false)))
+	print("PVP_ARENA match gone while away -> count as loss, trophies -%d" % lost)
+	arena.call("_say", "你离开太久，这局已经结束，按输算")
+	arena.get_tree().create_timer(2.2, true, false, true).timeout.connect(func() -> void:
+		if is_instance_valid(arena):
+			arena.call("_go", "res://zt_menu.tscn"))
 
 
 # 服务器 1.2 秒没新画面，或客户端正在重连：显示提示；恢复后淡出

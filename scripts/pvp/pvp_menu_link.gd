@@ -13,6 +13,9 @@ extends Control
 const ART_DIR: String = "res://assets/zt/ui/online/"
 const SERVERS_FILE: String = "res://pvp_servers.json"
 const CLIENT = preload("res://scripts/pvp/pvp_client.gd")
+const ZT_LEAVE = preload("res://scripts/pvp/zt_leave.gd")
+const REJOIN_MAX: float = 600.0     # 上一局开始后 10 分钟内重开游戏才尝试连回去（再久那局肯定打完了，直接按逃跑算）
+const REJOIN_WAIT: float = 8.0      # 连回上一局最多等几秒，连不上就算了（服务器挂了不算玩家逃跑）
 const MODE_NAMES: Dictionary = {"cheese": "奶酪争霸", "soccer": "奶酪足球", "guard": "灶台守卫战"}
 
 var menu: Node = null
@@ -56,6 +59,7 @@ var lobby_real: int = 1
 
 func _process(dt: float) -> void:
 	_chip_vis(dt)
+	_rejoin_tick(dt)
 	if not matching or fallback or lobby_wait0 <= 0.0 or menu.get("match_box") == null:
 		return
 	var cap: int = int(menu.get("match_total"))
@@ -70,6 +74,9 @@ var match_ranks: Array = []
 var cfg := ConfigFile.new()
 var player_name: String = ""
 var ping_busy: bool = false
+var rejoining: bool = false        # 重开游戏后正在连回上一局
+var rejoin_t: float = 0.0
+var rejoin_info: Dictionary = {}   # 上一局的模式、英雄、是否排位（判逃跑用）
 
 
 func attach(m: Node) -> void:
@@ -91,6 +98,109 @@ func attach(m: Node) -> void:
 	_build_region_popup()
 	_refresh_chip()
 	_ping_all()
+	_try_rejoin.call_deferred()
+
+
+# 用户 2026-12-11：对局中把游戏杀掉再打开，要自动回到还在进行的那一局；走了不回来要罚（规则见 zt_leave.gd）
+func _try_rejoin() -> void:
+	if client == null or not is_instance_valid(client) or String(client.state) != "idle":
+		return
+	var c := ConfigFile.new()
+	c.load(CLIENT.CFG)
+	var tok: int = int(c.get_value("net", "token", 0))
+	if tok == 0:
+		return
+	rejoin_info = {"mode": String(c.get_value("net", "token_mode", "")), "hero": String(c.get_value("net", "token_hero", "")), "ranked": bool(c.get_value("net", "token_ranked", false))}
+	var age: float = Time.get_unix_time_from_system() - float(c.get_value("net", "token_at", 0.0))
+	if age > REJOIN_MAX or age < 0.0:
+		_forget_token()
+		_punish_leave(true)
+		return
+	print("PVP_MENU rejoin last match token age=%.0fs host=%s" % [age, String(c.get_value("net", "host", ""))])
+	rejoining = true
+	rejoin_t = REJOIN_WAIT
+	client.host = String(c.get_value("net", "host", client.host))
+	client.port = int(c.get_value("net", "port", client.port))
+	client.token = tok
+	client.state = "reconnecting"
+	client.set("reconnect_t", 2.0)
+	_say_later("正在回到上一局对战…")
+	if not client._connect():
+		client.set("reconnect_t", 0.5)
+
+
+func _rejoin_tick(dt: float) -> void:
+	if not rejoining:
+		return
+	var st: String = String(client.state)
+	if st == "matched" or st == "playing":
+		rejoining = false
+		return
+	rejoin_t -= dt
+	if rejoin_t <= 0.0:
+		# 连不上那台服务器（多半是服务器重启了）：这局作废，不算玩家逃跑
+		print("PVP_MENU rejoin timed out")
+		rejoining = false
+		client.state = "idle"
+		_forget_token()
+		_restore_host()
+		_say_later("上一局已无法连接")
+
+
+func _on_gone() -> void:
+	# 服务器说这局已经不在了（打完了）。只有“重开游戏连回去”时才算逃跑；战斗里切后台回来晚了由战斗那边按输算
+	if not rejoining:
+		return
+	rejoining = false
+	_restore_host()
+	_punish_leave(false)
+
+
+func _forget_token() -> void:
+	client.token = 0
+	client.call("_save_token")
+
+
+func _punish_leave(_stale: bool) -> void:
+	var lost: int = ZT_LEAVE.count_loss(String(rejoin_info.get("hero", "")), String(rejoin_info.get("mode", "")), ZT_LEAVE.LEAVE_TROPHY, bool(rejoin_info.get("ranked", false)))
+	var rec: Dictionary = ZT_LEAVE.record_leave()
+	if menu != null and is_instance_valid(menu):
+		(menu.get("cfg") as ConfigFile).load(ZT_LEAVE.SAVE)   # 菜单手里的存档是旧的，重读后刷新奖杯数
+		menu.call("_refresh_home")
+	_say_later(ZT_LEAVE.notice(lost, rec), 4.0)
+
+
+# 换回大厅选的那台服务器（连回上一局时临时连的是那局所在的服务器）
+func _restore_host() -> void:
+	var sv: Dictionary = _server()
+	if sv.is_empty():
+		return
+	if String(sv["host"]) != String(client.host) or int(sv.get("port", 24680)) != int(client.port):
+		client.host = String(sv["host"])
+		client.port = int(sv.get("port", 24680))
+		var mp: MultiplayerPeer = client.multiplayer.multiplayer_peer
+		if mp != null and not (mp is OfflineMultiplayerPeer):
+			mp.close()
+		# 关掉旧连接会让连接牌以为断网：按测速结果改回来
+		(func() -> void:
+			online_ok = float(pings.get(region, -1.0)) >= 0.0
+			_refresh_chip()).call_deferred()
+
+
+# 开场动画还在放时先等它放完再弹提示 / 进战斗
+func _wait_splash() -> void:
+	var fade: Node = get_node_or_null("/root/ZtFade")
+	if fade != null and bool(fade.get("splash_on")) and fade.has_signal("splash_done"):
+		await fade.splash_done
+
+
+func _say_later(msg: String, hold: float = 1.8) -> void:
+	await _wait_splash()
+	if menu == null or not is_instance_valid(menu):
+		return
+	menu.call("_say", msg)
+	if hold > 1.8:
+		menu.set("toast_t", hold)
 
 
 static func art(name_: String) -> Texture2D:
@@ -138,7 +248,7 @@ func _ensure_client() -> void:
 		client.host = String(sv["host"])
 		client.port = int(sv.get("port", 24680))
 		client.host_locked = true
-	for sig in [["lobby", _on_lobby], ["matched", _on_matched], ["connection", _on_connection], ["party", _on_party], ["party_error", _on_party_error], ["lobby_cancelled", _on_lobby_cancelled]]:
+	for sig in [["lobby", _on_lobby], ["matched", _on_matched], ["connection", _on_connection], ["party", _on_party], ["party_error", _on_party_error], ["lobby_cancelled", _on_lobby_cancelled], ["gone", _on_gone]]:
 		if not client.is_connected(sig[0], sig[1]):
 			client.connect(sig[0], sig[1])
 
@@ -260,7 +370,7 @@ func _ping_all() -> void:
 			if ms2 >= 0.0 and ms2 < best_ms:
 				best_ms = ms2
 				best_id = String(s2["id"])
-		if best_id != region:
+		if best_id != region and not rejoining:
 			region = best_id
 			var sv2: Dictionary = _server()
 			client.host = String(sv2["host"])
@@ -717,6 +827,19 @@ func _on_party_error(msg: String) -> void:
 # ---------------- 匹配 ----------------
 
 # zt_menu._matchmaking 搭好匹配条后调用：返回 true = 这里接管（真匹配），false = 走原来的人机匹配
+# 大厅点「开始对战」前问一下：正在连回上一局、或因中途离开被暂时禁止匹配时不让开
+func can_start() -> bool:
+	if rejoining:
+		menu.call("_say", "正在回到上一局对战…")
+		return false
+	var ban: float = ZT_LEAVE.ban_left()
+	if ban > 0.0:
+		var sec: int = int(ceil(ban))
+		menu.call("_say", "你最近多次中途离开对局，%d:%02d 后才能匹配" % [sec / 60, sec % 60])
+		return false
+	return true
+
+
 func start_matchmaking() -> bool:
 	matching = true
 	fallback = false
@@ -806,8 +929,11 @@ func _on_lobby_cancelled() -> void:
 
 func _on_matched(info: Dictionary) -> void:
 	if bool(info.get("resumed", false)) and menu.get("match_box") == null:
-		# 断线重连：直接回到战斗
-		client.goto_arena()
+		# 断线重连 / 重开游戏连回上一局：直接回到战斗（开场动画在放就等它放完）
+		rejoining = false
+		await _wait_splash()
+		if String(client.state) == "matched" or String(client.state) == "playing":
+			client.goto_arena()
 		return
 	# VS 卡片按“我、我方、对方”的顺序；记下哪些座位是 AI
 	var names: Array = info["names"]
