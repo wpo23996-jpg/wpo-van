@@ -827,3 +827,6 @@
 826|{0} → {1}: tencereye atıldı!
 827|{0} tencerede
 828|Uzatma
+829|Lütfen oyunu güncelle
+830|Bir takım arkadaşının oyunu güncellemesi gerek
+831|Bu modu takımınla oynamak için oyunu güncelle

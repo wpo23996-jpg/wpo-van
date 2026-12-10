@@ -827,3 +827,6 @@
 826|{0} memasukkan {1} ke periuk!
 827|{0} masuk periuk
 828|Masa tambahan
+829|Sila kemas kini permainan
+830|Rakan sepasukan perlu mengemas kini permainan
+831|Kemas kini permainan untuk main mod ini bersama pasukan

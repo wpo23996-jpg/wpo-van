@@ -827,3 +827,6 @@
 826|{0} a mis {1} à la marmite !
 827|{0} à la marmite
 828|Prolongation
+829|Mets le jeu à jour
+830|Un coéquipier doit mettre le jeu à jour
+831|Mets le jeu à jour pour jouer à ce mode avec ton équipe

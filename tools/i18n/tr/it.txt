@@ -827,3 +827,6 @@
 826|{0} ha messo {1} in pentola!
 827|{0} in pentola
 828|Supplementari
+829|Aggiorna il gioco
+830|Un compagno deve aggiornare il gioco
+831|Aggiorna il gioco per giocare questa modalità con la squadra

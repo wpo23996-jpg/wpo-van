@@ -827,3 +827,6 @@
 826|{0} put {1} in the pot!
 827|{0} potted
 828|Overtime
+829|Please update the game
+830|A teammate needs to update the game
+831|Update the game to play this mode with your team

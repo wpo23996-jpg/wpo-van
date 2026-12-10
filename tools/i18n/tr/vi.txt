@@ -827,3 +827,6 @@
 826|{0} đã ném {1} vào nồi!
 827|{0} vào nồi
 828|Hiệp phụ
+829|Vui lòng cập nhật trò chơi
+830|Đồng đội cần cập nhật trò chơi
+831|Cập nhật trò chơi để chơi chế độ này cùng đội

@@ -37,6 +37,7 @@ var requeue_n: int = 0              # 测试：打完再排几局（不退出程
 var auto_mode: String = ""          # 测试：启动后直接排这个模式
 var auto_diff: int = 1
 var party_file: String = ""         # 测试组队：文件不存在就开队并把队伍码写进去，存在就读码进队
+var proto: int = W.PROTO            # 发给服务器的协议版本（测试可用 --proto= 装成旧包）
 var party_size: int = 0             # 测试组队：队长等队里凑够这么多人再开始排
 var use_arena: bool = false         # 匹配成功后进 zt_arena 战斗画面（手机正式流程；测试加 --arena）
 var auto_arena: bool = true         # 匹配成功后自己切到战斗场景（菜单接管时关掉，由菜单播 VS 再进）
@@ -148,6 +149,8 @@ func _ready() -> void:
 			party_file = a.substr(13)
 		elif a.begins_with("--party-size="):
 			party_size = int(a.substr(13))
+		elif a.begins_with("--proto="):
+			proto = int(a.substr(8))   # 测试：装成旧包（1 = 313d19f 及更早，不带版本号的包）
 		elif a.begins_with("--lag="):
 			lag_ms = float(a.substr(6))
 		elif a.begins_with("--jitter="):
@@ -178,6 +181,7 @@ func _ready() -> void:
 		Engine.max_fps = 60   # 无界面测试时按手机 60 帧刷新
 	if party_file != "":
 		party.connect(_test_party)
+		party_error.connect(func(m: String): _out("PVP_CLIENT party error: " + m))
 		if FileAccess.file_exists(party_file):
 			party_join(FileAccess.get_file_as_string(party_file).strip_edges())
 		else:
@@ -299,9 +303,13 @@ func _party_op(op: int, args: Array) -> void:
 	match op:
 		0:
 			W.put_str(o, my_name)
+			if proto > 0:
+				o.put_u8(proto)   # 协议版本（旧服务器忽略）；测试 --proto=0 = 完全不带，和旧包一样
 		1:
 			W.put_str(o, String(args[0]))
 			W.put_str(o, my_name)
+			if proto > 0:
+				o.put_u8(proto)
 		3:
 			W.put_str(o, String(args[0]))
 			o.put_u8(int(args[1]))
@@ -407,6 +415,8 @@ func _send_queue(tok: int = 0) -> void:
 	o.put_u8(int(round(ZT_SKILL.value() * 200.0)))   # 玩家水平 0~200：服务器按它配人、定补位人机强弱（旧服务器会忽略这个字节）
 	o.put_u8(1 if want_ranked else 0)   # 排位赛（只有排位改排位分）
 	o.put_u8(_power_lv())   # 局外英雄等级 1~11（战斗 b69f4f0）：服务器按它算这个人的攻击和受伤；旧服务器忽略
+	if proto > 0:
+		o.put_u8(proto)   # 协议版本：服务器用它挡住不支持所选模式的旧包；旧服务器忽略
 	wire.send(1, o.data_array, true)
 	if state != "reconnecting":
 		state = "queued"

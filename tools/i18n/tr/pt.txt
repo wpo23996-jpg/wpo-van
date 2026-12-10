@@ -827,3 +827,6 @@
 826|{0} botou {1} na panela!
 827|{0} na panela
 828|Prorrogação
+829|Atualize o jogo
+830|Um colega de equipe precisa atualizar o jogo
+831|Atualize o jogo para jogar este modo com sua equipe

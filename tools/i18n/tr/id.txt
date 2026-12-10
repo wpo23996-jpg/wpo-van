@@ -827,3 +827,6 @@
 826|{0} memasukkan {1} ke panci!
 827|{0} masuk panci
 828|Perpanjangan
+829|Silakan perbarui game
+830|Rekan tim perlu memperbarui game
+831|Perbarui game untuk main mode ini bersama tim

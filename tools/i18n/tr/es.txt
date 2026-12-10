@@ -827,3 +827,6 @@
 826|¡{0} metió a {1} al caldero!
 827|{0} al caldero
 828|Prórroga
+829|Actualiza el juego
+830|Un compañero tiene que actualizar el juego
+831|Actualiza el juego para jugar este modo con tu equipo

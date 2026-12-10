@@ -827,3 +827,6 @@
 826|{0} hat {1} in den Topf gesteckt!
 827|{0} im Topf
 828|Verlängerung
+829|Bitte aktualisiere das Spiel
+830|Ein Teammitglied muss das Spiel aktualisieren
+831|Aktualisiere das Spiel, um diesen Modus mit deinem Team zu spielen

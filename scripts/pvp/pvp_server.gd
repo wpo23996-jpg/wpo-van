@@ -242,9 +242,11 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 				ranked = false
 			# 局外英雄等级 1~11（旧手机没有这个字节 = 1）；只影响伤害倍数，范围卡死防乱报
 			var power: int = clampi(b.get_u8(), 1, 11) if b.get_available_bytes() > 0 else 1
+			var ver: int = b.get_u8() if b.get_available_bytes() > 0 else 1   # 协议版本；旧包没有 = 1
 			_peer(from, nm)
 			peers[from]["skill"] = skill
 			peers[from]["power"] = power
+			peers[from]["ver"] = ver
 			if tok != 0 and _resume(from, tok, nm):
 				return
 			if tok != 0:
@@ -263,6 +265,9 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 				pt["mode"] = mode
 				pt["diff"] = diff
 				group = (pt["members"] as Array).duplicate()
+			if _ver_block(from, group, mode):
+				return
+			if group.size() > 1:
 				for pid in group:
 					_unqueue(pid)
 			var cap: int = 4 if mode == "guard" else 6
@@ -291,10 +296,20 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			var op: int = b.get_u8()
 			match op:
 				0:
-					_party_create(from, _clean_name(W.get_str(b)))
+					var nm0: String = _clean_name(W.get_str(b))
+					_peer(from)["ver"] = b.get_u8() if b.get_available_bytes() > 0 else 1
+					if _ver_of(from) < W.MIN_VER:
+						_party_err(from, "请更新游戏")
+						return
+					_party_create(from, nm0)
 				1:
 					var code: String = W.get_str(b).strip_edges().to_upper()
-					_party_join(from, code.left(8), _clean_name(W.get_str(b)))
+					var nm1: String = _clean_name(W.get_str(b))
+					_peer(from)["ver"] = b.get_u8() if b.get_available_bytes() > 0 else 1
+					if _ver_of(from) < W.MIN_VER:
+						_party_err(from, "请更新游戏")
+						return
+					_party_join(from, code.left(8), nm1)
 				2:
 					_unqueue(from)
 					_party_leave(from)
@@ -304,6 +319,7 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 						parties[pc2]["mode"] = W.get_str(b)
 						parties[pc2]["diff"] = b.get_u8()
 						_party_send(pc2)
+						_ver_warn(pc2)
 		W.T_READY:
 			if peers.has(from) and peers[from].has("match"):
 				var mt: M = matches.get(int(peers[from]["match"]))
@@ -396,6 +412,7 @@ func _party_join(pid: int, code: String, nm: String) -> void:
 	(pt["members"] as Array).append(pid)
 	peers[pid]["party"] = code
 	_party_send(code)
+	_ver_warn(code)
 
 
 func _party_leave(pid: int) -> void:
@@ -414,6 +431,55 @@ func _party_leave(pid: int) -> void:
 	if int(pt["leader"]) == pid:
 		pt["leader"] = (pt["members"] as Array)[0]
 	_party_send(code)
+
+
+# ---------------- 版本防呆 ----------------
+# 旧包（313d19f 及更早）不带版本号 = 1。所选模式要的版本（W.MODE_VER）有人不够：取消这次排队并提示更新
+
+func _ver_of(pid: int) -> int:
+	return int(peers[pid].get("ver", 1)) if peers.has(pid) else 1
+
+
+# 返回 true = 不让排（已经提示过）
+func _ver_block(from: int, group: Array, mode: String) -> bool:
+	var need: int = maxi(W.MIN_VER, int(W.MODE_VER.get(mode, 1)))
+	if _ver_of(from) < need:
+		_deny(from, "请更新游戏")
+		return true
+	var old: Array = []
+	for pid in group:
+		if pid != from and _ver_of(pid) < need:
+			old.append(pid)
+	if old.is_empty():
+		return false
+	_deny(from, "队友需要更新游戏")
+	for pid in old:
+		_party_err(pid, "请更新游戏才能和队友玩这个模式")
+	_out("PVP_SERVER queue %s refused: old version peers=%s" % [mode, str(old)])
+	return true
+
+
+# 让手机退出匹配界面（旧包也认：T_LOBBY 人数上限 0 = 取消），再显示原因
+func _deny(pid: int, why: String) -> void:
+	var c := W.buf()
+	c.put_u8(W.T_LOBBY)
+	c.put_u8(0)
+	c.put_u8(0)
+	c.put_float(-1.0)
+	wire.send(pid, c.data_array, true)
+	_party_err(pid, why)
+
+
+# 队长选的模式有队友的版本玩不了：先提醒队长（真正拦在开始排队时）
+func _ver_warn(code: String) -> void:
+	if not parties.has(code):
+		return
+	var pt: Dictionary = parties[code]
+	var need: int = int(W.MODE_VER.get(String(pt["mode"]), 1))
+	for pid in pt["members"]:
+		if _ver_of(int(pid)) < need:
+			_party_err(int(pt["leader"]), "队友需要更新游戏")
+			return
 
 
 func _party_err(pid: int, why: String) -> void:

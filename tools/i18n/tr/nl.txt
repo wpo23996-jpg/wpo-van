@@ -827,3 +827,6 @@
 826|{0} stopte {1} in de pan!
 827|{0} in de pan
 828|Verlenging
+829|Werk de game bij
+830|Een teamgenoot moet de game bijwerken
+831|Werk de game bij om deze modus met je team te spelen
