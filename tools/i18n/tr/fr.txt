@@ -1,0 +1,591 @@
+0|Arène du hall d'entrée
+1|Arène du gril ardent
+2|Atelier de préparation
+3|Arène de la chambre froide
+4|Arène de la cuisine centrale
+5|Labyrinthe de la cave à vin
+6|Fournaise à caramel
+7|Cuisine mécanique
+8|Grand palais impérial
+9|Défi de boss : arène du Roi Rat
+10|Course au fromage + raids
+11|Chef en liberté (la riposte du chef)
+12|Vague de rats sans fin + classement mondial
+13|Comptoir d'entrée
+14|Ruelle du gril
+15|Couloir frigorifique
+16|Atelier pâtisserie
+17|Étal de fruits de mer
+18|Cuisine de minuit
+19|Salle du bouillon d'or
+20|Marché aux épices
+21|Cave à fromage
+22|Cuisine verte
+23|Terrain du four brûlant
+24|Défense du fourneau
+25|Choc du fromage
+26|Foot fromage
+27|Tower defense d'action · Tiens 5 vagues de rats
+28|Bagarre fromagère · Brouillard qui rétrécit, récolte 10
+29|Terrain cuisine · Frappe la balle de fromage dans le four
+30|Campagne
+31|Neuf cuisines jusqu'au palais impérial
+32|Défi de boss
+33|Arène du Roi Rat, trois vagues décisives
+34|Vol de fromage
+35|Prends le fromage au centre, gare aux raids
+36|La riposte du chef
+37|Pas de tours, juste le chef et sa poêle
+38|Vagues sans fin
+39|Pas de fin. Combien de vagues tiendras-tu ?
+40|Canon à piment
+41|Catapulte à boulettes
+42|Pot de miel
+43|Chef blanc classique
+44|Veste blanche · Wok argent et noir
+45|Chef doré
+46|Wok et écharpe dorés · Aura étoilée
+47|Chef ardent
+48|Tenue cramoisie · Wok en feu
+49|Chef méca
+50|Repousse en mêlée · Poêle photonique
+51|Fille piment
+52|Brûlure à distance · Boule de feu épicée
+53|Tonton miel blindé
+54|Tank ralentisseur · Rayon d'or
+55|Maître smoothie givré
+56|Soin d'équipe · Milkshake givré
+57|Ninja sushi
+58|Assassin agile · Taille-tempête
+59|Rare
+60|Épique
+61|Légendaire
+62|Miel + feu de piment = coup critique Caramel grillé !
+63|Une boulette sur un rat en feu = « Sauté explosif », zone plus grande
+64|Boulette sur un rat ralenti au miel = piège collant
+65|Casse les caisses pour du fromage. Les barils d'huile explosent
+66|Les tours s'améliorent deux fois et changent d'aspect au max
+67|Muet
+68|Son
+69|Nouveau héros
+70|Mon perso
+71|Perso perso
+72|300 gemmes
+73|Choisir le combat
+74|Pass du chef
+75|Atelier des tours
+76|Boutique du chef
+77|Chef apprenti
+78|Classement bientôt
+79|Amis
+80|Club
+81|Chat
+82|Niveau
+83|Boutique
+84|Atelier
+85|Inviter
+86|Temps restant : 14 j
+87|4 joueurs en ligne
+88|Jouer
+89|Chefs
+90|Classement
+91|Choisir
+92|Suggestions
+93|Terminé
+94|Deck
+95|Combat 3v3
+96|Chef tomate
+97|Pro de la spatule
+98|Sauce piment
+99|Chasseur de fromage
+100|Pot de miel
+101|Homme-œuf
+102|Roi du ravioli
+103|Poivre
+104|Maki
+105|Pilon de poulet
+106|Boule de fromage
+107|Xiaolongbao
+108|Coop 4 joueurs
+109|Recherche de joueurs
+110|Quitter
+111|Partie trouvée !
+112|Chef chat tigré
+113|Chef tablier
+114|Roi Rat en armure
+115|Rat bombe
+116|Rat bouclier
+117|Moi
+118|C'est parti !
+119|Coop à 4 : protège le fourneau et repousse les rats !
+120|Récolte 10 fromages et tiens bon pour gagner !
+121|Envoie la balle de fromage dans le but adverse !
+122|Au combat !
+123|Carte · {0}
+124|On chauffe les poêles… 0%
+125|Coop à 4 : protège le fourneau, repousse les rats !
+126|Niveau spécial
+127|Empêche les rats de voler le fromage !
+128|Frappe et marque, détruis le four rouge !
+129|Niveau extrême
+130|Solo · Défense niveau 6
+131|Solo · Défense niveau 5
+132|Tower defense · Campagne de défense (6 niveaux)
+133|Défendre !
+134|Normal
+135|Difficile
+136|Expert
+137|Maître
+138|{0} trous à rats · {1} vagues
+139|4 trous à rats · Rats plus forts
+140|Gagne « {0} » pour débloquer « {1} »
+141|Termine d'abord le niveau {0} pour accéder au niveau {1}
+142|Niveau {0}
+143|Termine le niveau précédent pour débloquer
+144|Tower defense · Niveau {0} {1}  |  5 vagues · Tours piment/miel
+145|2 coffres (300 fromages)
+146|50 gemmes
+147|Boîte surprise
+148|100 fromages
+149|150 fromages
+150|10 gemmes
+151|Toque (XP du pass +100)
+152|Récupéré
+153|Touche pour récupérer
+154|Verrouillé
+155|Retour au salon
+156|Gratuit\nRécompenses
+157|Pass\nDeluxe
+158|Récompense finale
+159|Récompense finale +45
+160|Niv.30 débloque : Chef méca
+161|Quêtes du jour
+162|Vaincs 15 rats en Défense du fourneau
+163|Récolte 50 fromages au total
+164|Place 4 tours de défense
+165|Activer Deluxe
+166|Deluxe actif, temps restant : 14 j
+167|Pass Deluxe activé !
+168|Active Deluxe pour récupérer
+169|Boîte surprise : 400 fromages
+170|Boîte surprise : 30 gemmes
+171|Boîte surprise : XP du pass +150
+172|Obtenu : {0}
+173|XP du pass +60
+174|Équipe
+175|Chef IA {0}
+176|Libre
+177|Chef d'équipe
+178|Coéquipier IA
+179|En ligne en développement
+180|Ajouter un coéquipier IA
+181|Coéquipiers IA au complet
+182|Vider l'équipe
+183|Le multijoueur est en développement, cette version est en solo
+184|Note : multijoueur en développement. Seul le nombre de coéquipiers IA est enregistré ici.
+185|Réglages
+186|Oui
+187|Non
+188|Comment jouer
+189|Stove Brawl V1 bêta
+190|Verrouillé
+191|Termine d'abord le niveau {0}
+192|Guide du jeu
+193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée volent du fromage ; perds les 20 et c'est fini\n· Casse les caisses pour du fromage ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux boulettes : piège collant\n· 1 à 3 étoiles selon le fromage restant ; plus d'étoiles, plus de récompenses\n· Le fromage améliore les tours pour de bon à l'atelier
+194|Tenues du chef
+195|Créer
+196|Compose ton style\ncoiffure, tenue, chapeau\narme, couleurs
+197|Touche le modèle pour tourner
+198|En combat
+199|Choisir
+200|{0} gemmes
+201|Fromage +100
+202|Pas assez de gemmes
+203|Héros changé
+204|Nouvelle tenue équipée
+205|Choisi
+206|Attaque
+207|Cadence
+208|Portée
+209|Miel + boulette =
+210|Miel + piment =
+211|Piège collant
+212|Critique Caramel grillé
+213|Atelier niv. {0}/5 · Par niveau : attaque +8% portée +3%
+214|Niveau max
+215|Améliorer avec points ×{0}
+216|Améliorer ({0}      )
+217|Pas assez de fromage. Joue un niveau ou passe à la boutique
+218|Amélioré ! Actif au prochain combat
+219|Coffret du jour
+220|300 gemmes + 500 fromages
+221|Acheté aujourd'hui
+222|¥12  -70 %
+223|Fromage gratuit du jour
+224|Reviens demain
+225|Gratuit
+226|60 gemmes
+227|980 gemmes
+228|1000 fromages
+229|3000 fromages
+230|Gemmes · Test
+231|Fromage et boîtes
+232|Tenues légendaires · Fromage · Points
+233|Pas assez de gemmes. Recharge ci-dessus
+234|Fromage +{0}
+235|Paiement test
+236|Paiement de test : aucun vrai débit, tout arrive aussitôt.\nSera remplacé par les achats App Store avant la sortie.
+237|Annuler
+238|Payer
+239|Pass Deluxe débloqué
+240|Gemmes +{0} reçues
+241|Tenue de chef légendaire
+242|Points d'amélioration
+243|Un tas de fromage
+244|{0} · Ajouté aux tenues
+245|×{0} · Amélioration gratuite à l'atelier
+246|+{0} fromages
+247|Récupérer
+248|On chauffe les poêles… {0}%
+249|Alliance du wok
+250|Chevaliers du fromage
+251|Escouade épicée
+252|Atelier du miel
+253|Cantine de minuit
+254|On joue !
+255|Protégez le fromage !
+256|Je lance un groupe
+257|Merci !
+258|Bien joué !
+259|Encore une
+260|J'arrive !
+261|À l'attaque !
+262|Je viens de finir, attends un peu
+263|Tu en es à quel Fou en Défense aujourd'hui ?
+264|Je m'occupe du fromage
+265|J'ouvre un salon
+266|Mes amis {0}
+267|Trophées {0}  ·  En ligne (IA)
+268|Message
+269|Pas encore d'amis. Cherche-en à droite
+270|Trouver des joueurs
+271|Saisis un nom, ex. : Sushi
+272|Le jeu en ligne arrive : les amis sont des chefs IA, inviter = ajouter un coéquipier IA
+273|Trophées {0}
+274|Ajouter
+275|Aucun résultat pour « {0} »
+276|Déjà tous amis
+277|Ami « {0} » ajouté
+278|Équipe complète
+279|« {0} » a rejoint l'équipe (IA)
+280|Créer un club
+281|Nom du club
+282|Créer
+283|Ma cuisine
+284|Clubs suggérés
+285|Membres {0}/30  ·  Requis : {1} trophées
+286|Rejoindre
+287|Pas assez de trophées
+288|Encore {0} trophées
+289|Membres {0}/30  ·  Trophées du club {1}
+290|Chat du club
+291|Quitter le club
+292|Moi (chef apprenti)
+293|Trophées {0}  ·  Chef d'équipe
+294|Trophées {0}  ·  Membre (IA)
+295|Le jeu en ligne arrive : les membres sont des chefs IA, enregistrés sur cet appareil
+296|Club « {0} » rejoint
+297|Tu as quitté le club
+298|Ajoute d'abord des amis ou un club
+299|Dis quelque chose…
+300|Envoyer
+301|Le jeu en ligne arrive : c'est une IA qui répond toute seule
+302|Miel + piment = critique Caramel grillé !
+303|Choc du fromage : récolte 10 fromages et tiens bon pour gagner.
+304|Mis K.O., tu lâches ton fromage. Prudence.
+305|Garde ton super jusqu'à ce qu'il soit plein pour renverser la partie.
+306|Stove Brawl
+307|Go !
+308|Difficulté : {0} · {1} trous · {2} vagues
+309|Grand sauté ardent
+310|K.O. ! {0} fromages perdus, retour dans 3 s
+311|Vague {0} en approche !
+312|Pas assez de pièces fromage. Bats des rats pour en gagner
+313|Tour niv.{0}
+314|Pas assez de pièces fromage. Bats des rats et casse des caisses
+315|10 fromages ! Tiens {0} s
+316|L'adversaire a 10 fromages ! Mets-les K.O.
+317|Lance-piment  60
+318|Pot de miel  50
+319|Boulettes  70
+320|Vague {0}/{1}
+321|Vague suivante : 0:{0}
+322|Rats restants : {0}
+323|Pièces fromage {0}
+324|Tiens {0} s !
+325|   Adversaire : {0} s
+326|SUPER
+327|Victoire !
+328|Défaite
+329|« {0} » réussi !
+330|« {0} » échoué
+331|Tenu {0}/{1} · {2} repoussés
+332|Fromage {0} · {1} repoussés
+333|Rejouer
+334|{0} a mis K.O. {1}
+335|Toi
+336|Coéquipier
+337|VICTOIRE
+338|DÉFAITE
+339|K.O. subis {0}
+340|Dégâts {0}
+341|Plus de dégâts
+342|Plus de K.O.
+343|Rejouer
+344|Continuer
+345|Joli but ! {0} - {1}
+346|But adverse ! {0} - {1}
+347|Les rats ont marqué ! {0} - {1}
+348|Balle récupérée !
+349|Dur au bandana rouge
+350|Épéiste oiseau
+351|Chauve barbe grise
+352|Sauvage
+353|Prêtre
+354|Clown
+355|Chauffeur
+356|Capuche à bois
+357|Tonton barbe rousse
+358|Fermier
+359|Jeune fermier
+360|Salopette
+361|Elfe blonde
+362|Elfe rousse
+363|Randonneur
+364|Chevalier
+365|Papi barbe blanche
+366|Mage
+367|Magical girl
+368|Sniper encapuchonné
+369|Enfant en dino
+370|Dinosaure
+371|Ninja
+372|Paladin
+373|Guerrier feuille
+374|Fille à casquette
+375|Garçon casquette à l'envers
+376|Rôdeur
+377|Robot A
+378|Robot B
+379|Capuche verte
+380|Héroïne brune
+381|Astronaute
+382|Super-héros
+383|Vétéran
+384|Petit diable
+385|Soldat de plomb
+386|Vampire
+387|Fille rousse
+388|Bandana rouge
+389|Bonnet ours
+390|Chapeau de clown
+391|Lunettes de soleil
+392|Lunettes de protection
+393|Chapeau de paille
+394|Chapeau de paille (large)
+395|Bonnet d'elfe
+396|Bonnet d'elfe (fleur)
+397|Casquette
+398|Heaume
+399|Lunettes rondes
+400|Chapeau de sorcier
+401|Vision nocturne
+402|Bandeau ninja
+403|Masque ninja
+404|Heaume de paladin
+405|Grosses lunettes
+406|Foulard
+407|Casque spatial
+408|Shako
+409|Petites lunettes
+410|Chapeau pointu
+411|Cape de plumes
+412|Queue d'oiseau
+413|Sacoche d'herbes
+414|Sac à outils
+415|Sac de rando
+416|Cape rouge
+417|Cape violette
+418|Cape de paladin
+419|Cape de feuilles
+420|Cartable
+421|Sac de sport
+422|Cape bleue
+423|Carquois
+424|Manteau vert
+425|Cape verte
+426|Jetpack
+427|Cape de héros
+428|Queue de diable
+429|Clé de remontage
+430|Ailes de chauve-souris
+431|Mains nues
+432|Poêle
+433|Couteau
+434|Épée
+435|Hache
+436|Dague
+437|Grosse clé
+438|Grande chope
+439|Marteau jouet
+440|Marteau de guerre
+441|Maillet
+442|Katana
+443|Sabre laser
+444|Cimeterre
+445|Rapière
+446|Épée plume
+447|Sucre d'orge
+448|Masse à pointes
+449|Pilon
+450|Épée à deux mains
+451|Hache à deux mains
+452|Lance
+453|Fourche
+454|Balai
+455|Bâton
+456|Bâton d'ancien
+457|Baguette
+458|Baguette étoile
+459|Arbalète de poing
+460|Pistolet
+461|Fusil à pompe
+462|Pistolet laser
+463|Fusil de précision
+464|Pistolet jouet
+465|Pot de confiture
+466|Marmite volante
+467|Assiette volante
+468|Potion piment
+469|Potion cornichon
+470|Bombe de clown
+471|Fumigène
+472|Rien
+473|Bouclier rond
+474|Écu armorié
+475|Bouclier carré
+476|Bouclier à pointes
+477|Bouclier de paladin
+478|Bouclier à croix
+479|Bouclier feuille
+480|Bouclier de fer noir
+481|Bouclier anti-émeute
+482|Fille spatule
+483|Tonton clé
+484|Mage en violet
+485|Chevalier de fer
+486|Chauffeur à lunettes
+487|Clown bombe
+488|Petit dino
+489|Petit elfe
+490|Costaud bonnet ours
+491|Sorcière aux potions
+492|Cuisinière frisbee
+493|Aucun
+494|Aucun
+495|Perso perso (bêta)
+496|Suggérés
+497|Visage et coiffure
+498|Haut
+499|Pantalon et chaussures
+500|Chapeau
+501|Lunettes et masques
+502|Dos
+503|Arme
+504|Bouclier
+505|Couleurs
+506|Repos
+507|Marcher
+508|Courir
+509|Attaque
+510|Joie
+511|Touché
+512|Glisse pour tourner
+513|Arme : {0} · {1}
+514|Distance
+515|Mêlée
+516|Essai
+517|Aléatoire
+518|Sauver et jouer
+519|Ce chapeau ne va pas sur cette tête
+520|Arme à deux mains
+521|Cette combinaison ne va pas. Essaie autre chose
+522|Couleur de tenue
+523|Cheveux / barbe
+524|Peau
+525|Origine
+526|Bleus {0}   {1}:{2}   {3} Rouges
+527|Ping {0} ms{1}
+528|  Réseau faible
+529|Joueur
+530|Code d'équipe introuvable
+531|Équipe complète
+532|Partie en ligne : /root/ZtNet introuvable, jeu hors ligne
+533|Réseau instable, reconnexion…
+534|K.O. ! Retour dans 3 s
+535|Prolongation !
+536|Prolongation : le prochain but gagne !
+537|{0} déconnecté, l'IA prend le relais
+538|{0} est de retour
+539|Chef{0}
+540|Serveur de test
+541|Hors ligne · contre IA
+542|Connexion…
+543|Hors ligne · contre IA
+544|{0} injoignable · contre IA
+545|Serveur
+546|Auto (le plus rapide)
+547|Ping
+548|Pas encore de serveur en ligne, tout se joue contre l'IA
+549|Injoignable
+550|Auto (le plus rapide) : te connecte au serveur au ping le plus bas.\nManuel : seulement le serveur choisi, trouver des joueurs peut être plus long.
+551|Membres
+552|Le chef touche « Jouer » et toute l'équipe cherche {0} ; l'IA complète
+553|(Même équipe)
+554|Crée une équipe et envoie le code à tes amis, ou saisis le code d'un ami
+555|Créer une équipe
+556|Code d'équipe
+557|Copier le code
+558|Code {0} copié. Envoie-le à tes amis
+559|Quitter l'équipe
+560|Rejoindre un ami
+561|Code d'équipe à 6 chiffres
+562|Le code fait 6 chiffres
+563|En attente du chef
+564|Le serveur ne répond pas, partie contre l'IA
+565|Serveur injoignable, partie contre l'IA
+566|Pas assez de joueurs, l'IA complète
+567|Le chef a annulé la recherche
+568|Gamin capuche faucon (provisoire)
+569|Capuche de faucon et bottes à ressort. Combat à mains nues, très bondissant.
+570|Coups ressort
+571|Canonnier tonneau (provisoire)
+572|Lance des bouteilles à distance avec un canon-tonneau.
+573|Tir de bouteille
+574|Langue
+575|{0}  {1}
+576|{0}/{1} terminé
+577|{0}   Adversaire : {1} s
+578|Coop 4 · {0}
+579|{0} IA
+580|Astuce : {0}
+581|Ensuite : {0}
+582|Difficulté : {0}
+583|Défense · Niveau {0} {1}
+584|Fou {0}
+585|Choisi : {0}
+586|Club : {0}
+587|Munitions {0}
+588|NOUS
+589|EUX
+590|Contre IA

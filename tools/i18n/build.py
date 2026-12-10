@@ -39,7 +39,8 @@ for path in sorted(glob.glob(os.path.join(HERE, 'tr', '*.txt'))):
     json.dump({'t': table}, open(os.path.join(ROOT, 'assets', 'i18n', code + '.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0, sort_keys=True)
     print(f'{code}: {len(table)} 条')
 if '--scan' in sys.argv:
-    files = [os.path.join(ROOT, 'scripts', f) for f in ('zt_menu.gd', 'zt_fade.gd', 'zt_arena.gd', 'zt_cc.gd', 'zt_cc_editor.gd')] + glob.glob(os.path.join(ROOT, 'scripts', 'pvp', '*.gd'))
+    legacy = {'game.gd', 'kitchen3d.gd', 'front.gd', 'walk3d.gd', 'zt_game.gd'}   # 旧原型，游戏里走不到
+    files = [f for f in glob.glob(os.path.join(ROOT, 'scripts', '*.gd')) if os.path.basename(f) not in legacy] + glob.glob(os.path.join(ROOT, 'scripts', 'pvp', '*.gd'))
     ks = set(keys) | set(json.load(open(os.path.join(HERE, 'ignore.json'), encoding='utf8')))  # ignore.json：只是拼接用的半截字，整句已有模板
     for f in files:
         for i, line in enumerate(open(f, encoding='utf8'), 1):

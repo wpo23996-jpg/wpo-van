@@ -1,0 +1,591 @@
+0|Eingangshallen-Arena
+1|Flammengrill-Arena
+2|Vorbereitungswerkstatt
+3|Kühlhaus-Arena
+4|Zentralküchen-Arena
+5|Weinkeller-Labyrinth
+6|Karamell-Dessertofen
+7|Mechanische Fließbandküche
+8|Großer Kaiserpalast
+9|Bosskampf: Arena des Rattenkönigs
+10|Käse schnappen + Überfälle
+11|Freier Koch (Der Koch schlägt zurück)
+12|Endlose Rattenflut + Weltrangliste
+13|Ausgabetheke
+14|Grill-Hinterhof
+15|Kühlhausgang
+16|Backstube
+17|Fischstand
+18|Mitternachtsküche
+19|Goldsuppen-Halle
+20|Gewürzmarkt
+21|Käsekeller
+22|Grüne Küche
+23|Heißofen-Feld
+24|Herdverteidigung
+25|Käse-Clash
+26|Käsefußball
+27|Action-Tower-Defense · 5 Wellen mit Türmen halten
+28|Käse-Keilerei · Giftnebel schrumpft, sammle 10
+29|Küchenplatz · Schlag den Käseball mit der Pfanne ins Ofentor
+30|Kampagne
+31|Neun Küchen bis zum Kaiserpalast
+32|Bosskampf
+33|Arena des Rattenkönigs, drei Wellen entscheiden
+34|Käseraub
+35|Schnapp dir den Käse in der Mitte, Vorsicht vor Überfällen
+36|Der Koch schlägt zurück
+37|Keine Türme, nur Koch und Pfanne
+38|Endlose Flut
+39|Kein Ende. Wie viele Wellen hältst du durch?
+40|Chili-Blaster
+41|Fleischbällchen-Katapult
+42|Honigtopf
+43|Klassischer weißer Koch
+44|Weiße Kochjacke · Silberschwarzer Wok
+45|Goldener Koch
+46|Goldener Wok und Schal · Sternenaura
+47|Flammenkoch
+48|Purpurrobe · Brennender Wok
+49|Mecha-Koch
+50|Nahkampf-Rückstoß · Photonenpfanne
+51|Chili-Girl
+52|Fernbrand · Superscharfer Feuerball
+53|Honig-Panzeronkel
+54|Tank-Verlangsamung · Goldene Wabe
+55|Frost-Smoothie-Meister
+56|Team-Heilung · Frostshake
+57|Sushi-Ninja
+58|Flinker Assassine · Sturmhieb
+59|Selten
+60|Episch
+61|Legendär
+62|Honig-Verlangsamung plus Chili-Feuer löst Karamell-Kritisch aus!
+63|Fleischbällchen auf brennende Ratten = „Wok-Explosion“ mit mehr Fläche
+64|Fleischbällchen auf honiglangsame Ratten hinterlassen eine Klebefalle
+65|Kisten zerschlagen gibt Käse. Ölfässer explodieren
+66|Türme lassen sich zweimal verbessern und ändern dann ihr Aussehen
+67|Stumm
+68|Ton
+69|Neuer Held
+70|Mein Charakter
+71|Eigener Charakter
+72|300 Edelsteine
+73|Kampf wählen
+74|Kochpass
+75|Turmwerkstatt
+76|Koch-Shop
+77|Kochlehrling
+78|Rangliste bald verfügbar
+79|Freunde
+80|Club
+81|Chat
+82|Level
+83|Shop
+84|Werkstatt
+85|Einladen
+86|Restzeit: 14 Tage
+87|4 Spieler online
+88|Spielen
+89|Köche
+90|Rangliste
+91|Wählen
+92|Vorschläge
+93|Erledigt
+94|Deck
+95|3v3-Kampf
+96|Tomatenkoch
+97|Pfannenwender-Profi
+98|Chilisoße
+99|Käsejäger
+100|Honigglas
+101|Spiegelei-Mann
+102|Teigtaschenkönig
+103|Pfeffer
+104|Sushirolle
+105|Hähnchenschenkel
+106|Käseball
+107|Suppenteigtasche
+108|4er-Koop
+109|Suche Spieler
+110|Verlassen
+111|Match gefunden!
+112|Tigerkatzen-Koch
+113|Schürzenkoch
+114|Panzer-Rattenkönig
+115|Bombenratte
+116|Schildratte
+117|Ich
+118|Los!
+119|4er-Koop: Verteidige den Herd und schlag die Ratten zurück!
+120|Sammle 10 Käse und halte durch, um zu gewinnen!
+121|Schieß den Käseball ins gegnerische Tor!
+122|Kampf!
+123|Karte · {0}
+124|Pfannen heizen… 0%
+125|4er-Koop: Herd verteidigen, Ratten zurückschlagen!
+126|Sonderlevel
+127|Halte die Ratten vom Käse fern!
+128|Schwing und triff, zerstör den roten Ofen!
+129|Extremlevel
+130|Solo · Verteidigung Level 6
+131|Solo · Verteidigung Level 5
+132|Tower-Defense · Küchenverteidigungs-Kampagne (6 Level)
+133|Verteidigen!
+134|Normal
+135|Schwer
+136|Experte
+137|Meister
+138|{0} Rattenlöcher · {1} Wellen
+139|4 Rattenlöcher · Stärkere Ratten
+140|Gewinne „{0}“, um „{1}“ freizuschalten
+141|Schließe erst Verteidigungslevel {0} ab, um Level {1} zu betreten
+142|Level {0}
+143|Vorheriges Level abschließen zum Freischalten
+144|Tower-Defense · Level {0} {1}  |  5 Wellen · Chili-/Honigtürme
+145|2 Truhen (300 Käse)
+146|50 Edelsteine
+147|Wunderbox
+148|100 Käse
+149|150 Käse
+150|10 Edelsteine
+151|Kochmütze (Pass-EP +100)
+152|Abgeholt
+153|Tippen zum Abholen
+154|Gesperrt
+155|Zur Lobby
+156|Gratis-\nBelohnungen
+157|Deluxe-\nPass
+158|Endbelohnung
+159|Endbelohnung +45
+160|Lv.30 schaltet frei: Mecha-Koch
+161|Tagesaufgaben
+162|Besiege 15 Ratten in der Herdverteidigung
+163|Sammle insgesamt 50 Käse
+164|Platziere 4 Verteidigungstürme
+165|Deluxe aktivieren
+166|Deluxe aktiv, Restzeit: 14 Tage
+167|Deluxe-Pass aktiviert!
+168|Erst Deluxe aktivieren
+169|Wunderbox: 400 Käse
+170|Wunderbox: 30 Edelsteine
+171|Wunderbox: Pass-EP +150
+172|Erhalten: {0}
+173|Pass-EP +60
+174|Team
+175|KI-Koch {0}
+176|Frei
+177|Anführer
+178|KI-Mitspieler
+179|Online in Entwicklung
+180|KI-Mitspieler hinzufügen
+181|KI-Mitspieler voll
+182|Team leeren
+183|Mehrspieler ist in Entwicklung, diese Version ist nur solo
+184|Hinweis: Mehrspieler in Entwicklung. Hier wird nur die Zahl der KI-Mitspieler gespeichert.
+185|Einstellungen
+186|An
+187|Aus
+188|Spielanleitung
+189|Stove Brawl V1 Beta
+190|Gesperrt
+191|Erst Level {0} abschließen
+192|Spielanleitung
+193|· Links ziehen zum Bewegen, rechts auf die Pfanne tippen zum Schlagen\n· Auf freien Boden tippen für einen Turm, auf einen Turm zum Verbessern oder Abbauen\n· Ratten am goldenen Tor stehlen Käse; sind alle 20 weg, verlierst du\n· Kisten zerschlagen gibt Käse; Ölfässer explodieren\n· Mit Honig verlangsamen, mit Chili anzünden: Karamell-Röstung\n· Mit Honig verlangsamen, mit Fleischbällchen treffen: Klebefalle\n· 1–3 Sterne je nach übrigem Käse; mehr Sterne, mehr Belohnung\n· Käse verbessert Türme dauerhaft in der Werkstatt
+194|Koch-Skins
+195|Erstellen
+196|Selbst kombinieren\nFrisur, Kleidung, Hut\nWaffe, Farben
+197|Modell antippen zum Drehen
+198|Im Einsatz
+199|Auswählen
+200|{0} Edelsteine
+201|Käse +100
+202|Zu wenig Edelsteine
+203|Held gewechselt
+204|Neuer Skin angelegt
+205|Gewählt
+206|Angriff
+207|Feuerrate
+208|Reichweite
+209|Honig + Fleischbällchen =
+210|Honig + Chili =
+211|Klebefalle
+212|Karamell-Kritisch
+213|Werkstatt Lv {0}/5 · Pro Level: Angriff +8% Reichweite +3%
+214|Max. Level
+215|Mit Punkten verbessern ×{0}
+216|Verbessern ({0}      )
+217|Zu wenig Käse. Spiel ein Level oder schau im Shop
+218|Verbessert! Ab dem nächsten Kampf aktiv
+219|Tagesangebot
+220|300 Edelsteine + 500 Käse
+221|Heute gekauft
+222|¥12  70 % RABATT
+223|Täglicher Gratis-Käse
+224|Morgen wieder
+225|Gratis holen
+226|60 Edelsteine
+227|980 Edelsteine
+228|1000 Käse
+229|3000 Käse
+230|Edelsteine · Test
+231|Käse & Boxen
+232|Legendäre Skins · Käse · Punkte
+233|Zu wenig Edelsteine. Oben aufladen
+234|Käse +{0}
+235|Testzahlung
+236|Beta-Testzahlung: Es wird kein echtes Geld abgebucht, alles kommt sofort an.\nVor dem Release durch App-Store-Käufe ersetzt.
+237|Abbrechen
+238|Bezahlen
+239|Deluxe-Pass freigeschaltet
+240|Edelsteine +{0} erhalten
+241|Legendärer Koch-Skin
+242|Turm-Verbesserungspunkte
+243|Ein Haufen Käse
+244|{0} · Zu den Koch-Skins hinzugefügt
+245|×{0} · Gratis-Upgrade in der Turmwerkstatt
+246|+{0} Käse
+247|Einsammeln
+248|Pfannen heizen… {0}%
+249|Wok-Allianz
+250|Käseritter
+251|Scharfe Truppe
+252|Honigwerkstatt
+253|Nachtküche
+254|Eine Runde!
+255|Haltet den Käse!
+256|Ich mach ein Team
+257|Danke!
+258|Gut gespielt!
+259|Noch eine
+260|Bin gleich da!
+261|Angriff!
+262|Gerade fertig, kurz warten
+263|Bis zu welchem Wahnsinn hast du es heute geschafft?
+264|Den Käse übernehme ich
+265|Ich mach einen Raum auf
+266|Meine Freunde {0}
+267|Trophäen {0}  ·  Online (KI)
+268|Nachricht
+269|Noch keine Freunde. Rechts suchen und hinzufügen
+270|Spieler suchen
+271|Namen eingeben, z. B. Sushi
+272|Online noch nicht live: Freunde sind KI-Köche, Einladen = KI-Mitspieler hinzufügen
+273|Trophäen {0}
+274|Hinzufügen
+275|Kein Treffer für „{0}“
+276|Schon alle befreundet
+277|Freund „{0}“ hinzugefügt
+278|Team voll
+279|„{0}“ ist dem Team beigetreten (KI)
+280|Club gründen
+281|Clubname
+282|Gründen
+283|Meine Küche
+284|Empfohlene Clubs
+285|Mitglieder {0}/30  ·  Benötigt {1} Trophäen
+286|Beitreten
+287|Zu wenig Trophäen
+288|Noch {0} Trophäen nötig
+289|Mitglieder {0}/30  ·  Clubtrophäen {1}
+290|Club-Chat
+291|Club verlassen
+292|Ich (Kochlehrling)
+293|Trophäen {0}  ·  Anführer
+294|Trophäen {0}  ·  Mitglied (KI)
+295|Online noch nicht live: Clubmitglieder sind KI-Köche, nur auf diesem Gerät gespeichert
+296|Club „{0}“ beigetreten
+297|Club verlassen
+298|Erst Freunde oder einen Club hinzufügen
+299|Sag etwas…
+300|Senden
+301|Online noch nicht live: Das ist eine KI und antwortet automatisch
+302|Honig plus Chili löst Karamell-Kritisch aus!
+303|Käse-Clash: Sammle 10 Käse und halte durch, um zu gewinnen.
+304|Wirst du umgehauen, verlierst du deinen Käse. Vorsicht.
+305|Spar dein Super auf, bis es voll ist, und dreh das Spiel.
+306|Stove Brawl
+307|Start!
+308|Schwierigkeit: {0} · {1} Rattenlöcher · {2} Wellen
+309|Flammen-Wurf
+310|K.O.! {0} Käse verloren, in 3 s zurück
+311|Welle {0} kommt!
+312|Zu wenig Käsemünzen. Besiege Ratten, um mehr zu verdienen
+313|Turm Lv{0}
+314|Zu wenig Käsemünzen. Besiege Ratten und zerschlag Kisten
+315|10 Käse! Halte {0} s durch
+316|Gegner hat 10 Käse! Hau sie um
+317|Chili-Flamme  60
+318|Honigtopf  50
+319|Fleischbällchen  70
+320|Welle {0}/{1}
+321|Nächste Welle: 0:{0}
+322|Ratten übrig: {0}
+323|Käsemünzen {0}
+324|Halte {0} s durch!
+325|   Gegner braucht {0} s
+326|SUPER
+327|Sieg!
+328|Niederlage
+329|„{0}“ geschafft!
+330|„{0}“ gescheitert
+331|Gehalten {0}/{1} · {2} abgewehrt
+332|Käse {0} · {1} abgewehrt
+333|Nochmal
+334|{0} hat {1} umgehauen
+335|Du
+336|Mitspieler
+337|SIEG
+338|NIEDERLAGE
+339|K.O. {0}
+340|Schaden {0}
+341|Meister Schaden
+342|Meiste K.O.s
+343|Nochmal
+344|Weiter
+345|Tor! {0} - {1}
+346|Gegentor! {0} - {1}
+347|Die Ratten haben getroffen! {0} - {1}
+348|Ball erobert!
+349|Harter Kerl mit Kopftuch
+350|Vogel-Schwertkämpfer
+351|Glatze mit Graubart
+352|Wilder
+353|Priester
+354|Clown
+355|Fahrer
+356|Geweihkapuze
+357|Rotbart-Onkel
+358|Bauer
+359|Bauernjunge
+360|Latzhose
+361|Blonde Elfe
+362|Rothaarige Elfe
+363|Wanderer
+364|Ritter
+365|Weißbart-Opa
+366|Magier
+367|Magical Girl
+368|Kapuzen-Scharfschütze
+369|Kind im Dino-Kostüm
+370|Dinosaurier
+371|Ninja
+372|Paladin
+373|Blattkrieger
+374|Mädchen mit Kappe
+375|Junge mit Kappe verkehrt
+376|Waldläufer
+377|Roboter A
+378|Roboter B
+379|Grüne Kapuze
+380|Braunhaarige Heldin
+381|Astronaut
+382|Superheld
+383|Veteran
+384|Teufelchen
+385|Spielzeugsoldat
+386|Vampir
+387|Rothaariges Mädchen
+388|Rotes Kopftuch
+389|Bärenmütze
+390|Clownshut
+391|Sonnenbrille
+392|Schutzbrille
+393|Strohhut
+394|Strohhut (breit)
+395|Elfenmütze
+396|Elfenmütze (Blume)
+397|Baseballkappe
+398|Ritterhelm
+399|Runde Brille
+400|Zaubererhut
+401|Nachtsichtbrille
+402|Ninja-Stirnband
+403|Ninja-Maske
+404|Paladinhelm
+405|Große Brille
+406|Halstuch-Maske
+407|Raumhelm
+408|Tschako
+409|Kleine runde Brille
+410|Spitzhut
+411|Federumhang
+412|Vogelschwanz
+413|Kräuterbeutel
+414|Werkzeugrucksack
+415|Wanderrucksack
+416|Roter Umhang
+417|Lila Umhang
+418|Paladinumhang
+419|Blattumhang
+420|Schulranzen
+421|Sportrucksack
+422|Blauer Umhang
+423|Köcher
+424|Grüner Mantel
+425|Grüner Umhang
+426|Jetpack
+427|Heldenumhang
+428|Teufelsschwanz
+429|Aufziehschlüssel
+430|Fledermausflügel
+431|Bloße Hände
+432|Bratpfanne
+433|Küchenmesser
+434|Schwert
+435|Axt
+436|Dolch
+437|Großer Schraubenschlüssel
+438|Großer Krug
+439|Spielzeughammer
+440|Kriegshammer
+441|Holzhammer
+442|Katana
+443|Lichtschwert
+444|Krummsäbel
+445|Rapier
+446|Federschwert
+447|Zuckerstange
+448|Morgenstern
+449|Stößel
+450|Zweihandschwert
+451|Zweihandaxt
+452|Speer
+453|Mistgabel
+454|Besen
+455|Stab
+456|Ältestenstab
+457|Zauberstab
+458|Sternstab
+459|Handarmbrust
+460|Pistole
+461|Schrotflinte
+462|Laserpistole
+463|Scharfschützengewehr
+464|Spielzeugpistole
+465|Marmeladenglas
+466|Fliegender Topf
+467|Fliegender Teller
+468|Chilitrank
+469|Gurkentrank
+470|Clownbombe
+471|Rauchbombe
+472|Nichts
+473|Rundschild
+474|Wappenschild
+475|Viereckschild
+476|Stachelschild
+477|Paladinschild
+478|Kreuzschild
+479|Blattschild
+480|Schwarzeisenschild
+481|Einsatzschild
+482|Pfannenwender-Mädchen
+483|Schrauben-Onkel
+484|Magier in Lila
+485|Eisenritter
+486|Fahrer mit Sonnenbrille
+487|Bombenclown
+488|Dino-Kid
+489|Elfenjunge
+490|Bärenmützen-Muskelprotz
+491|Trankhexe
+492|Frisbee-Köchin
+493|Keiner
+494|Keiner
+495|Eigener Charakter (Beta)
+496|Vorschläge
+497|Gesicht & Frisur
+498|Oberteil
+499|Hose & Schuhe
+500|Hut
+501|Brillen & Masken
+502|Rücken
+503|Waffe
+504|Schild
+505|Farben
+506|Stehen
+507|Gehen
+508|Rennen
+509|Angriff
+510|Jubel
+511|Treffer
+512|Ziehen zum Drehen
+513|Waffe: {0} · {1}
+514|Fernkampf
+515|Nahkampf
+516|Test
+517|Zufall
+518|Speichern & nutzen
+519|Das passt nicht auf diesen Kopf
+520|Zweihändig
+521|Diese Kombi passt nicht. Probier etwas anderes
+522|Kleidungsfarbe
+523|Haare / Bart
+524|Haut
+525|Original
+526|Blau {0}   {1}:{2}   {3} Rot
+527|Ping {0} ms{1}
+528|  Schwaches Netz
+529|Spieler
+530|Teamcode nicht gefunden
+531|Team ist voll
+532|Online-Match: /root/ZtNet nicht gefunden, spiele offline
+533|Netz instabil, verbinde neu…
+534|K.O.! In 3 s zurück
+535|Verlängerung!
+536|Verlängerung: Das nächste Tor entscheidet!
+537|{0} getrennt, KI springt ein
+538|{0} ist zurück
+539|Koch{0}
+540|Testserver
+541|Offline · gegen KI
+542|Verbinde…
+543|Offline · gegen KI
+544|{0} nicht erreichbar · gegen KI
+545|Server
+546|Auto (schnellster)
+547|Ping
+548|Noch kein Online-Server, alle Matches gegen KI
+549|Nicht erreichbar
+550|Auto (schnellster): verbindet dich mit dem Server mit dem niedrigsten Ping.\nManuell: nur der gewählte Server, Spielersuche kann länger dauern.
+551|Mitglieder
+552|Der Anführer tippt auf „Spielen“ und das ganze Team sucht {0}; KI füllt auf
+553|(Gleiches Team)
+554|Gründe ein Team und schick den Code an Freunde oder gib den Code eines Freundes ein
+555|Team gründen
+556|Teamcode
+557|Code kopieren
+558|Teamcode {0} kopiert. Schick ihn an Freunde
+559|Team verlassen
+560|Freundesteam beitreten
+561|6-stelligen Teamcode eingeben
+562|Der Teamcode hat 6 Stellen
+563|Warte auf den Anführer
+564|Online-Server antwortet nicht, diesmal gegen KI
+565|Online-Server nicht erreichbar, diesmal gegen KI
+566|Zu wenig Spieler, KI füllt auf
+567|Der Anführer hat die Suche abgebrochen
+568|Falkenkapuzen-Junge (vorläufig)
+569|Falkenkapuze und Sprungstiefel. Kämpft mit bloßen Händen und springt herum.
+570|Federschläge
+571|Fass-Kanonier (vorläufig)
+572|Wirft mit einer Fasskanone Flaschen aus der Ferne.
+573|Flaschenschuss
+574|Sprache
+575|{0}  {1}
+576|{0}/{1} erledigt
+577|{0}   Gegner braucht {1} s
+578|4er-Koop · {0}
+579|{0} KI
+580|Tipp: {0}
+581|Als Nächstes: {0}
+582|Schwierigkeit: {0}
+583|Verteidigung · Level {0} {1}
+584|Wahnsinn {0}
+585|Gewählt: {0}
+586|Club: {0}
+587|Munition {0}
+588|WIR
+589|GEGNER
+590|Gegen KI

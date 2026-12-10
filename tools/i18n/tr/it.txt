@@ -1,0 +1,591 @@
+0|Arena dell'ingresso
+1|Arena della griglia ardente
+2|Laboratorio di preparazione
+3|Arena della cella frigo
+4|Arena della cucina centrale
+5|Labirinto della cantina
+6|Fornace dei dolci al caramello
+7|Cucina meccanica
+8|Grande sala imperiale
+9|Sfida boss: arena del Re Ratto
+10|Ruba il formaggio + incursioni
+11|Chef libero (la riscossa dello chef)
+12|Ratti infiniti + classifica mondiale
+13|Bancone d'ingresso
+14|Vicolo della griglia
+15|Corridoio frigo
+16|Laboratorio di panetteria
+17|Banco del pesce
+18|Cucina di mezzanotte
+19|Sala del brodo d'oro
+20|Mercato delle spezie
+21|Cantina del formaggio
+22|Cucina verde
+23|Campo del forno rovente
+24|Difesa dei fornelli
+25|Sfida del formaggio
+26|Calcio al formaggio
+27|Tower defense d'azione · Resisti a 5 ondate
+28|Rissa del formaggio · Nebbia che si stringe, raccogline 10
+29|Campo cucina · Colpisci la palla di formaggio nel forno
+30|Campagna
+31|Nove cucine fino alla sala imperiale
+32|Sfida boss
+33|Arena del Re Ratto, tre ondate decidono
+34|Ruba il formaggio
+35|Prendi il formaggio al centro, attento alle incursioni
+36|La riscossa dello chef
+37|Niente torri, solo lo chef e la padella
+38|Ratti infiniti
+39|Nessuna fine. Quante ondate reggerai?
+40|Spara-peperoncino
+41|Catapulta di polpette
+42|Vasetto di miele
+43|Chef bianco classico
+44|Giacca bianca · Wok argento e nero
+45|Chef d'oro
+46|Wok e sciarpa d'oro · Aura stellare
+47|Chef infuocato
+48|Tunica cremisi · Wok in fiamme
+49|Chef mecha
+50|Spinta in mischia · Padella fotonica
+51|Ragazza peperoncino
+52|Bruciatura a distanza · Palla di fuoco piccante
+53|Zio miele corazzato
+54|Tank rallentante · Favo d'oro
+55|Maestro dei frullati gelati
+56|Cura di squadra · Frappè gelato
+57|Ninja del sushi
+58|Assassino agile · Fendente tempesta
+59|Raro
+60|Epico
+61|Leggendario
+62|Miele che rallenta + fuoco di peperoncino = critico al caramello!
+63|Polpette sui ratti in fiamme = «saltato esplosivo» con area maggiore
+64|Polpette sui ratti col miele lasciano una trappola appiccicosa
+65|Rompi le casse per il formaggio. I barili d'olio esplodono
+66|Le torri si potenziano due volte e al massimo cambiano aspetto
+67|Muto
+68|Suono
+69|Nuovo eroe
+70|Il mio personaggio
+71|Personaggio creato
+72|300 gemme
+73|Scegli battaglia
+74|Pass dello chef
+75|Officina torri
+76|Negozio dello chef
+77|Chef apprendista
+78|Classifica in arrivo
+79|Amici
+80|Club
+81|Chat
+82|Livello
+83|Negozio
+84|Officina
+85|Invita
+86|Tempo rimasto: 14 giorni
+87|4 giocatori online
+88|Gioca
+89|Chef
+90|Classifica
+91|Scegli
+92|Suggeriti
+93|Completato
+94|Mazzo
+95|Battaglia 3v3
+96|Chef pomodoro
+97|Pro della spatola
+98|Salsa piccante
+99|Cacciatore di formaggio
+100|Vasetto di miele
+101|Uomo uovo
+102|Re dei ravioli
+103|Pepe
+104|Rotolo di sushi
+105|Coscia di pollo
+106|Palla di formaggio
+107|Xiaolongbao
+108|Coop 4 giocatori
+109|Ricerca giocatori
+110|Esci
+111|Partita trovata!
+112|Chef gatto tigrato
+113|Chef col grembiule
+114|Re Ratto corazzato
+115|Ratto bomba
+116|Ratto scudo
+117|Io
+118|Via!
+119|Coop a 4: difendi i fornelli e respingi i ratti!
+120|Raccogli 10 formaggi e resisti per vincere!
+121|Calcia la palla di formaggio nella porta avversaria!
+122|Combatti!
+123|Mappa · {0}
+124|Scaldiamo le padelle… 0%
+125|Coop a 4: difendi i fornelli, respingi i ratti!
+126|Livello speciale
+127|Impedisci ai ratti di rubare il formaggio!
+128|Colpisci e segna, distruggi il forno rosso!
+129|Livello estremo
+130|Solo · Difesa livello 6
+131|Solo · Difesa livello 5
+132|Tower defense · Campagna della cucina (6 livelli)
+133|Difendi!
+134|Normale
+135|Difficile
+136|Esperto
+137|Maestro
+138|{0} tane · {1} ondate
+139|4 tane · Ratti più forti
+140|Vinci «{0}» per sbloccare «{1}»
+141|Completa prima il livello {0} di difesa per entrare nel livello {1}
+142|Livello {0}
+143|Completa il livello precedente per sbloccare
+144|Tower defense · Livello {0} {1}  |  5 ondate · Torri peperoncino/miele
+145|2 forzieri (300 formaggi)
+146|50 gemme
+147|Scatola sorpresa
+148|100 formaggi
+149|150 formaggi
+150|10 gemme
+151|Cappello da chef (PE pass +100)
+152|Riscattato
+153|Tocca per riscattare
+154|Bloccato
+155|Torna alla lobby
+156|Premi\ngratis
+157|Pass\nDeluxe
+158|Premio finale
+159|Premio finale +45
+160|Liv.30 sblocca: Chef mecha
+161|Missioni giornaliere
+162|Sconfiggi 15 ratti in Difesa dei fornelli
+163|Raccogli 50 formaggi in totale
+164|Piazza 4 torri di difesa
+165|Attiva Deluxe
+166|Deluxe attivo, tempo rimasto: 14 giorni
+167|Pass Deluxe attivato!
+168|Attiva Deluxe per riscattare
+169|Scatola sorpresa: 400 formaggi
+170|Scatola sorpresa: 30 gemme
+171|Scatola sorpresa: PE pass +150
+172|Ottenuto: {0}
+173|PE pass +60
+174|Squadra
+175|Chef IA {0}
+176|Libero
+177|Capo
+178|Compagno IA
+179|Online in sviluppo
+180|Aggiungi compagno IA
+181|Compagni IA al completo
+182|Svuota squadra
+183|Il multigiocatore è in sviluppo, questa versione è solo in singolo
+184|Nota: multigiocatore in sviluppo. Qui si salva solo il numero di compagni IA.
+185|Impostazioni
+186|On
+187|Off
+188|Come si gioca
+189|Stove Brawl V1 beta
+190|Bloccato
+191|Completa prima il livello {0}
+192|Guida al gioco
+193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rubano formaggio; persi tutti e 20 hai perso\n· Rompi le casse per il formaggio; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le polpette: trappola appiccicosa\n· Da 1 a 3 stelle in base al formaggio rimasto; più stelle, più premi\n· Usa il formaggio in officina per potenziare le torri per sempre
+194|Skin dello chef
+195|Crea
+196|Combina a piacere\ncapelli, abiti, cappello\narma, colori
+197|Tocca il modello per ruotarlo
+198|In battaglia
+199|Scegli
+200|{0} gemme
+201|Formaggio +100
+202|Gemme insufficienti
+203|Eroe cambiato
+204|Nuova skin indossata
+205|Scelto
+206|Attacco
+207|Cadenza
+208|Gittata
+209|Miele + polpetta =
+210|Miele + peperoncino =
+211|Trappola appiccicosa
+212|Critico al caramello
+213|Officina liv. {0}/5 · Per livello: attacco +8% gittata +3%
+214|Livello max
+215|Potenzia con punti ×{0}
+216|Potenzia ({0}      )
+217|Formaggio insufficiente. Gioca un livello o guarda il negozio
+218|Potenziato! Attivo dalla prossima battaglia
+219|Offerta del giorno
+220|300 gemme + 500 formaggi
+221|Acquistato oggi
+222|¥12  -70%
+223|Formaggio gratis del giorno
+224|Torna domani
+225|Riscatta gratis
+226|60 gemme
+227|980 gemme
+228|1000 formaggi
+229|3000 formaggi
+230|Ricarica gemme · Test
+231|Formaggio e scatole
+232|Skin leggendarie · Formaggio · Punti
+233|Gemme insufficienti. Ricarica sopra
+234|Formaggio +{0}
+235|Pagamento di prova
+236|Pagamento di prova: nessun addebito reale, tutto arriva subito.\nPrima dell'uscita sarà sostituito dagli acquisti App Store.
+237|Annulla
+238|Paga
+239|Pass Deluxe sbloccato
+240|Gemme +{0} ricevute
+241|Skin chef leggendaria
+242|Punti potenziamento torri
+243|Un mucchio di formaggio
+244|{0} · Aggiunto alle skin
+245|×{0} · Potenziamento gratis in officina
+246|+{0} formaggi
+247|Raccogli
+248|Scaldiamo le padelle… {0}%
+249|Alleanza del wok
+250|Cavalieri del formaggio
+251|Squadra piccante
+252|Officina del miele
+253|Mensa di mezzanotte
+254|Facciamo una partita!
+255|Difendete il formaggio!
+256|Creo io il gruppo
+257|Grazie!
+258|Bella partita!
+259|Un'altra
+260|Arrivo subito!
+261|All'attacco!
+262|Ho appena finito, aspettami un attimo
+263|A che Follia sei arrivato oggi in Difesa?
+264|Al formaggio ci penso io
+265|Apro una stanza
+266|I miei amici {0}
+267|Trofei {0}  ·  Online (IA)
+268|Messaggio
+269|Ancora nessun amico. Cerca a destra per aggiungerne
+270|Cerca giocatori
+271|Scrivi un nome, es.: Sushi
+272|L'online non è ancora attivo: gli amici sono chef IA, invitare = aggiungere un compagno IA
+273|Trofei {0}
+274|Aggiungi
+275|Nessun risultato per «{0}»
+276|Siete già tutti amici
+277|Amico «{0}» aggiunto
+278|Squadra piena
+279|«{0}» si è unito alla squadra (IA)
+280|Crea club
+281|Nome del club
+282|Crea
+283|La mia cucina
+284|Club suggeriti
+285|Membri {0}/30  ·  Richiede {1} trofei
+286|Unisciti
+287|Trofei insufficienti
+288|Mancano {0} trofei
+289|Membri {0}/30  ·  Trofei del club {1}
+290|Chat del club
+291|Lascia il club
+292|Io (chef apprendista)
+293|Trofei {0}  ·  Capo
+294|Trofei {0}  ·  Membro (IA)
+295|L'online non è ancora attivo: i membri sono chef IA salvati su questo dispositivo
+296|Ti sei unito al club «{0}»
+297|Hai lasciato il club
+298|Prima aggiungi amici o un club
+299|Scrivi qualcosa…
+300|Invia
+301|L'online non è ancora attivo: è un'IA che risponde da sola
+302|Miele + peperoncino = critico al caramello!
+303|Sfida del formaggio: raccogli 10 formaggi e resisti per vincere.
+304|Se vieni messo KO perdi il tuo formaggio. Attento.
+305|Tieni la super finché non è piena e ribalta la partita.
+306|Stove Brawl
+307|Via!
+308|Difficoltà: {0} · {1} tane · {2} ondate
+309|Gran saltata infuocata
+310|KO! Persi {0} formaggi, rientri tra 3 s
+311|Arriva l'ondata {0}!
+312|Monete formaggio insufficienti. Sconfiggi ratti per guadagnarne
+313|Torre Liv{0}
+314|Monete formaggio insufficienti. Sconfiggi ratti e rompi casse
+315|10 formaggi! Resisti {0} s
+316|Gli avversari hanno 10 formaggi! Mettili KO
+317|Peperoncino fiamma  60
+318|Vasetto di miele  50
+319|Polpette  70
+320|Ondata {0}/{1}
+321|Prossima ondata: 0:{0}
+322|Ratti rimasti: {0}
+323|Monete formaggio {0}
+324|Resisti {0} s!
+325|   Avversari: {0} s
+326|SUPER
+327|Vittoria!
+328|Sconfitta
+329|«{0}» completato!
+330|«{0}» fallito
+331|Tenuti {0}/{1} · {2} respinti
+332|Formaggio {0} · {1} respinti
+333|Gioca ancora
+334|{0} ha messo KO {1}
+335|Tu
+336|Compagno
+337|VITTORIA
+338|SCONFITTA
+339|KO subiti {0}
+340|Danni {0}
+341|Più danni
+342|Più KO
+343|Gioca ancora
+344|Continua
+345|Che gol! {0} - {1}
+346|Gol avversario! {0} - {1}
+347|Hanno segnato i ratti! {0} - {1}
+348|Palla presa!
+349|Duro con bandana rossa
+350|Spadaccino uccello
+351|Pelato barba grigia
+352|Selvaggio
+353|Prete
+354|Clown
+355|Autista
+356|Cappuccio con corna
+357|Zio barba rossa
+358|Contadino
+359|Giovane contadino
+360|Salopette
+361|Elfa bionda
+362|Elfa rossa
+363|Escursionista
+364|Cavaliere
+365|Nonno barba bianca
+366|Mago
+367|Maghetta
+368|Cecchino incappucciato
+369|Bimbo vestito da dino
+370|Dinosauro
+371|Ninja
+372|Paladino
+373|Guerriero foglia
+374|Ragazza col cappellino
+375|Ragazzo cappellino al contrario
+376|Ramingo
+377|Robot A
+378|Robot B
+379|Cappuccio verde
+380|Eroina castana
+381|Astronauta
+382|Supereroe
+383|Veterano
+384|Diavoletto
+385|Soldatino
+386|Vampiro
+387|Ragazza rossa
+388|Bandana rossa
+389|Cappello da orso
+390|Cappello da clown
+391|Occhiali da sole
+392|Occhialoni
+393|Cappello di paglia
+394|Cappello di paglia (largo)
+395|Cappello da elfo
+396|Cappello da elfo (fiore)
+397|Cappellino
+398|Elmo da cavaliere
+399|Occhiali tondi
+400|Cappello da mago
+401|Visore notturno
+402|Fascia ninja
+403|Maschera ninja
+404|Elmo da paladino
+405|Occhialoni grandi
+406|Bandana sul viso
+407|Casco spaziale
+408|Colbacco
+409|Occhialini tondi
+410|Cappello a punta
+411|Mantello di piume
+412|Coda d'uccello
+413|Borsa di erbe
+414|Zaino attrezzi
+415|Zaino da trekking
+416|Mantello rosso
+417|Mantello viola
+418|Mantello da paladino
+419|Mantello di foglie
+420|Zaino di scuola
+421|Zaino sportivo
+422|Mantello blu
+423|Faretra
+424|Manto verde
+425|Mantello verde
+426|Jetpack
+427|Mantello da eroe
+428|Coda da diavolo
+429|Chiave di carica
+430|Ali di pipistrello
+431|Mani nude
+432|Padella
+433|Coltello da cucina
+434|Spada
+435|Ascia
+436|Pugnale
+437|Chiave inglese grande
+438|Boccale grande
+439|Martello giocattolo
+440|Martello da guerra
+441|Mazzuolo
+442|Katana
+443|Spada laser
+444|Scimitarra
+445|Stocco
+446|Spada piuma
+447|Bastoncino di zucchero
+448|Mazza chiodata
+449|Pestello
+450|Spadone
+451|Ascia a due mani
+452|Lancia
+453|Forcone
+454|Scopa
+455|Bastone
+456|Bastone dell'anziano
+457|Bacchetta
+458|Bacchetta stella
+459|Balestra a mano
+460|Pistola
+461|Fucile a pompa
+462|Pistola laser
+463|Fucile da cecchino
+464|Pistola giocattolo
+465|Barattolo di marmellata
+466|Pentola volante
+467|Piatto volante
+468|Pozione piccante
+469|Pozione sottaceto
+470|Bomba da clown
+471|Fumogeno
+472|Niente
+473|Scudo rotondo
+474|Scudo araldico
+475|Scudo quadrato
+476|Scudo chiodato
+477|Scudo da paladino
+478|Scudo a croce
+479|Scudo foglia
+480|Scudo di ferro nero
+481|Scudo antisommossa
+482|Ragazza spatola
+483|Zio chiave inglese
+484|Mago in viola
+485|Cavaliere di ferro
+486|Autista con occhiali
+487|Clown bomba
+488|Dino bimbo
+489|Elfetto
+490|Omone cappello d'orso
+491|Strega delle pozioni
+492|Cuoca col frisbee
+493|Nessuno
+494|Nessuno
+495|Personaggio creato (beta)
+496|Suggeriti
+497|Viso e capelli
+498|Maglia
+499|Pantaloni e scarpe
+500|Cappello
+501|Occhiali e maschere
+502|Schiena
+503|Arma
+504|Scudo
+505|Colori
+506|Fermo
+507|Cammina
+508|Corri
+509|Attacco
+510|Esulta
+511|Colpito
+512|Trascina per ruotare
+513|Arma: {0} · {1}
+514|A distanza
+515|Mischia
+516|Prova
+517|Casuale
+518|Salva e usa
+519|Su questa testa non ci sta
+520|A due mani
+521|Questa combinazione non va. Provane un'altra
+522|Colore abiti
+523|Capelli / barba
+524|Pelle
+525|Originale
+526|Blu {0}   {1}:{2}   {3} Rossi
+527|Ping {0} ms{1}
+528|  Rete debole
+529|Giocatore
+530|Codice squadra non trovato
+531|La squadra è piena
+532|Partita online: /root/ZtNet non trovato, si gioca offline
+533|Rete instabile, riconnessione…
+534|KO! Rientri tra 3 s
+535|Supplementari!
+536|Supplementari: il prossimo gol vince!
+537|{0} disconnesso, l'IA lo sostituisce
+538|{0} è tornato
+539|Chef{0}
+540|Server di prova
+541|Offline · contro IA
+542|Connessione…
+543|Offline · contro IA
+544|{0} irraggiungibile · contro IA
+545|Server
+546|Auto (più veloce)
+547|Ping
+548|Ancora nessun server online, si gioca tutto contro l'IA
+549|Irraggiungibile
+550|Auto (più veloce): ti collega al server con il ping più basso.\nManuale: solo il server scelto; trovare giocatori può richiedere di più.
+551|Membri
+552|Il capo tocca «Gioca» e tutta la squadra cerca {0}; l'IA riempie i posti
+553|(Stessa squadra)
+554|Crea una squadra e manda il codice agli amici, o inserisci il codice di un amico
+555|Crea squadra
+556|Codice squadra
+557|Copia codice
+558|Codice {0} copiato. Mandalo agli amici
+559|Lascia la squadra
+560|Unisciti a un amico
+561|Codice di 6 cifre
+562|Il codice ha 6 cifre
+563|In attesa del capo
+564|Il server non risponde, stavolta contro IA
+565|Server irraggiungibile, stavolta contro IA
+566|Giocatori insufficienti, l'IA riempie
+567|Il capo ha annullato la ricerca
+568|Ragazzo cappuccio di falco (provvisorio)
+569|Cappuccio di falco e stivali a molla. Combatte a mani nude e salta di continuo.
+570|Pugni a molla
+571|Cannoniere del barile (provvisorio)
+572|Lancia bottiglie da lontano con un cannone-barile.
+573|Colpo di bottiglia
+574|Lingua
+575|{0}  {1}
+576|{0}/{1} completato
+577|{0}   Avversari: {1} s
+578|Coop 4 · {0}
+579|{0} IA
+580|Consiglio: {0}
+581|Prossimo: {0}
+582|Difficoltà: {0}
+583|Difesa · Livello {0} {1}
+584|Follia {0}
+585|Scelto: {0}
+586|Club: {0}
+587|Munizioni {0}
+588|NOI
+589|LORO
+590|Contro IA
