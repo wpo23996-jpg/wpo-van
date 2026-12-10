@@ -208,6 +208,9 @@ static func make_def(cfg: Dictionary, cname: String = "我的角色") -> Diction
 		"attack_fire_s": float(w[5]),
 		"style": "ranged" if ranged else "melee",
 		"lobby_yaw_deg": -35.0,
+		# 大头身玩具比例：同样身高下比其他英雄显得大很多，战斗里和大厅里都缩小
+		"fit_k": 0.72,
+		"lobby_k": 0.8,
 		"attack_label": String(w[1]),
 		"price": 0,
 		"rarity": 1,

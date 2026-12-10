@@ -444,7 +444,7 @@ func _hero_fit(model: Node3D) -> void:
 		hb = hab if hf else hb.merge(hab)
 		hf = false
 	if not hf and hb.size.y > 0.001:
-		var sc: float = 1.85 / hb.size.y
+		var sc: float = 1.85 * float(d.get("lobby_k", 1.0)) / hb.size.y
 		model.scale = Vector3.ONE * sc
 		model.position.y = -hb.position.y * sc
 	var anim: AnimationPlayer = model.find_child("AnimationPlayer", true, false)

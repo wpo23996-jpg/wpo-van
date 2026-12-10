@@ -2631,7 +2631,8 @@ func _make_chef() -> void:
 	if inst == null:
 		inst = load(A + file).instantiate()
 	turn.add_child(inst)
-	_fit(inst, 0.98 if art_legacy else _hero_h())
+	# 新英雄可在 hero.json 里写 fit_k 缩小（捏角色是大头身，同样高度看起来比机甲主厨大很多）
+	_fit(inst, 0.98 if art_legacy else _hero_h() * (float(chef_hero.get("fit_k", 1.0)) if file == "<hero>" else 1.0))
 	if file == "hero_mech_chef.glb":
 		inst.rotation_degrees.y = -90.0
 		_polish_pbr(inst, 0.96, 0.08, 0.52)
