@@ -5,12 +5,22 @@
 #   ASC_KEY_ID          App Store Connect API 密钥的 Key ID
 #   ASC_ISSUER_ID       App Store Connect API 密钥的 Issuer ID
 #   ASC_KEY_P8          下载的 AuthKey_xxx.p8 文件的全部内容
+# 防解包：配好 GODOT_PCK_KEY（64 位十六进制）后，资源包（图片、模型、声音、脚本）整个用 AES-256 加密，
+# 引擎模板要用同一把密钥编译，编好后缓存起来，下次直接用。
 name: zt-ios
 on:
   workflow_dispatch:
     inputs:
       upload_testflight:
         description: '密钥齐全时签名并上传 TestFlight'
+        required: false
+        default: 'true'
+      slim:
+        description: '大贴图改高质量有损压缩（体积约减半，画面看不出差别）'
+        required: false
+        default: 'true'
+      encrypt:
+        description: '有 GODOT_PCK_KEY 密钥时给资源包加密（第一次要先编译约 1 小时的加密版引擎）'
         required: false
         default: 'true'
       runner:
@@ -24,13 +34,14 @@ permissions:
 jobs:
   ipa:
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
-    timeout-minutes: 60
+    timeout-minutes: 240
     env:
       GODOT_VER: 4.3-stable
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      PCK_KEY: ${{ secrets.GODOT_PCK_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,6 +78,58 @@ jobs:
           echo "COMMIT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
           echo "COMMIT_TIME=$(git log -1 --format=%cI)" >> $GITHUB_ENV
 
+      - name: Shrink big textures (lossless -> high quality lossy WebP)
+        if: inputs.slim != 'false'
+        run: python3 tools/ios/slim_textures.py . --quality=0.95 --min-side=1024
+
+      - name: Encryption key fingerprint
+        id: keyfp
+        if: env.PCK_KEY != '' && inputs.encrypt != 'false'
+        run: echo "fp=$(printf '%s' "$PCK_KEY" | shasum -a 256 | cut -c1-16)" >> $GITHUB_OUTPUT
+
+      - name: Cache the encrypted export template
+        id: cache-enc
+        if: steps.keyfp.outputs.fp != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/zt_enc_tpl
+          key: zt-ios-enc-tpl-4.3-stable-v1-${{ steps.keyfp.outputs.fp }}
+
+      - name: Build the encrypted export template (first time only, about an hour)
+        if: steps.keyfp.outputs.fp != '' && steps.cache-enc.outputs.cache-hit != 'true'
+        env:
+          SCRIPT_AES256_ENCRYPTION_KEY: ${{ secrets.GODOT_PCK_KEY }}
+        run: |
+          set -e
+          xcodebuild -version
+          git clone -q --depth 1 -b ${GODOT_VER} https://github.com/godotengine/godot.git "$RUNNER_TEMP/godot-src"
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q scons==4.8.1
+          cd "$RUNNER_TEMP/godot-src"
+          "$RUNNER_TEMP/venv/bin/scons" platform=ios target=template_release arch=arm64 ios_simulator=no production=yes lto=none \
+            -j$(sysctl -n hw.ncpu) > "$GITHUB_WORKSPACE/logs_tpl.txt" 2>&1 || (tail -n 80 "$GITHUB_WORKSPACE/logs_tpl.txt"; exit 1)
+          tail -n 5 "$GITHUB_WORKSPACE/logs_tpl.txt"
+          LIB=$(ls bin/libgodot.ios.template_release.arm64*.a | head -1)
+          ls -la "$LIB"
+          W="$RUNNER_TEMP/tplwork"; rm -rf "$W"; mkdir -p "$W"
+          T="$HOME/Library/Application Support/Godot/export_templates/4.3.stable"
+          unzip -q "$T/ios.zip" -d "$W"
+          D=$(find "$W" -path '*libgodot.ios.release.xcframework/ios-arm64/libgodot.a' | head -1)
+          test -n "$D"
+          cp "$LIB" "$D"
+          mkdir -p ~/zt_enc_tpl
+          (cd "$W" && zip -q -r -y ~/zt_enc_tpl/ios_enc.zip .)
+          ls -la ~/zt_enc_tpl
+
+      - name: Turn on pack encryption for this build
+        if: steps.keyfp.outputs.fp != ''
+        run: |
+          test -f ~/zt_enc_tpl/ios_enc.zip
+          sed -i '' 's/^encrypt_pck=.*/encrypt_pck=true/; s/^encrypt_directory=.*/encrypt_directory=true/; s/^encryption_include_filters=.*/encryption_include_filters="*"/' export_presets.cfg
+          sed -i '' "s#^custom_template/release=.*#custom_template/release=\"$HOME/zt_enc_tpl/ios_enc.zip\"#" export_presets.cfg
+          echo "GODOT_SCRIPT_ENCRYPTION_KEY=$PCK_KEY" >> $GITHUB_ENV
+          echo "ZT_ENCRYPTED=yes" >> $GITHUB_ENV
+          grep -E "^(encrypt_pck|encrypt_directory|encryption_include_filters|custom_template/release)=" export_presets.cfg
+
       - name: Import and export the Xcode project
         run: |
           G="$PWD/Godot.app/Contents/MacOS/Godot"
@@ -76,6 +139,11 @@ jobs:
           tail -n 30 logs/export_log.txt
           test -d build/ios/zaotai.xcodeproj
           ls -la build/ios
+
+      - name: Check the pack (size, encryption)
+        run: |
+          ls -la build/ios/zaotai.pck
+          python3 tools/ios/check_pck.py build/ios/zaotai.pck | tee logs/pck_check.txt
 
       - name: Build the unsigned IPA
         run: |
@@ -128,6 +196,8 @@ jobs:
             echo "commit: ${COMMIT}"
             echo "commit time: ${COMMIT_TIME}"
             echo "build number: ${GITHUB_RUN_NUMBER}"
+            echo "textures slimmed: ${{ inputs.slim != 'false' }}"
+            echo "pack encrypted: ${ZT_ENCRYPTED:-no}"
             echo "testflight: $([ -n "$TEAM_ID" ] && [ -n "$ASC_KEY_ID" ] && echo attempted || echo skipped-no-secrets)"
           } > out/build_info.txt
           cat out/build_info.txt
