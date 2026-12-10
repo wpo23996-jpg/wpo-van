@@ -522,6 +522,7 @@ func _fill_region() -> void:
 	tab.add_theme_color_override("font_hover_color", Color(1, 1, 1))
 	tab.position = Vector2(62, 0)
 	tab.size = Vector2(72, HEAD)
+	tab.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS   # 同上：按下就生效，不怕松手前列表重建
 	tab.pressed.connect(_pick_auto)
 	region_body.add_child(tab)
 	if auto:
@@ -640,7 +641,8 @@ func _fill_region() -> void:
 				row.add_child(bar)
 		if not sel:
 			row.gui_input.connect(func(ev):
-				if ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				# 按下就选：列表打开后每测完一台延迟就整张重建，等松手时原来那一行已经被换掉，点击会丢
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 					_pick_region(id)
 					menu.call("_sfx", "click")
 					_close_after_pick())
