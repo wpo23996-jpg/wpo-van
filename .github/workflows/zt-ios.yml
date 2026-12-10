@@ -212,12 +212,12 @@ jobs:
             logs
           retention-days: 30
 
-      - name: Publish the IPA as a pre-release file
+      - name: Keep the IPA as a draft release (only visible to the repo owner)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="zt-ios-test-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease \
             --title "灶台乱斗 iOS 测试包 #${GITHUB_RUN_NUMBER}（${COMMIT}）" \
             --notes "未签名测试包，提交 ${COMMIT}（${COMMIT_TIME}）。用 Sideloadly 加自己的 Apple ID 安装。" \
             out/*.ipa out/build_info.txt
