@@ -760,3 +760,4 @@
 759|Son maça yeniden bağlanılamıyor
 760|Çok sık erken çıktın. Eşleşme {0}:{1} sonra açılır
 761|Dereceli sunucusuna ulaşılamıyor. Önce normal maç oyna
+762|SALDIRI +{0}%  CAN +{1}%

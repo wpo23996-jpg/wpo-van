@@ -388,6 +388,7 @@
 "改名": "Renomear",
 "改得太频繁了，过一会儿再改": "Você está mudando de nome com muita frequência. Tente mais tarde",
 "攻击": "Atacar",
+"攻击 +%d%%  血量 +%d%%": "ATQ +{0}%  VIDA +{1}%",
 "攻击力": "Ataque",
 "放置4座防御炮塔": "Coloque 4 torres de defesa",
 "散了！": "Espalharam!",

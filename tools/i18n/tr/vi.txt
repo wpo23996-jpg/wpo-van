@@ -760,3 +760,4 @@
 759|Không thể kết nối lại trận trước
 760|Bỏ trận quá nhiều. Ghép trận mở sau {0}:{1}
 761|Không kết nối được máy chủ xếp hạng. Hãy đánh trận thường trước
+762|Công +{0}%  Máu +{1}%

@@ -760,3 +760,4 @@
 759|Edelliseen otteluun ei saada yhteyttä
 760|Liian monta keskeytystä. Haku aukeaa {0}:{1} päästä
 761|Ranked-palvelimeen ei saada yhteyttä. Pelaa ensin tavallinen ottelu
+762|HYÖK +{0}%  HP +{1}%

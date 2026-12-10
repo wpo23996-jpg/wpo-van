@@ -760,3 +760,4 @@
 759|Letztes Match nicht mehr erreichbar
 760|Zu oft vorzeitig verlassen. Suche wieder in {0}:{1}
 761|Online-Server für Ranked nicht erreichbar. Spiel erst ein normales Match
+762|ANG +{0}%  LP +{1}%

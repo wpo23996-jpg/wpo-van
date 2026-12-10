@@ -388,6 +388,7 @@
 "改名": "Hernoemen",
 "改得太频繁了，过一会儿再改": "Je wijzigt je naam te vaak. Probeer het later opnieuw",
 "攻击": "Aanval",
+"攻击 +%d%%  血量 +%d%%": "AANV +{0}%  HP +{1}%",
 "攻击力": "Aanval",
 "放置4座防御炮塔": "Plaats 4 verdedigingstorens",
 "散了！": "Uiteen!",

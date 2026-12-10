@@ -760,3 +760,4 @@
 759|Não dá para voltar à última partida
 760|Muitas saídas recentes. Busca liberada em {0}:{1}
 761|Sem conexão com o servidor da ranqueada. Jogue uma partida normal antes
+762|ATQ +{0}%  VIDA +{1}%

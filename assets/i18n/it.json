@@ -388,6 +388,7 @@
 "改名": "Rinomina",
 "改得太频繁了，过一会儿再改": "Cambi nome troppo spesso. Riprova più tardi",
 "攻击": "Attacco",
+"攻击 +%d%%  血量 +%d%%": "ATT +{0}%  PS +{1}%",
 "攻击力": "Attacco",
 "放置4座防御炮塔": "Piazza 4 torri di difesa",
 "散了！": "Sparpagliati!",

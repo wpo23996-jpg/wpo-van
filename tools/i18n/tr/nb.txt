@@ -760,3 +760,4 @@
 759|Får ikke koblet til forrige kamp
 760|For mange avbrudd. Matching åpner om {0}:{1}
 761|Får ikke kontakt med serveren for rangert. Spill en vanlig kamp først
+762|ANGR +{0}%  HP +{1}%

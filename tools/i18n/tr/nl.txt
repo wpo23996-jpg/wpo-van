@@ -760,3 +760,4 @@
 759|Kan niet terug naar het vorige potje
 760|Te vaak vroeg weggegaan. Matchmaking weer over {0}:{1}
 761|Online server voor ranked niet bereikbaar. Speel eerst een normaal potje
+762|AANV +{0}%  HP +{1}%

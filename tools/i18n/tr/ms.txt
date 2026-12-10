@@ -760,3 +760,4 @@
 759|Tidak dapat sambung semula perlawanan lepas
 760|Terlalu kerap keluar. Padanan dibuka dalam {0}:{1}
 761|Pelayan kedudukan tidak dapat dicapai. Main perlawanan biasa dulu
+762|SERANG +{0}%  HP +{1}%

@@ -760,3 +760,4 @@
 759|Tidak bisa tersambung ke laga terakhir
 760|Terlalu sering keluar. Bisa cari lawan dalam {0}:{1}
 761|Server peringkat tak terjangkau. Main laga biasa dulu
+762|SERANG +{0}%  HP +{1}%

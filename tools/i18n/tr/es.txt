@@ -760,3 +760,4 @@
 759|No se puede volver a la última partida
 760|Abandonas demasiado. Podrás emparejar en {0}:{1}
 761|No hay conexión con el servidor de clasificatoria. Juega primero una normal
+762|ATQ +{0}%  VIDA +{1}%

@@ -388,6 +388,7 @@
 "改名": "Ad değiştir",
 "改得太频繁了，过一会儿再改": "Adını çok sık değiştiriyorsun. Sonra tekrar dene",
 "攻击": "Saldırı",
+"攻击 +%d%%  血量 +%d%%": "SALDIRI +{0}%  CAN +{1}%",
 "攻击力": "Saldırı",
 "放置4座防御炮塔": "4 savunma kulesi yerleştir",
 "散了！": "Dağıldılar!",

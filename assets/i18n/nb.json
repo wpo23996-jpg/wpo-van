@@ -388,6 +388,7 @@
 "改名": "Gi nytt navn",
 "改得太频繁了，过一会儿再改": "Du bytter navn for ofte. Prøv igjen senere",
 "攻击": "Angrep",
+"攻击 +%d%%  血量 +%d%%": "ANGR +{0}%  HP +{1}%",
 "攻击力": "Angrep",
 "放置4座防御炮塔": "Plasser 4 forsvarstårn",
 "散了！": "Spredt!",

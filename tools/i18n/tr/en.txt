@@ -760,3 +760,4 @@
 759|Can't reconnect to the last match
 760|You've left matches early too often. Matchmaking opens in {0}:{1}
 761|Can't reach the online server for Ranked. Try a normal match first
+762|ATK +{0}%  HP +{1}%

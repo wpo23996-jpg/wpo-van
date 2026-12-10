@@ -388,6 +388,7 @@
 "改名": "Umbenennen",
 "改得太频繁了，过一会儿再改": "Du änderst den Namen zu oft. Versuch es später nochmal",
 "攻击": "Angriff",
+"攻击 +%d%%  血量 +%d%%": "ANG +{0}%  LP +{1}%",
 "攻击力": "Angriff",
 "放置4座防御炮塔": "Platziere 4 Verteidigungstürme",
 "散了！": "Zerstreut!",

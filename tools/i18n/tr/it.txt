@@ -760,3 +760,4 @@
 759|Impossibile rientrare nell'ultima partita
 760|Troppi abbandoni recenti. Ricerca tra {0}:{1}
 761|Server online non raggiungibile per la classificata. Prima gioca una normale
+762|ATT +{0}%  PS +{1}%

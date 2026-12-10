@@ -760,3 +760,4 @@
 759|Impossible de rejoindre la dernière partie
 760|Trop d'abandons récents. Recherche possible dans {0}:{1}
 761|Serveur en ligne injoignable pour le classé. Faites d'abord une partie normale
+762|ATQ +{0}%  PV +{1}%

@@ -113,6 +113,9 @@ var lives_max: int = 20
 const LV_MAX: int = 10
 const LV_NEED: Array = [0, 60, 90, 120, 150, 180, 210, 240, 270, 300]   # 从 n 级升到 n+1 级要的经验
 const LV_DMG: Array = [0.0, 0.58, 0.64, 0.70, 0.76, 0.82, 0.88, 0.94, 1.00, 1.06, 1.12]
+# 奶酪争霸 3v3（用户 2026-12-11）：身上奶酪越多越强，像荒野乱斗的能量方块。每块攻击 +6%、血量 +6%（按受伤除以同一倍数算），最多算 10 块
+const CHEESE_BUFF: float = 0.06
+const CHEESE_BUFF_MAX: int = 10
 var lv: int = 1
 var xp: float = 0.0
 var big_map: bool = false
@@ -3264,6 +3267,7 @@ func _chef(dt: float) -> void:
 				ch["node"].queue_free()
 				cheeses.erase(ch)
 				held += 1
+				chef["carry"] = int(chef.get("carry", 0)) + 1
 				_xp_add(true, 4.0)
 				_sfx("coin")
 				_pop(chef["pos"], "+1", Color(1.0, 0.9, 0.3), false)
@@ -3440,13 +3444,20 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool, quiet: bool 
 
 # ---------- 局内等级（攻击伤害随等级上涨）
 
+func _cheese_k(u: Dictionary) -> float:
+	# 身上奶酪带来的加成倍数（只在 3v3 奶酪争霸）
+	if mode != "cheese" or bots.is_empty() or u.is_empty():
+		return 1.0
+	return 1.0 + CHEESE_BUFF * float(mini(int(u.get("carry", 0)), CHEESE_BUFF_MAX))
+
+
 func _atk_k(by_chef: bool) -> float:
 	if not _c3():
 		return 1.0
 	if by_chef:
-		return float(LV_DMG[lv])
+		return float(LV_DMG[lv]) * _cheese_k(chef)
 	if not atk_src.is_empty():
-		return float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)])
+		return float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)]) * _cheese_k(atk_src)
 	return 1.0   # 炮塔不吃英雄等级
 
 
@@ -3866,7 +3877,8 @@ func _ensure_idle(anim: AnimationPlayer) -> void:
 
 func _chef_hurt(dmg: float) -> void:
 	if _c3() and not atk_src.is_empty():
-		dmg *= float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)])
+		dmg *= float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)]) * _cheese_k(atk_src)
+	dmg /= _cheese_k(chef)   # 奶酪多血量也高：同样一下扣得少
 	chef["hp"] = float(chef["hp"]) - dmg
 	chef["calm"] = 0.0
 	var h_an: AnimationPlayer = chef.get("anim")
@@ -3893,7 +3905,9 @@ func _chef_hurt(dmg: float) -> void:
 			chef["node"].visible = false
 		_burst(chef["pos"] + Vector3(0, 0.8, 0), Color(1, 1, 1), 20, 6.0)
 		if mode == "cheese":
-			var lose: int = int(ceil(float(held) * 0.5))
+			# 单人：掉一半；3v3：照荒野乱斗，掉自己身上带的全部（加成也跟着没了）
+			var lose: int = int(ceil(float(held) * 0.5)) if bots.is_empty() else mini(held, int(chef.get("carry", 0)))
+			chef["carry"] = 0
 			held -= lose
 			for i in lose:
 				_drop_cheese(chef["pos"], chef["pos"] + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)))
@@ -5579,6 +5593,12 @@ func _draw_hud() -> void:
 		hud.draw_string_outline(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, 6, Color(0.08, 0.10, 0.18))
 		hud.draw_string(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, Color(1, 1, 1))
 		hud.draw_texture_rect(cheese_icon, Rect2(Vector2(10 + ins4.x, 6 + ins4.y), Vector2(66, 60)), false)
+		var ck: int = int(round((_cheese_k(chef) - 1.0) * 100.0))
+		if ck > 0:
+			# 身上奶酪的加成（像荒野乱斗能量方块）：血条下面一行金字
+			var bt: String = ZtLang.t("攻击 +%d%%  血量 +%d%%" % [ck, ck])
+			hud.draw_string_outline(font, hb.position + Vector2(0, 58), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0.20, 0.10, 0.02))
+			hud.draw_string(font, hb.position + Vector2(0, 58), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.88, 0.30))
 	# 1:1 原图精裁高清单件按键 + 精确比例外环（坐标与半径按原图 2150x1201 像素对齐）
 	var lh: Vector2 = move_from if move_id != -1 else _stick_home(true)
 	if tex_joy_bg != null:
@@ -6582,6 +6602,7 @@ func _bots(dt: float) -> void:
 					cheeses.erase(ch)
 					if int(b["team"]) == 0:
 						held += 1
+						b["carry"] = int(b["carry"]) + 1
 						_pop(pos + Vector3(0, 1.4, 0), "+1", Color(1.0, 0.9, 0.3), false)
 					else:
 						b["carry"] = int(b["carry"]) + 1
@@ -6623,6 +6644,7 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	if float(b["down"]) > 0.0 or float(b["safe"]) > 0.0:
 		return
 	dmg *= _atk_k(by_chef)
+	dmg /= _cheese_k(b)
 	_xp_hit(by_chef, dmg)
 	b["hp"] = float(b["hp"]) - dmg
 	b["calm"] = 0.0
@@ -6669,10 +6691,10 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 		_ko_badge(pos)
 	_fx_parts("smoke", pos + Vector3(0.0, 0.5, 0.0), 6, 3.2, 1.3, 0.5, 1.0, 180.0, 0.3)
 	if mode == "cheese":
-		var lose: int = int(b["carry"]) if int(b["team"]) == 1 else mini(2, held)
+		var lose: int = int(b["carry"]) if int(b["team"]) == 1 else mini(int(b["carry"]), held)
+		b["carry"] = 0
 		if int(b["team"]) == 1:
 			held_e = maxi(0, held_e - lose)
-			b["carry"] = 0
 		else:
 			held -= lose
 		for i in lose:
