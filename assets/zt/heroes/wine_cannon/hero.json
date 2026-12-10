@@ -14,7 +14,7 @@
     "lobby": "lobby_idle"
   },
   "attack_fire_s": 0.07,
-  "weapon_bone": "handslot.r",
+  "weapon_bone": "mixamorig_RightHand",
   "muzzle_bone": "muzzle",
   "projectile": {
     "model": "res://assets/zt/heroes/wine_cannon/bottle.glb",
@@ -55,14 +55,14 @@
     },
     {
       "anim": "lobby_idle",
-      "from": 2.7,
-      "to": 4.6,
+      "from": 2.3,
+      "to": 3.6,
       "face": "wink"
     },
     {
       "anim": "cheer",
-      "from": 0.8,
-      "to": 2.2,
+      "from": 1.0,
+      "to": 3.0,
       "face": "wink"
     },
     {

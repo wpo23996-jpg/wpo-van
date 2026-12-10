@@ -95,8 +95,14 @@ func _initialize() -> void:
 
 func _contact(bone_pref: String) -> Vector3:
 	# 这只脚最低的点（脚踝或脚尖），骨骼空间
-	var p1: Vector3 = sk.get_bone_global_pose(sk.find_bone("foot" + bone_pref)).origin
-	var p2: Vector3 = sk.get_bone_global_pose(sk.find_bone("toes" + bone_pref)).origin
+	var side := "Left" if bone_pref == ".l" else "Right"
+	var bf := sk.find_bone("foot" + bone_pref)
+	if bf < 0: bf = sk.find_bone("mixamorig_" + side + "Foot")
+	var bt := sk.find_bone("toes" + bone_pref)
+	if bt < 0: bt = sk.find_bone("mixamorig_" + side + "ToeBase")
+	if bf < 0 or bt < 0: return Vector3.ZERO
+	var p1: Vector3 = sk.get_bone_global_pose(bf).origin
+	var p2: Vector3 = sk.get_bone_global_pose(bt).origin
 	return p1 if p1.y < p2.y else p2
 
 
@@ -116,7 +122,12 @@ func _measure(nm: String) -> float:
 		var d1: float = pts[i][1].z - pts[i + 1][1].z
 		back += maxf(0.0, maxf(d0, d1))
 	an.stop()
-	return back / a.length * inst.scale.x
+	var k := 1.0
+	var nd: Node = sk
+	while nd != null and nd != inst:
+		if nd is Node3D: k *= (nd as Node3D).transform.basis.get_scale().x
+		nd = nd.get_parent()
+	return back / a.length * inst.scale.x * k
 
 
 func _play(nm: String, blend := 0.12) -> void:

@@ -58,3 +58,16 @@
 - 随动骨：`add_jiggle.py rig.blend out.blend <网格> jig.top head z0 z1` 把帽子/羽冠分给新骨，hero.json `"jiggle"` 由 zt_hero_jiggle.gd 做弹簧（阻尼按相对速度，匀速跑不会一直后倒）。
 - 手：`add_fingers.py rig.blend out.blend` 给每只手加 fing.l/fing.r（指关节以外的顶点），clips 顶层 `"grip": {"fing.r": 70}` 握拳。端武器的动作要加 `{"rest": ["wrist.l","hand.l","wrist.r","hand.r"]}` 层，手腕不跟动捕乱拧（weapon.pose 也要加同样的层）。
 - 大头身：clips 顶层 `"tame": {"spine":0.6,"chest":0.6,"head":0.5}` 把躯干和头的转动往直立收；Happy_Idle 会整个人后仰，别用。端炮走跑用"端枪姿势为底 + Walking/Fast_Run 下半身叠加层（add）"，不要直接把端枪上身盖在走路上（会弯腰低头）。
+
+## Mixamo 自动绑骨的英雄（build_mixamo_hero.py，2026-12-10 起两英雄都用这条路）
+
+1. 上传 Mixamo 前的 FBX 必须先焊点（remove_doubles 0.0008）并放大到约 1.7 米：按 UV 接缝拆开的网格 Mixamo 会处理约 50 秒后静默失败。
+2. 在 Mixamo 网页上用自己的模型自动绑骨（65 骨含手指），下载动作 FBX（With Skin，走跑选 In Place）。原始 FBX 不入库（Mixamo 条款禁止分发原文件）。
+3. 写一个 spec JSON（键：dir、skin、names、out、height、weapon、jiggle、lower_arms、tame、relax、lobby），运行：
+   `python -I tools/hero_pipeline/build_mixamo_hero.py spec.json`
+   - weapon：从旧 blend 取武器，按握点贴到 mixamorig:RightHand，加 muzzle 骨。
+   - lower_arms：{动作: 度数}，端枪动作把双臂往下压，大头身才不挡脸。
+   - tame：{动作: {骨: 保留比例}}，躯干前后倾收直。
+   - relax：空手手指弯曲（可选；模型手是连指手套形状时作用很小）。
+   - lobby：[[动作, 起帧, 止帧, 时间倍数?], ...] 用 NLA 交叉淡入后烘成 lobby_idle。
+4. Godot 导入后骨骼名里的冒号会变成下划线：mixamorig_RightHand、mixamorig_LeftFoot。hero.json 里写骨骼名要用下划线版本。
