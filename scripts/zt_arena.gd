@@ -5867,6 +5867,20 @@ func _run_at(strides: Dictionary, an: AnimationPlayer, k: float) -> float:
 	return sqrt(maxf(0.01, vw * vr))
 
 
+func _bone_side(bn: String) -> int:
+	# 骨骼名分左右：-1 左，1 右，0 分不出。认 left/right、.l/.r、_l/_r（结尾或中间分隔）
+	if bn.contains("left"):
+		return -1
+	if bn.contains("right"):
+		return 1
+	for sep in [".", "_", "-"]:
+		if bn.ends_with(sep + "l") or bn.contains(sep + "l" + sep):
+			return -1
+		if bn.ends_with(sep + "r") or bn.contains(sep + "r" + sep):
+			return 1
+	return 0
+
+
 func _measure_stride(inst: Node3D, an: AnimationPlayer) -> Dictionary:
 	# 量出走/跑动作里"踩在地上的那只脚"向后蹬的速度（世界单位/秒），乘动作时长 = 一个循环身体该前进的距离。
 	# 按这个距离配步频，着地脚相对地面才是静止的（带腾空的跑步动作也量得准，光量摆幅会偏小）
@@ -5877,17 +5891,36 @@ func _measure_stride(inst: Node3D, an: AnimationPlayer) -> Dictionary:
 		break
 	if sk == null or an == null:
 		return out
+	# 一左一右各取一根脚骨。以前直接取名字里带 toe 的前两根，Mixamo 骨架（mixamorig_LeftToeBase、mixamorig_LeftToe_End）
+	# 会取到同一只左脚的两根骨头，量出的步幅只有 0.2–0.3，英雄在战斗里腿转得飞快。名字带 end 的末端骨不要
 	var feet: Array = []
 	for key in ["toe", "foot", "ankle", "shin", "leg"]:
-		feet = []
+		var lb: int = -1
+		var rb: int = -1
+		var any: Array = []
 		for bi in sk.get_bone_count():
-			if sk.get_bone_name(bi).to_lower().contains(key):
-				feet.append(bi)
-		if feet.size() >= 2:
+			var bn: String = sk.get_bone_name(bi).to_lower()
+			if not bn.contains(key) or bn.contains("end"):
+				continue
+			any.append(bi)
+			var sd: int = _bone_side(bn)
+			if sd < 0 and lb < 0:
+				lb = bi
+			elif sd > 0 and rb < 0:
+				rb = bi
+		if lb >= 0 and rb >= 0:
+			feet = [lb, rb]
 			break
+		if any.size() >= 2 and feet.is_empty():
+			feet = [any[0], any[1]]   # 分不出左右的骨架才退回老办法，但继续找更好的关键字
 	if feet.size() < 2:
 		return out
-	var k: float = sk.global_transform.basis.get_scale().x
+	if OS.has_environment("ZT_STRIDE_DEBUG"):
+		print("ZTSTRIDE skel=", sk.name, " bones=", sk.get_bone_count(), " feet=", sk.get_bone_name(feet[0]), ",", sk.get_bone_name(feet[1]), " scale=", sk.global_transform.basis.get_scale())
+	# 用骨骼的世界坐标量：Mixamo 骨架整个是转过 90° 的（骨骼空间里 y 是前后、z 才是上下），
+	# 只乘缩放会把抬脚当成蹬地，量出的步幅偏小好几倍
+	var gt: Transform3D = sk.global_transform
+	var k: float = 1.0
 	var steps: int = 48
 	for nm in ["walk", "run"]:
 		if not an.has_animation(nm):
@@ -5899,8 +5932,8 @@ func _measure_stride(inst: Node3D, an: AnimationPlayer) -> Dictionary:
 		an.play(nm)
 		for i in steps + 1:
 			an.seek(ln * float(i % steps) / float(steps), true)
-			var pa: Vector3 = sk.get_bone_global_pose(feet[0]).origin
-			var pb: Vector3 = sk.get_bone_global_pose(feet[1]).origin
+			var pa: Vector3 = gt * sk.get_bone_global_pose(feet[0]).origin
+			var pb: Vector3 = gt * sk.get_bone_global_pose(feet[1]).origin
 			pts.append([pa, pb])
 			y_lo = minf(y_lo, minf(pa.y, pb.y))
 			y_hi = maxf(y_hi, maxf(pa.y, pb.y))
