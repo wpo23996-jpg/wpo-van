@@ -770,3 +770,7 @@
 769|Yükselt {0} peynir
 770|Yeterli peynir yok
 771|Seviye {0}! Saldırı ve can +{1}%
+772|7 karakterli kod
+773|Takım kodu 7 karakterdir
+774|Arkadaşının takımı {0} sunucusunda. Oraya geçirildin (ping {1} ms)
+775|Arkadaşının takımı {0} sunucusunda. Oraya geçirildin

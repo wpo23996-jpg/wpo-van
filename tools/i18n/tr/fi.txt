@@ -770,3 +770,7 @@
 769|Päivitä {0} juustoa
 770|Juustoa ei ole tarpeeksi
 771|Taso {0}! Hyökkäys ja HP +{1}%
+772|7-merkkinen koodi
+773|Tiimikoodissa on 7 merkkiä
+774|Kaverisi tiimi on palvelimella {0}. Sinut siirrettiin sinne (viive {1} ms)
+775|Kaverisi tiimi on palvelimella {0}. Sinut siirrettiin sinne

@@ -187,6 +187,7 @@ func _restore_host() -> void:
 		client.port = int(sv.get("port", 24680))
 		var mp: MultiplayerPeer = client.multiplayer.multiplayer_peer
 		if mp != null and not (mp is OfflineMultiplayerPeer):
+			own_close_until = Time.get_ticks_msec() + 3000
 			mp.close()
 		# 关掉旧连接会让连接牌以为断网：按测速结果改回来
 		(func() -> void:
@@ -232,12 +233,16 @@ func _load_servers() -> void:
 			for s in (d as Dictionary).get("servers", []):
 				if s is Dictionary and String(s.get("host", "")) != "":
 					servers.append(s)
-	# 测试：--net-server=地址:端口 临时加一个“本机测试”服务器
+	# 测试：--net-server=地址:端口 临时换成“本机测试”服务器（可写多个，测跨地区队伍码；第一个是自己的地区）
+	var tests: Array = []
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--net-server="):
 			var hp: PackedStringArray = arg.substr(13).split(":")
-			servers = [{"id": "test", "name": "测试服", "host": hp[0], "port": int(hp[1]) if hp.size() > 1 else 24680}]
-			region = "test"
+			var n: int = tests.size()
+			tests.append({"id": "test%d" % n, "code": "TWXY"[mini(n, 3)], "name": "测试服%d" % (n + 1), "host": hp[0], "port": int(hp[1]) if hp.size() > 1 else 24680})
+	if not tests.is_empty():
+		servers = tests
+		region = "test0"
 	if region == "" and not servers.is_empty():
 		region = String(servers[0]["id"])
 
@@ -347,18 +352,19 @@ func _set_dot(name_: String, col: Color) -> void:
 func _refresh_chip() -> void:
 	if chip_lab == null:
 		return
-	var sv: Dictionary = _server()
+	var sv: Dictionary = _play_server()
+	var sid: String = String(sv.get("id", region))
 	chip_flag.texture = art("flag_" + String(sv.get("flag", ""))) if not sv.is_empty() else null
 	chip_lab.position.x = 76.0 if chip_flag.texture != null else 38.0
 	chip_lab.size.x = 210.0 - chip_lab.position.x
 	if servers.is_empty():
 		chip_lab.text = "离线 · 人机对战"
 		_set_dot("signal_0", Color(0.62, 0.66, 0.74))
-	elif ping_busy and not pings.has(region):
+	elif ping_busy and not pings.has(sid):
 		chip_lab.text = "连接中…"
 		_set_dot("signal_wait", Color(1.0, 0.8, 0.2))
 	elif online_ok:
-		var ms: float = float(pings.get(region, -1.0))
+		var ms: float = float(pings.get(sid, -1.0))
 		chip_lab.text = "%s %dms" % [String(sv.get("name", "")), int(ms)]
 		_set_dot(_signal_icon(ms), Color(0.35, 0.9, 0.35) if ms < 90.0 else (Color(1.0, 0.8, 0.2) if ms < 160.0 else Color(1.0, 0.4, 0.3)))
 	else:
@@ -386,7 +392,7 @@ func _ping_all() -> void:
 			if ms2 >= 0.0 and ms2 < best_ms:
 				best_ms = ms2
 				best_id = String(s2["id"])
-		if best_id != region and not rejoining:
+		if best_id != region and not rejoining and not client.in_party():
 			region = best_id
 			var sv2: Dictionary = _server()
 			client.host = String(sv2["host"])
@@ -790,7 +796,8 @@ func fill_team() -> void:
 			pp.add_theme_stylebox_override("panel", menu.call("_box", Color(0.05, 0.07, 0.16), 16, Color(1.0, 0.78, 0.16), 4))
 			pp.size = plate.size
 			plate.add_child(pp)
-		var code_l: Label = menu.call("_label", String(pi["code"]), 46, Color(1.0, 0.86, 0.3), 10)
+		var show_code: String = party_code_shown()
+		var code_l: Label = menu.call("_label", show_code, 46, Color(1.0, 0.86, 0.3), 10)
 		code_l.size = plate.size
 		code_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		code_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -798,20 +805,24 @@ func fill_team() -> void:
 		var cp: Button = menu.call("_btn", "复制队伍码", Vector2(290, 58), Color(0.3, 0.7, 1.0), 22, 0.0, 6)
 		cp.position = Vector2(rx, 204)
 		cp.pressed.connect(func():
-			DisplayServer.clipboard_set(String(pi["code"]))
-			menu.call("_say", "已复制队伍码 %s，发给好友就能进队" % String(pi["code"])))
+			DisplayServer.clipboard_set(show_code)
+			menu.call("_say", "已复制队伍码 %s，发给好友就能进队" % show_code))
 		team_body.add_child(cp)
 		var lv: Button = menu.call("_btn", "离开队伍", Vector2(290, 54), Color(0.93, 0.42, 0.3), 22, 0.0, 6)
 		lv.position = Vector2(rx, 500)
-		lv.pressed.connect(func(): client.party_leave(); fill_team())
+		lv.pressed.connect(func():
+			client.party_leave()
+			fill_team()
+			# 进的是别的地区的队：离队后换回自己的服务器（稍等一下让离队消息先发出去）
+			get_tree().create_timer(0.3).timeout.connect(func(): if not client.in_party(): _restore_host()))
 		team_body.add_child(lv)
 	# 输入好友的队伍码
 	var jl: Label = menu.call("_label", "加入好友的队伍", 22, Color(0.8, 0.88, 1.0), 5)
 	jl.position = Vector2(rx, 284)
 	team_body.add_child(jl)
 	code_input = LineEdit.new()
-	code_input.placeholder_text = "输入 6 位队伍码"
-	code_input.max_length = 6
+	code_input.placeholder_text = "输入 7 位队伍码"
+	code_input.max_length = 9
 	code_input.position = Vector2(rx, 318)
 	code_input.size = Vector2(290, 62)
 	code_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -824,15 +835,99 @@ func fill_team() -> void:
 	var jb: Button = menu.call("_btn", "加入", Vector2(290, 62), Color(0.35, 0.8, 0.35), 26, 0.0, 6)
 	jb.position = Vector2(rx, 392)
 	jb.pressed.connect(func():
-		var c: String = code_input.text.strip_edges().to_upper()
-		if c.length() != 6:
-			menu.call("_say", "队伍码是 6 位")
-			return
-		client.party_join(c))
+		_join_code(code_input.text))
 	team_body.add_child(jb)
 
 
+# ---------------- 跨地区队伍码 ----------------
+# 队伍只存在开队的那台服务器上。显示给玩家的码 = 服务器字母 + 服务器发的 6 位码（共 7 位），
+# 好友输入后先换到队长那台服务器再进队，所以不同国家的人也能进同一个队。
+# 服务器字母：pvp_servers.json 每台的 code 字段（没有就用 id 首字母）；不能和别的服务器重复
+
+var far_join_until: int = 0
+var own_close_until: int = 0
+
+
+func _server_letter(sv: Dictionary) -> String:
+	var l: String = String(sv.get("code", ""))
+	if l == "":
+		l = String(sv.get("id", "?")).left(1)
+	return l.to_upper()
+
+
+# 现在连着（或要连）的那台服务器
+func _current_server() -> Dictionary:
+	for s in servers:
+		if String(s["host"]) == String(client.host) and int(s.get("port", 24680)) == int(client.port):
+			return s
+	return {}
+
+
+# 实际在打的那台：进了别的地区的队就是队长那台，否则是自己选的地区
+func _play_server() -> Dictionary:
+	if client != null and client.in_party():
+		var cur: Dictionary = _current_server()
+		if not cur.is_empty():
+			return cur
+	return _server()
+
+
+func party_code_shown() -> String:
+	var raw: String = String(client.party_info.get("code", ""))
+	var sv: Dictionary = _current_server()
+	if raw.length() != 6 or sv.is_empty():
+		return raw
+	return _server_letter(sv) + raw
+
+
+func _join_code(text: String) -> void:
+	var c: String = ""
+	for ch in text.strip_edges().to_upper():
+		if (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9"):
+			c += ch
+	if c.length() == 6:
+		# 旧版的 6 位码：只能在自己这台服务器上找
+		client.party_join(c)
+		return
+	if c.length() != 7:
+		menu.call("_say", "队伍码是 7 位")
+		return
+	var target: Dictionary = {}
+	for s in servers:
+		if _server_letter(s) == c.left(1):
+			target = s
+			break
+	if target.is_empty():
+		menu.call("_say", "没有这个队伍码")
+		return
+	var cur: Dictionary = _current_server()
+	if cur.is_empty() or String(cur["id"]) != String(target["id"]):
+		# 队长在别的地区：断开现在的服务器，换到队长那台（断开时会收到“队散了”，这几秒别把服务器换回来）
+		far_join_until = Time.get_ticks_msec() + 10000
+		client.host = String(target["host"])
+		client.port = int(target.get("port", 24680))
+		var mp: MultiplayerPeer = client.multiplayer.multiplayer_peer
+		if mp != null and not (mp is OfflineMultiplayerPeer):
+			own_close_until = Time.get_ticks_msec() + 3000
+			mp.close()
+		var ms: float = float(pings.get(String(target["id"]), -1.0))
+		if ms >= 0.0:
+			menu.call("_say", "好友的队在%s服务器，已为你换过去（延迟 %d 毫秒）" % [String(target.get("name", "")), int(round(ms))])
+		else:
+			menu.call("_say", "好友的队在%s服务器，已为你换过去" % String(target.get("name", "")))
+		(func() -> void:
+			online_ok = float(pings.get(region, -1.0)) >= 0.0
+			_refresh_chip()).call_deferred()
+	client.party_join(c.substr(1))
+
+
 func _on_party(pi: Dictionary) -> void:
+	_refresh_chip()
+	# 队散了 / 断开了，人还在别的地区的服务器上：空闲时换回自己的服务器
+	if not pi.is_empty():
+		far_join_until = 0
+	elif not matching and not rejoining and Time.get_ticks_msec() > far_join_until and String(client.state) in ["idle", "ended"]:
+		_restore_host()
 	if not pi.is_empty() and String(pi.get("mode", "")) != "" and not client.party_leader():
 		# 队员跟着队长的模式走
 		if MODE_NAMES.has(String(pi["mode"])):
@@ -895,6 +990,8 @@ func cancel() -> void:
 
 
 func _on_connection(ok: bool) -> void:
+	if not ok and not matching and Time.get_ticks_msec() < own_close_until:
+		return   # 是自己换服务器时主动断开的，不算连不上
 	if not ok:
 		online_ok = false
 		_refresh_chip()
@@ -1012,6 +1109,6 @@ func is_ai(idx: int) -> bool:
 func vs_server_info() -> Dictionary:
 	if servers.is_empty():
 		return {}
-	var sv: Dictionary = _server()
+	var sv: Dictionary = _play_server()
 	var on: bool = use_online() and not fallback
-	return {"flag": art("flag_s_" + String(sv.get("flag", ""))), "name": String(sv.get("name", "")), "ms": int(float(pings.get(region, -1.0))) if on else -1, "online": on}
+	return {"flag": art("flag_s_" + String(sv.get("flag", ""))), "name": String(sv.get("name", "")), "ms": int(float(pings.get(String(sv.get("id", region)), -1.0))) if on else -1, "online": on}

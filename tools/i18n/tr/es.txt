@@ -770,3 +770,7 @@
 769|Mejorar {0} queso
 770|No tienes suficiente queso
 771|¡Nivel {0}! Ataque y vida +{1}%
+772|Código de 7 caracteres
+773|El código de equipo tiene 7 caracteres
+774|El equipo de tu amigo está en el servidor {0}. Te hemos cambiado (ping {1} ms)
+775|El equipo de tu amigo está en el servidor {0}. Te hemos cambiado

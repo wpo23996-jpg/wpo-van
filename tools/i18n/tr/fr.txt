@@ -770,3 +770,7 @@
 769|Améliorer {0} fromage
 770|Pas assez de fromage
 771|Niveau {0} ! Attaque et PV +{1}%
+772|Code à 7 caractères
+773|Le code d'équipe fait 7 caractères
+774|L'équipe de ton ami est sur le serveur {0}. Tu y as été transféré (ping {1} ms)
+775|L'équipe de ton ami est sur le serveur {0}. Tu y as été transféré

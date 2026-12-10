@@ -770,3 +770,7 @@
 769|Upgraden {0} kaas
 770|Niet genoeg kaas
 771|Level {0}! Aanval en HP +{1}%
+772|Code van 7 tekens
+773|De teamcode heeft 7 tekens
+774|Het team van je vriend zit op de server {0}. Je bent overgezet (ping {1} ms)
+775|Het team van je vriend zit op de server {0}. Je bent overgezet

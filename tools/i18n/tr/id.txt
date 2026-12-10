@@ -770,3 +770,7 @@
 769|Tingkatkan {0} keju
 770|Keju tidak cukup
 771|Level {0}! Serangan dan HP +{1}%
+772|Kode tim 7 karakter
+773|Kode tim terdiri dari 7 karakter
+774|Tim temanmu ada di server {0}. Kamu sudah dipindahkan ke sana (ping {1} ms)
+775|Tim temanmu ada di server {0}. Kamu sudah dipindahkan ke sana

@@ -770,3 +770,7 @@
 769|Aufwerten {0} Käse
 770|Nicht genug Käse
 771|Stufe {0}! Angriff und LP +{1}%
+772|7-stelliger Code
+773|Der Teamcode hat 7 Zeichen
+774|Das Team deines Freundes ist auf dem Server {0}. Du wurdest umgestellt (Ping {1} ms)
+775|Das Team deines Freundes ist auf dem Server {0}. Du wurdest umgestellt

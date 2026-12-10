@@ -770,3 +770,7 @@
 769|Oppgrader {0} ost
 770|Ikke nok ost
 771|Nivå {0}! Angrep og HP +{1}%
+772|Kode på 7 tegn
+773|Lagkoden har 7 tegn
+774|Vennens lag er på {0}-serveren. Du er flyttet dit (ping {1} ms)
+775|Vennens lag er på {0}-serveren. Du er flyttet dit

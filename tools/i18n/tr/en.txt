@@ -770,3 +770,7 @@
 769|Upgrade {0} Cheese
 770|Not enough Cheese
 771|Level {0}! Attack and HP +{1}%
+772|7-character code
+773|Team code must be 7 characters
+774|Your friend's team is on the {0} server. Switched you there (ping {1} ms)
+775|Your friend's team is on the {0} server. Switched you there

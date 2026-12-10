@@ -770,3 +770,7 @@
 769|Melhorar {0} queijo
 770|Queijo insuficiente
 771|Nível {0}! Ataque e vida +{1}%
+772|Código de 7 caracteres
+773|O código de equipe tem 7 caracteres
+774|A equipe do seu amigo está no servidor {0}. Você foi transferido para lá (ping {1} ms)
+775|A equipe do seu amigo está no servidor {0}. Você foi transferido para lá

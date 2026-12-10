@@ -770,3 +770,7 @@
 769|Nâng cấp {0} phô mai
 770|Không đủ phô mai
 771|Cấp {0}! Tấn công và máu +{1}%
+772|Mã đội 7 ký tự
+773|Mã đội gồm 7 ký tự
+774|Đội của bạn bè ở máy chủ {0}. Đã chuyển bạn sang đó (ping {1} ms)
+775|Đội của bạn bè ở máy chủ {0}. Đã chuyển bạn sang đó
