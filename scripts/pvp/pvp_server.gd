@@ -10,6 +10,7 @@ const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const M = preload("res://scripts/pvp/pvp_match.gd")
+const SK = preload("res://scripts/pvp/zt_skill.gd")
 const AI_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
 const MODES: Array = ["cheese", "soccer", "guard"]
 const CODE_CHARS: String = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # 去掉容易看错的 0/O、1/I
@@ -208,7 +209,9 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			var nm: String = _clean_name(W.get_str(b))
 			var tok: int = b.get_u64()
 			var diff: int = b.get_u8() if b.get_available_bytes() > 0 else 1
+			var skill: float = clampf(float(b.get_u8()) / 200.0, 0.0, 1.0) if b.get_available_bytes() > 0 else 0.5
 			_peer(from, nm)
+			peers[from]["skill"] = skill
 			if tok != 0 and _resume(from, tok, nm):
 				return
 			if tok != 0:
@@ -235,7 +238,10 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			var qk: String = _qkey(mode, diff)
 			if not queues.has(qk):
 				queues[qk] = []
-			(queues[qk] as Array).append({"peers": group, "at": W.now(), "mode": mode, "diff": diff})
+			var gsk: float = 0.0
+			for pid in group:
+				gsk += float(peers[pid].get("skill", 0.5)) if peers.has(pid) else 0.5
+			(queues[qk] as Array).append({"peers": group, "at": W.now(), "mode": mode, "diff": diff, "skill": gsk / float(group.size())})
 			for pid in group:
 				peers[pid]["queue"] = qk
 			_out("PVP_SERVER queue %s peers=%s name=%s" % [qk, str(group), nm])
@@ -495,6 +501,13 @@ func _close_match(mid: int) -> void:
 	ended_at.erase(mid)
 
 
+static func _avg(a: Array) -> float:
+	var t: float = 0.0
+	for v in a:
+		t += float(v)
+	return t / maxf(1.0, float(a.size()))
+
+
 func _form_matches() -> void:
 	var changed: bool = false
 	for qk in queues:
@@ -503,17 +516,30 @@ func _form_matches() -> void:
 			continue
 		var guard: bool = String(qk).begins_with("guard")
 		var cap: int = 4 if guard else 6
-		var n: int = 0
-		var oldest: float = W.now()
+		# 按水平配人（用户 2026-12-10）：以等得最久的那组为准，只拉水平接近的组；等得越久范围越宽。
+		# 凑满立刻开；等够 fill_wait 秒还不满，就带着已拉到的人开局，空位由人机补（人机强弱按真人水平定）
+		var anchor: Dictionary = q[0]
 		for g in q:
+			if float(g["at"]) < float(anchor["at"]):
+				anchor = g
+		var waited: float = W.now() - float(anchor["at"])
+		var win_sk: float = 0.15 + 0.08 * waited
+		var pick: Array = []
+		for g in q:
+			if absf(float(g.get("skill", 0.5)) - float(anchor.get("skill", 0.5))) <= win_sk:
+				pick.append(g)
+		pick.sort_custom(func(x, y): return absf(float(x.get("skill", 0.5)) - float(anchor.get("skill", 0.5))) < absf(float(y.get("skill", 0.5)) - float(anchor.get("skill", 0.5))))
+		pick.erase(anchor)
+		pick.push_front(anchor)
+		var n: int = 0
+		for g in pick:
 			n += (g["peers"] as Array).size()
-			oldest = minf(oldest, float(g["at"]))
-		if n < cap and W.now() - oldest < fill_wait:
+		if n < cap and waited < fill_wait:
 			continue
 		# 按排队先后把整组放进两队（3v3 每队 3 个座位，一组人一定在同一队）；放不下的组留着等下一局
 		var room: Array = [4, 0] if guard else [3, 3]
 		var teams: Array = [[], []]
-		for g in q.duplicate():
+		for g in pick:
 			var sz: int = (g["peers"] as Array).size()
 			var t: int = 0 if int(room[0]) >= int(room[1]) else 1
 			if sz > int(room[t]):
@@ -556,12 +582,29 @@ func _start_match(mode: String, diff: int, teams: Array) -> void:
 			seat_peer[s] = pid
 	for i in cap:
 		if seat_ai[i]:
-			seat_names[i] = String(ai_names[rng.randi() % ai_names.size()])
-			ai_names.erase(seat_names[i])
+			# 补位人机的名字要像真人（幽灵补位）：一半用和玩家默认名一样的「厨神1234」，一半用昵称
+			if rng.randf() < 0.5:
+				seat_names[i] = "厨神%04d" % rng.randi_range(1000, 9999)
+			else:
+				seat_names[i] = String(ai_names[rng.randi() % ai_names.size()])
+				ai_names.erase(seat_names[i])
 	var mid: int = next_match
 	next_match += 1
 	var mt := M.new()
 	mt.setup(mid, mode, stage, lay, seat_names, seat_ai, rng.randi(), diff)
+	# 补位人机强弱：对手按对面真人的水平（连胜就强、连败就弱），队友稍微反过来一点（同 scripts/pvp/zt_skill.gd）
+	var tsk: Array = [[], []]
+	for s2 in seat_peer:
+		var pid2: int = seat_peer[s2]
+		(tsk[0 if (mode == "guard" or int(s2) < 3) else 1] as Array).append(float(peers[pid2].get("skill", 0.5)) if peers.has(pid2) else 0.5)
+	for t2 in 2:
+		var foes: Array = tsk[1 - t2]
+		var own: Array = tsk[t2]
+		if not foes.is_empty():
+			mt.ai_k[t2] = SK.foe_k(_avg(foes))
+		elif not own.is_empty():
+			mt.ai_k[t2] = SK.ally_k(_avg(own))
+	_out("PVP_SERVER match %d ai_k=%s" % [mid, str(mt.ai_k)])
 	matches[mid] = mt
 	match_peers[mid] = seat_peer
 	match_tokens[mid] = {}

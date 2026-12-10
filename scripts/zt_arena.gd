@@ -236,6 +236,7 @@ var hero_id: String = "hero_mech_chef"
 var wk_lv: Dictionary = {"chili": 1, "honey": 1, "meat": 1}
 var allies: Array = []
 var bots: Array = []          # 3v3 人机（队友 team 0、对手 team 1），见 _spawn_bots
+var bot_k: Array = [1.0, 1.0]  # 人机强度倍数 [队友, 对手]：按玩家最近战绩（scripts/pvp/zt_skill.gd），连胜对手变强、连败变弱
 var held_e: int = 0           # 奶酪争霸：对手队伍手里的奶酪
 var count_e: float = -1.0
 const HP_SHOW: float = 32.0   # 头顶血量和伤害数字的显示倍数（100 血显示成 3200，照新影片的数字量级；实际数值不变）
@@ -5618,6 +5619,10 @@ func _finish(win: bool) -> void:
 		var t_old: int = int(cfg.get_value("trophies", hero_id, 0))
 		trophy_delta = maxi(t_old + trophy_delta, 0) - t_old
 		cfg.set_value("trophies", hero_id, t_old + trophy_delta)
+		cfg.save(SAVE)
+		if mode != "guard":
+			ZT_SKILL.record(win)   # 按输赢调玩家水平：下一局人机强弱、联机按水平匹配都用它
+			cfg.load(SAVE)
 		if win and mode == "guard" and big_map:
 			# 赢下这一档难度，解锁下一档（菜单的选难度弹窗读这个）
 			cfg.set_value("arena", "guard_diff_open", maxi(int(cfg.get_value("arena", "guard_diff_open", 1)), mini(diff + 1, _diff_max())))
@@ -6012,6 +6017,7 @@ var hero_arg: String = ""
 const BOT_ALLY_MODELS: Array = ["res://assets/zt/hero_flame.glb", "res://assets/zt/heroes/wine_cannon/wine_cannon.glb", "res://assets/zt/bots/cat.glb", "res://assets/zt/bots/chef_apron.glb", "res://assets/zt/bots/chef_toon.glb"]
 const BOT_ENEMY_MODELS: Array = ["res://assets/zt/bots/king.glb", "res://assets/zt/bots/bomber.glb", "res://assets/zt/bots/shield.glb"]
 const BOT_SPEED: float = 4.3
+const ZT_SKILL = preload("res://scripts/pvp/zt_skill.gd")
 const BODY_GAP: float = 1.4   # 两个角色中心的最小距离
 const BOT_RED := "shader_type spatial;\nuniform sampler2D tex : source_color, filter_linear_mipmap;\nvoid fragment() {\n\tvec3 c = texture(tex, UV).rgb;\n\tfloat sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));\n\tALBEDO = vec3(c.b, c.g * mix(1.0, 0.55, clamp(sat * 2.0, 0.0, 1.0)), c.r) * 0.94;\n\tROUGHNESS = 0.7;\n\tMETALLIC = 0.0;\n\tSPECULAR = 0.18;\n}\n"
 var bot_red: Shader = null
@@ -6019,6 +6025,9 @@ var bot_red: Shader = null
 
 func _spawn_bots() -> void:
 	bots.clear()
+	if mode != "guard":
+		var sk: float = ZT_SKILL.value()
+		bot_k = [ZT_SKILL.ally_k(sk), ZT_SKILL.foe_k(sk)]
 	if not _c3() or chef.is_empty():
 		return
 	var file: String = HERO_V5 if ResourceLoader.exists(A + HERO_V5) else HERO_V4 if ResourceLoader.exists(A + HERO_V4) else (HERO_V3 if ResourceLoader.exists(A + HERO_V3) else HERO_V2)
@@ -6259,11 +6268,11 @@ func _bots(dt: float) -> void:
 			elif not far.is_empty() and pos.distance_to(far["pos"]) > 2.3:
 				var fd2: Vector3 = far["pos"] - pos
 				b["yaw"] = atan2(fd2.x, fd2.z)
-				b["cd"] = 1.4
+				b["cd"] = 1.4 / float(bot_k[int(b["team"])])
 				b["calm"] = 0.0
 				b["atk_t"] = ATTACK_TIME
 				_bot_anim(b, "attack", 0.0)
-				_bolt(pos, float(b["yaw"]), int(b["team"]), 14.0, b, false)
+				_bolt(pos, float(b["yaw"]), int(b["team"]), 14.0 * float(bot_k[int(b["team"])]), b, false)
 		if b_carry and soccer_ball != null:
 			b["carry_t"] = float(b.get("carry_t", 0.0)) + dt
 			# 带球人机：离球门够近、或被对手贴身、或带太久，就朝球门射门（带一点左右偏差）
@@ -6298,7 +6307,7 @@ func _bots(dt: float) -> void:
 				b["side_t"] = float(b["side_t"]) - dt
 				dir = (dir * 0.4 + b["side"]).normalized()
 			# 起步有加速，不是一下子满速；出手时不急停，只是慢下来边走边打
-			var v_want: float = BOT_SPEED * (0.4 if float(b["atk_t"]) > 0.0 else 1.0)
+			var v_want: float = BOT_SPEED * (0.4 if float(b["atk_t"]) > 0.0 else 1.0) * lerpf(0.88, 1.06, clampf((float(bot_k[int(b["team"])]) - 0.5) / 0.75, 0.0, 1.0))
 			# 换方向是拐弯过去，不是瞬间折线；掉头时先减速
 			var old_dir: Vector3 = b.get("vdir", dir)
 			if old_dir.dot(dir) < -0.2:
@@ -6374,7 +6383,8 @@ func _bots(dt: float) -> void:
 
 func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
 	b["calm"] = 0.0
-	b["cd"] = 0.95 if int(b["team"]) == 0 else 1.3
+	var bk: float = float(bot_k[int(b["team"])])
+	b["cd"] = (0.95 if int(b["team"]) == 0 else 1.3) / bk
 	b["atk_t"] = ATTACK_TIME
 	var to: Vector3 = foe["pos"] - b["pos"]
 	to.y = 0.0
@@ -6386,8 +6396,8 @@ func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
 	atk_src = b
 	if kind == "chef":
 		var hunt: bool = mode == "cheese" and count_t >= 0.0
-		b["dmg"] = float(b.get("dmg", 0.0)) + (9.0 if hunt else 6.0)
-		_chef_hurt(9.0 if hunt else 6.0)
+		b["dmg"] = float(b.get("dmg", 0.0)) + (9.0 if hunt else 6.0) * bk
+		_chef_hurt((9.0 if hunt else 6.0) * bk)
 		_hit_star(chef["pos"] + Vector3(0.0, 1.0, 0.0), 1.2)
 	elif kind == "rat":
 		hit_tag = "melee" if to.length() < 2.6 else "proj"
@@ -6396,7 +6406,7 @@ func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
 		hit_tag = ""
 		hit_from = Vector3.INF
 	else:
-		_bot_hurt(foe["ref"], 20.0, dir * 4.0, false)
+		_bot_hurt(foe["ref"], 20.0 * bk, dir * 4.0, false)
 	atk_src = {}
 
 
@@ -7103,7 +7113,7 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 			nb.size = Vector2(w - 6.0, 26)
 			pnl.add_child(nb)
 			var nm := _text(17, Color(1.0, 0.86, 0.25) if bool(r["me"]) else Color(1, 1, 1), 4)
-			nm.text = String(r["name"]) + ("" if bool(r["me"]) else " AI")
+			nm.text = String(r["name"])   # 用户 2026-12-10：不显示谁是 AI（人少时人机补位，看起来和真人一样）
 			nm.position = Vector2(8, 3)
 			nm.size = Vector2(w - 16.0, 26)
 			nm.clip_text = true

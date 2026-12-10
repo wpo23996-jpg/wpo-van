@@ -33,6 +33,21 @@ var region_catch: Control = null
 var code_input: LineEdit = null
 var matching: bool = false
 var fallback: bool = false
+var lobby_wait0: float = 0.0   # 这次排队服务器给的最长等待（秒），用来让人数慢慢涨
+var lobby_t0: float = 0.0
+var lobby_real: int = 1
+
+
+func _process(_dt: float) -> void:
+	if not matching or fallback or lobby_wait0 <= 0.0 or menu.get("match_box") == null:
+		return
+	var cap: int = int(menu.get("match_total"))
+	var prog: float = clampf((Time.get_ticks_msec() / 1000.0 - lobby_t0) / lobby_wait0, 0.0, 1.0)
+	var show: int = maxi(lobby_real, mini(cap - 1, 1 + int(floor(prog * float(cap - 1) * 1.1))))
+	if show > int(menu.get("match_found")):
+		menu.set("match_found", show)
+		menu.call("_match_count")
+		menu.call("_sfx", "join")
 var match_ai: Array = []
 var cfg := ConfigFile.new()
 var player_name: String = ""
@@ -588,7 +603,7 @@ func fill_team() -> void:
 			pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			card.add_child(pl)
-	var tip: Label = menu.call("_label", ("队长点「开始对战」，全队一起匹配%s；人不够由 AI 补齐" % ("（同一队）" if mode != "guard" else "")) if not pi.is_empty() else "开一个队，把队伍码发给好友；或输入好友的队伍码加入", 17, Color(0.8, 0.88, 1.0), 4)
+	var tip: Label = menu.call("_label", ("队长点「开始对战」，全队一起匹配%s" % ("（同一队）" if mode != "guard" else "")) if not pi.is_empty() else "开一个队，把队伍码发给好友；或输入好友的队伍码加入", 17, Color(0.8, 0.88, 1.0), 4)
 	tip.position = Vector2(34, 300)
 	tip.size = Vector2(600, 30)
 	team_body.add_child(tip)
@@ -680,6 +695,7 @@ func _on_party_error(msg: String) -> void:
 func start_matchmaking() -> bool:
 	matching = true
 	fallback = false
+	lobby_wait0 = 0.0
 	match_ai = []
 	if not use_online():
 		return false
@@ -742,13 +758,18 @@ func _on_lobby(found: int, cap: int, wait_left: float) -> void:
 			return
 	menu.set("match_total", cap)
 	var old: int = int(menu.get("match_found"))
-	menu.set("match_found", clampi(found, 1, cap))
+	# 幽灵补位：人不够时服务器等满就用人机补齐；人数显示跟着等待进度慢慢涨（_process 里每帧算），看起来像陆续有人进来
+	lobby_real = found
+	if lobby_wait0 <= 0.0 and wait_left > 0.5:
+		lobby_wait0 = wait_left
+		lobby_t0 = Time.get_ticks_msec() / 1000.0
+	menu.set("match_found", clampi(maxi(found, old), 1, cap))
 	menu.call("_match_count")
 	if found > old:
 		menu.call("_sfx", "join")
 	var lab: Label = menu.get("match_lab")
 	if lab != null:
-		lab.text = ("正在寻找玩家" if wait_left > 0.5 else "人不够，AI 补位中")
+		lab.text = "正在寻找玩家"
 
 
 func _on_lobby_cancelled() -> void:
@@ -796,9 +817,10 @@ func is_ai(idx: int) -> bool:
 	return idx >= match_ai.size() or bool(match_ai[idx])
 
 
-# VS 画面用：这局连的服务器（国旗、城市、延迟）；不在线返回空
+# VS 画面用：这局的服务器（国旗、城市、延迟）；online=false 表示没连上、这局是人机；没有服务器返回空
 func vs_server_info() -> Dictionary:
-	if not use_online() or fallback:
+	if servers.is_empty():
 		return {}
 	var sv: Dictionary = _server()
-	return {"flag": art("flag_s_" + String(sv.get("flag", ""))), "name": String(sv.get("name", "")), "ms": int(float(pings.get(region, -1.0)))}
+	var on: bool = use_online() and not fallback
+	return {"flag": art("flag_s_" + String(sv.get("flag", ""))), "name": String(sv.get("name", "")), "ms": int(float(pings.get(region, -1.0))) if on else -1, "online": on}

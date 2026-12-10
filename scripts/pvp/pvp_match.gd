@@ -61,6 +61,7 @@ var players: Array = []
 var names: Array = []
 var is_ai: Array = []          # 这个座位是不是 AI（开局时定下：匹配时没人来就是 AI）
 var away: Dictionary = {}      # slot -> true：真人掉线中，AI 临时代打
+var ai_k: Array = [1.0, 1.0]   # 每队补位人机的强度倍数（服务器按真人水平定，见 pvp_server._start_match）
 var tick: int = 0
 var phase: int = PH_WAIT
 var phase_t: float = 12.0
@@ -1159,10 +1160,12 @@ func _bot_input(slot: int) -> Dictionary:
 	if aim_at == Vector3.INF and mode != "soccer" and not rat.is_empty() and pos.distance_to(rat["pos"]) < shoot_r:
 		aim_at = rat["pos"]
 	var aim: float = float(me["yaw"])
+	# 强度倍数 k：越强出手越勤、瞄得越准、走得越快；掉线代打的真人座位用 1.0
+	var k: float = 1.0 if away.has(slot) else float(ai_k[int(me["team"]) if mode != "guard" else 0])
 	if aim_at != Vector3.INF:
-		aim = atan2(aim_at.x - pos.x, aim_at.z - pos.z)
+		aim = atan2(aim_at.x - pos.x, aim_at.z - pos.z) + rng.randf_range(-1.0, 1.0) * maxf(0.0, 1.2 - k) * 0.45
 		if mode != "soccer":
-			atk = rng.randf() < 0.35
+			atk = rng.randf() < clampf(0.35 * k, 0.12, 0.5)
 	var mv: Vector3 = target - pos
 	mv.y = 0.0
 	# 卡住就往侧面绕一下
@@ -1180,6 +1183,7 @@ func _bot_input(slot: int) -> Dictionary:
 		mv = Vector3.ZERO
 	elif mv.length() > 1.0:
 		mv = mv.normalized()
+	mv *= lerpf(0.86, 1.0, clampf((k - 0.5) / 0.6, 0.0, 1.0))
 	var ult_ok: bool = aim_at != Vector3.INF and pos.distance_to(aim_at) < R.ULT_RADIUS
 	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "view": float(tick)}
 

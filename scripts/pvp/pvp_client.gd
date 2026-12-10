@@ -22,6 +22,7 @@ const L = preload("res://scripts/pvp/pvp_layout.gd")
 const INTERP_TICKS: float = 3.0
 const SEND_REDUNDANT: int = 6
 const CFG: String = "user://zt_net.cfg"
+const ZT_SKILL = preload("res://scripts/pvp/zt_skill.gd")
 
 var host: String = "127.0.0.1"
 var host_locked: bool = false
@@ -358,6 +359,7 @@ func _send_queue(tok: int = 0) -> void:
 	W.put_str(o, my_name)
 	o.put_u64(tok)
 	o.put_u8(want_diff)
+	o.put_u8(int(round(ZT_SKILL.value() * 200.0)))   # 玩家水平 0~200：服务器按它配人、定补位人机强弱（旧服务器会忽略这个字节）
 	wire.send(1, o.data_array, true)
 	if state != "reconnecting":
 		state = "queued"

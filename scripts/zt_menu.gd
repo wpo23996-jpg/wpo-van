@@ -1937,8 +1937,7 @@ func _matchmaking() -> void:
 	match_total = 4 if arena_mode == "guard" else 6
 	match_found = 1
 	match_t = 0.0
-	match_names = MATCH_NAMES.duplicate()
-	match_names.shuffle()
+	match_names = _ghost_names(match_total)
 	match_box = Control.new()
 	match_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	match_box.z_index = 85
@@ -2217,12 +2216,13 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 	hn.position = Vector2(8, 28)
 	hn.size = Vector2(120, 22)
 	plate.add_child(hn)
-	var tro := _vl(str(randi_range(80, 420) if not me else int(home_trophy_lab.text) if home_trophy_lab != null else 0), 16, YELLOW, 4)
+	var my_t: int = int(home_trophy_lab.text) if home_trophy_lab != null else 0
+	var tro := _vl(str(my_t if me else maxi(0, my_t + randi_range(-40, 40))), 16, YELLOW, 4)   # 对手奖杯和自己差不多
 	tro.position = Vector2(110, 28)
 	tro.size = Vector2(62, 22)
 	tro.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	plate.add_child(tro)
-	if not me and (net_ui == null or net_ui.is_ai(idx)):
+	if false:   # 用户 2026-12-10：不标 AI（人少时人机补位，看起来和真人一样，像幽灵模式）
 		var tag := Panel.new()
 		tag.add_theme_stylebox_override("panel", _box(Color(0.12, 0.13, 0.2, 0.9), 8, INK, 2))
 		tag.position = Vector2(142, 14)
@@ -2385,7 +2385,12 @@ func _commit_match() -> void:
 	Engine.set_meta("zt_arena_mode", arena_mode)
 	Engine.set_meta("zt_arena_stage", arena_stage)
 	Engine.set_meta("zt_guard_diff", clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 4))
-	Engine.set_meta("zt_match_names", match_names.duplicate())
+	# 战斗场景的名单格式（和 pvp_client.arena_names 一致）：[我, 队友1, 队友2, 空, 对手1, 对手2, 对手3]，
+	# 和 VS 卡片顺序（0 我、1-2 队友、3-5 对手）对上；之前直接传会让联机局对手名字越界报错
+	var mn: Array = match_names.duplicate()
+	if match_total == 6 and mn.size() >= 6:
+		mn = mn.slice(0, 3) + [""] + mn.slice(3, 6)
+	Engine.set_meta("zt_match_names", mn)
 	# 玩家选的英雄：新英雄给出 hero.json 路径，战斗场景可据此换上场模型
 	Engine.set_meta("zt_hero_id", hero_id)
 	Engine.set_meta("zt_hero_json", "")
@@ -2493,6 +2498,16 @@ func _vs_show() -> void:
 	ftw.tween_callback(_vs_done)
 
 
+func _ghost_names(n: int) -> Array:
+	# 补位人机的名字要像真人：一半是和玩家默认名一样的「厨神1234」，一半是昵称；第 0 个是自己
+	var pool: Array = MATCH_NAMES.duplicate() + ["奶油泡芙", "锅巴", "小汤圆", "大胃王", "芝麻糊", "糖醋排骨", "麻辣烫", "酸菜鱼", "番茄炒蛋", "红烧肉"]
+	pool.shuffle()
+	var out: Array = ["我"]
+	for i in maxi(n, 6) + 6 - 1:
+		out.append("厨神%04d" % randi_range(1000, 9999) if randf() < 0.5 else String(pool.pop_back()))
+	return out
+
+
 func _vs_team_tag(parent: Control, text: String, pos: Vector2, col: Color) -> void:
 	var sp := FontVariation.new()
 	sp.base_font = font
@@ -2547,39 +2562,44 @@ func _vs_title(mid: Control) -> Control:
 	md.size = Vector2(380, 30)
 	md.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_child(md)
-	var ln := ColorRect.new()   # 细线 + 中间小菱形
-	ln.color = Color(1, 1, 1, 0.7)
-	ln.position = Vector2(40, 122)
-	ln.size = Vector2(300, 2)
-	t.add_child(ln)
-	var dm := ColorRect.new()
-	dm.color = Color(1, 1, 1)
-	dm.size = Vector2(10, 10)
-	dm.position = Vector2(185, 120)
-	dm.pivot_offset = Vector2(5, 5)
-	dm.rotation_degrees = 45.0
-	t.add_child(dm)
+	# 服务器行（照 Valorant：模式行下面一行写服务器城市，同样拉开字距）：国旗 + 城市 + 延迟
 	var info: Dictionary = net_ui.call("vs_server_info") if net_ui != null and net_ui.has_method("vs_server_info") else {}
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 8)
-	row.position = Vector2(0, 134)
+	row.add_theme_constant_override("separation", 10)
+	row.position = Vector2(0, 116)
 	row.size = Vector2(380, 30)
 	t.add_child(row)
 	if info.is_empty():
-		row.add_child(_label("人机对战", 18, Color(0.85, 0.9, 1.0), 5))
+		var off := _label("本 地 人 机", 18, Color(0.8, 0.85, 0.95), 5)
+		off.add_theme_font_override("font", spaced)
+		row.add_child(off)
 	else:
 		if info["flag"] != null:
 			var f := TextureRect.new()
 			f.texture = info["flag"]
 			f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			f.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			f.custom_minimum_size = Vector2(30, 22)
+			f.custom_minimum_size = Vector2(32, 24)
 			row.add_child(f)
+		var city := _label(String(info["name"]), 20, Color(1, 1, 1), 5)
+		city.add_theme_font_override("font", spaced)
+		row.add_child(city)
 		var ms: int = int(info["ms"])
-		row.add_child(_label(String(info["name"]), 18, Color(1, 1, 1), 5))
-		if ms >= 0:
+		if bool(info.get("online", false)) and ms >= 0:
 			row.add_child(_label("%dms" % ms, 18, Color(0.45, 0.95, 0.5) if ms < 90 else (Color(1.0, 0.85, 0.3) if ms < 160 else Color(1.0, 0.5, 0.4)), 5))
+	var ln := ColorRect.new()   # 细线 + 中间小菱形
+	ln.color = Color(1, 1, 1, 0.7)
+	ln.position = Vector2(40, 160)
+	ln.size = Vector2(300, 2)
+	t.add_child(ln)
+	var dm := ColorRect.new()
+	dm.color = Color(1, 1, 1)
+	dm.size = Vector2(10, 10)
+	dm.position = Vector2(185, 156)
+	dm.pivot_offset = Vector2(5, 5)
+	dm.rotation_degrees = 45.0
+	t.add_child(dm)
 	# 从右上滑入
 	t.modulate.a = 0.0
 	t.position.x += 120.0
