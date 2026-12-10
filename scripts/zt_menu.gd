@@ -60,6 +60,8 @@ var HEROES: Array = [
 	["hero_honey", "蜂蜜重装大叔", 0, 1, "坦克减速 · 黄金蜂巢", "gold"],
 	["hero_smoothie", "急冻冰沙师", 120, 2, "团队治疗 · 冰霜奶昔", "classic"],
 	["hero_sushi", "寿司疾风忍", 180, 2, "高机动刺客 · 疾风瞬斩", "flame"]]
+# 这四个还没有自己的模型（现在只是同一个厨师换颜色），用户决定（2026-12-11）先不在英雄页显示，等模型做好再从这里拿掉。数据和存档都保留
+const HERO_HIDDEN: Array = ["hero_chili", "hero_honey", "hero_smoothie", "hero_sushi"]
 var hero_id: String = "hero_mech_chef"
 var owned_heroes: Array = ["hero_mech_chef", "hero_chili", "hero_honey"]
 const RARITY: Array = [["精良", Color(0.25, 0.55, 0.98)], ["史诗", Color(0.66, 0.38, 0.98)], ["传说", Color(1.0, 0.72, 0.16)]]
@@ -191,6 +193,11 @@ func _load() -> void:
 	owned = cfg.get_value("chef", "owned", ["classic"])
 	hero_id = String(cfg.get_value("chef", "hero_id", "hero_mech_chef"))
 	owned_heroes = cfg.get_value("chef", "owned_heroes", ["hero_mech_chef", "hero_chili", "hero_honey"])
+	if HERO_HIDDEN.has(hero_id):
+		# 存档里出战的是暂时隐藏的角色：先换回机甲主厨（拥有记录不动，以后放出来还在）
+		hero_id = "hero_mech_chef"
+		if not owned.has(skin):
+			skin = "classic"
 	points = int(cfg.get_value("bonus", "points", 0))
 	cheese_lab.text = str(cheese)
 	gem_lab.text = str(gems)
@@ -4291,7 +4298,11 @@ func _fill_wardrobe() -> void:
 	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wardrobe_info.add_child(sc)
 	var strip := Control.new()
-	var strip_w: float = HEROES.size() * 321.0 + 220.0 - 21.0
+	var shown_n: int = 0
+	for hs in HEROES:
+		if not HERO_HIDDEN.has(String(hs[0])):
+			shown_n += 1
+	var strip_w: float = float(shown_n) * 321.0 + 220.0 - 21.0
 	strip.size = Vector2(strip_w, 452)
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sc.add_child(strip)
@@ -4299,6 +4310,10 @@ func _fill_wardrobe() -> void:
 	sc.menu = self
 	sc.lo = minf(0.0, 944.0 - strip_w)
 	sc.hi = 0.0
+	if strip_w < 944.0:
+		# 卡片排不满一行时居中，右边不留一块空
+		sc.lo = (944.0 - strip_w) * 0.5
+		sc.hi = sc.lo
 	sc.scroll_to(keep_x)
 	# 第一张：进捏角色界面（试做）
 	var mk := _btn("捏角色", Vector2(200, 448), Color(0.64, 0.38, 0.96), 32)
@@ -4316,6 +4331,8 @@ func _fill_wardrobe() -> void:
 	spin = []
 	for s in HEROES:
 		var id: String = String(s[0])
+		if HERO_HIDDEN.has(id):
+			continue
 		var rare: Array = RARITY[int(s[3])]
 		var hue: Color = rare[1]
 		var plate := Panel.new()
