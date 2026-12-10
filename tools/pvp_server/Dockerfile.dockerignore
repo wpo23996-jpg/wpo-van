@@ -1,0 +1,8 @@
+.git
+.godot
+shots
+preview
+ref_videos
+handoff_zips
+*.mp4
+*.avi

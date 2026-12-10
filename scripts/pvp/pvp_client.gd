@@ -24,6 +24,7 @@ const SEND_REDUNDANT: int = 6
 const CFG: String = "user://zt_net.cfg"
 
 var host: String = "127.0.0.1"
+var host_locked: bool = false
 var port: int = 24680
 var my_name: String = "玩家"
 var bot: bool = false
@@ -118,8 +119,9 @@ var m_lobby_msgs: int = 0
 func _ready() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(CFG) == OK:
-		host = String(cfg.get_value("net", "host", host))
-		port = int(cfg.get_value("net", "port", port))
+		if not host_locked:   # 菜单按所选地区设好了地址，就不用存档里的旧地址
+			host = String(cfg.get_value("net", "host", host))
+			port = int(cfg.get_value("net", "port", port))
 		token = int(cfg.get_value("net", "token", 0))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--host="):
@@ -411,7 +413,9 @@ func _on_matched(b: StreamPeerBuffer) -> void:
 	_out("PVP_CLIENT matched id=%d mode=%s stage=%d slot=%d resumed=%s names=%s ai=%s" % [mid, mode, stage, slot, resumed, str(names), str(ai)])
 	matched.emit(info)
 	if use_arena:
-		if auto_arena:
+		if resumed and Engine.has_meta("zt_net_match") and not lay.is_empty():
+			set_ready(lay)   # 战斗画面还在：断线重连后接着打，不重新加载场景
+		elif auto_arena:
 			goto_arena()
 		return
 	if bot or input_source.is_null() and DisplayServer.get_name() == "headless":

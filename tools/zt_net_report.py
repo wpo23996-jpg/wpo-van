@@ -9,7 +9,7 @@ def load(path, key):
     return None
 
 d = sys.argv[1]
-srv = load(os.path.join(d, "server.txt"), "PVP_SERVER_FINAL")
+srv = load(os.path.join(d, "server.txt"), "PVP_MATCH_FINAL") or load(os.path.join(d, "server.txt"), "PVP_SERVER_FINAL")
 rows = []
 for i in range(6):
     c = load(os.path.join(d, f"c{i}.txt"), "PVP_CLIENT_FINAL")
@@ -19,10 +19,17 @@ print("| 座位 | 往返延迟 ms | 自己角色预测偏差 >10cm 次数 | 别�
 print("|---|---|---|---|---|---|---|")
 same_all = True
 for c in rows:
-    same = srv is not None and c["end_board"] == srv["board"] and c["events_ko"] == srv["stats"]["kos"] and c["events_hit"] == srv["stats"]["hits"]
+    if "end" in c:   # 第二阶段起的格式：比分、每人击倒/阵亡/携带、胜方、击倒和拾取事件数
+        b = srv["board"] if srv else {}
+        e = c["end"]
+        same = srv is not None and [e.get("a"), e.get("b")] == b.get("score") and e.get("players") == b.get("players") \
+            and e.get("winner") == b.get("winner") and (c.get("reconnects", 0) > 0 or (c["events"].get("2", 0) == srv["stats"]["kos"] and c["events"].get("9", 0) == srv["stats"]["picks"]))
+        # 中途断线的人：断线那几秒的击倒/拾取播报收不到，只比最终比分和每人数据
+    else:
+        same = srv is not None and c["end_board"] == srv["board"] and c["events_ko"] == srv["stats"]["kos"] and c["events_hit"] == srv["stats"]["hits"]
     same_all = same_all and same
     print(f"| {c['slot']} | {c['rtt_ms_avg']:.0f} | {c['pred_err_over_10cm']} / {c['pred_err_n']} | {c['freeze']} / {c['jump']} / {c['remote_frames']} | "
-          f"{c['naive_freeze']} / {c['naive_jump']} | {c['agree_lagcomp']} / {c['agree_nocomp']} / {c['atk_results']} | {'是' if same else '否'} |")
+          f"{c['naive_freeze']} / {c['naive_jump']} | {c['agree_lagcomp']} / {c['agree_nocomp']} / {c['atk_results']} | {'是' if same else '否'} |" + (f" 重连 {c['reconnects']} 次" if c.get("reconnects") else ""))
 if srv:
     st = srv["stats"]
     print(f"\n服务器：{st['tick']} 步，命中 {st['hits']}，击倒 {st['kos']}，比分 {srv['board']['score']}，单步最长 {st['max_tick_ms']} ms，缺操作 {st['starved']}，跳过 {st['skipped']}")

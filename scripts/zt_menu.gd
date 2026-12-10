@@ -923,6 +923,10 @@ func _ready() -> void:
 				if want == "levels":
 					_show_page("modes", true)
 				_open(want)
+	# 联机（scripts/pvp/pvp_menu_link.gd）：连接状态牌、选服务器地区、组队队伍码、真匹配；连不上自动退回人机
+	net_ui = load("res://scripts/pvp/pvp_menu_link.gd").new()
+	add_child(net_ui)
+	net_ui.attach(self)
 
 
 func _process(dt: float) -> void:
@@ -1889,6 +1893,7 @@ var match_count_lab: Label = null
 var match_cancel_btn: Button = null
 var match_spin: Control = null
 var match_names: Array = []
+var net_ui: Node = null   # 联机大厅部分，见 scripts/pvp/pvp_menu_link.gd
 var vs_box: Control = null
 const MATCH_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
 const VS_SHADER = """
@@ -1991,6 +1996,8 @@ func _matchmaking() -> void:
 	match_box.create_tween().tween_property(match_box, "modulate:a", 1.0, 0.14)
 	_lobby_ui_fade(false)
 	_sfx("upgrade")
+	if net_ui != null and net_ui.start_matchmaking():
+		return   # 联机：找到几个人、谁是 AI 由服务器决定
 	match_tw = create_tween()
 	for i in range(1, match_total):
 		match_tw.tween_interval(randf_range(0.45, 1.0))
@@ -2101,6 +2108,8 @@ func _match_done() -> void:
 func _match_cancel() -> void:
 	if match_box == null:
 		return
+	if net_ui != null:
+		net_ui.cancel()
 	if match_tw != null:
 		match_tw.kill()
 	var tw := match_box.create_tween()
@@ -2200,7 +2209,7 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 	tro.size = Vector2(62, 22)
 	tro.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	plate.add_child(tro)
-	if not me:
+	if not me and (net_ui == null or net_ui.is_ai(idx)):
 		var tag := Panel.new()
 		tag.add_theme_stylebox_override("panel", _box(Color(0.12, 0.13, 0.2, 0.9), 8, INK, 2))
 		tag.position = Vector2(142, 14)
@@ -3740,6 +3749,8 @@ func _open(name_: String) -> void:
 		var ptw := prev.create_tween()
 		ptw.tween_property(prev, "modulate:a", 0.0, 0.12)
 		ptw.tween_callback(prev.hide)
+	if name_ == "team" and net_ui != null:
+		name_ = net_ui.team_popup_name()   # 联机在线时换成组队（队伍码）面板
 	popup = name_
 	_hand_off()
 	if name_ == "levels":

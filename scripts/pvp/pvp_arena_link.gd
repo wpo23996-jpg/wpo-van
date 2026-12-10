@@ -33,6 +33,9 @@ var want_build: String = ""
 var want_upg: bool = false
 var ended: bool = false
 var hud_names: Dictionary = {}
+var net_tip: Control = null         # 网络断开时屏幕中上方的“重新连接中”提示
+var snap_seen: int = -1
+var snap_quiet: float = 0.0
 
 
 func attach(a: Node) -> void:
@@ -68,7 +71,12 @@ func attach(a: Node) -> void:
 		elif team != my_team and ei < enemies.size():
 			slot_bot[s] = enemies[ei]
 			ei += 1
-	# 多出来的人机（人数对不上时）藏起来
+	# 头顶名字用服务器名单（真人的名字、AI 的名字）
+	var nl: Array = info.get("names", [])
+	for s2 in slot_bot:
+		if s2 < nl.size():
+			slot_bot[s2]["name"] = String(nl[s2])
+		# 多出来的人机（人数对不上时）藏起来
 	for b in allies.slice(ai) + enemies.slice(ei):
 		(b["node"] as Node3D).visible = false
 		b["down"] = 9999.0
@@ -199,6 +207,81 @@ func frame(dt: float, real: float) -> void:
 		_hud_values(w)
 	arena.call("_camera", real)
 	arena.call("_hud_text")
+	_net_tip(real)
+
+
+# 服务器 1.2 秒没新画面，或客户端正在重连：显示提示；恢复后淡出
+func _net_tip(real: float) -> void:
+	var tick: int = int(client.get("last_snap_tick"))
+	if tick != snap_seen:
+		snap_seen = tick
+		snap_quiet = 0.0
+	else:
+		snap_quiet += real
+	var bad: bool = not ended and (String(client.get("state")) == "reconnecting" or snap_quiet > 1.2)
+	if bad and net_tip == null:
+		net_tip = _make_net_tip()
+	if net_tip != null:
+		var a: float = net_tip.modulate.a
+		net_tip.modulate.a = move_toward(a, 1.0 if bad else 0.0, real * 4.0)
+		if not bad and net_tip.modulate.a <= 0.0:
+			net_tip.queue_free()
+			net_tip = null
+		else:
+			var ic: Node = net_tip.get_node_or_null("Icon")
+			if ic is Control:
+				(ic as Control).rotation += real * 4.0
+
+
+func _make_net_tip() -> Control:
+	var layer: Node = arena.get("ui")
+	if layer == null:
+		return null
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.size = Vector2(380, 64)
+	c.position = Vector2(640 - 190, 120)
+	c.modulate.a = 0.0
+	var bg_t: Texture2D = load("res://scripts/pvp/pvp_menu_link.gd").art("net_reconnect_bar")
+	if bg_t != null:
+		var bg := TextureRect.new()
+		bg.texture = bg_t
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.size = c.size
+		c.add_child(bg)
+	else:
+		var p := Panel.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.06, 0.08, 0.18, 0.88)
+		sb.set_corner_radius_all(14)
+		sb.border_color = Color(0.02, 0.02, 0.06)
+		sb.set_border_width_all(3)
+		p.add_theme_stylebox_override("panel", sb)
+		p.size = c.size
+		c.add_child(p)
+	var ic_t: Texture2D = load("res://scripts/pvp/pvp_menu_link.gd").art("signal_wait")
+	if ic_t != null:
+		var ic := TextureRect.new()
+		ic.name = "Icon"
+		ic.texture = ic_t
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.size = Vector2(40, 40)
+		ic.pivot_offset = Vector2(20, 20)
+		ic.position = Vector2(16, 12)
+		c.add_child(ic)
+	var l := Label.new()
+	l.text = "网络不稳，正在重新连接…"
+	var f: Variant = arena.get("font")
+	if f is Font:
+		l.add_theme_font_override("font", f)
+	l.add_theme_font_size_override("font_size", 24)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 6)
+	l.position = Vector2(66, 14)
+	l.size = Vector2(300, 36)
+	c.add_child(l)
+	layer.add_child(c)
+	return c
 
 
 func _me(dt: float) -> void:
