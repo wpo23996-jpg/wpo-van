@@ -4209,6 +4209,7 @@ func _fill_levels() -> void:
 		nm.position = Vector2(14, 104)
 		nm.size = Vector2(160, 40)
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		nm.set_meta("zl_maxw", 156.0)   # 右边是星星 / 未解锁，外语关卡名别压上去
 		b.add_child(nm)
 		var got: int = int(stars[n - 1])
 		var sl := _label(("★".repeat(got) + "☆".repeat(3 - got)) if open else "未解锁", 20 if open else 16, Color(0.85, 0.5, 0.05) if open else CREAM, 0)
@@ -4456,6 +4457,19 @@ func _fill_workshop() -> void:
 	var right := _label("拔丝陷阱" if meat else "焦糖炙烤暴击", 21, YELLOW, 8)
 	right.position = Vector2(150, 12)
 	recipe.add_child(right)
+	if ZtLang.locale != "zh_CN":
+		# 外语：右半句紧跟在左半句后面，两段合起来超出面板就一起缩字
+		var lt: String = ZtLang.t(left.text)
+		var rt: String = ZtLang.t(right.text)
+		var wl: float = font.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+		var wr: float = font.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+		var rk: float = minf(1.0, 286.0 / maxf(1.0, wl + wr + 6.0))
+		for lb in [left, right]:
+			lb.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			lb.add_theme_font_size_override("font_size", maxi(11, int(21.0 * rk)))
+		left.text = lt
+		right.text = rt
+		right.position.x = 14.0 + (wl + 6.0) * rk
 	recipe.add_child(_pic(ART + ("art_meat.png" if meat else "combo_chili.png"), Vector2(16, 62), Vector2(72, 72)))
 	recipe.add_child(_pic(ART + "combo_honey.png", Vector2(122, 62), Vector2(72, 72)))
 	recipe.add_child(_pic(ART + "combo_burst.png", Vector2(222, 58), Vector2(82, 78)))
@@ -5099,6 +5113,10 @@ func _social_row(parent: Control, w: float, nm: String, sub: String, btns: Array
 		bt.pressed.connect(it[2])
 		row.add_child(bt)
 		bx -= 10.0
+	# 外语较长时，名字和小字不要盖到右边的按钮上（ZtLang 按这个宽度缩字）
+	a.set_meta("zl_maxw", bx - 86.0)
+	b.set_meta("zl_maxw", bx - 86.0)
+	b.set_meta("zl_minf", 0.45)
 	return row
 
 
@@ -5343,12 +5361,25 @@ func _fill_chat() -> void:
 	for m in _chat_log():
 		_chat_bubble(String(m[0]), String(m[1]))
 	var qx: float = 266.0
+	# 快捷语按译文长度排宽度：中文仍是 6 个 96 宽；外语按字宽分配，总宽超出就整体缩字
+	var qws: Array = []
+	var qsum: float = 0.0
 	for q in QUICK_CHAT:
-		var qb := _btn(String(q), Vector2(96, 44), Color(0.22, 0.34, 0.66), 15, 0.0, 3)
+		var qw: float = 96.0
+		if ZtLang.locale != "zh_CN":
+			qw = maxf(96.0, font.get_string_size(ZtLang.t(String(q)), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 20.0)
+		qws.append(qw)
+		qsum += qw
+	var qk: float = minf(1.0, (96.0 * 6.0) / qsum)
+	for qi in QUICK_CHAT.size():
+		var q: String = String(QUICK_CHAT[qi])
+		var qw2: float = floorf(float(qws[qi]) * qk)
+		var qb := _btn(ZtLang.t(q), Vector2(qw2, 44), Color(0.22, 0.34, 0.66), maxi(10, int(15.0 * qk)), 0.0, 3)
+		qb.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		qb.position = Vector2(qx, 410)
-		qb.pressed.connect(_chat_send.bind(String(q)))
+		qb.pressed.connect(_chat_send.bind(q))
 		chat_info.add_child(qb)
-		qx += 103.0
+		qx += qw2 + 7.0
 	chat_input = LineEdit.new()
 	chat_input.placeholder_text = "说点什么…"
 	chat_input.max_length = 40

@@ -184,6 +184,12 @@ func _on_node_added(n: Node) -> void:
 		return
 	if n is Label or n is Button:
 		_fit.append(weakref(n))
+		# 换行的 Label：记下界面代码给的高度（进树前还没被译文撑高）
+		if n is Label and (n as Label).autowrap_mode != TextServer.AUTOWRAP_OFF and (n as Label).size.y > 0.0:
+			n.set_meta("zl_h0", (n as Label).size.y)
+		# 不换行的 Label：界面代码给过宽度的，记下这个设计宽度（译文会把 Label 撑宽）
+		elif n is Label and (n as Label).size.x > 0.0:
+			n.set_meta("zl_w0", (n as Label).size.x)
 
 
 func _process(dt: float) -> void:
@@ -207,6 +213,7 @@ func _fit_one(c: Control) -> void:
 	if src == "" or not ZtTranslation.has_cjk(src) or c.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED:
 		return
 	if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+		_fit_wrap(c as Label, src)
 		return
 	var fs_now: int = c.get_theme_font_size("font_size")
 	var stamp := "%s|%d|%d|%d" % [src, int(c.size.x), fs_now, int(c.custom_minimum_size.x)]
@@ -223,8 +230,14 @@ func _fit_one(c: Control) -> void:
 	# 能用的宽度：按钮看它设计的宽度；Label 默认允许比中文原来宽 3 个字，但不超出所在面板
 	var room: float = w0 + 3.0 * float(base)
 	var par := c.get_parent() as Control
-	if c is Button and c.custom_minimum_size.x > 0.0:
+	if c.has_meta("zl_maxw"):
+		# 界面代码指明了这段字最多能占多宽（例如右边紧挨着按钮）
+		room = float(c.get_meta("zl_maxw"))
+	elif c is Button and c.custom_minimum_size.x > 0.0:
 		room = c.custom_minimum_size.x - 24.0
+	elif c.has_meta("zl_w0"):
+		# 设计宽度内放得下就不缩；中文原文本来就超出设计宽度的，按中文实际宽度算
+		room = maxf(float(c.get_meta("zl_w0")), w0)
 	elif c.size.x > w + 2.0:
 		room = c.size.x
 	elif par != null and not (par is Container) and par.size.x > 0.0 and par.size.x < get_viewport().get_visible_rect().size.x * 0.9:
@@ -232,12 +245,58 @@ func _fit_one(c: Control) -> void:
 		room = maxf(minf(room, free_w), w0)
 	var want: int = base
 	if w > room and w > 0.0:
-		want = maxi(int(floor(float(base) * maxf(0.55, room / w))), 8)
+		want = maxi(int(floor(float(base) * maxf(float(c.get_meta("zl_minf", 0.55)), room / w))), 8)
+	if want != fs_now:
+		c.add_theme_font_size_override("font_size", want)
+	# 缩字后把被译文撑宽的 Label 收回设计宽度，居中 / 靠右的字才会回到原位
+	if c.has_meta("zl_w0") and c.size.x > float(c.get_meta("zl_w0")) + 1.0:
+		c.size = Vector2(float(c.get_meta("zl_w0")), c.size.y)
+	c.set_meta("zl_fs0", base)
+	c.set_meta("zl_fs", want)
+	c.set_meta("zl_stamp", "%s|%d|%d|%d" % [src, int(c.size.x), want, int(c.custom_minimum_size.x)])
+
+
+# 换行的 Label：译文折行后比原来设计的高度（和中文原文占的高度）更高，就缩字，最多缩到 60%
+func _fit_wrap(c: Label, src: String) -> void:
+	if not c.has_meta("zl_h0"):
+		return
+	var fs_now: int = c.get_theme_font_size("font_size")
+	var stamp := "%s|%d|%d" % [src, int(c.size.x), fs_now]
+	if c.get_meta("zl_stamp", "") == stamp:
+		return
+	var base: int = fs_now
+	if c.has_meta("zl_fs") and int(c.get_meta("zl_fs")) == fs_now:
+		base = int(c.get_meta("zl_fs0"))
+	var wid: float = c.size.x
+	if wid <= 4.0:
+		return
+	var f: Font = c.get_theme_font("font")
+	var shown := String(TranslationServer.translate(src))
+	var gap: float = float(c.get_theme_constant("line_spacing"))
+	var room: float = maxf(float(c.get_meta("zl_h0")), _wrap_h(font_for("zh_CN"), src, wid, base, gap))
+	var want: int = base
+	var lo: int = maxi(8, int(ceil(float(base) * 0.6)))
+	while want > lo and _wrap_h(f, shown, wid, want, gap) > room + 2.0:
+		want -= 1
 	if want != fs_now:
 		c.add_theme_font_size_override("font_size", want)
 	c.set_meta("zl_fs0", base)
 	c.set_meta("zl_fs", want)
-	c.set_meta("zl_stamp", "%s|%d|%d|%d" % [src, int(c.size.x), want, int(c.custom_minimum_size.x)])
+	c.set_meta("zl_stamp", "%s|%d|%d" % [src, int(c.size.x), want])
+
+
+func _wrap_h(f: Font, s: String, wid: float, fs: int, gap: float) -> float:
+	if f == null:
+		return 0.0
+	var tp := TextParagraph.new()
+	tp.width = wid
+	tp.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	tp.add_string(s, f, fs, locale)
+	var n: int = tp.get_line_count()
+	var h := 0.0
+	for i in n:
+		h += tp.get_line_size(i).y + gap
+	return h
 
 
 func _text_w(f: Font, s: String, fs: int) -> float:
@@ -397,7 +456,8 @@ func font_for(loc: String) -> Font:
 			chain = [_weight(_ff("Baloo2.ttf"), 800)]
 		_:
 			chain = [lilita, _weight(_ff("Baloo2.ttf"), 800)]
-	if loc != "zh_CN" and loc != "zh_TW" and loc != "ja":
+	# 繁中、日文字体缺的简体字（例如人机玩家的中文名）再用站酷快乐体补
+	if loc != "zh_CN":
 		chain.append(kuaile)
 	var sf := SystemFont.new()
 	sf.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "sans-serif"])

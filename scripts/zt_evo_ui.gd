@@ -232,7 +232,7 @@ func _fill_news() -> void:
 	_read_week()
 	_read_save()
 	# 报头
-	_text(news_page, "鼠王情报本", 58, Rect2(160, 96, 520, 100), BROWN)
+	_text(news_page, "鼠王情报本", 58, Rect2(160, 96, 480, 100), BROWN)   # 右边 650 起是期号，留出间隔（外语标题会更长）
 	_text(news_page, "第 %d 期" % week, 30, Rect2(650, 100, 200, 44), RED)
 	_text(news_page, "本周守卫战出没的进化鼠", 21, Rect2(650, 146, 300, 36), BROWN_SOFT)
 	var dex: Button = m._btn("鼠类图鉴", Vector2(170, 58), m.YELLOW, 24, 0.0, 6)

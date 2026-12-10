@@ -6,6 +6,10 @@
 - Baloo 2 / Baloo Bhaijaan 2 — Copyright 2019 The Baloo 2 Project Authors.
 - Mitr — Copyright (c) 2015, Cadson Demak.
 - Rubik — Copyright 2015 The Rubik Project Authors.
+- Huninn（粉圆体）— Copyright 2025 The Huninn Project Authors.
+- Jua — Copyright 2018 The Jua Project Authors.
+- M PLUS Rounded 1c — Copyright 2016 The Rounded M+ Project Authors.
+- ZCOOL QingKe HuangYou（站酷庆科黄油体）— Copyright 2018 The ZCOOL QingKe HuangYou Project Authors.
 每个字体文件内部都带有原始版权声明和 OFL 1.1 授权全文（字体名称表 0、13、14 项）。
 The original copyright notice and the full OFL 1.1 text are embedded in each font file (name table IDs 0, 13, 14).
 

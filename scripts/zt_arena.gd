@@ -5558,8 +5558,14 @@ func _draw_hud() -> void:
 		if charged:
 			hud.draw_arc(uh, 66.0 * pulse, 0.0, TAU, 48, Color(1.0, 0.95, 0.60, 0.35 + 0.25 * sin(float(Time.get_ticks_msec()) * 0.008)), 4.0, true)
 	if mode == "cheese" or _c3():
-		hud.draw_string_outline(font, uh + Vector2(-28, 66), "大招", HORIZONTAL_ALIGNMENT_CENTER, 56, 24, 6, Color(0.22, 0.10, 0.02))
-		hud.draw_string(font, uh + Vector2(-28, 66), "大招", HORIZONTAL_ALIGNMENT_CENTER, 56, 24, Color(1.0, 0.98, 0.88))
+		# 外语按译文宽度缩字，居中在原来 56 像素的位置
+		var ult_t: String = ZtLang.t("大招")
+		var ult_fs: int = 24
+		var ult_w: float = font.get_string_size(ult_t, HORIZONTAL_ALIGNMENT_LEFT, -1, ult_fs).x
+		if ult_w > 96.0:
+			ult_fs = maxi(13, int(24.0 * 96.0 / ult_w))
+		hud.draw_string_outline(font, uh + Vector2(-60, 66), ult_t, HORIZONTAL_ALIGNMENT_CENTER, 120, ult_fs, 6, Color(0.22, 0.10, 0.02))
+		hud.draw_string(font, uh + Vector2(-60, 66), ult_t, HORIZONTAL_ALIGNMENT_CENTER, 120, ult_fs, Color(1.0, 0.98, 0.88))
 
 
 # ---------- the end
