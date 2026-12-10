@@ -1,0 +1,5 @@
+{
+	"_note": "守卫战本周开放的进化鼠（scripts/zt_rat_evo.gd 读）。可选：wet 湿毛鼠、lid 锅盖鼠、dig 打洞鼠、stack 叠罗汉鼠、deliv 外卖鼠、cap 瓶盖铁甲鼠、fake 装死鼠、pliers 钳子鼠。以后由服务器每周下发（第 3 步，还没做），现在是手动定的第 1 期。",
+	"week": 1,
+	"active": ["wet", "stack"]
+}

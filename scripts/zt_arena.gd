@@ -242,6 +242,11 @@ const HP_SHOW: float = 32.0   # 头顶血量和伤害数字的显示倍数（100
 var me_k: int = 0
 var me_d: int = 0
 var me_dmg: float = 0.0
+var evo = null                 # 守卫战进化鼠（scripts/zt_rat_evo.gd）
+var hit_tag: String = ""       # 这一下是什么伤害：melee / proj / aoe / fire / blunt / tower 组合，进化鼠按它算克制
+var hit_from: Vector3 = Vector3.INF
+var cam_focus_p: Vector3 = Vector3.ZERO   # 新物种出场时镜头推过去看它
+var cam_focus_t: float = 0.0
 var atk_src: Dictionary = {}   # 正在出手的人机，用来记伤害和击倒
 var win_cam: bool = false
 var bolts: Array = []
@@ -794,6 +799,8 @@ func _ready() -> void:
 			_say("难度：%s · %d 个鼠洞 · %d 波" % [String(_gd(diff)["name"]), spawns.size(), waves_n])
 			if diff_lab != null:
 				diff_lab.text = "难度：" + String(_gd(diff)["name"])
+		evo = load("res://scripts/zt_rat_evo.gd").new()
+		evo.setup(self)
 	elif mode == "soccer":
 		pass
 	else:
@@ -2910,6 +2917,10 @@ func _process(dt: float) -> void:
 	_allies(dt)
 	_bots(dt)
 	_bolts(dt)
+	hit_tag = ""
+	hit_from = Vector3.INF
+	if evo != null:
+		evo.frame(dt)
 	_rats(dt)
 	_shots(dt)
 	_towers(dt)
@@ -2944,6 +2955,10 @@ func _camera(real: float) -> void:
 		want = chef["pos"] + Vector3(0.0, 0.0, -1.5)
 	elif c3_follow and intro_on:
 		want = cam_at
+	elif c3_follow and cam_focus_t > 0.0:
+		# 新物种：镜头推过去看那只老鼠一会儿（俯角和 fov 不变，只是对准点和距离）
+		cam_focus_t -= real
+		want = _cam_clamp(cam_focus_p)
 	elif c3_follow:
 		want = _cam_clamp(chef["pos"])
 	cam_at = cam_at.lerp(want, minf(1.0, real * (3.2 if follow else (4.0 if c3_follow else 6.5))))
@@ -3006,7 +3021,7 @@ func _nearest_rat(from: Vector3, reach: float) -> Dictionary:
 	var best: Dictionary = {}
 	var best_d: float = reach
 	for r in rats:
-		if r["dead"]:
+		if r["dead"] or bool(r.get("under", false)):
 			continue
 		var d: float = r["pos"].distance_to(from)
 		if d < best_d:
@@ -3268,7 +3283,11 @@ func _swing_lands(ult: bool) -> void:
 			continue
 		hit_any = true
 		var push: Vector3 = (to / d if d > 0.05 else fw)
+		hit_tag = "aoe fire" if ult else "melee"
+		hit_from = chef["pos"]
 		_hurt(r, 90.0 if ult else 34.0, push * (9.0 if ult else 6.5), true)
+		hit_tag = ""
+		hit_from = Vector3.INF
 	for b in bots:
 		# 对手厨师（人机）也吃同样的判定
 		if int(b["team"]) != 1 or float(b["down"]) > 0.0 or float(b["safe"]) > 0.0:
@@ -3318,6 +3337,10 @@ func _swing_lands(ult: bool) -> void:
 
 
 func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool, quiet: bool = false) -> void:
+	if evo != null and r.has("evo"):
+		dmg = evo.dmg_in(r, dmg, push, by_chef)
+		if dmg < 0.0:
+			return
 	dmg *= _atk_k(by_chef)
 	_xp_hit(by_chef, dmg)
 	r["hp"] -= dmg
@@ -3351,9 +3374,13 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool, quiet: bool 
 		var un := create_tween()
 		un.tween_interval(0.08)
 		un.tween_callback(_unflash.bind(lit))
+	if r["hp"] <= 0.0 and not r["dead"] and evo != null and evo.on_zero(r):
+		return
 	if r["hp"] <= 0.0 and not r["dead"]:
 		r["dead"] = true
 		kills += 1
+		if evo != null:
+			evo.on_killed(r, by_chef)
 		_xp_add(by_chef, 8.0)
 		if not art_legacy:
 			# 击倒表现：只在敌人真正被打到 0 血的这一刻触发
@@ -3466,7 +3493,7 @@ func _unflash(lit: Array) -> void:
 
 # ---------- rats
 
-func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
+func _spawn_rat(at: Vector3, hp: float, speed: float) -> Dictionary:
 	var holder := Node3D.new()
 	add_child(holder)
 	holder.position = at
@@ -3533,8 +3560,10 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 		_ensure_idle(anim)
 	holder.add_child(_disc(Color(1.0, 0.3, 0.25, 0.2), 0.64))
 	holder.add_child(_ring(Color(1.0, 0.35, 0.3, 0.95), 0.7, 0.09))
-	rats.append({"node": holder, "turn": turn, "inst": inst, "anim": anim, "pos": at, "hp": hp, "max": hp, "speed": speed, "dead": false,
-		"push": Vector3.ZERO, "slow": 0.0, "bite": 0.0, "carry": 0, "full": inst.scale, "yaw": 0.0})
+	var rd: Dictionary = {"node": holder, "turn": turn, "inst": inst, "anim": anim, "pos": at, "hp": hp, "max": hp, "speed": speed, "dead": false,
+		"push": Vector3.ZERO, "slow": 0.0, "bite": 0.0, "carry": 0, "full": inst.scale, "yaw": 0.0, "phase": randf() * TAU}
+	rats.append(rd)
+	return rd
 
 
 func _rats(dt: float) -> void:
@@ -3548,6 +3577,8 @@ func _rats(dt: float) -> void:
 			continue
 		r["slow"] = maxf(0.0, float(r["slow"]) - dt)
 		r["bite"] = maxf(0.0, float(r["bite"]) - dt)
+		if evo != null and evo.tick(r, dt):
+			continue
 		var pos: Vector3 = r["pos"]
 		var target: Vector3 = pos
 		# 守卫战（照荒野乱斗的打怪逻辑，用户 2026-12-10 要求）：视野里有人（主厨或队友）就追上去咬人；
@@ -3574,10 +3605,17 @@ func _rats(dt: float) -> void:
 			if mode == "guard" and _rat_at_cheese(pos):
 				chew = true
 				target = pos
+		if evo != null:
+			var eg: Variant = evo.goal(r, pos)
+			if eg != null:
+				target = eg
+				chew = false
 		r["chew"] = chew
 		var to: Vector3 = target - pos
 		to.y = 0.0
 		var speed: float = float(r["speed"]) * (0.45 if float(r["slow"]) > 0.0 else 1.0)
+		if evo != null:
+			speed *= evo.speed_k(r)
 		if to.length() > 0.05:
 			pos += to.normalized() * minf(speed * dt, to.length())
 			r["yaw"] = lerp_angle(r["yaw"], atan2(to.x, to.z), 1.0 - exp(-dt * 12.0))
@@ -3642,6 +3680,8 @@ func _rats(dt: float) -> void:
 				else:
 					_bot_hurt(foe["ref"], RAT_BITE_DMG * BOT_HP / 100.0, push_d.normalized() * 1.5, false)
 				_rat_bite_anim(r)
+			elif chew and evo != null and evo.chew(r, pos):
+				pass
 			elif chew and float(r["bite"]) <= 0.0:
 				# 啃奶酪台：每秒一口，每口扣 1，老鼠不消失，一直啃到被打死
 				r["bite"] = RAT_CHEW_CD
@@ -3651,6 +3691,8 @@ func _rats(dt: float) -> void:
 				if _c3():
 					_fx_parts("crumb", _cheese_center().lerp(pos, 0.35) + Vector3(0, 0.6, 0), 3, 3.0, 0.35, 0.4, -12.0, 60.0, 0.1)
 				_rat_bite_anim(r)
+			if evo != null and r.has("evo"):
+				evo.act(r, pos, dt)
 		else:
 			if chef["down"] <= 0.0 and float(chef["safe"]) <= 0.0 and float(r["bite"]) <= 0.0 and pos.distance_to(chef["pos"]) < 1.7:
 				r["bite"] = 0.9
@@ -3680,6 +3722,9 @@ const RAT_CHEW_CD: float = 1.5    # 啃奶酪台每 1.5 秒一口，每口扣 1�
 
 func _rat_foe(r: Dictionary, pos: Vector3) -> Dictionary:
 	# 守卫战老鼠的目标：视野内最近的人（主厨或我方人机）；已经在追的放宽到 RAT_LEASH
+	if evo != null and evo.no_foe(r):
+		r["aggro"] = false
+		return {}
 	var reach: float = RAT_LEASH if bool(r.get("aggro", false)) else RAT_SIGHT
 	var best: Dictionary = {}
 	var best_d: float = reach
@@ -3820,7 +3865,9 @@ func _waves(dt: float) -> void:
 				if to_spawn <= 0:
 					break
 				to_spawn -= 1
-				_spawn_rat(_cell_pos(s) + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), (52.0 + 16.0 * float(wave) + 10.0 * float(stage)) * hp_k, (2.3 + 0.12 * float(wave)) * sp_k)
+				var nr: Dictionary = _spawn_rat(_cell_pos(s) + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), (52.0 + 16.0 * float(wave) + 10.0 * float(stage)) * hp_k, (2.3 + 0.12 * float(wave)) * sp_k)
+				if evo != null:
+					evo.assign(nr)
 	elif rats.is_empty():
 		if wave >= waves_n:
 			_finish(true)
@@ -3836,6 +3883,8 @@ func _waves(dt: float) -> void:
 					_say("第 %d 波来了！" % wave)
 			spawn_t = 0.3
 			gap_t = 4.0
+			if evo != null:
+				evo.on_wave(wave, to_spawn)
 			if wave > 1:
 				gold += 30
 			pass
@@ -3985,13 +4034,17 @@ func _towers(dt: float) -> void:
 		var t: Dictionary = p["tower"]
 		var kind: String = String(t["kind"])
 		var info: Dictionary = TOWER_KINDS.get(kind, TOWER_KINDS["chili"])
+		if float(t.get("stun", 0.0)) > 0.0:
+			# 被钳子鼠咬坏：停转几秒
+			t["stun"] = float(t["stun"]) - dt
+			continue
 		t["cd"] = float(t["cd"]) - dt
 		if float(t["cd"]) > 0.0:
 			continue
 		var target: Dictionary = {}
 		var best: float = float(t["reach"])
 		for r in rats:
-			if r["dead"]:
+			if r["dead"] or bool(r.get("under", false)):
 				continue
 			var d: float = (r["pos"] as Vector3).distance_to(p["pos"])
 			# 蜂蜜罐优先挑还没被粘住的老鼠；肉丸投石机优先砸跑得最远（离奶酪台最近）的那只，这里用"离塔最远但在射程内"近似
@@ -4043,7 +4096,9 @@ func _tower_flame(p: Dictionary, t: Dictionary, info: Dictionary, target: Dictio
 		if v.length() < reach + 0.4 and (v.length() < 0.8 or v.normalized().dot(dir) > cos(float(info["cone"]))):
 			r["burn"] = float(info["burn"])
 			r["burn_dps"] = maxf(float(r.get("burn_dps", 0.0)), float(info["burn_dps"]) * k)
+			hit_tag = "tower aoe fire"
 			_hurt(r, float(info["dmg"]) * k, dir * 1.2, false)
+			hit_tag = ""
 			hit += 1
 	_fx_jet("flame", from + dir * 0.5, dir, reach, 0.95, float(info["cone"]) * 0.7)
 	# 地上同时闪一下橙色扇形，和主厨普攻的范围提示同一种表现，让人看清喷火覆盖哪里
@@ -4145,7 +4200,9 @@ func _lob_land(s: Dictionary) -> void:
 		for r in rats:
 			if not r["dead"] and (r["pos"] as Vector3).distance_to(at) < pr:
 				r["slow"] = maxf(float(r["slow"]), 0.6)
+				hit_tag = "tower aoe"
 				_hurt(r, float(info["dmg"]) * k, Vector3.ZERO, false)
+				hit_tag = ""
 		_honey_pool(at, pr, float(info["pool_t"]), float(info["pool_dps"]) * k)
 		_sfx_k("impactSoft_heavy", -10.0)
 	else:
@@ -4160,7 +4217,9 @@ func _lob_land(s: Dictionary) -> void:
 			if v.length() < br:
 				var f: float = lerpf(1.0, 0.5, v.length() / br)
 				var away: Vector3 = v.normalized() if v.length() > 0.05 else Vector3(1, 0, 0)
+				hit_tag = "tower aoe blunt"
 				_hurt(r, float(info["dmg"]) * k * f, away * float(info["push"]), false)
+				hit_tag = ""
 				hit += 1
 		_fx_parts("smoke", at + Vector3(0, 0.4, 0), 14, 4.5, 2.2, 0.9, 1.2, 85.0, br * 0.5)
 		_fx_parts("crumb", at + Vector3(0, 0.5, 0), 16, 8.0, 0.55, 0.8, -14.0, 70.0, 0.3)
@@ -4248,7 +4307,9 @@ func _pools(dt: float) -> void:
 			if not r["dead"] and (r["pos"] as Vector3).distance_to(pl["pos"]) < float(pl["r"]):
 				r["slow"] = maxf(float(r["slow"]), 0.3)
 				if tick:
+					hit_tag = "tower"
 					_hurt(r, float(pl["dps"]) * 0.5, Vector3.ZERO, false, true)
+					hit_tag = ""
 
 
 func _burns(dt: float) -> void:
@@ -4264,7 +4325,9 @@ func _burns(dt: float) -> void:
 		if float(r["burn_tick"]) <= 0.0:
 			r["burn_tick"] = 0.5
 			_fx_parts("flame", (r["pos"] as Vector3) + Vector3(0, 0.7, 0), 3, 1.2, 0.55, 0.45, 2.5, 30.0, 0.25)
+			hit_tag = "tower fire"
 			_hurt(r, float(r.get("burn_dps", 0.0)) * 0.5, Vector3.ZERO, false, true)
+			hit_tag = ""
 		if float(r["burn"]) <= 0.0:
 			r["burn_dps"] = 0.0
 
@@ -4297,11 +4360,16 @@ func _shots(dt: float) -> void:
 		var step: float = 16.0 * dt
 		if node.position.distance_to(goal) <= step:
 			var sm_k: float = float(s.get("mult", 1.0))
+			hit_from = node.position
 			if s["kind"] == "chili":
+				hit_tag = "tower proj fire"
 				_hurt(r, 13.0 * sm_k, Vector3.ZERO, false)
 			else:
 				r["slow"] = 2.2
+				hit_tag = "tower proj"
 				_hurt(r, 6.0 * sm_k, Vector3.ZERO, false)
+			hit_tag = ""
+			hit_from = Vector3.INF
 			_burst(goal, s["col"], 8, 3.5)
 			_wave_ring(r["pos"], s["col"], 0.9)
 			node.queue_free()
@@ -5365,8 +5433,10 @@ func _draw_hud() -> void:
 	var ins4: Vector4 = _ins()
 	# bars over heads, drawn flat so they stay crisp
 	for r in rats:
-		if not r["dead"]:
-			_bar(r["pos"] + Vector3(0, ((RAT_V2_H + 1.0) if ResourceLoader.exists(A + RAT_V2) else (C3_RAT_H + 1.0)) if _c3() else 1.85, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
+		if not r["dead"] and not bool(r.get("under", false)):
+			# 进化鼠：茧和叠罗汉更高，血条跟着抬高；钻在地下时不画
+			var ev_up: float = 2.0 if String(r.get("evo", "")) == "cocoon" else (1.9 if int(r.get("stack", 0)) > 1 else 0.0)
+			_bar(r["pos"] + Vector3(0, (((RAT_V2_H + 1.0) if ResourceLoader.exists(A + RAT_V2) else (C3_RAT_H + 1.0)) if _c3() else 1.85) + ev_up, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
 	# 几个人挤在一起时头顶的名字和血条会叠成一团看不清：后画的往上错开一层
 	var kb0: float = get_viewport().get_visible_rect().size.y / 720.0
 	var used: Array = [cam.unproject_position(chef["pos"] + Vector3(0, _hero_h() + 1.1, 0))]
@@ -5534,6 +5604,10 @@ func _finish(win: bool) -> void:
 		else:
 			stars_n = 3 if match_t >= (140.0 if not bots.is_empty() else 80.0) else (2 if match_t >= (100.0 if not bots.is_empty() else 40.0) else 1)
 	var reward: int = (60 + 30 * stars_n) if win else 15
+	if evo != null:
+		reward += evo.bonus()
+		if demo:
+			print(evo.report())
 	# 奖杯：每个英雄各记各的（荒野乱斗结算左上「🏆 -5」），赢 +8，输 -3，不低于 0
 	trophy_delta = 8 if win else -3
 	print("ZTARENA mode=", mode, " stage=", stage, " ", "WON" if win else "LOST", " stars=", stars_n, " clock=", int(clock), " kills=", kills, " lives=", lives, " held=", held)
@@ -5566,6 +5640,8 @@ func _finish(win: bool) -> void:
 				cfg.erase_section("tasks")
 			cfg.set_value("tasks", "day", today)
 		cfg.set_value("tasks", "battles", int(cfg.get_value("tasks", "battles", 0)) + 1)
+		if evo != null:
+			evo.save(cfg)
 		cfg.set_value("tasks", "kills", int(cfg.get_value("tasks", "kills", 0)) + kills)
 		cfg.set_value("tasks", "cheese", int(cfg.get_value("tasks", "cheese", 0)) + held)
 		cfg.save(SAVE)
@@ -5860,7 +5936,11 @@ func _allies(dt: float) -> void:
 		elif not best_rat.is_empty() and float(al["cd"]) <= 0.0:
 			al["cd"] = 0.78
 			var push: Vector3 = (best_rat["pos"] - al["pos"]).normalized() * 5.0
+			hit_tag = "melee"
+			hit_from = al["pos"]
 			_hurt(best_rat, 22.0, push, false)
+			hit_tag = ""
+			hit_from = Vector3.INF
 			_slash(al["pos"], float(al["yaw"]), Color(0.45, 0.95, 1.0), 2.3)
 			_ally_anim(al, "attack", 0.0)
 		else:
@@ -6061,7 +6141,7 @@ func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
 				best = {"kind": "chef", "pos": chef["pos"]}
 	else:
 		for r in rats:
-			if not r["dead"]:
+			if not r["dead"] and not bool(r.get("under", false)):
 				var dr: float = pos.distance_to(r["pos"])
 				if dr < best_d:
 					best_d = dr
@@ -6310,7 +6390,11 @@ func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
 		_chef_hurt(9.0 if hunt else 6.0)
 		_hit_star(chef["pos"] + Vector3(0.0, 1.0, 0.0), 1.2)
 	elif kind == "rat":
+		hit_tag = "melee" if to.length() < 2.6 else "proj"
+		hit_from = b["pos"]
 		_hurt(foe["ref"], 22.0, dir * 5.0, false)
+		hit_tag = ""
+		hit_from = Vector3.INF
 	else:
 		_bot_hurt(foe["ref"], 20.0, dir * 4.0, false)
 	atk_src = {}
@@ -6631,7 +6715,9 @@ func _hero_lob_land(s: Dictionary) -> void:
 		var v: Vector3 = (r["pos"] as Vector3) - at
 		v.y = 0.0
 		if v.length() < br:
+			hit_tag = "aoe"
 			_hurt(r, float(s["dmg"]) * lerpf(1.0, 0.6, v.length() / br), (v.normalized() if v.length() > 0.05 else Vector3(1, 0, 0)) * 3.0, by_chef)
+			hit_tag = ""
 	for ob in bots:
 		if int(ob["team"]) == int(s["team"]) or float(ob["down"]) > 0.0:
 			continue
@@ -6660,8 +6746,12 @@ func _bolts(dt: float) -> void:
 			atk_src = bo["src"]
 			if int(bo["team"]) == 0:
 				for r in rats:
-					if not r["dead"] and pos.distance_to(r["pos"]) < 1.0:
+					if not r["dead"] and not bool(r.get("under", false)) and pos.distance_to(r["pos"]) < 1.0:
+						hit_tag = "proj"
+						hit_from = pos - dir * 3.0
 						_hurt(r, float(bo["dmg"]), dir * 4.0, bool(bo["chef"]))
+						hit_tag = ""
+						hit_from = Vector3.INF
 						done = true
 						break
 			elif float(chef["down"]) <= 0.0 and float(chef["safe"]) <= 0.0 and pos.distance_to(chef["pos"]) < 1.0:
