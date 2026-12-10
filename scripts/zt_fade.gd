@@ -65,7 +65,7 @@ func _ready() -> void:
 	# 打开游戏：第一帧先盖住，等第一个场景出来再张开
 	_set_r(0.0)
 	seen = null
-	_splash()
+	_boot()
 
 
 signal splash_done
@@ -88,8 +88,8 @@ func _music_tick(dt: float) -> void:
 		return
 	music_t = 0.4
 	var cur: Node = get_tree().current_scene
-	if cur == null:
-		return
+	if cur == null or boot_on:
+		return   # 图标停留时先不放音乐，进加载画面再起
 	var want: String = "battle" if String(cur.scene_file_path).contains("arena") or String(cur.scene_file_path).contains("zt_game") else "lobby"
 	var cf := ConfigFile.new()
 	var mute: bool = cf.load("user://zt_save.cfg") == OK and bool(cf.get_value("settings", "mute", false))
@@ -126,7 +126,7 @@ var snd_players: Array = []
 func _snd(n: String) -> void:
 	# 过场层自己的音效（启动、倒数、开战）；设置里关了声音就不响
 	if snd_players.is_empty():
-		var files: Dictionary = {"pop": "pluck_002.wav", "open": "open_001.wav", "count": "bong_001.wav", "tick": "tick_002.wav", "go": "jingle_go.ogg", "whoosh": "maximize_006.wav"}
+		var files: Dictionary = {"pop": "pluck_002.wav", "open": "open_001.wav", "count": "bong_001.wav", "tick": "tick_002.wav", "go": "jingle_go.ogg", "whoosh": "maximize_006.wav", "sting": "jingle_found.ogg"}
 		for k in files:
 			var fp: String = "res://assets/zt/sfx/ui/" + String(files[k])
 			if ResourceLoader.exists(fp):
@@ -145,6 +145,85 @@ func _snd(n: String) -> void:
 			pl.stream = snd[n]
 			pl.play()
 			return
+
+
+const BOOT_IMG: String = "res://assets/zt/shell/splash_boot.png"   # 游戏图标徽章（和手机开机画面是同一张图，换图即生效）
+const BOOT_BG := Color(0.0196, 0.0235, 0.1059)
+const BOOT_HOLD: float = 2.7
+var boot_on: bool = false
+
+const BOOT_SHADER = """
+shader_type canvas_item;
+uniform float sweep = -0.5;   // 光带位置（沿对角线，0..1 为画面内）
+uniform float glow = 0.0;     // 整体提亮
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	// 只在徽章（亮的地方）上扫过一道斜光，深色背景不受影响
+	float d = (UV.x * 0.75 + UV.y * 0.25) - sweep;
+	float band = exp(-d * d / 0.0018) + 0.35 * exp(-d * d / 0.012);
+	float mask = smoothstep(0.16, 0.5, lum);
+	c.rgb += vec3(1.0, 0.96, 0.82) * band * mask * 0.75;
+	c.rgb *= 1.0 + glow * mask;
+	COLOR = c;
+}
+"""
+
+
+func _boot() -> void:
+	# 开场：游戏图标徽章先停留几秒（接着手机开机画面的同一张图，不跳变）——
+	# 缓慢推近、一道斜光扫过徽章、提示音、轻轻亮一下 → 淡到加载插画（_splash）→ 大厅
+	if OS.get_cmdline_user_args().has("--nosplash"):
+		return
+	if not ResourceLoader.exists(BOOT_IMG):
+		_splash()
+		return
+	boot_on = true
+	splash_on = true
+	var bt := Control.new()
+	bt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bt.mouse_filter = Control.MOUSE_FILTER_STOP
+	bt.clip_contents = true
+	add_child(bt)
+	var bg := ColorRect.new()
+	bg.color = BOOT_BG
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bt.add_child(bg)
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var pic := TextureRect.new()
+	pic.texture = load(BOOT_IMG)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.pivot_offset = vs * 0.5
+	var sh := Shader.new()
+	sh.code = BOOT_SHADER
+	var bm := ShaderMaterial.new()
+	bm.shader = sh
+	pic.material = bm
+	bt.add_child(pic)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(pic, "scale", Vector2(1.22, 1.22), BOOT_HOLD).from(Vector2.ONE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("sweep", v), 0.1, 0.9, 0.85).set_delay(0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(_snd.bind("sting")).set_delay(0.75)
+	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("glow", v), 0.0, 0.22, 0.3).set_delay(1.45)
+	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("glow", v), 0.22, 0.0, 0.6).set_delay(1.75)
+	await tw.finished
+	# 加载插画先在徽章下面铺好，徽章再放大淡出
+	boot_on = false
+	_splash()
+	move_child(bt, -1)
+	var ot := create_tween()
+	ot.set_parallel(true)
+	ot.tween_property(bt, "modulate:a", 0.0, 0.45)
+	ot.tween_property(pic, "scale", Vector2(1.5, 1.5), 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	ot.chain().tween_callback(bt.queue_free)
+	if not ResourceLoader.exists("res://assets/zt/ui/art/loading_art.jpg"):
+		splash_on = false
+		splash_done.emit()
 
 
 func _splash_font() -> Font:
