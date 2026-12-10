@@ -10,6 +10,8 @@ const Outfit = preload("res://scripts/zt_skin.gd")
 const STEW = preload("res://scripts/zt_stew.gd")   # 新玩法「把对手下锅」（rule == "stew"）
 var rule: String = ""   # 3v3 规则变体：""=原玩法，"stew"=把对手下锅（mode 仍是 cheese）
 var stew = null
+const KING = preload("res://scripts/zt_ratking.gd")   # 新玩法「收买鼠王」（rule == "ratking"）
+var king = null
 const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」的数字（单机、服务器、手机预测共用）
 var fat_doors: Dictionary = {}   # 越吃越胖：窄门格（胖子会卡住）
 var fat_show: float = -1.0   # 测试录屏用（--show=fat）：主厨直接带 8 块奶酪，走去挤窄门、再去撞人
@@ -724,7 +726,7 @@ func _ready() -> void:
 			demo_idle = true
 		elif a.begins_with("--rule="):
 			rule = a.substr(7)
-		elif a == "--show=fat" or a == "--show=stew":
+		elif a == "--show=fat" or a == "--show=stew" or a == "--show=king":
 			fat_show = 0.0   # 录屏演示（越吃越胖 / 下锅共用这个开关）
 		elif a.begins_with("--endat="):
 			end_at = float(a.substr(8))
@@ -827,6 +829,9 @@ func _ready() -> void:
 		fog_mat.set_shader_parameter("safe", 999.0)   # 下锅模式没有毒雾（地图外角也不画紫雾）
 		safe_r = 999.0
 	_build_hud()
+	if rule == "ratking" and mode == "cheese" and not bots.is_empty():
+		king = KING.new(self)
+		king.setup()
 	_flow()
 	if mode == "guard":
 		waves_n = 5
@@ -3013,7 +3018,7 @@ func _process(dt: float) -> void:
 	report_t -= dt
 	if demo and report_t <= 0.0:
 		report_t = 5.0
-		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1), " fat=", fat_stat, (" stew=" + str(stew.stat)) if stew != null else "")
+		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1), " fat=", fat_stat, (" stew=" + str(stew.stat)) if stew != null else "", (" king=" + str(king.stat) + " fed=" + str(king.fed) + " own=" + str(king.owner)) if king != null else "")
 	if limit > 0.0 and clock >= limit:
 		print("ZTARENA limit reached")
 		get_tree().quit()
@@ -4743,6 +4748,8 @@ func _cheese_rules(dt: float) -> void:
 	if stew != null:
 		stew.rules(dt)
 		return
+	if king != null:
+		king.frame(dt)
 	match_t -= dt
 	pot_t -= dt
 	if pot_t <= 0.0 and cheeses.size() < 9:
@@ -6152,6 +6159,8 @@ func _demo(_dt: float) -> void:
 	if stew != null:
 		stew.demo(_dt)
 		return
+	if king != null and king.demo(_dt):
+		return
 	if fat_show >= 0.0 and mode == "cheese" and not fat_doors.is_empty():
 		_fat_show_demo(_dt)
 		return
@@ -6843,6 +6852,10 @@ func _bots(dt: float) -> void:
 		if mode == "cheese":
 			# 奶酪争霸看局势出手（用户 2026-12-10：像荒野乱斗宝石争霸那样灵活，不要一味硬刚）
 			plan = stew.bot_plan(b, dt) if stew != null else _cheese_plan(b)
+			if king != null:
+				var kp: Dictionary = king.bot_plan(b)
+				if not kp.is_empty():
+					plan = kp   # 收买鼠王：这个人机去喂鼠王
 			goal = plan["goal"]
 			stop_r = float(plan.get("stop", 0.5))
 			hunt_b = bool(plan.get("hunt", false))
