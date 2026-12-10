@@ -905,6 +905,7 @@ func _ready() -> void:
 		# 上次记下的关卡不能超过已解锁的关卡（旧版 boss / endless 卡会留下第 6 / 第 5 关）
 		arena_stage = mini(arena_stage, clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size()))
 	pass_xp = int(cfg.get_value("pass", "xp", 1740))
+	_pass_migrate()
 	_dress_home()
 	_refresh_home()
 	_show_page("home", true)
@@ -1827,8 +1828,52 @@ func _hero_input(ev: InputEvent) -> void:
 		home_spin = clampf(ev.velocity.x * 0.012, -14.0, 14.0)
 
 
+# 通行证等级（2026-12-10 用户要求：等级多一点、升级别太容易；不照搬别的游戏的数字，按自己的节奏定）
+# 75 级，每级要的经验一点点涨：Lv.1 升 Lv.2 要 165，之后每级多 15，最后一级要 1260，全程共 52725
+# 一局赢了给 60–100 经验、每日任务每个 60：一天赢 10 局大约 7 周满级
+const PASS_MAX: int = 75
+
+
+func _pass_need(lv: int) -> int:
+	# 从 lv 升到 lv+1 要多少经验
+	return 150 + 15 * lv
+
+
+func _pass_total(lv: int) -> int:
+	# 到达 lv 级一共要多少经验
+	var t: int = 0
+	for i in range(1, lv):
+		t += _pass_need(i)
+	return t
+
+
 func _pass_level() -> int:
-	return clampi(1 + pass_xp / 100, 1, 30)
+	var lv: int = 1
+	var left: int = pass_xp
+	while lv < PASS_MAX and left >= _pass_need(lv):
+		left -= _pass_need(lv)
+		lv += 1
+	return lv
+
+
+func _pass_into() -> int:
+	# 当前这一级已经攒了多少经验（满级后显示满）
+	var lv: int = _pass_level()
+	if lv >= PASS_MAX:
+		return _pass_need(lv)
+	return pass_xp - _pass_total(lv)
+
+
+func _pass_migrate() -> void:
+	# 旧存档是每级固定 100 经验、最多 30 级：按原来的等级和进度换算成新曲线下的经验，等级不掉
+	if int(cfg.get_value("pass", "curve", 1)) >= 2:
+		return
+	var old_lv: int = clampi(1 + pass_xp / 100, 1, 30)
+	var frac: float = float(pass_xp % 100) / 100.0
+	pass_xp = _pass_total(old_lv) + int(frac * float(_pass_need(old_lv)))
+	cfg.set_value("pass", "xp", pass_xp)
+	cfg.set_value("pass", "curve", 2)
+	cfg.save(SAVE)
 
 
 func _refresh_home() -> void:
@@ -1845,7 +1890,7 @@ func _refresh_home() -> void:
 			pl += int(wk[k]) - 1
 		home_power_lab.text = str(pl)
 	home_pass_tag.text = "Lv.%d" % lv
-	home_pass_fill.size.x = maxf(6.0, 245.0 * float(pass_xp % 100) / 100.0)
+	home_pass_fill.size.x = maxf(6.0, 245.0 * float(_pass_into()) / float(_pass_need(_pass_level())))
 	var got: int = 0
 	for v in stars:
 		got += int(v)
@@ -3461,8 +3506,8 @@ func _fill_pass() -> void:
 	_vs(mid, "pass_badge")
 	_vlab(mid, "实习厨神", 15, Rect2(36, 160, 90, 22), HORIZONTAL_ALIGNMENT_CENTER, Color(0.86, 0.42, 0.78), 4)
 	var xbar := _vpanel(mid, Rect2(466, 110, 390, 38), Color(0.19, 0.22, 0.31), 3)
-	_vpanel(xbar, Rect2(0, 0, maxf(30.0, 148.0 + 2.4 * float(pass_xp % 100) - 96.0), 38), Color(0.94, 0.68, 0.24), 3)
-	_vlab(xbar, "Lv.%d (%d/100 XP)" % [lv, pass_xp % 100], 21, Rect2(70, 0, 300, 38), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 4)
+	_vpanel(xbar, Rect2(0, 0, maxf(30.0, 52.0 + 240.0 * float(_pass_into()) / float(_pass_need(lv))), 38), Color(0.94, 0.68, 0.24), 3)
+	_vlab(xbar, "Lv.%d (%d/%d XP)" % [lv, _pass_into(), _pass_need(lv)], 21, Rect2(70, 0, 300, 38), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 4)
 	_vs(mid, "lv_hex")
 	_vlab(mid, str(lv), 27, Rect2(410, 104, 75, 52))
 	# the reward track
@@ -3482,9 +3527,9 @@ func _fill_pass() -> void:
 	lane.clip_contents = true
 	lane.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mid.add_child(lane)
-	# 30 级全部铺在一条长轨道上，手指左右拖着看；打开时停在当前等级前一级（和原来固定显示的 6 级是同一个位置）
-	var start_lv: int = clampi(lv - 1, 1, 25)
-	var track_w: float = 12.0 + 148.0 * 30.0
+	# 所有等级全部铺在一条长轨道上，手指左右拖着看；打开时停在当前等级前一级（和原来固定显示的 6 级是同一个位置）
+	var start_lv: int = clampi(lv - 1, 1, PASS_MAX - 5)
+	var track_w: float = 12.0 + 148.0 * float(PASS_MAX)
 	var track := Control.new()
 	track.size = Vector2(track_w, 392)
 	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3504,7 +3549,7 @@ func _fill_pass() -> void:
 	_vpanel(track, Rect2(0, 188, clampf(open_to, 0.0, track_w), 22), Color(0.96, 0.7, 0.24), 0)
 	lane = track
 	var cards: Array = []
-	for n in range(1, 31):
+	for n in range(1, PASS_MAX + 1):
 		var cx: float = 12.0 + float(n - 1) * 148.0
 		_vpanel(lane, Rect2(cx, 6, 135, 22), Color(0.25, 0.42, 0.55), 2)
 		_vlab(lane, "Lv.%d" % n, 17, Rect2(cx, 6, 135, 22), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 4)
@@ -3527,7 +3572,7 @@ func _fill_pass() -> void:
 	# the top prize
 	pass_ult = _vgroup(mid, Rect2(1036, 170, 234, 400))
 	_vgrad(pass_ult, Rect2(1036, 170, 234, 400), Color(0.97, 0.8, 0.4), Color(0.95, 0.73, 0.31), 8, Color(0.72, 0.5, 0.16), 3)
-	_vlab(pass_ult, "Lv.30", 25, Rect2(1036, 178, 234, 30))
+	_vlab(pass_ult, "Lv.%d" % PASS_MAX, 25, Rect2(1036, 178, 234, 30))
 	_vlab(pass_ult, "终极奖励", 27, Rect2(1036, 208, 234, 36))
 	var stg: Dictionary = _stage(330.0, true, "classic", true, true, true)
 	var sbox: SubViewportContainer = stg["box"]
@@ -3537,7 +3582,7 @@ func _fill_pass() -> void:
 	var us := _vpanel(pass_ult, Rect2(1046, 520, 214, 38), Color(0.69, 0.52, 0.25), 3)
 	_vlab(us, "终极奖励 +45", 20, Rect2(0, 0, 214, 38))
 	_vs(pass_ult, "arrow")
-	_vtap(pass_ult, _say.bind("Lv.30 解锁：星际机甲主厨"))
+	_vtap(pass_ult, _say.bind("Lv.%d 解锁：星际机甲主厨" % PASS_MAX))
 	# daily tasks
 	_vpanel(mid, Rect2(222, 583, 130, 32), Color(0.22, 0.3, 0.4), 3, Color(0, 0, 0, 0), 0, 0, -0.2)
 	_vlab(mid, "每日任务", 19, Rect2(222, 583, 130, 32))
@@ -3811,7 +3856,7 @@ func _pass_has_ready() -> bool:
 	var free_got: Array = cfg.get_value("pass", "free", [])
 	var plus_got: Array = cfg.get_value("pass", "plus_took", [])
 	var plus_on: bool = bool(cfg.get_value("pass", "plus", false))
-	for n in range(1, mini(30, _pass_level() + 1) + 1):
+	for n in range(1, mini(PASS_MAX, _pass_level() + 1) + 1):
 		if not free_got.has(n) or (plus_on and not plus_got.has(n)):
 			return true
 	return false

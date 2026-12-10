@@ -664,3 +664,5 @@
 663|Singapore
 664|Tokyo · Japan
 665|Seattle · USA
+666|Lv.{0} ({1}/{2} XP)
+667|Lv.{0} unlocks: Star Mech Chef
