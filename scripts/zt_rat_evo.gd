@@ -967,7 +967,7 @@ func _show_card(r: Dictionary, kind: String) -> void:
 		a.cam_focus_p = r["pos"]
 		a.cam_focus_t = 1.6
 	var vs: Vector2 = a.get_viewport().get_visible_rect().size
-	var w: float = minf(620.0, vs.x * 0.52)
+	var w: float = minf(760.0, vs.x * 0.60)   # 卡比原来大一圈，圆框里的老鼠才看得清
 	var h: float = w * 765.0 / 1360.0
 	var card := Control.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -976,64 +976,23 @@ func _show_card(r: Dictionary, kind: String) -> void:
 	card.pivot_offset = Vector2(w * 0.5, h * 0.5)
 	layer.add_child(card)
 	# 圆框里的 3D 老鼠：独立小世界的 SubViewport，放在底图后面（底图圆框中间是透明的）
+	# 2026-12-11 用户嫌看不清长相：改成脸部大特写（斜前方、补正面光、浅蓝底），不再整只缩在框里转圈
 	var port := SubViewport.new()
-	port.size = Vector2i(320, 320)
-	port.transparent_bg = true
+	port.size = Vector2i(384, 384)
+	port.transparent_bg = false
 	port.own_world_3d = true
-	port.msaa_3d = Viewport.MSAA_2X
+	port.msaa_3d = Viewport.MSAA_4X
 	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	card.add_child(port)
-	var env := WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_CLEAR_COLOR
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.58, 0.66, 0.94)
-	e.ambient_light_energy = 0.9
-	e.tonemap_exposure = 0.94
-	e.glow_enabled = false
-	env.environment = e
-	port.add_child(env)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-40, 30, 0)
-	sun.light_energy = 1.2
-	port.add_child(sun)
-	var pc := Camera3D.new()
-	pc.fov = 30.0
-	port.add_child(pc)
-	var spin := Node3D.new()
-	port.add_child(spin)
-	var m: Node3D = load(a.A + a.RAT_V2).instantiate()
-	spin.add_child(m)
-	a._fit(m, 1.0)
-	a._polish_pbr(m, 1.22, 0.0, 0.70)
-	dress(m, kind)
-	if kind == "stack":
-		for i in 3:
-			var e2: Node3D = load(a.A + a.RAT_V2).instantiate()
-			spin.add_child(e2)
-			e2.scale = m.scale * (0.92 - 0.06 * float(i))
-			e2.position = Vector3(0, 0.62 + 0.58 * float(i), 0)
-			a._polish_pbr(e2, 1.22, 0.0, 0.70)
-	var an: AnimationPlayer = m.find_child("AnimationPlayer", true, false)
-	if an != null and an.has_animation("idle"):
-		an.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
-		an.play("idle")
-	# 斜前方看老鼠的脸和配件，左右轻轻摆（不转到背面）
-	var tall: float = 2.5 if kind == "stack" else 1.0
-	pc.position = Vector3(0, tall * 0.75 + 0.3, 4.6 * maxf(1.0, tall * 0.75))
-	pc.look_at(Vector3(0, tall * 0.45, 0.2))
-	spin.rotation_degrees.y = 20.0
-	var tw_s := spin.create_tween().set_loops()
-	tw_s.tween_property(spin, "rotation_degrees:y", 50.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw_s.tween_property(spin, "rotation_degrees:y", 20.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_portrait(port, kind)
 	var circ := TextureRect.new()
 	circ.texture = port.get_texture()
 	circ.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	circ.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# 圆框中心约在底图 (0.235, 0.47)，内径约 0.27 宽
-	var cd: float = w * 0.30
+	# 底图圆框的透明洞：中心 (0.251 宽, 0.50 高)，直径约 0.163 宽（用 alpha 量过），画面比洞略大，边缘压在金框下面
+	var cd: float = w * 0.185
 	circ.size = Vector2(cd, cd)
-	circ.position = Vector2(w * 0.235 - cd * 0.5, h * 0.47 - cd * 0.5)
+	circ.position = Vector2(w * 0.251 - cd * 0.5, h * 0.50 - cd * 0.5)
 	card.add_child(circ)
 	var back := TextureRect.new()
 	back.texture = load(EVO_DIR + "new_species_card.png")
@@ -1068,6 +1027,78 @@ func _show_card(r: Dictionary, kind: String) -> void:
 	a._sfx_k("impactSoft_heavy", -2.0)
 	if bool(a.demo):
 		print("ZTEVO new_species ", kind, " t=", snappedf(float(a.clock), 0.1))
+
+
+static func _portrait(port: SubViewport, kind: String) -> Node3D:
+	# 新物种卡（以后小报、图鉴也用）的老鼠头像：同一只游戏里的 3D 老鼠，挂上这种进化的配件，脸朝镜头的半身特写
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.56, 0.80, 1.0)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.58, 0.66, 0.94)
+	e.ambient_light_energy = 1.1
+	e.tonemap_exposure = 0.94
+	e.glow_enabled = false
+	env.environment = e
+	port.add_child(env)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-35, 25, 0)
+	key.light_energy = 1.25
+	port.add_child(key)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-10, 200, 0)   # 从镜头这边打过去的补光，脸不发黑
+	fill.light_energy = 0.75
+	port.add_child(fill)
+	var rim := DirectionalLight3D.new()
+	rim.rotation_degrees = Vector3(-20, -150, 0)
+	rim.light_energy = 0.6
+	port.add_child(rim)
+	var holder := Node3D.new()
+	port.add_child(holder)
+	var m: Node3D = load("res://assets/zt/c3_rat_v2.glb").instantiate()
+	holder.add_child(m)
+	var top: float = 0.0
+	for n in m.find_children("*", "MeshInstance3D", true, false):
+		var bx: AABB = (n as MeshInstance3D).get_aabb()
+		top = maxf(top, bx.position.y + bx.size.y)
+	m.scale = Vector3.ONE / maxf(top, 0.01)
+	for n in m.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		for si in mi.mesh.get_surface_count():
+			var sm: Material = mi.mesh.surface_get_material(si)
+			if sm is StandardMaterial3D:
+				var mm: StandardMaterial3D = (sm as StandardMaterial3D).duplicate()
+				mm.albedo_color = mm.albedo_color * Color(1.25, 1.25, 1.3)   # 灰毛在小头像里偏黑，提亮一点
+				mm.roughness = maxf(mm.roughness, 0.6)
+				mi.set_surface_override_material(si, mm)
+	dress(m, kind)
+	var an: AnimationPlayer = m.find_child("AnimationPlayer", true, false)
+	if an != null and an.has_animation("idle"):
+		an.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+		an.play("idle")
+	var cam := Camera3D.new()
+	cam.fov = 27.0 if kind != "stack" else 26.0   # 圆框在卡上只有约 100 像素：脸要占满圆框才看得清
+	port.add_child(cam)
+	if kind == "stack":
+		for i in 3:
+			var e2: Node3D = load("res://assets/zt/c3_rat_v2.glb").instantiate()
+			holder.add_child(e2)
+			e2.scale = m.scale * (0.92 - 0.06 * float(i))
+			e2.position = Vector3(0, 0.62 + 0.58 * float(i), -0.08 * float(i % 2))
+			e2.rotation_degrees.y = [12.0, -16.0, 6.0][i]
+		cam.look_at_from_position(Vector3(2.0, 2.1, 5.4), Vector3(0, 1.3, 0.3))
+	# 锅盖鼠正面会被锅盖整个挡住：转成侧身，露出脸和举着的锅盖
+	var yaw0: float = -62.0 if kind == "lid" else (24.0 if kind == "deliv" else 8.0)
+	if kind != "stack":
+		# 鼠头在模型里约 (0, 0.8, 0.7)，跟着身体转角算出头的位置，镜头在它斜前方稍高处，框住头、耳朵和头上的配件
+		var head: Vector3 = Vector3(0.0, 0.70, 0.74).rotated(Vector3.UP, deg_to_rad(yaw0 + 7.0))
+		cam.look_at_from_position(head + Vector3(0.95, 0.38, 2.2), head)
+	holder.rotation_degrees.y = yaw0
+	var tw := holder.create_tween().set_loops()
+	tw.tween_property(holder, "rotation_degrees:y", yaw0 + 14.0, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(holder, "rotation_degrees:y", yaw0, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	return holder
 
 
 # ---------- 结算
