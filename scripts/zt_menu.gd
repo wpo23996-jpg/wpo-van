@@ -442,11 +442,15 @@ func _hero_fit(model: Node3D) -> void:
 		var hmi: MeshInstance3D = hn
 		if hmi.mesh == null or hmi.get_parent() is BoneAttachment3D:
 			continue
-		var hab: AABB = hmi.transform * hmi.mesh.get_aabb()
-		var p: Node = hmi.get_parent()
-		while p != null and p != model and p is Node3D:
-			hab = (p as Node3D).transform * hab
-			p = p.get_parent()
+		var hab: AABB = hmi.mesh.get_aabb()
+		if hmi.skin == null:
+			# 没蒙皮的网格跟着父节点的缩放走；蒙了皮的网格由骨骼决定大小，网格包围盒本身就是实际大小
+			# （Mixamo 绑骨的英雄 Rig 节点缩放是 0.0059，乘进去会把人物放大三百倍，真机上就是那一大块棕色）
+			hab = hmi.transform * hab
+			var p: Node = hmi.get_parent()
+			while p != null and p != model and p is Node3D:
+				hab = (p as Node3D).transform * hab
+				p = p.get_parent()
 		hb = hab if hf else hb.merge(hab)
 		hf = false
 	if not hf and hb.size.y > 0.001:
@@ -1004,21 +1008,26 @@ func _home_hero_swap() -> void:
 	var idx: int = old.get_index()
 	var st: Dictionary = _stage(760.0, true, "classic", false, true, true)
 	var box: SubViewportContainer = st["box"]
-	box.position = old.position
 	holder.add_child(box)
 	holder.move_child(box, idx)
 	home_stage_box = box
 	chef_pivot = st["pivot"]
 	chef_model = st["model"]
 	chef_anim = st["anim"]
+	# 弹出来的动画绕着人物中心缩放。不能用 pivot_offset：手机上小窗是按屏幕倍数渲染再缩小显示的（scale 约 0.6），
+	# 改了缩放中心人物就会整个偏到右下角（真机上切换角色后错位就是这个原因）。这里改成同时动缩放和位置，结束后位置、缩放都回到原值
 	var s1: Vector2 = box.scale
-	box.pivot_offset = box.size * 0.5
+	var p1: Vector2 = old.position if not old.has_meta("home_pos") else old.get_meta("home_pos")
+	box.set_meta("home_pos", p1)
+	box.pivot_offset = Vector2.ZERO
 	box.modulate.a = 0.0
 	box.scale = s1 * 0.86
+	box.position = p1 + box.size * s1 * 0.07
 	var tw := box.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(box, "modulate:a", 1.0, 0.16).set_delay(0.1)
 	tw.tween_property(box, "scale", s1, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.1)
+	tw.tween_property(box, "position", p1, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.1)
 	var ot := old.create_tween()
 	ot.tween_property(old, "modulate:a", 0.0, 0.12)
 	ot.tween_callback(old.queue_free)
@@ -4261,20 +4270,36 @@ func _build_wardrobe() -> void:
 
 
 func _fill_wardrobe() -> void:
+	# 选了角色会重铺这一页：记住横向滑到哪了，铺完放回去，卡片不会跳回开头
+	var keep_x: float = 0.0
 	for c in wardrobe_info.get_children():
+		if c.get("track") != null and c.get("track") is Control:
+			keep_x = (c.get("track") as Control).position.x
 		c.get_parent().remove_child(c)
 		c.queue_free()
-	var sc := ScrollContainer.new()
+	# 角色卡片排成一条可以用手指左右拖的轨道（和通行证同一套：跟手、惯性、边缘回弹）。
+	# 以前用 ScrollContainer，手指按在卡片的按钮上拖不动，手机上后面的角色根本滑不出来
+	var sc: Control = load("res://scripts/zt_drag_lane.gd").new()
 	sc.size = Vector2(944, 462)
-	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.clip_contents = true
+	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wardrobe_info.add_child(sc)
 	var strip := Control.new()
-	strip.custom_minimum_size = Vector2(HEROES.size() * 321.0 + 220.0, 452)
+	var strip_w: float = HEROES.size() * 321.0 + 220.0 - 21.0
+	strip.size = Vector2(strip_w, 452)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sc.add_child(strip)
+	sc.track = strip
+	sc.menu = self
+	sc.lo = minf(0.0, 944.0 - strip_w)
+	sc.hi = 0.0
+	sc.scroll_to(keep_x)
 	# 第一张：进捏角色界面（试做）
 	var mk := _btn("捏角色", Vector2(200, 448), Color(0.64, 0.38, 0.96), 32)
 	mk.position = Vector2(0, 0)
-	mk.pressed.connect(_go_scene.bind("res://zt_cc.tscn"))
+	mk.pressed.connect(func() -> void:
+		if Time.get_ticks_msec() >= drag_block_until:
+			_go_scene("res://zt_cc.tscn"))
 	strip.add_child(mk)
 	var mk_t := _label("自己搭配\n发型 衣服 帽子\n武器 颜色", 17, Color(1, 1, 1), 6)
 	mk_t.position = Vector2(0, 280)
@@ -4310,7 +4335,9 @@ func _fill_wardrobe() -> void:
 		turn_btn.focus_mode = Control.FOCUS_NONE
 		turn_btn.position = Vector2(10, 40)
 		turn_btn.size = Vector2(280, 262)
-		turn_btn.pressed.connect(_spin_kick.bind(st["pivot"]))
+		turn_btn.pressed.connect(func() -> void:
+			if Time.get_ticks_msec() >= drag_block_until:
+				_spin_kick(st["pivot"]))
 		plate.add_child(turn_btn)
 		var tag := Panel.new()
 		tag.add_theme_stylebox_override("panel", _box(hue, 6, INK, 3, 3, 0.25))
@@ -4356,6 +4383,10 @@ func _claim_daily() -> void:
 
 
 func _hero_press(id: String, price: int, fallback_skin: String) -> void:
+	if Time.get_ticks_msec() < drag_block_until:
+		return   # 这一下是在拖角色列表，不是点按钮
+	if id == hero_id:
+		return   # 已经是出战角色（手机上一次点击会来两个信号，第二个不能再触发一次切换）
 	var was: int = gems
 	if not owned_heroes.has(id):
 		if gems < price:
