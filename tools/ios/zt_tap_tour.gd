@@ -12,6 +12,8 @@ extends SceneTree
 #   tapn 文字 第几个        同上，按出现顺序点第几个（从 1 数）
 #   tapany 文字1|文字2      哪个先找到点哪个
 #   tapxy x y              按 1280x720 设计坐标点
+#   tapwin x y             按窗口像素点（照截图上量的位置，用于没有文字的图标按钮）
+#   untilscene 场景名 帧数   一直等到切进这个场景（比如 zt_arena）
 #   drag x1 y1 x2 y2 帧数   按住拖动（设计坐标）
 #   hold x1 y1 x2 y2 帧数   按住从 1 拖到 2 后一直按着，直到帧数用完才松手（摇杆）
 #   expect 文字             检查屏幕上看得见这段字，看不见记一条失败
@@ -29,6 +31,7 @@ var log_lines: PackedStringArray = []
 var fails: int = 0
 var active: Dictionary = {}   # 正在进行的拖动 / 按住
 var until_text: String = ""
+var until_scene: String = ""
 var until_left: int = 0
 var shot_n: int = 0
 
@@ -65,6 +68,15 @@ func _log(s: String) -> void:
 func _process(_dt: float) -> bool:
 	frame += 1
 	_run_active()
+	if until_scene != "":
+		until_left -= 1
+		if current_scene != null and current_scene.scene_file_path.find(until_scene) >= 0:
+			_log("ok untilscene 进入 " + until_scene)
+			until_scene = ""
+		elif until_left <= 0:
+			_log("FAIL untilscene 一直没进 " + until_scene)
+			until_scene = ""
+		return false
 	if until_text != "":
 		until_left -= 1
 		if _find(until_text, 0) != null:
@@ -105,7 +117,7 @@ func _do(st: String) -> void:
 			_log("shot " + fn)
 		"wait":
 			wait_left = int(arg)
-		"tap", "tapn", "tapany":
+		"tap", "tapn", "tapany", "tapopt":
 			var want: String = arg
 			var nth: int = 0
 			if cmd == "tapn":
@@ -117,6 +129,9 @@ func _do(st: String) -> void:
 				c = _find(w, nth)
 				if c != null:
 					break
+			if c == null and cmd == "tapopt":
+				_log("tapopt 没有「%s」，跳过" % want)
+				return
 			if c == null:
 				_log("FAIL tap 找不到「%s」" % want)
 				return
@@ -124,6 +139,15 @@ func _do(st: String) -> void:
 			_tap(at)
 			_log("tap 「%s」 at %s (%s)" % [want, at.round(), c.get_path()])
 			wait_left = 24
+		"tapwin":
+			var at3: Vector2 = Vector2(nums[0], nums[1])
+			_tap(at3)
+			_log("tapwin %s" % arg)
+			wait_left = 24
+		"untilscene":
+			var k3: int = arg.rfind(" ")
+			until_scene = arg.substr(0, k3)
+			until_left = int(arg.substr(k3 + 1))
 		"tapxy":
 			var at2: Vector2 = _design(Vector2(nums[0], nums[1]))
 			_tap(at2)

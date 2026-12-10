@@ -1,0 +1,282 @@
+# 出包前全按钮点击自检（简体中文、全新存档）。坐标是 iPhone 12 比例窗口 1559x720 + 安全区 87,0,87,39 下量的。
+wait 60
+shot 大厅
+# ---- 英雄页：来回切换后回大厅看位置 ----
+tap 厨师
+wait 30
+shot 英雄页
+tap 选择出战
+wait 40
+tap ×
+wait 60
+shot 大厅_换成第二个英雄
+tap 厨师
+wait 30
+tapn 选择出战 1
+wait 40
+tap ×
+wait 60
+shot 大厅_换回原英雄
+expect 开始对战
+# ---- 服务器牌 ----
+tapany 连不上|悉尼|新加坡|东京|美国
+wait 20
+shot 服务器列表
+tapany 新加坡|东京
+wait 30
+shot 服务器已切换
+# ---- 通行证：拖动、领奖、返回 ----
+tap 厨神通行证
+wait 60
+shot 通行证
+drag 900 300 350 300 24
+wait 40
+shot 通行证_拖动后
+tap 点击领取
+wait 50
+shot 通行证_领奖
+tap 返回大厅
+wait 50
+expect 开始对战
+# ---- 排行、个人主页、改名 ----
+tap 排行
+wait 50
+shot 排行榜
+tap ×
+wait 30
+tapwin 200 60
+wait 50
+shot 个人主页
+tapany 改名|修改昵称
+wait 40
+shot 改名
+tap ×
+wait 30
+tapopt ×
+wait 30
+# ---- 情报本、图鉴 ----
+tap 情报
+wait 50
+shot 情报本
+tap 鼠类图鉴
+wait 50
+shot 鼠类图鉴
+tap ×
+wait 30
+tapopt ×
+wait 30
+# ---- 商店 ----
+tap 商店
+wait 50
+shot 商店
+tap 免费领取
+wait 50
+shot 商店_免费领取
+tapwin 127 22
+wait 50
+# ---- 工坊 ----
+tap 工坊
+wait 50
+shot 工坊
+tapany 升级
+wait 50
+shot 工坊_升级
+tapwin 127 22
+wait 50
+# ---- 好友、战队、聊天 ----
+tap 好友
+wait 40
+shot 好友
+tap ×
+wait 30
+tap 战队
+wait 40
+shot 战队
+tap ×
+wait 30
+tap 聊天
+wait 40
+shot 聊天
+tap ×
+wait 30
+# ---- 设置 ----
+tapwin 1430 32
+wait 40
+shot 设置
+tap 玩法说明
+wait 40
+shot 玩法说明
+tap ×
+wait 30
+expect 开始对战
+# ---- 设置里逐个切换 21 种语言，每种截一张设置页，最后切回简体中文 ----
+tapwin 1430 32
+wait 40
+tap 简体中文
+wait 40
+shot 语言列表
+tap 繁體中文
+wait 150
+shot 语言_繁體中文
+tap 繁體中文
+wait 40
+tap English
+wait 150
+shot 语言_English
+tap English
+wait 40
+tap 日本語
+wait 150
+shot 语言_日本語
+tap 日本語
+wait 40
+tap 한국어
+wait 150
+shot 语言_한국어
+tap 한국어
+wait 40
+tap Français
+wait 150
+shot 语言_Français
+tap Français
+wait 40
+tap Deutsch
+wait 150
+shot 语言_Deutsch
+tap Deutsch
+wait 40
+tap Español
+wait 150
+shot 语言_Español
+tap Español
+wait 40
+tap Português
+wait 150
+shot 语言_Português
+tap Português
+wait 40
+tap Italiano
+wait 150
+shot 语言_Italiano
+tap Italiano
+wait 40
+tap Nederlands
+wait 150
+shot 语言_Nederlands
+tap Nederlands
+wait 40
+tap Suomi
+wait 150
+shot 语言_Suomi
+tap Suomi
+wait 40
+tap Norsk bokmål
+wait 150
+shot 语言_Norsk bokmål
+tap Norsk bokmål
+wait 40
+tap Türkçe
+wait 150
+shot 语言_Türkçe
+tap Türkçe
+wait 40
+tap Русский
+wait 150
+shot 语言_Русский
+tap Русский
+wait 40
+tap Bahasa Indonesia
+wait 150
+shot 语言_Bahasa Indonesia
+tap Bahasa Indonesia
+wait 40
+tap Bahasa Melayu
+wait 150
+shot 语言_Bahasa Melayu
+tap Bahasa Melayu
+wait 40
+tap Tiếng Việt
+wait 150
+shot 语言_Tiếng Việt
+tap Tiếng Việt
+wait 40
+tap ไทย
+wait 150
+shot 语言_ไทย
+tap ไทย
+wait 40
+tap العربية
+wait 150
+shot 语言_العربية
+tap العربية
+wait 40
+tap עברית
+wait 150
+shot 语言_עברית
+tap עברית
+wait 40
+tap 简体中文
+wait 150
+shot 语言_简体中文
+tap ×
+wait 40
+expect 开始对战
+# ---- 三个模式各打一局到结算再回大厅 ----
+tapany 灶台守卫战|奶酪争霸|奶酪足球
+wait 50
+shot 选模式
+tap 奶酪争霸
+wait 50
+tap 开始对战
+untilscene zt_arena 1500
+wait 200
+shot 奶酪争霸_开局
+hold 230 560 330 500 150
+tapxy 1120 600
+wait 10
+tapxy 1120 600
+wait 60
+shot 奶酪争霸_操作后
+until 返回大厅 9000
+shot 奶酪争霸_结算
+tap 返回大厅
+untilscene zt_menu 900
+wait 120
+shot 大厅_奶酪争霸后
+tapany 灶台守卫战|奶酪争霸|奶酪足球
+wait 50
+tap 奶酪足球
+wait 50
+tap 开始对战
+untilscene zt_arena 1500
+wait 200
+shot 足球_开局
+hold 230 560 330 500 150
+tapxy 1120 600
+wait 60
+shot 足球_操作后
+until 返回大厅 9000
+shot 足球_结算
+tap 返回大厅
+untilscene zt_menu 900
+wait 120
+shot 大厅_足球后
+tapany 灶台守卫战|奶酪争霸|奶酪足球
+wait 50
+tap 灶台守卫战
+wait 50
+tap 开始对战
+untilscene zt_arena 1500
+wait 200
+shot 守卫战_开局
+hold 230 560 330 500 150
+tapxy 1120 600
+wait 60
+shot 守卫战_操作后
+until 返回大厅 12000
+shot 守卫战_结算
+tap 返回大厅
+untilscene zt_menu 900
+wait 120
+shot 大厅_守卫战后
+expect 开始对战

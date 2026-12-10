@@ -1706,11 +1706,13 @@ func _vtap(g: Control, cb: Callable) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = true
+	b.keep_pressed_outside = true   # 按下时整组缩到 0.9，手指在边缘松开会落到缩小后的按钮外面；不加这个就点不中
 	var clear := StyleBoxEmpty.new()
 	for sn in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(sn, clear)
 	b.position = Vector2.ZERO
 	b.size = g.size
+	b.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # 整组后来变大时，透明按钮跟着盖满整组（否则右边一截点了没反应）
 	b.button_down.connect(_press_scale.bind(g, true))
 	b.button_up.connect(_press_scale.bind(g, false))
 	b.pressed.connect(cb)
