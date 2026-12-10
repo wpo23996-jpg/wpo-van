@@ -35,6 +35,7 @@
 
 ## 捏角色试做（assets/zt/cc/）
 - cc_parts.glb、w/*.glb、proj_*.glb：Kay Lousberg 的 KayKit Adventurers 2.0、KayKit Mystery Monthly（第 4–6 期等同骨架 Rig_Medium 的角色）、KayKit Character Animations 1.1，CC0（随包许可文件说整套 Complete KayKit Collection v6 为 CC0，见 assets/zt/cc/LICENSE_KayKit_CC0.txt）。取自 GitHub 第三方镜像，不是 kaylousberg.itch.io 原站。合并、改动作步频、算换色区由 tools/cc/build_cc.py 生成。
+- 第三批（2026-12-11）：Mystery Monthly 的 Werewolf（伐木大叔、狼人）、Hoarder（拾荒者）角色零件，以及各期附带道具做的武器、投掷物、盾（CC0，同上来源）。
 - w/kitchen_pan_A.glb、kitchen_knife.glb：KayKit Restaurant Bits（CC0），tools/cc/fixpan.py 调了握把位置。
 - thumbs/*.png：用上面的模型在本项目里渲染（tools/cc/cc_thumbs.gd），不含其他素材。
 

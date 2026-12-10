@@ -38,6 +38,10 @@ CHARS = [A2 + c + '.glb' for c in ['Knight','Barbarian','Druid','Engineer','Mage
  M6 + '5 - November 2025 - Plant Warrior/characters/PlantWarrior.glb',
  M6 + '6 - December 2025 - Toy Soldier/characters/ToySoldier.glb',
  M6 + '9 - March 2026 - Avian Swordsman/characters/AvianSwordsman.glb',
+ # 第三版（2026-12-11 用户要素材多很多）：同一副 Rig_Medium 的其余角色（机甲兵 CombatMech 头盔像知名机器人动画，不收；BlackKnight、FrostGolem、Clanker、OrcBrute、Monstrosity、4GTN 是别的骨架；OrcRaider 没贴图；Animatronic 像别家恐怖游戏）
+ M4 + '4 - October 2023 - Werewolf/characters/gltf/Werewolf_Man.glb',
+ M4 + '4 - October 2023 - Werewolf/characters/gltf/Werewolf_Wolf.glb',
+ M6 + '8 - February 2026 - Hoarder/characters/Hoarder.glb',
 ]
 SKIP = {'Marksman_Body_GhillieSuit','Marksman_Head_GhillieSuit','Marksman_FaceNet','ActionFigure_Cigar','Cleric_HolyWater','Lorekeeper_Backpack'}
 HEADWEAR = ('Hat','Helmet','Visor','Glasses','Sunglasses','Goggles','Headband','Mask','NightvisionGoggles','BearHat','FaceMask')

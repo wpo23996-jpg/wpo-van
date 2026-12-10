@@ -27,6 +27,9 @@ const NAMES: Dictionary = {
 	"Marksman_NightvisionGoggles": "夜视镜", "Ninja_Headband": "忍者头巾", "Ninja_Mask": "忍者面罩", "Paladin_Helmet": "圣骑士头盔",
 	"Protagonist_A_Glasses": "大框眼镜", "RogueHooded_Mask": "蒙面巾", "SpaceRanger_Helmet": "太空头盔", "ToySoldier_Hat": "高筒军帽",
 	"Witch_Glasses": "小圆镜", "Witch_Hat": "尖顶帽",
+	"CombatMech": "机甲兵", "Hoarder": "拾荒者", "Werewolf_Man": "伐木大叔", "Werewolf_Wolf": "狼人",
+	"Hoarder_FaceMask": "防尘面罩", "CombatMech_Wings": "机甲推进翼", "Hoarder_Backpack": "大背篓", "Hoarder_CollarArmor": "铁护领",
+	"Hoarder_FrontPouch": "胸前小包", "Hoarder_FrontPouch_Sword": "插刀胸包",
 	"AvianSwordsman_Cloak": "羽毛斗篷", "AvianSwordsman_Tail": "鸟尾巴", "Druid_Backpack": "草药包", "Engineer_Backpack": "工具背包",
 	"Hiker_Backpack": "登山包", "Knight_Cape": "红披风", "Mage_Cape": "紫披风", "Paladin_Cape": "圣骑士披风", "PlantWarrior_Cloak": "叶子斗篷",
 	"Protagonist_A_Backpack": "书包", "Protagonist_B_Backpack": "运动背包", "Ranger_Cape": "蓝披风", "Ranger_Quiver": "箭筒",
@@ -34,9 +37,9 @@ const NAMES: Dictionary = {
 	"Tiefling_Tail": "恶魔尾巴", "ToySoldier_WindupKey": "发条钥匙", "Vampire_Wings": "蝙蝠翅膀",
 }
 # 眼镜、面罩类可以和帽子同时戴；其余头饰算“帽子”，只能戴一顶
-const FACE_WEAR: Array = ["Driver_Sunglasses", "Engineer_Goggles", "Lorekeeper_Glasses", "Marksman_NightvisionGoggles", "Ninja_Mask", "Protagonist_A_Glasses", "RogueHooded_Mask", "Witch_Glasses"]
+const FACE_WEAR: Array = ["Driver_Sunglasses", "Engineer_Goggles", "Lorekeeper_Glasses", "Marksman_NightvisionGoggles", "Ninja_Mask", "Protagonist_A_Glasses", "RogueHooded_Mask", "Witch_Glasses", "Hoarder_FaceMask"]
 # 自带头巾、兜帽、头盔或特殊头型的头，戴帽子会穿模：这些头不能再戴帽子（眼镜可以）
-const NO_HAT_HEADS: Array = ["Druid", "RogueHooded", "Monster", "MonsterCostume", "Robot_One", "Robot_Two", "SpaceRanger", "PlantWarrior", "AvianSwordsman", "Cleric", "Ninja", "Tiefling", "Marksman", "Protagonist_A", "Protagonist_B", "Superhero"]
+const NO_HAT_HEADS: Array = ["Druid", "RogueHooded", "Monster", "MonsterCostume", "Robot_One", "Robot_Two", "SpaceRanger", "PlantWarrior", "AvianSwordsman", "Cleric", "Ninja", "Tiefling", "Marksman", "Protagonist_A", "Protagonist_B", "Superhero", "CombatMech", "Werewolf_Wolf"]
 
 # 武器决定打法：[id, 显示名, 文件, attack 用哪段动作, 近战/远程, 出手时刻（秒）, 双手]
 const WEAPONS: Array = [
@@ -82,6 +85,38 @@ const WEAPONS: Array = [
 	["potion_green", "酸黄瓜药水", "potion_green", "atk_throw", "throw", 0.72, false],
 	["clown_bomb", "小丑炸弹", "clown_bomb", "atk_throw", "throw", 0.72, false],
 	["smokebomb", "烟雾弹", "smokebomb", "atk_throw", "throw", 0.72, false],
+	# 第三批（2026-12-11）：KayKit 其余月度角色的武器和道具
+	["mace", "钉头锤", "Cleric_Mace", "atk_1h_chop", "melee", 0.40, false],
+	["bk_sword", "黑铁剑", "BlackKnight_Sword", "atk_1h", "melee", 0.36, false],
+	["orc_axe", "大板斧", "Orc_Axe", "atk_1h_chop", "melee", 0.40, false],
+	["hoarder_sword", "拾荒刀", "Hoarder_Sword", "atk_1h", "melee", 0.36, false],
+	["robot_katana", "机器人刀", "4GTN_Katana", "atk_1h", "melee", 0.36, false],
+	["stone_axe", "石斧", "Caveman_Axe", "atk_1h_chop", "melee", 0.40, false],
+	["wood_axe", "伐木斧", "axe", "atk_1h_chop", "melee", 0.40, false],
+	["trumpet", "小号", "ToySoldier_Trumpet", "atk_1h", "melee", 0.36, false],
+	["carrot", "大胡萝卜", "carrot", "atk_1h", "melee", 0.36, false],
+	["guitar", "吉他", "Guitar", "atk_2h_chop", "melee", 0.50, true],
+	["mech_axe", "机甲巨斧", "CombatMech_Axe", "atk_2h_chop", "melee", 0.50, true],
+	["monster_fork", "大铁叉", "Monstrosity_Pitchfork", "atk_2h", "melee", 0.46, true],
+	["vine_spear", "藤蔓长矛", "PlantWarrior_Spear", "atk_2h", "melee", 0.46, true],
+	["minigun", "加特林", "CombatMech_Minigun", "atk_shoot2h", "ranged", 0.12, true],
+	["bow", "长弓", "bow_withString", "atk_shoot1h", "ranged", 0.14, false],
+	["leaf_bow", "叶子弓", "PlantWarrior_Bow_withString", "atk_shoot1h", "ranged", 0.14, false],
+	["crossbow2", "重弩", "crossbow_2handed", "atk_shoot2h", "ranged", 0.12, true],
+	["druid_staff", "鹿角杖", "druid_staff", "atk_magic", "ranged", 0.40, false],
+	["spellbook", "魔法书", "spellbook_open", "atk_magic", "ranged", 0.40, false],
+	["holy_book", "金边书", "paladin_book", "atk_magic", "ranged", 0.40, false],
+	["shuriken", "飞镖", "Ninja_Shuriken", "atk_throw", "throw", 0.72, false],
+	["grenade", "手雷", "Grenade", "atk_throw", "throw", 0.72, false],
+	["juggle_pin", "杂耍瓶", "juggling_pin_red", "atk_throw", "throw", 0.72, false],
+	["clown_ball", "杂技球", "clown_ball", "atk_throw", "throw", 0.72, false],
+	["lettuce", "生菜球", "lettuce", "atk_throw", "throw", 0.72, false],
+	["goblet", "金酒杯", "Vampire_Goblet", "atk_throw", "throw", 0.72, false],
+	["waterbottle", "水壶", "Waterbottle", "atk_throw", "throw", 0.72, false],
+	["mushroom", "毒蘑菇", "Mushroom", "atk_throw", "throw", 0.72, false],
+	["gem", "宝石", "Gem_Small", "atk_throw", "throw", 0.72, false],
+	["potion_blue", "冰霜药水", "potion_medium_blue", "atk_throw", "throw", 0.72, false],
+	["potion_orange", "南瓜药水", "potion_medium_orange", "atk_throw", "throw", 0.72, false],
 ]
 # 每种远程武器的手感不一样：射程（米）、弹速、伤害、弹体大小；lob = 高抛，blast = 落地爆炸半径
 const SHOTS: Dictionary = {
@@ -97,6 +132,21 @@ const SHOTS: Dictionary = {
 	"potion_green": {"lob": true, "range": 7.5, "dmg": 26.0, "blast": 2.0, "flight": 0.8, "apex": 3.6, "size_m": 0.42},
 	"clown_bomb": {"lob": true, "range": 7.0, "dmg": 42.0, "blast": 2.3, "flight": 0.95, "apex": 4.4, "size_m": 0.5},
 	"smokebomb": {"lob": true, "range": 7.0, "dmg": 28.0, "blast": 2.0, "flight": 0.8, "apex": 3.6, "size_m": 0.4},
+	"minigun": {"range": 7.0, "speed": 22.0, "dmg": 16.0}, "bow": {"range": 10.0, "speed": 20.0, "dmg": 28.0},
+	"leaf_bow": {"range": 9.5, "speed": 19.0, "dmg": 26.0}, "crossbow2": {"range": 9.5, "speed": 21.0, "dmg": 32.0},
+	"druid_staff": {"range": 7.5, "speed": 12.0, "dmg": 28.0}, "spellbook": {"range": 7.0, "speed": 13.0, "dmg": 26.0},
+	"holy_book": {"range": 7.0, "speed": 13.0, "dmg": 26.0},
+	"shuriken": {"range": 8.5, "speed": 20.0, "dmg": 22.0, "size_m": 0.4, "spin": 1440.0},
+	"gem": {"range": 8.0, "speed": 17.0, "dmg": 24.0, "size_m": 0.35, "spin": 900.0},
+	"juggle_pin": {"range": 8.0, "speed": 16.0, "dmg": 24.0, "size_m": 0.5, "spin": 1080.0},
+	"grenade": {"lob": true, "range": 7.5, "dmg": 40.0, "blast": 2.3, "flight": 0.9, "apex": 4.0, "size_m": 0.4},
+	"clown_ball": {"lob": true, "range": 7.0, "dmg": 30.0, "blast": 1.9, "flight": 0.8, "apex": 3.8, "size_m": 0.55},
+	"lettuce": {"lob": true, "range": 7.5, "dmg": 26.0, "blast": 1.8, "flight": 0.75, "apex": 3.4, "size_m": 0.5},
+	"goblet": {"lob": true, "range": 8.0, "dmg": 28.0, "blast": 1.6, "flight": 0.75, "apex": 3.6, "size_m": 0.4},
+	"waterbottle": {"lob": true, "range": 8.0, "dmg": 26.0, "blast": 1.8, "flight": 0.8, "apex": 3.6, "size_m": 0.45},
+	"mushroom": {"lob": true, "range": 7.0, "dmg": 30.0, "blast": 2.0, "flight": 0.8, "apex": 3.6, "size_m": 0.45},
+	"potion_blue": {"lob": true, "range": 8.0, "dmg": 28.0, "blast": 1.8, "flight": 0.75, "apex": 3.6, "size_m": 0.42},
+	"potion_orange": {"lob": true, "range": 7.5, "dmg": 30.0, "blast": 1.9, "flight": 0.8, "apex": 3.6, "size_m": 0.42},
 }
 const OFFHANDS: Array = [
 	["none", "不拿", ""],
@@ -109,11 +159,18 @@ const OFFHANDS: Array = [
 	["leaf_shield", "叶子盾", "PlantWarrior_Shield"],
 	["knight_shield", "黑铁盾", "BlackKnight_Shield"],
 	["riot_shield", "防暴盾", "ballistic_shield_A"],
+	["riot_shield2", "透明防暴盾", "ballistic_shield_B"],
+	["barndoor", "木门盾", "Monstrosity_BarndoorShield"],
+	["round_color", "彩色圆盾", "shield_round_color"],
+	["square_color", "彩色方盾", "shield_square_color"],
+	["spikes_color", "彩色尖刺盾", "shield_spikes_color"],
+	["badge_color", "彩色纹章盾", "shield_badge_color"],
+	["viking_shield", "维京圆盾", "shield_round_barbarian"],
 ]
 # 可选颜色（衣服主色 / 发色 / 肤色）。第 0 个 = 保持原色
-const OUTFIT_COLORS: Array = [null, Color("#e8463c"), Color("#ff9a1f"), Color("#f5d03a"), Color("#9bd24a"), Color("#4cc46a"), Color("#2fb3c9"), Color("#3a7de8"), Color("#8c5ae0"), Color("#ec5fa8"), Color("#8b5a3c"), Color("#3c3f4a"), Color("#f2efe6")]
-const HAIR_COLORS: Array = [null, Color("#2b2320"), Color("#6b3f24"), Color("#c9772f"), Color("#f2cf68"), Color("#e8e3da"), Color("#e2483f"), Color("#3f8ce8"), Color("#4cc46a"), Color("#e36bb6"), Color("#9a6ae0")]
-const SKIN_COLORS: Array = [null, Color("#ffe3cc"), Color("#f1c39c"), Color("#d39a6c"), Color("#a86c45"), Color("#6e4329"), Color("#9fd27a"), Color("#8fc7ee")]
+const OUTFIT_COLORS: Array = [null, Color("#e8463c"), Color("#ff9a1f"), Color("#f5d03a"), Color("#9bd24a"), Color("#4cc46a"), Color("#2fb3c9"), Color("#3a7de8"), Color("#8c5ae0"), Color("#ec5fa8"), Color("#8b5a3c"), Color("#3c3f4a"), Color("#f2efe6"), Color("#7fe0c8"), Color("#23366e"), Color("#8e2a3a"), Color("#d9a520"), Color("#c3a8f0"), Color("#ffb08a"), Color("#1f7a6e"), Color("#c6e83a")]
+const HAIR_COLORS: Array = [null, Color("#2b2320"), Color("#6b3f24"), Color("#c9772f"), Color("#f2cf68"), Color("#e8e3da"), Color("#e2483f"), Color("#3f8ce8"), Color("#4cc46a"), Color("#e36bb6"), Color("#9a6ae0"), Color("#9fc4e8"), Color("#7fe0b8"), Color("#ff6a2a"), Color("#23366e"), Color("#f7c6dc"), Color("#22a3a3")]
+const SKIN_COLORS: Array = [null, Color("#ffe3cc"), Color("#f1c39c"), Color("#d39a6c"), Color("#a86c45"), Color("#6e4329"), Color("#9fd27a"), Color("#8fc7ee"), Color("#c9a7f0"), Color("#f5a3a3")]
 const TOON: Dictionary = {"shadow_level": 0.80, "lit_level": 1.04, "wrap_soft": 0.55, "rim_strength": 0.22, "saturation": 0.95}
 
 # 预设角色：捏脸页的起点
@@ -132,6 +189,9 @@ const PRESETS: Array = [
 	["熊帽猛男", {"head": "Barbarian", "body": "Barbarian", "legs": "Barbarian", "hat": "Barbarian_BearHat", "face": "none", "back": "none", "weapon": "axe2", "offhand": "none", "outfit": 0, "hair": 0, "skin": 3}],
 	["药水女巫", {"head": "Witch", "body": "Witch", "legs": "Witch", "hat": "Witch_Hat", "face": "none", "back": "none", "weapon": "potion_red", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["飞盘厨娘", {"head": "Protagonist_A", "body": "Farmer", "legs": "Farmer", "hat": "none", "face": "none", "back": "none", "weapon": "plate", "offhand": "none", "outfit": 2, "hair": 4, "skin": 0}],
+	["狼人吉他手", {"head": "Werewolf_Wolf", "body": "Werewolf_Wolf", "legs": "Werewolf_Wolf", "hat": "none", "face": "none", "back": "none", "weapon": "guitar", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["拾荒者", {"head": "Hoarder", "body": "Hoarder", "legs": "Hoarder", "hat": "none", "face": "Hoarder_FaceMask", "back": "Hoarder_Backpack", "weapon": "grenade", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["伐木大叔", {"head": "Werewolf_Man", "body": "Werewolf_Man", "legs": "Werewolf_Man", "hat": "none", "face": "none", "back": "none", "weapon": "wood_axe", "offhand": "barndoor", "outfit": 0, "hair": 0, "skin": 0}],
 ]
 
 static var _meta: Dictionary = {}
@@ -157,11 +217,14 @@ static func options(cat: String) -> Array:
 	var m: Dictionary = meta()
 	match cat:
 		"head":
-			for x in m.get("heads", []): out.append([String(x["id"]), label(String(x["id"]))])
+			for x in m.get("heads", []):
+				if not HIDE_PARTS.has(String(x["id"])): out.append([String(x["id"]), label(String(x["id"]))])
 		"body":
-			for x in m.get("bodies", []): out.append([String(x["id"]), label(String(x["id"]))])
+			for x in m.get("bodies", []):
+				if not HIDE_PARTS.has(String(x["id"])): out.append([String(x["id"]), label(String(x["id"]))])
 		"legs":
-			for x in m.get("legs", []): out.append([String(x["id"]), label(String(x["id"]))])
+			for x in m.get("legs", []):
+				if not HIDE_PARTS.has(String(x["id"])): out.append([String(x["id"]), label(String(x["id"]))])
 		"hat", "face":
 			out.append(["none", "不戴"])
 			for x in m.get("headwear", []):
@@ -205,7 +268,10 @@ static func weapon_row(cfg: Dictionary) -> Array:
 # 只配自己那颗头的帽子（小丑帽是架在小丑的大爆炸头上的，别的头戴会悬空）
 const HAT_ONLY: Dictionary = {"Clown_Hat": ["Clown"]}
 # 和别的身体搭不上的背饰（斗篷是按原角色的身形做的，换了身体会整片藏进身体里），先不放出来
-const HIDE_PARTS: Array = ["AvianSwordsman_Cloak", "PlantWarrior_Cloak"]
+# 机甲兵整套不放出来：头盔的 V 字角太像知名机器人动画的造型（版权红线）；战旗、书台带骷髅已删
+const HIDE_PARTS: Array = ["CombatMech", "CombatMech_Wings", "AvianSwordsman_Cloak", "PlantWarrior_Cloak", "CombatMech_ShoulderLeft", "CombatMech_ShoulderRight", "Hoarder_HipPouch_Left", "Hoarder_HipPouch_Right"]
+# 选这件上衣时自动带上的零件（机甲的护肩是单独的网格，不带上身体会缺一块）
+const BODY_EXTRAS: Dictionary = {"CombatMech": ["CombatMech_ShoulderLeft", "CombatMech_ShoulderRight"]}
 
 
 static func hat_ok(head: String, hat: String) -> bool:
@@ -291,6 +357,8 @@ static func dress(inst: Node3D, def: Dictionary) -> void:
 	var head: String = String(cfg.get("head", ""))
 	for m in _meshes("heads", head): keep[String(m)] = "head"
 	for m in _meshes("bodies", String(cfg.get("body", ""))): keep[String(m)] = "body"
+	for ex in BODY_EXTRAS.get(String(cfg.get("body", "")), []):
+		for m in _meshes("back", String(ex)): keep[String(m)] = "body"
 	for m in _meshes("legs", String(cfg.get("legs", ""))): keep[String(m)] = "legs"
 	var hat: String = String(cfg.get("hat", "none"))
 	if hat_ok(head, hat):

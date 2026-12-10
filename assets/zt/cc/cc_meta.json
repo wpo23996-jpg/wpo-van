@@ -57,6 +57,10 @@
    "mesh": "Hiker_Head"
   },
   {
+   "id": "Hoarder",
+   "mesh": "Hoarder_Head"
+  },
+  {
    "id": "Knight",
    "mesh": "Knight_Head"
   },
@@ -147,6 +151,14 @@
   {
    "id": "Vampire",
    "mesh": "Vampire_Head"
+  },
+  {
+   "id": "Werewolf_Man",
+   "mesh": "Werewolf_Man_Head"
+  },
+  {
+   "id": "Werewolf_Wolf",
+   "mesh": "Werewolf_Wolf_Head"
   },
   {
    "id": "Witch",
@@ -256,6 +268,14 @@
     "Hiker_Body",
     "Hiker_ArmLeft",
     "Hiker_ArmRight"
+   ]
+  },
+  {
+   "id": "Hoarder",
+   "meshes": [
+    "Hoarder_Body",
+    "Hoarder_ArmLeft",
+    "Hoarder_ArmRight"
    ]
   },
   {
@@ -435,6 +455,22 @@
    ]
   },
   {
+   "id": "Werewolf_Man",
+   "meshes": [
+    "Werewolf_Man_Body",
+    "Werewolf_Man_ArmLeft",
+    "Werewolf_Man_ArmRight"
+   ]
+  },
+  {
+   "id": "Werewolf_Wolf",
+   "meshes": [
+    "Werewolf_Wolf_Body",
+    "Werewolf_Wolf_ArmLeft",
+    "Werewolf_Wolf_ArmRight"
+   ]
+  },
+  {
    "id": "Witch",
    "meshes": [
     "Witch_Body",
@@ -533,6 +569,13 @@
    "meshes": [
     "Hiker_LegLeft",
     "Hiker_LegRight"
+   ]
+  },
+  {
+   "id": "Hoarder",
+   "meshes": [
+    "Hoarder_LegLeft",
+    "Hoarder_LegRight"
    ]
   },
   {
@@ -690,6 +733,20 @@
    ]
   },
   {
+   "id": "Werewolf_Man",
+   "meshes": [
+    "Werewolf_Man_LegLeft",
+    "Werewolf_Man_LegRight"
+   ]
+  },
+  {
+   "id": "Werewolf_Wolf",
+   "meshes": [
+    "Werewolf_Wolf_LegLeft",
+    "Werewolf_Wolf_LegRight"
+   ]
+  },
+  {
    "id": "Witch",
    "meshes": [
     "Witch_LegLeft",
@@ -756,6 +813,12 @@
    "id": "Hiker_Hat",
    "meshes": [
     "Hiker_Hat"
+   ]
+  },
+  {
+   "id": "Hoarder_FaceMask",
+   "meshes": [
+    "Hoarder_FaceMask"
    ]
   },
   {
@@ -867,6 +930,42 @@
    "id": "Hiker_Backpack",
    "meshes": [
     "Hiker_Backpack"
+   ]
+  },
+  {
+   "id": "Hoarder_Backpack",
+   "meshes": [
+    "Hoarder_Backpack"
+   ]
+  },
+  {
+   "id": "Hoarder_CollarArmor",
+   "meshes": [
+    "Hoarder_CollarArmor"
+   ]
+  },
+  {
+   "id": "Hoarder_FrontPouch",
+   "meshes": [
+    "Hoarder_FrontPouch"
+   ]
+  },
+  {
+   "id": "Hoarder_FrontPouch_Sword",
+   "meshes": [
+    "Hoarder_FrontPouch_Sword"
+   ]
+  },
+  {
+   "id": "Hoarder_HipPouch_Left",
+   "meshes": [
+    "Hoarder_HipPouch_Left"
+   ]
+  },
+  {
+   "id": "Hoarder_HipPouch_Right",
+   "meshes": [
+    "Hoarder_HipPouch_Right"
    ]
   },
   {
@@ -1431,6 +1530,71 @@
    "skin": 64,
    "hair": 0,
    "outfit": 0
+  },
+  "Hoarder_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 16392
+  },
+  "Hoarder_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 16392
+  },
+  "Hoarder_Backpack": {
+   "skin": 12352,
+   "hair": 0,
+   "outfit": 40
+  },
+  "Hoarder_Body": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 16392
+  },
+  "Hoarder_CollarArmor": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 8
+  },
+  "Hoarder_FaceMask": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Hoarder_FrontPouch": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 40
+  },
+  "Hoarder_FrontPouch_Sword": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 8
+  },
+  "Hoarder_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Hoarder_HipPouch_Left": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 40
+  },
+  "Hoarder_HipPouch_Right": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 40
+  },
+  "Hoarder_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 40
+  },
+  "Hoarder_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 40
   },
   "Knight_ArmLeft": {
    "skin": 64,
@@ -2236,6 +2400,66 @@
    "skin": 0,
    "hair": 0,
    "outfit": 256
+  },
+  "Werewolf_Man_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 32
+  },
+  "Werewolf_Man_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 32
+  },
+  "Werewolf_Man_Body": {
+   "skin": 129,
+   "hair": 0,
+   "outfit": 32800
+  },
+  "Werewolf_Man_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Werewolf_Man_LegLeft": {
+   "skin": 2097152,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Werewolf_Man_LegRight": {
+   "skin": 2097152,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Werewolf_Wolf_ArmLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32
+  },
+  "Werewolf_Wolf_ArmRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32
+  },
+  "Werewolf_Wolf_Body": {
+   "skin": 128,
+   "hair": 0,
+   "outfit": 32800
+  },
+  "Werewolf_Wolf_Head": {
+   "skin": 0,
+   "hair": 512,
+   "outfit": 0
+  },
+  "Werewolf_Wolf_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Werewolf_Wolf_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32768
   },
   "Witch_ArmLeft": {
    "skin": 65537,
