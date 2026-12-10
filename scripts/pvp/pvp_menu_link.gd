@@ -35,10 +35,26 @@ var matching: bool = false
 var fallback: bool = false
 var lobby_wait0: float = 0.0   # 这次排队服务器给的最长等待（秒），用来让人数慢慢涨
 var lobby_t0: float = 0.0
+var chip_on: bool = true
+
+
+# 用户 2026-12-10：服务器/延迟牌只在大厅主页（选模式、开始对战那页）出现；通行证、宝物、英雄、商店等其它页面和弹窗都不显示
+func _chip_vis(dt: float) -> void:
+	if chip == null:
+		return
+	var want: bool = String(menu.get("page")) == "home" and String(menu.get("popup")) == "" and menu.get("vs_box") == null and menu.get("loading") == null
+	if want != chip_on:
+		chip_on = want
+		chip.mouse_filter = Control.MOUSE_FILTER_STOP if want else Control.MOUSE_FILTER_IGNORE
+		if not want:
+			_close_region()
+	chip.modulate.a = move_toward(chip.modulate.a, 1.0 if want else 0.0, dt / 0.16)
+	chip.visible = chip.modulate.a > 0.01
 var lobby_real: int = 1
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_chip_vis(dt)
 	if not matching or fallback or lobby_wait0 <= 0.0 or menu.get("match_box") == null:
 		return
 	var cap: int = int(menu.get("match_total"))
