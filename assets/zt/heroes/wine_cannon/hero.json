@@ -22,7 +22,12 @@
     "speed": 13.0,
     "range": 7.0,
     "arc_h": 0.5,
-    "spin_deg": 900.0
+    "spin_deg": 900.0,
+    "lob": true,
+    "blast": 1.9,
+    "flight": 0.8,
+    "apex": 3.6,
+    "dmg": 26.0
   },
   "lobby_yaw_deg": -45.0,
   "toon": {

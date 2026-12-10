@@ -2964,6 +2964,7 @@ func _process(dt: float) -> void:
 		return
 	if net != null:
 		net.frame(dt, real)
+		_aim_view()   # 联机也要画瞄准扇形 / 射程条 / 落点圈（_chef 联机时不跑）
 		if mode == "soccer":
 			_ball_view(dt)
 		return
@@ -3295,37 +3296,7 @@ func _chef(dt: float) -> void:
 		holder.position = chef["pos"]
 		turn_n.rotation = Vector3(0.0, chef["yaw"], br * 0.03)
 		turn_n.scale = Vector3(1.0 - br * 0.025, 1.0 + br * 0.04, 1.0 - br * 0.025)
-	# 按住大招键（能量满）：脚下显示大招范围圈，松手才放
-	var ult_show: bool = ult_id != -1 and float(chef["energy"]) >= 100.0
-	if ult_show and ult_prev == null:
-		ult_prev = _ring(Color(1.0, 0.84, 0.25, 0.85), 5.6, 0.16)
-		add_child(ult_prev)
-	if ult_prev != null:
-		ult_prev.visible = ult_show
-		if ult_show:
-			ult_prev.position = chef["pos"] + Vector3(0.0, 0.06, 0.0)
-	# aiming fan follows the right stick
-	var aiming: bool = aim_id != -1 and aim.length() > 0.25
-	var hpj: Dictionary = chef_hero.get("projectile", {}) if mode != "soccer" else {}
-	fan.visible = aiming and hpj.is_empty()
-	if fan.visible:
-		fan.rotation.y = atan2(aim.x, aim.y)
-	if aim_ray != null:
-		aim_ray.visible = aiming and not hpj.is_empty()
-		aim_spot.visible = aim_ray.visible and bool(hpj.get("lob", false))
-		if aim_ray.visible:
-			var ay: float = atan2(aim.x, aim.y)
-			var arng: float = float(hpj.get("range", 7.0))
-			var ad: float = arng
-			if aim_spot.visible:
-				# 投掷：摇杆推多远就扔多远
-				ad = arng * clampf((aim.length() - 0.25) / 0.75, 0.15, 1.0)
-				var br: float = float(hpj.get("blast", 1.8))
-				aim_spot.position = Vector3(sin(ay) * ad, 0.08, cos(ay) * ad)
-				aim_spot.scale = Vector3(br, 1.0, br)
-			aim_ray.rotation.y = ay
-			aim_ray.scale = Vector3(0.5 if aim_spot.visible else 1.0, 1.0, maxf(0.1, ad))
-			aim_ray.position = Vector3(sin(ay) * ad * 0.5, 0.075, cos(ay) * ad * 0.5)
+	_aim_view()
 	# crates and cheese
 	if mode == "cheese":
 		for ch in cheeses.duplicate():
@@ -5445,6 +5416,46 @@ func _stick_home(left: bool) -> Vector2:
 	return sr.position + (Vector2(sr.size.x * 0.126, sr.size.y * 0.775) if left else Vector2(sr.size.x * 0.865, sr.size.y * 0.688))
 
 
+
+# 瞄准提示（单机 _chef 和联机 net 分支都调）：按住大招键脚下金圈；拖攻击摇杆时近战扇形 / 远程射程条 / 投掷落点圈跟着手指方向实时转
+func _aim_view() -> void:
+	if chef.is_empty() or fan == null:
+		return
+	# 按住大招键（能量满）：脚下显示大招范围圈，松手才放
+	var ult_show: bool = ult_id != -1 and float(chef["energy"]) >= 100.0
+	if ult_show and ult_prev == null:
+		ult_prev = _ring(Color(1.0, 0.84, 0.25, 0.85), 5.6, 0.16)
+		add_child(ult_prev)
+	if ult_prev != null:
+		ult_prev.visible = ult_show
+		if ult_show:
+			ult_prev.position = chef["pos"] + Vector3(0.0, 0.06, 0.0)
+	# aiming fan follows the right stick
+	var aiming: bool = aim_id != -1 and aim.length() > 0.25
+	var hpj: Dictionary = chef_hero.get("projectile", {}) if mode != "soccer" else {}
+	# 扇形和弹道条挂在主厨节点下：联机时这个节点会跟着朝向转，所以减掉它自己的朝向，保证指示永远朝手指拖的方向
+	var hy: float = (fan.get_parent() as Node3D).global_rotation.y
+	fan.visible = aiming and hpj.is_empty()
+	if fan.visible:
+		fan.rotation.y = atan2(aim.x, aim.y) - hy
+	if aim_ray != null:
+		aim_ray.visible = aiming and not hpj.is_empty()
+		aim_spot.visible = aim_ray.visible and bool(hpj.get("lob", false))
+		if aim_ray.visible:
+			var ay: float = atan2(aim.x, aim.y) - hy
+			var arng: float = float(hpj.get("range", 7.0))
+			var ad: float = arng
+			if aim_spot.visible:
+				# 投掷：摇杆推多远就扔多远
+				ad = arng * clampf((aim.length() - 0.25) / 0.75, 0.15, 1.0)
+				var br: float = float(hpj.get("blast", 1.8))
+				aim_spot.position = Vector3(sin(ay) * ad, 0.08, cos(ay) * ad)
+				aim_spot.scale = Vector3(br, 1.0, br)
+			aim_ray.rotation.y = ay
+			aim_ray.scale = Vector3(0.5 if aim_spot.visible else 1.0, 1.0, maxf(0.1, ad))
+			aim_ray.position = Vector3(sin(ay) * ad * 0.5, 0.075, cos(ay) * ad * 0.5)
+
+
 func _ult_home() -> Vector2:
 	var sr: Rect2 = _safe()
 	return sr.position + Vector2(sr.size.x * 0.720, sr.size.y * 0.780)
@@ -7384,6 +7395,12 @@ func _hero_lob_land(s: Dictionary) -> void:
 		v.y = 0.0
 		if v.length() < br:
 			_bot_hurt(ob, float(s["dmg"]) * lerpf(1.0, 0.6, v.length() / br), (v.normalized() if v.length() > 0.05 else Vector3(1, 0, 0)) * 4.0, by_chef)
+	if int(s["team"]) != 0 and float(chef["down"]) <= 0.0 and float(chef["safe"]) <= 0.0:
+		# 对方投掷类人机砸中主厨（和对方远程弹道打主厨同一档：6）
+		var vc: Vector3 = (chef["pos"] as Vector3) - at
+		vc.y = 0.0
+		if vc.length() < br:
+			_chef_hurt(6.0 * lerpf(1.0, 0.6, vc.length() / br))
 	_fx_parts("smoke", at + Vector3(0, 0.4, 0), 12, 4.0, 2.0, 0.8, 1.2, 85.0, br * 0.5)
 	_fx_parts("spark", at + Vector3(0, 0.6, 0), 12, 9.0, 0.6, 0.35, -4.0, 80.0, 0.2)
 	_hit_star(at + Vector3(0, 0.6, 0), 2.6)

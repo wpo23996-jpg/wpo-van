@@ -153,6 +153,8 @@ var pass_buy_btn: Control = null    # 通行证页的「激活豪华版」按钮
 var pass_lane: Control = null       # 通行证的奖励轨道（scripts/zt_drag_lane.gd，可左右拖）
 var pass_keep_x: float = NAN         # 重新铺页面（比如领完奖）时保留滑到的位置
 var power_tap_ms: int = -100000      # 英雄升级按钮上次生效的时间（防手机双信号）
+var home_chef_dot: Control = null   # 大厅「厨师」右上角原来的红色 !
+var home_chef_up: Control = null    # 能升级时换成的绿色 +
 var drag_block_until: int = 0       # 刚拖完轨道的这一下不算点击
 var home_banner: Control
 var pass_ult: Control
@@ -1519,7 +1521,27 @@ func _build_home() -> void:
 		_vs(g, String(it[0]))
 		_vlab(g, String(it[1]), 19, Rect2(17, ty + 38, 104, 26))
 		if it[4]:
-			_vs(g, "red_dot", Vector2(96, ty - 15))
+			var rdot: TextureRect = _vs(g, "red_dot", Vector2(96, ty - 15))
+			if it[3] == "wardrobe":
+				home_chef_dot = rdot
+				# 奶酪币够给某个英雄升级时，「厨师」右上角换成绿色「+」并轻轻跳动（照这类手游的可升级提示）
+				var up_dot := Panel.new()
+				up_dot.add_theme_stylebox_override("panel", _box(Color(0.22, 0.78, 0.25), 16, Color(1, 1, 1), 3))
+				up_dot.position = Vector2(92, ty - 20) - (g.position if g.has_meta("v") else Vector2.ZERO)
+				up_dot.size = Vector2(38, 38)
+				up_dot.pivot_offset = Vector2(19, 19)
+				up_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				var upl := _label("+", 32, Color(1, 1, 1), 6)
+				upl.size = Vector2(38, 36)
+				upl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				upl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				up_dot.add_child(upl)
+				g.add_child(up_dot)
+				var utw := up_dot.create_tween().set_loops()
+				utw.tween_property(up_dot, "scale", Vector2(1.18, 1.18), 0.35).set_trans(Tween.TRANS_SINE)
+				utw.tween_property(up_dot, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
+				utw.tween_interval(0.6)
+				home_chef_up = up_dot
 		if it[3] == "wardrobe":
 			_vtap(g, _open.bind("wardrobe"))
 		else:
@@ -1942,6 +1964,11 @@ func _refresh_home() -> void:
 			pl += int(wk[k]) - 1
 		home_power_lab.text = str(pl)
 	home_pass_tag.text = "Lv.%d" % lv
+	if home_chef_up != null:
+		var can_up: bool = _can_power_up()
+		home_chef_up.visible = can_up
+		if home_chef_dot != null:
+			home_chef_dot.visible = not can_up
 	home_pass_fill.size.x = maxf(6.0, 245.0 * float(_pass_into()) / float(_pass_need(_pass_level())))
 	var got: int = 0
 	for v in stars:
@@ -4479,6 +4506,17 @@ func _power_cost(lv: int) -> int:
 	return 100 * lv
 
 
+func _can_power_up() -> bool:
+	# 有没有哪个已拥有的英雄，奶酪币够升下一级
+	for id in owned_heroes:
+		if not hero_defs.has(String(id)):
+			continue
+		var plv: int = clampi(int(cfg.get_value("power", String(id), 1)), 1, POWER_MAX)
+		if plv < POWER_MAX and cheese >= _power_cost(plv):
+			return true
+	return false
+
+
 func _power_up(id: String) -> void:
 	if Time.get_ticks_msec() < drag_block_until:
 		return   # 这一下是在拖角色列表，不是点按钮
@@ -4498,6 +4536,7 @@ func _power_up(id: String) -> void:
 	_store(was, -1)
 	_sfx("coin")
 	_fill_wardrobe()
+	_refresh_home()   # 大厅「厨师」上的可升级提示跟着变
 	_say("升到 %d 级！攻击和血量都 +%d%%" % [plv + 1, POWER_STEP_PCT])
 
 

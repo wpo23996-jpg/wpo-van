@@ -119,6 +119,7 @@ const WEAPONS: Array = [
 	["potion_orange", "南瓜药水", "potion_medium_orange", "atk_throw", "throw", 0.72, false],
 ]
 # 每种远程武器的手感不一样：射程（米）、弹速、伤害、弹体大小；lob = 高抛，blast = 落地爆炸半径
+const RANGED_DMG_K: float = 0.75
 const SHOTS: Dictionary = {
 	"staff": {"range": 7.5, "speed": 12.0, "dmg": 28.0}, "lore_staff": {"range": 8.0, "speed": 11.0, "dmg": 30.0},
 	"wand": {"range": 7.0, "speed": 14.0, "dmg": 24.0}, "girl_wand": {"range": 7.0, "speed": 14.0, "dmg": 24.0},
@@ -340,6 +341,8 @@ static func make_def(cfg: Dictionary, cname: String = "我的角色") -> Diction
 		for k in ["range", "speed", "dmg", "size_m", "lob", "blast", "flight", "apex"]:
 			if st.has(k):
 				d["projectile"][k] = st[k]
+		# 用户定的规矩（2026-12-11）：近战伤害永远比远程高。近战一下 34（zt_arena _swing_lands），远程和投掷统一打 75 折，最高 31.5
+		d["projectile"]["dmg"] = float(st.get("dmg", 26.0)) * RANGED_DMG_K
 	return d
 
 
