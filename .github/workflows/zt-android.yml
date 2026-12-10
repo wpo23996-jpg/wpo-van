@@ -90,6 +90,14 @@ jobs:
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$J" > ~/.config/godot/editor_settings-4.3.tres
           cat ~/.config/godot/editor_settings-4.3.tres
 
+      - name: Cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: zt-android-gradle-4.3-v1
+
       - name: Install the Gradle build template and the share plugin
         run: bash tools/android/gradle_setup.sh ~/.local/share/godot/export_templates/4.3.stable/android_source.zip
 
@@ -120,7 +128,10 @@ jobs:
           G=~/godot-bin/godot
           mkdir -p build/android logs out
           "$G" --headless --path . --import > logs/import_log.txt 2>&1 || true
-          "$G" --headless --path . --export-release "Android" build/android/zaotai.apk > logs/export_log.txt 2>&1 || true
+          for t in 1 2 3; do  # 第一次要从网上下 Gradle 依赖，偶尔被限流（429），等一下重试
+            "$G" --headless --path . --export-release "Android" build/android/zaotai.apk > logs/export_log.txt 2>&1 || true
+            [ -f build/android/zaotai.apk ] && break; grep -a "429\|Could not resolve" logs/export_log.txt | head -3; sleep 90
+          done
           tail -n 30 logs/export_log.txt
           test -f build/android/zaotai.apk
           cp build/android/zaotai.apk "out/ZaotaiBrawl-${COMMIT}-android-arm64.apk"
@@ -146,7 +157,10 @@ jobs:
         run: |
           cp export_presets.cfg /tmp/presets.bak
           sed -i 's/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=.*/architectures\/x86_64=true/' export_presets.cfg
-          ~/godot-bin/godot --headless --path . --export-release "Android" build/android/zaotai_x86_64.apk > logs/export_x86_log.txt 2>&1 || true
+          for t in 1 2 3; do
+            ~/godot-bin/godot --headless --path . --export-release "Android" build/android/zaotai_x86_64.apk > logs/export_x86_log.txt 2>&1 || true
+            [ -f build/android/zaotai_x86_64.apk ] && break; sleep 90
+          done
           cp /tmp/presets.bak export_presets.cfg
           ls -la build/android
 
@@ -316,6 +330,14 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KS" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=zaotai" >> $GITHUB_ENV
 
+      - name: Cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: zt-android-gradle-4.3-v1
+
       - name: Install the Gradle build template (encrypted engine) and the share plugin
         run: bash tools/android/gradle_setup.sh ~/.local/share/godot/export_templates/4.3.stable/android_source.zip ~/zt_enc_android
 
@@ -344,7 +366,10 @@ jobs:
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
           for A in arm64 x86_64; do
             if [ $A = x86_64 ]; then sed -i 's/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=.*/architectures\/x86_64=true/' export_presets.cfg; fi
-            "$G" --headless --path . --export-release "Android" build/android/zaotai_enc_$A.apk > logs/export_shell_$A.txt 2>&1 || true
+            for t in 1 2 3; do
+              "$G" --headless --path . --export-release "Android" build/android/zaotai_enc_$A.apk > logs/export_shell_$A.txt 2>&1 || true
+              [ -f build/android/zaotai_enc_$A.apk ] && break; sleep 90
+            done
             tail -n 15 logs/export_shell_$A.txt
             test -f build/android/zaotai_enc_$A.apk
           done
