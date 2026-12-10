@@ -149,7 +149,12 @@ func _snd(n: String) -> void:
 
 const BOOT_IMG: String = "res://assets/zt/shell/splash_boot.png"   # 游戏图标徽章（和手机开机画面是同一张图，换图即生效）
 const BOOT_BG := Color(0.0196, 0.0235, 0.1059)
-const BOOT_HOLD: float = 2.7
+const BOOT_HOLD: float = 4.2
+const LOAD_T: float = 4.4      # 加载画面进度走满用的时间
+# 加载画面底部的追逐小剧场：偷奶酪的老鼠在前面跑，主厨在后面追，跑到哪进度就到哪
+const RUN_RAT: String = "res://assets/zt/bots/bomber.glb"
+const RUN_CHEF: String = "res://assets/zt/hero_chef_v5.glb"
+const RUN_CHEESE: String = "res://assets/zt/ui/lobby_c/cheese.png"
 var boot_on: bool = false
 
 const BOOT_SHADER = """
@@ -213,6 +218,7 @@ func _boot() -> void:
 	tw.tween_callback(_snd.bind("sting")).set_delay(0.75)
 	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("glow", v), 0.0, 0.22, 0.3).set_delay(1.45)
 	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("glow", v), 0.22, 0.0, 0.6).set_delay(1.75)
+	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("sweep", v), 0.1, 0.9, 0.7).set_delay(3.05).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
 	# 加载插画先在徽章下面铺好，徽章再放大淡出
 	boot_on = false
@@ -304,8 +310,8 @@ func _splash() -> void:
 	slot.anchor_right = 0.5
 	slot.anchor_top = 1.0
 	slot.anchor_bottom = 1.0
-	slot.offset_left = -230.0
-	slot.offset_right = 230.0
+	slot.offset_left = -320.0
+	slot.offset_right = 320.0
 	slot.offset_top = -96.0
 	slot.offset_bottom = -64.0
 	sp.add_child(slot)
@@ -317,24 +323,32 @@ func _splash() -> void:
 	fill.position = Vector2(5, 5)
 	fill.size = Vector2(0, 22)
 	slot.add_child(fill)
-	var pct := _splash_label("0%", 26, Color(1, 1, 1), 8, font)
-	pct.position = Vector2(0, -40)
-	pct.size = Vector2(460, 34)
+	var pct := _splash_label("0%", 24, Color(1, 1, 1), 8, font)
+	pct.position = Vector2(0, -2)
+	pct.size = Vector2(640, 34)
 	pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slot.add_child(pct)
 	var tip := _splash_label(String(TIPS[randi() % TIPS.size()]), 20, Color(1, 1, 1), 6, font)
-	tip.position = Vector2(-170, 38)
+	tip.position = Vector2(-80, 38)
 	tip.size = Vector2(800, 28)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slot.add_child(tip)
 	slot.modulate.a = 0.0
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(pic, "scale", Vector2(1.07, 1.07), 2.15).from(Vector2.ONE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var chase: Dictionary = _chase(sp)
+	var set_p := func(t: float) -> void:
+		var p: float = _load_curve(t)
+		fill.size.x = 630.0 * p
+		pct.text = "%d%%" % int(round(p * 100.0))
+		_chase_at(chase, 0.55 * t + 0.45 * p)
+	set_p.call(0.0)
+	tw.tween_property(pic, "scale", Vector2(1.09, 1.09), LOAD_T + 0.65).from(Vector2.ONE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(logo, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.25)
 	tw.tween_property(slot, "modulate:a", 1.0, 0.2).set_delay(0.5)
-	tw.tween_property(fill, "size:x", 450.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
-	tw.tween_method(func(v: float) -> void: pct.text = "%d%%" % int(v), 0.0, 100.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
+	tw.tween_method(set_p, 0.0, 1.0, LOAD_T).set_delay(0.6)
+	if chase.has("view"):
+		tw.tween_property(chase["view"], "modulate:a", 1.0, 0.25).from(0.0).set_delay(0.45)
 	tw.chain().tween_interval(0.2)
 	tw.tween_callback(_snd.bind("pop")).set_delay(0.25)
 	tw.chain().tween_callback(func() -> void:
@@ -344,6 +358,131 @@ func _splash() -> void:
 	tw.chain().tween_property(sp, "modulate:a", 0.0, 0.32)
 	tw.parallel().tween_property(pic, "scale", Vector2(1.25, 1.25), 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.chain().tween_callback(sp.queue_free)
+
+
+func _load_curve(t: float) -> float:
+	# 进度不是匀速：走一段、顿一下、再走，像真的在加载
+	var keys: Array = [[0.0, 0.0], [0.16, 0.24], [0.24, 0.27], [0.46, 0.61], [0.56, 0.64], [0.78, 0.90], [0.86, 0.92], [1.0, 1.0]]
+	for i in range(keys.size() - 1):
+		var a: Array = keys[i]
+		var b: Array = keys[i + 1]
+		if t <= float(b[0]):
+			return lerpf(float(a[1]), float(b[1]), smoothstep(float(a[0]), float(b[0]), t))
+	return 1.0
+
+
+func _chase_fit(m: Node3D, h: float) -> void:
+	# 按网格包围盒把模型缩到指定身高、脚踩 y=0
+	var box := AABB()
+	var first: bool = true
+	for n in m.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		var b: AABB = m.global_transform.affine_inverse() * mi.global_transform * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first or box.size.y < 0.001:
+		return
+	var k: float = h / box.size.y
+	m.scale = Vector3.ONE * k
+	m.position.y = -box.position.y * k
+
+
+func _chase_actor(root: Node3D, path: String, h: float, speed: float) -> Node3D:
+	if not ResourceLoader.exists(path):
+		return null
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var m: Node3D = (load(path) as PackedScene).instantiate()
+	holder.add_child(m)
+	_chase_fit(m, h)
+	holder.rotation.y = deg_to_rad(68.0)
+	var aps: Array = m.find_children("*", "AnimationPlayer", true, false)
+	if aps.size() > 0:
+		var ap: AnimationPlayer = aps[0]
+		var nm: String = "run" if ap.has_animation("run") else ("walk" if ap.has_animation("walk") else "")
+		if nm != "":
+			ap.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
+			ap.play(nm, -1.0, speed)
+	return holder
+
+
+func _chase(sp: Control) -> Dictionary:
+	# 用游戏里真正的 3D 模型，在进度条上方演一段“主厨追偷奶酪的老鼠”
+	if not (ResourceLoader.exists(RUN_RAT) and ResourceLoader.exists(RUN_CHEF)):
+		return {}
+	var vp := SubViewport.new()
+	vp.size = Vector2i(2560, 600)
+	vp.transparent_bg = true
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	sp.add_child(vp)
+	var root := Node3D.new()
+	vp.add_child(root)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = 3.0
+	cam.position = Vector3(0, 1.38, 12.0)
+	cam.rotation_degrees.x = -4.0
+	root.add_child(cam)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.58, 0.66, 0.94)
+	env.ambient_light_energy = 0.9
+	cam.environment = env
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-42, 28, 0)
+	sun.light_energy = 1.15
+	root.add_child(sun)
+	var rat: Node3D = _chase_actor(root, RUN_RAT, 1.15, 1.5)
+	var chef: Node3D = _chase_actor(root, RUN_CHEF, 1.7, 1.15)
+	var cheese: Node3D = null
+	if rat != null and ResourceLoader.exists(RUN_CHEESE):
+		cheese = Node3D.new()
+		rat.add_child(cheese)
+		var cs := Sprite3D.new()
+		cs.texture = load(RUN_CHEESE)
+		cs.pixel_size = 0.5 / float(maxi(cs.texture.get_height(), 1))
+		cs.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		cs.shaded = false
+		cs.position.y = 0.25
+		cheese.add_child(cs)
+		cheese.position = Vector3(0, 1.12, 0)
+	var view := TextureRect.new()
+	view.texture = vp.get_texture()
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_SCALE
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.anchor_left = 0.5
+	view.anchor_right = 0.5
+	view.anchor_top = 1.0
+	view.anchor_bottom = 1.0
+	view.offset_left = -640.0
+	view.offset_right = 640.0
+	view.offset_top = -92.0 - 300.0 + 104.0
+	view.offset_bottom = -92.0 + 104.0
+	view.modulate.a = 0.0
+	sp.add_child(view)
+	return {"view": view, "rat": rat, "chef": chef, "cheese": cheese, "t0": Time.get_ticks_msec()}
+
+
+func _chase_at(c: Dictionary, p: float) -> void:
+	if c.is_empty():
+		return
+	# 进度条在屏幕中间 ±315 像素，这里每米 100 像素
+	var x: float = lerpf(-3.0, 3.0, p)
+	var rat: Node3D = c["rat"]
+	var chef: Node3D = c["chef"]
+	if rat != null:
+		rat.position.x = x + 0.7
+	if chef != null:
+		chef.position.x = x - 0.85
+	var cheese: Node3D = c["cheese"]
+	if cheese != null:
+		var t: float = float(Time.get_ticks_msec() - int(c["t0"])) / 1000.0
+		cheese.position.y = 1.12 + absf(sin(t * 9.0)) * 0.10
+		cheese.rotation.z = sin(t * 9.0) * 0.18
 
 
 func _set_r(v: float) -> void:
