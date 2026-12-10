@@ -59,6 +59,11 @@ var rats: Array = []
 var cheeses: Array = []
 var ball_pos: Vector3 = Vector3.ZERO
 var ball_vel: Vector3 = Vector3.ZERO
+var ball_holder: int = -1            # 足球持球人座位，-1 = 球在地上（照单机 zt_arena 的 ball_holder）
+var ball_lock: float = 0.0           # 踢出后：0.25 秒内谁都拿不到，踢球的人自己 0.45 秒内拿不到
+var ball_kicker: int = -1
+const BALL_GRAB_R: float = 1.15
+const BALL_HOLD_FWD: float = 1.0
 var turrets: Array = []        # [{pad, cd}]
 var score: Array = [0, 0]      # 奶酪：两队手上奶酪合计；足球：进球数；守卫：未用
 var hold_team: int = -1
@@ -242,7 +247,9 @@ func step() -> void:
 		var s: int = int(p["slot"])
 		var inp: Dictionary = _next_input(s)
 		var was_down: bool = float(p["down"]) > 0.0
+		p["hold"] = mode == "soccer" and ball_holder == s
 		var kind: int = R.step_player(lay, p, inp)
+		_regen(p)
 		if was_down and float(p["down"]) <= 0.0:
 			p["safe"] = SAFE_AFTER
 		p["safe"] = maxf(0.0, float(p.get("safe", 0.0)) - R.DT)
@@ -272,6 +279,22 @@ func step() -> void:
 	_rats_step()
 
 
+# 脱战回血：出手或挨打把 calm 清零；倒地不回；满血停
+func _regen(p: Dictionary) -> void:
+	if float(p["down"]) > 0.0:
+		p["calm"] = 0.0
+		return
+	p["calm"] = float(p.get("calm", 0.0)) + R.DT
+	if float(p["hp"]) >= R.HP_MAX or float(p["calm"]) < R.REGEN_DELAY:
+		p["regen_t"] = 0.0
+		return
+	p["regen_t"] = float(p.get("regen_t", 0.0)) - R.DT
+	if float(p["regen_t"]) > 0.0:
+		return
+	p["regen_t"] = R.REGEN_TICK
+	p["hp"] = minf(R.HP_MAX, float(p["hp"]) + R.HP_MAX * R.REGEN_PCT)
+
+
 func _record_history() -> void:
 	var frame: Dictionary = {}
 	for p in players:
@@ -298,6 +321,9 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 	var ult: bool = kind == 2
 	var apos: Vector3 = att["pos"]
 	var ayaw: float = float(att["yaw"])
+	att["calm"] = 0.0
+	# 足球持球人：普攻/大招都只是把球踢出去，不打人
+	var kicking: bool = mode == "soccer" and ball_holder == int(att["slot"])
 	_ev_all(_ev(W.EV_SWING, [["u8", int(att["slot"])], ["u8", 1 if ult else 0], ["pos", apos], ["f", ayaw]]))
 	# 倒回到出手玩家画面上看到的那一刻（AI 不需要倒回）
 	var view_f: float = float(tick)
@@ -310,7 +336,7 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 	var hit_comp: Array = []
 	var hit_now: Array = []
 	var any_hit: bool = false
-	if mode != "guard":
+	if mode != "guard" and not kicking:
 		for v in players:
 			if int(v["team"]) == int(att["team"]) or float(v["down"]) > 0.0:
 				continue
@@ -329,7 +355,7 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 		for vs in hit_comp:
 			_damage_player(att, players[vs], (R.ULT_DAMAGE if ult else R.DAMAGE) * R.lv_k(att), R.ULT_KNOCK if ult else R.KNOCK)
 			any_hit = true
-	for r in rats.duplicate():
+	for r in (rats.duplicate() if not kicking else []):
 		var rp: Vector3 = r["pos"]
 		if not ha.is_empty() and not hb.is_empty() and (ha[2] as Dictionary).has(int(r["id"])) and (hb[2] as Dictionary).has(int(r["id"])):
 			rp = (ha[2][int(r["id"])] as Vector3).lerp(hb[2][int(r["id"])], fr)
@@ -339,7 +365,7 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 	if any_hit:
 		att["ult"] = minf(1.0, float(att["ult"]) + R.ULT_PER_HIT)
 	# 木箱：扇形内的木箱掉 1 格耐久（大招 3 格），打碎后通行
-	for c in crate_hp.keys():
+	for c in (crate_hp.keys() if not kicking else []):
 		var cp: Vector3 = R.cell_pos(lay, c)
 		if _hits(apos, ayaw, cp, ult, 0.9):
 			crate_hp[c] = int(crate_hp[c]) - (3 if ult else 1)
@@ -352,11 +378,13 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 				stats["crates"] = int(stats["crates"]) + 1
 				_ev_all(_ev(W.EV_CRATE, [["u8", c.x], ["u8", c.y]]))
 	if mode == "soccer":
-		# 和单机 _swing_lands 一样：球在 REACH + 1.2 米内就按朝向踢出去
-		var tb: Vector3 = ball_pos - apos
-		tb.y = 0.0
-		if tb.length() < R.REACH + 1.2:
+		if kicking:
 			var dir: Vector3 = Vector3(sin(ayaw), 0, cos(ayaw))
+			ball_holder = -1
+			ball_kicker = int(att["slot"])
+			ball_lock = 0.45
+			ball_pos = R.push_out(lay, apos + dir * BALL_HOLD_FWD, 0.5)
+			ball_pos.y = 0.0
 			ball_vel = dir * (24.0 if ult else 16.5)
 			_xp(att, 4.0)
 			_ev_all(_ev(W.EV_KICK, [["u8", int(att["slot"])], ["u8", 1 if ult else 0]]))
@@ -459,6 +487,7 @@ func _damage_player(att: Dictionary, v: Dictionary, dmg: float, knock: float = R
 	if float(v.get("safe", 0.0)) > 0.0 or float(v["down"]) > 0.0:
 		return
 	v["hp"] = float(v["hp"]) - dmg
+	v["calm"] = 0.0
 	var dir: Vector3 = dir_in
 	if dir == Vector3.ZERO and not att.is_empty():
 		dir = (v["pos"] as Vector3) - (att["pos"] as Vector3)
@@ -601,8 +630,26 @@ func _cheese_rules() -> void:
 
 func _soccer_rules() -> void:
 	time_left -= R.DT
-	ball_pos += ball_vel * R.DT
-	ball_vel = ball_vel.lerp(Vector3.ZERO, minf(1.0, R.DT * 2.5))
+	ball_lock = maxf(0.0, ball_lock - R.DT)
+	if ball_holder >= 0:
+		var hp_: Dictionary = players[ball_holder]
+		if float(hp_["down"]) > 0.0:
+			# 持球人被击倒：球原地掉，随机方向轻轻弹开
+			var a: float = rng.randf() * TAU
+			ball_holder = -1
+			ball_kicker = -1
+			ball_lock = 0.0
+			ball_vel = Vector3(cos(a), 0.0, sin(a)) * 2.5
+		else:
+			# 球在人物身前 1 米；朝北（远离镜头）时再往前最多 0.9 米，和单机一样
+			var hy: float = float(hp_["yaw"])
+			var hf := Vector3(sin(hy), 0.0, cos(hy))
+			ball_pos = (hp_["pos"] as Vector3) + hf * (BALL_HOLD_FWD + 0.9 * maxf(0.0, -hf.z))
+			ball_pos.y = 0.0
+			ball_vel = Vector3.ZERO
+	if ball_holder < 0:
+		ball_pos += ball_vel * R.DT
+		ball_vel = ball_vel.lerp(Vector3.ZERO, minf(1.0, R.DT * 2.5))
 	var lim_x: float = R.half_w(lay) - 0.8
 	var lim_z: float = R.half_d(lay) - 0.8
 	if absf(ball_pos.z) > lim_z:
@@ -628,6 +675,9 @@ func _soccer_rules() -> void:
 			ball_vel.z = absf(ball_vel.z) * signf(away_v.z) * 0.8
 		ball_pos = R.push_out(lay, ball_pos, 0.6)
 	if scored >= 0:
+		ball_holder = -1
+		ball_kicker = -1
+		ball_lock = 0.0
 		score[scored] += 1
 		stats["goals"] = int(stats["goals"]) + 1
 		for p in players:
@@ -644,12 +694,23 @@ func _soccer_rules() -> void:
 			p["kv"] = Vector3.ZERO
 		reset_t = 2.0
 		return
-	for p in players:
-		if float(p["down"]) <= 0.0 and (p["pos"] as Vector3).distance_to(ball_pos) < 1.35:
-			var push: Vector3 = ball_pos - (p["pos"] as Vector3)
-			push.y = 0.0
-			if push.length() > 0.01 and ball_vel.length() < 8.0 and (p["pos"] as Vector3).distance_to(ball_pos) < 1.35:
-				ball_vel = push.normalized() * 8.0
+	if ball_holder < 0:
+		# 球在地上：1.15 米内最近的人拿到（刚踢出 0.2 秒谁都拿不到，踢球的人自己 0.45 秒内拿不到）
+		var best: int = -1
+		var best_d: float = BALL_GRAB_R
+		for p in players:
+			if float(p["down"]) > 0.0:
+				continue
+			if ball_lock > 0.25 or (ball_lock > 0.0 and int(p["slot"]) == ball_kicker):
+				continue
+			var d: Vector3 = (p["pos"] as Vector3) - ball_pos
+			d.y = 0.0
+			if d.length() < best_d:
+				best_d = d.length()
+				best = int(p["slot"])
+		if best >= 0:
+			ball_holder = best
+			ball_vel = Vector3.ZERO
 	if time_left <= 0.0:
 		if score[0] != score[1]:
 			_finish(0 if score[0] > score[1] else 1)
@@ -886,18 +947,30 @@ func _bot_input(slot: int) -> Dictionary:
 				aim_at = rat["pos"]
 		"soccer":
 			var goal_x: float = R.half_w(lay) if int(me["team"]) == 0 else -R.half_w(lay)
-			var to_goal: Vector3 = Vector3(goal_x, 0, 0) - ball_pos
-			to_goal.y = 0.0
-			target = ball_pos - to_goal.normalized() * 1.1
-			# 每队一个守门（座位 2 / 5）：球不在自己半场时守在球门前
+			var goal: Vector3 = Vector3(goal_x, 0, 0)
 			var own_x: float = -goal_x
-			if slot % 3 == 2 and signf(ball_pos.x) != signf(own_x):
-				target = Vector3(own_x * 0.82, 0, clampf(ball_pos.z * 0.5, -2.4, 2.4))
-			if pos.distance_to(ball_pos) < 2.4:
-				var lined: bool = (ball_pos - pos).normalized().dot(to_goal.normalized()) > 0.6
-				aim_at = Vector3(goal_x, 0, 0) if lined else ball_pos
-				# 对准球门才大脚射门，否则多数时候带球调整
-				atk = lined and rng.randf() < 0.25 or (not lined and rng.randf() < 0.05)
+			if ball_holder == slot:
+				# 自己带球：往对方球门带，离门 9 米内或前面有人挡就射门
+				target = goal
+				var near_foe: bool = not enemy.is_empty() and pos.distance_to(enemy["pos"]) < 2.2
+				if pos.distance_to(goal) < 9.0 or (near_foe and rng.randf() < 0.08):
+					aim_at = goal
+					atk = rng.randf() < 0.3
+			elif ball_holder >= 0 and int(players[ball_holder]["team"]) != int(me["team"]):
+				# 对方带球：去抢（打倒持球人球就掉）；守门的回门前
+				target = players[ball_holder]["pos"]
+				if slot % 3 == 2:
+					target = Vector3(own_x * 0.82, 0, clampf(ball_pos.z * 0.5, -2.4, 2.4))
+			elif ball_holder >= 0:
+				# 队友带球：往前插上接应
+				target = (players[ball_holder]["pos"] as Vector3) + Vector3(signf(goal_x) * 3.0, 0, 3.0 if slot % 2 == 0 else -3.0)
+				if slot % 3 == 2:
+					target = Vector3(own_x * 0.6, 0, 0)
+			else:
+				target = ball_pos
+				# 每队一个守门（座位 2 / 5）：球不在自己半场时守在球门前
+				if slot % 3 == 2 and signf(ball_pos.x) != signf(own_x):
+					target = Vector3(own_x * 0.82, 0, clampf(ball_pos.z * 0.5, -2.4, 2.4))
 		"guard":
 			# 座位 0、2 的 AI 负责造炮塔（钱够辣椒炮就造辣椒炮，否则蜂蜜炮），其余追老鼠
 			var pads: Array = lay["pads"]
@@ -1081,6 +1154,7 @@ func snapshot_body() -> PackedByteArray:
 		b.put_u8(clampi(roundi(float(ch["fly"]) * 100.0), 0, 255))
 	W.put_pos(b, ball_pos)
 	W.put_pos(b, ball_vel)
+	b.put_u8(ball_holder if ball_holder >= 0 else 255)
 	b.put_u8(turrets.size())
 	for t in turrets:
 		b.put_u8(int(t["pad"]))

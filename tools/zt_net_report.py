@@ -12,6 +12,8 @@ d = sys.argv[1]
 srv = load(os.path.join(d, "server.txt"), "PVP_MATCH_FINAL") or load(os.path.join(d, "server.txt"), "PVP_SERVER_FINAL")
 rows = []
 for i in range(6):
+    if not os.path.exists(os.path.join(d, f"c{i}.txt")):
+        continue   # 守卫战只有 4 个手机端
     c = load(os.path.join(d, f"c{i}.txt"), "PVP_CLIENT_FINAL")
     if c: rows.append(c)
 print(f"# {d}")
@@ -22,7 +24,8 @@ for c in rows:
     if "end" in c:   # 第二阶段起的格式：比分、每人击倒/阵亡/携带、胜方、击倒和拾取事件数
         b = srv["board"] if srv else {}
         e = c["end"]
-        same = srv is not None and [e.get("a"), e.get("b")] == b.get("score") and e.get("players") == b.get("players") \
+        want_ab = [b.get("lives"), b.get("wave")] if srv and srv.get("mode") == "guard" else b.get("score")   # 守卫战结算发的是剩余奶酪血和波数
+        same = srv is not None and [e.get("a"), e.get("b")] == want_ab and e.get("players") == b.get("players") \
             and e.get("winner") == b.get("winner") and (c.get("reconnects", 0) > 0 or (c["events"].get("2", 0) == srv["stats"]["kos"] and c["events"].get("9", 0) == srv["stats"]["picks"]))
         # 中途断线的人：断线那几秒的击倒/拾取播报收不到，只比最终比分和每人数据
     else:
@@ -33,4 +36,4 @@ for c in rows:
 if srv:
     st = srv["stats"]
     print(f"\n服务器：{st['tick']} 步，命中 {st['hits']}，击倒 {st['kos']}，比分 {srv['board']['score']}，单步最长 {st['max_tick_ms']} ms，缺操作 {st['starved']}，跳过 {st['skipped']}")
-print("全部客户端最终比分、命中数、击倒数与服务器一致：" + ("是" if same_all and len(rows) == 6 else "否"))
+print("全部客户端最终比分、命中数、击倒数与服务器一致：" + ("是" if same_all and len(rows) == len([f for f in os.listdir(d) if f.startswith("c") and f.endswith(".txt")]) else "否"))

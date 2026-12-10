@@ -33,6 +33,7 @@ var want_build: String = ""
 var want_upg: bool = false
 var ended: bool = false
 var hud_names: Dictionary = {}
+var last_hp: Dictionary = {}       # 座位 -> 上次看到的血量（看到回血就飘绿色 +N）
 var ping_box: Control = null       # 右上角“退出”左边的小延迟（半透明、小字，不抢眼）
 var ping_t: float = 0.0
 var net_tip: Control = null         # 网络断开时屏幕中上方的“重新连接中”提示
@@ -348,6 +349,7 @@ func _me(dt: float) -> void:
 	chef["pos"] = pos
 	chef["vel"] = v
 	chef["hp"] = float(rs["hp"])
+	_heal_check(my_slot, float(rs["hp"]), bool(rs["down"]), pos, 1.0)
 	chef["ammo"] = float(rs["ammo"])
 	chef["energy"] = float(rs["ult"]) * 100.0
 	arena.set("lv", int(rs.get("lv", 1)))
@@ -443,6 +445,7 @@ func _others(dt: float) -> void:
 		b["v"] = lerpf(float(b.get("v", 0.0)), spd, 1.0 - exp(-dt * 10.0))
 		b["pos"] = pos
 		b["hp"] = float(rs["hp"]) * bot_hp / R.HP_MAX
+		_heal_check(s, float(rs["hp"]), bool(rs["down"]), pos, 1.72)
 		b["lv"] = int(rs.get("lv", 1))
 		b["carry"] = int(rs["carry"])
 		b["k"] = int(rs["kos"])
@@ -599,15 +602,38 @@ func _free_bolt(bo: Dictionary, spark: bool) -> void:
 		(bo["node"] as Node3D).queue_free()
 
 
+# 脱战回血：服务器血量涨了（不是复活）就照单机飘绿色 +N（数字换算同单机 _regen）
+func _heal_check(s: int, hp: float, down: bool, pos: Vector3, k: float) -> void:
+	if down:
+		last_hp[s] = -1.0
+		return
+	var old: float = float(last_hp.get(s, -1.0))
+	last_hp[s] = hp
+	if old >= 0.0 and hp > old + 1.0:
+		arena.call("_pop_heal", pos + Vector3(0, 1.5, 0), "+" + str(int((hp - old) * float(arena.get("HP_SHOW")) * k)))
+
+
 func _ball(dt: float) -> void:
 	var ball: Node3D = arena.get("soccer_ball")
 	var bp: Vector3 = client.ball_r
+	# 持球人：服务器下发座位号；设成 arena.ball_holder 后白圈、攻击键图标、带球颠球都由单机代码处理
+	var hs: int = int(client.world.get("ball_holder", -1))
+	var holder: Dictionary = {}
+	if hs == my_slot:
+		holder = arena.get("chef")
+		# 自己带球：球跟着本机预测的位置走，不等服务器（否则球落后半拍）
+		var yw: float = float(holder.get("yaw_show", holder.get("yaw", 0.0)))
+		var hf := Vector3(sin(yw), 0.0, cos(yw))
+		bp = (holder["pos"] as Vector3) + hf * (1.0 + 0.9 * maxf(0.0, -hf.z))
+		bp.y = 0.0
+	elif hs >= 0 and slot_bot.has(hs):
+		holder = slot_bot[hs]
+	arena.set("ball_holder", holder)
 	var old: Vector3 = arena.get("ball_pos")
 	arena.set("ball_pos", bp)
 	arena.set("ball_vel", (bp - old) / maxf(dt, 0.0001))
 	if ball != null:
 		ball.position = bp
-		ball.rotation.z -= (bp.x - old.x) * 0.6
 
 
 func _turrets() -> void:

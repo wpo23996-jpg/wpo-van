@@ -520,6 +520,7 @@ func _local_tick() -> void:
 	inp["seq"] = seq
 	inp["view"] = last_rt
 	prev_pos = me["pos"]
+	me["hold"] = int(world.get("ball_holder", -1)) == slot   # 足球持球时普攻=踢球，不耗弹药（和服务器一致）
 	var kind: int = R.step_player(lay, me, inp)
 	pending.append(inp)
 	pred_hist[seq] = me["pos"]
@@ -590,15 +591,19 @@ func _bot_input() -> Dictionary:
 				target = foe["pos"]
 		"soccer":
 			var gx: float = R.half_w(lay) if int(me["team"]) == 0 else -R.half_w(lay)
-			var tg: Vector3 = Vector3(gx, 0, 0) - ball_r
-			target = ball_r - tg.normalized() * 1.1
-			if mypos.distance_to(ball_r) < 2.4:
-				aim_at = Vector3(gx, 0, 0)
+			var bh: int = int(world.get("ball_holder", -1))
+			if bh == slot:
+				# 自己带球：往对方球门带，9 米内射门
+				target = Vector3(gx, 0, 0)
+				if mypos.distance_to(target) < 9.0:
+					aim_at = target
+			else:
+				target = ball_r
 		"guard":
 			if not rat.is_empty():
 				target = rat["pos"]
 	var shoot_r: float = R.REACH + 0.3 if String(info["mode"]) == "soccer" else 7.5
-	if aim_at == Vector3.INF and not foe.is_empty() and fd < shoot_r:
+	if aim_at == Vector3.INF and not foe.is_empty() and fd < shoot_r and int(world.get("ball_holder", -1)) != slot:
 		aim_at = foe["pos"]
 	if aim_at == Vector3.INF and not rat.is_empty() and rd < shoot_r:
 		aim_at = rat["pos"]
@@ -715,6 +720,8 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 		cs.append({"id": cid, "pos": cpos, "from": cfrom, "fly": fly})
 	var ball: Vector3 = W.get_pos(b)
 	var ballv: Vector3 = W.get_pos(b)
+	var bh: int = b.get_u8()
+	w["ball_holder"] = bh if bh != 255 else -1
 	var nt: int = b.get_u8()
 	var ts: Array = []
 	for i in nt:
@@ -764,6 +771,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 		for inp in pending:
 			if int(inp["seq"]) > ack:
 				still.append(inp)
+				me["hold"] = int(world.get("ball_holder", -1)) == slot
 				R.step_player(lay, me, inp)
 				pred_hist[int(inp["seq"])] = me["pos"]
 	pending = still

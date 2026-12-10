@@ -11,6 +11,10 @@ const SPEED: float = 6.2          # 与单机主厨满速相同
 const ACCEL: float = 11.0          # 起步（单机 _chef 同一公式）
 const DECEL: float = 14.0          # 松手
 const HP_MAX: float = 100.0
+# 脱战回血（照荒野乱斗、和单机 zt_arena 一样）：3 秒不出手也不挨打，之后每秒回 13% 最大血量
+const REGEN_DELAY: float = 3.0
+const REGEN_TICK: float = 1.0
+const REGEN_PCT: float = 0.13
 const AMMO_MAX: float = 3.0
 const RELOAD: float = 1.1          # 每 1.1 秒回 1 格
 const ATTACK_CD: float = 0.36     # 单机主厨一次普攻 0.36 秒
@@ -163,8 +167,11 @@ static func step_player(lay: Dictionary, p: Dictionary, input: Dictionary) -> in
 		p["ult_n"] = int(p["ult_n"]) + 1
 		p["yaw"] = float(input.get("aim", p["yaw"]))
 		return 2
-	if bool(input.get("atk", false)) and float(p["cd"]) <= 0.0 and float(p["ammo"]) >= 1.0:
-		p["ammo"] = float(p["ammo"]) - 1.0
+	# 足球持球人普攻 = 踢球，不耗弹药（hold 由服务器/手机端按持球人设置）
+	var hold: bool = bool(p.get("hold", false))
+	if bool(input.get("atk", false)) and float(p["cd"]) <= 0.0 and (hold or float(p["ammo"]) >= 1.0):
+		if not hold:
+			p["ammo"] = float(p["ammo"]) - 1.0
 		p["cd"] = ATTACK_CD
 		p["yaw"] = float(input.get("aim", p["yaw"]))
 		p["atk_n"] = int(p["atk_n"]) + 1
