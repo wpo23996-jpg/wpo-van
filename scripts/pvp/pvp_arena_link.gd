@@ -856,6 +856,17 @@ func _on_event(kind: int, d: Dictionary) -> void:
 			arena.set("kills", int(arena.get("kills")) + 1)
 		W.EV_RATGONE:
 			_rat_remove(int(d["id"]), false)
+		W.EV_RATBITE:
+			var rid4: int = int(d["id"])
+			if rat_map.has(rid4):
+				var rr: Dictionary = rat_map[rid4]
+				arena.call("_rat_bite_anim", rr)
+				if bool(d["chew"]):
+					arena.set("lives", int(d["lives"]))
+					arena.set("shake", maxf(float(arena.get("shake")), 0.06))
+					arena.call("_pop", (rr["pos"] as Vector3) + Vector3(0, 0.6, 0), "-1", Color(1.0, 0.35, 0.3), false)
+					var ccv: Vector3 = arena.call("_cheese_center")
+					arena.call("_fx_parts", "crumb", ccv.lerp(rr["pos"], 0.35) + Vector3(0, 0.6, 0), 3, 3.0, 0.35, 0.4, -12.0, 60.0, 0.1)
 		W.EV_LEAK:
 			_rat_remove(int(d["id"]), false)
 			arena.set("shake", 0.2)

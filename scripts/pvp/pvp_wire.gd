@@ -43,6 +43,7 @@ const EV_BOLT: int = 20     # 飞出一道远程刀光（编号、起点、朝�
 const EV_BOLTEND: int = 21  # 刀光结束（打中或飞到头）
 const EV_LEVEL: int = 22    # 某人升级
 const EV_TURRETUP: int = 23 # 炮塔升级
+const EV_RATBITE: int = 25   # 守卫战老鼠咬了一口（编号、0=咬人 1=啃奶酪台、剩余奶酪血）
 const EV_LOB: int = 24       # 蜂蜜罐/肉丸投石机抛出一发（炮塔位、种类、落点、飞行时间）；落地效果由服务器结算
 
 var mp: SceneMultiplayer

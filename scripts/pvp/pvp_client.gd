@@ -858,6 +858,8 @@ func _on_event(b: StreamPeerBuffer) -> void:
 			d = {"slot": b.get_u8(), "lv": b.get_u8()}
 		W.EV_SHOT:
 			d = {"pad": b.get_u8(), "id": b.get_u16()}
+		W.EV_RATBITE:
+			d = {"id": b.get_u16(), "chew": b.get_u8() == 1, "lives": b.get_u16()}
 		W.EV_LOB:
 			d = {"pad": b.get_u8(), "kind": b.get_u8(), "to": W.get_pos(b), "dur": b.get_float()}
 		W.EV_WAVE:

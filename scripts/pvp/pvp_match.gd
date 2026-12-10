@@ -952,6 +952,34 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 	next_id += 1
 
 
+const RAT_SIGHT: float = 4.5
+const RAT_LEASH: float = 7.0
+const RAT_BITE_R: float = 1.6
+const RAT_BITE_CD: float = 0.9
+const RAT_BITE_DMG: float = 7.0
+const RAT_CHEW_CD: float = 1.5
+
+
+func _cheese_center() -> Vector3:
+	var gs: Array = lay["goals"]
+	if gs.is_empty():
+		return Vector3.ZERO
+	var c := Vector3.ZERO
+	for g in gs:
+		c += R.cell_pos(lay, g)
+	return c / float(gs.size())
+
+
+func _rat_at_cheese(pos: Vector3) -> bool:
+	var gs: Array = lay["goals"]
+	if gs.has(R.pos_cell(lay, pos)):
+		return true
+	for g in gs:
+		if pos.distance_to(R.cell_pos(lay, g)) < float(lay["cell"]) * 1.05:
+			return true
+	return false
+
+
 func _rats_step() -> void:
 	for r in rats.duplicate():
 		r["last_pos"] = r["pos"]
@@ -965,14 +993,37 @@ func _rats_step() -> void:
 		var rpos: Vector3 = r["pos"]
 		var target: Vector3 = rpos
 		if mode == "guard":
+			# 和单机 zt_arena._rats 一样（2026-12-10）：4.5 米内看到人就追去咬（追着的人跑出 7 米才放弃），
+			# 1.6 米内每 0.9 秒咬 7；看不到人就沿寻路去奶酪台，到了停在台边每 1.5 秒啃一口扣 1，一直啃到被打死
 			var c: Vector2i = R.pos_cell(lay, rpos)
-			if (lay["goals"] as Array).has(c) and rpos.distance_to(R.cell_pos(lay, c)) < 0.7:
-				rats.erase(r)
-				lives -= 1
-				stats["leaks"] = int(stats["leaks"]) + 1
-				_ev_all(_ev(W.EV_LEAK, [["u16", int(r["id"])], ["u16", maxi(0, lives)]]))
-				continue
-			target = R.cell_pos(lay, _flow_next(c))
+			var foe: Dictionary = {}
+			var fd: float = RAT_LEASH if bool(r.get("aggro", false)) else RAT_SIGHT
+			for p in players:
+				if float(p["down"]) <= 0.0 and float(p.get("safe", 0.0)) <= 0.0 and rpos.distance_to(p["pos"]) < fd:
+					fd = rpos.distance_to(p["pos"])
+					foe = p
+			r["aggro"] = not foe.is_empty()
+			if not foe.is_empty():
+				target = foe["pos"]
+				if fd < RAT_BITE_R - 0.25:
+					target = rpos
+					var fv: Vector3 = (foe["pos"] as Vector3) - rpos
+					r["yaw"] = lerp_angle(float(r["yaw"]), atan2(fv.x, fv.z), 1.0 - exp(-R.DT * 12.0))
+				if fd < RAT_BITE_R and float(r["bite"]) <= 0.0:
+					r["bite"] = RAT_BITE_CD
+					_damage_player({}, foe, RAT_BITE_DMG, 1.5, (foe["pos"] as Vector3) - rpos)
+					_ev_all(_ev(W.EV_RATBITE, [["u16", int(r["id"])], ["u8", 0], ["u16", maxi(0, lives)]]))
+			elif _rat_at_cheese(rpos):
+				target = rpos
+				if float(r["bite"]) <= 0.0:
+					r["bite"] = RAT_CHEW_CD
+					lives -= 1
+					stats["leaks"] = int(stats["leaks"]) + 1
+					var cc: Vector3 = _cheese_center()
+					r["yaw"] = atan2(cc.x - rpos.x, cc.z - rpos.z)
+					_ev_all(_ev(W.EV_RATBITE, [["u16", int(r["id"])], ["u8", 1], ["u16", maxi(0, lives)]]))
+			else:
+				target = R.cell_pos(lay, _flow_next(c))
 		else:
 			# 奶酪争霸：身边 2.8 米有人就扑上去咬；否则去叼地上的奶酪（最多 2 块），叼满了往金锅那边晃
 			var prey: Dictionary = {}
