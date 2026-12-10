@@ -26,6 +26,8 @@ const CHEESE_MAX: int = 9
 const MATCH_TIME: float = 210.0
 const OVERTIME: float = 30.0
 const GOALS_WIN: int = 2
+const GRASS_SEE_R: float = 3.2     # 草丛：敌人（含老鼠）走到这么近就能看见草里的人（和单机 58b655f 一致）
+const GRASS_SHOW_T: float = 1.0    # 草丛：出手或挨打后这段时间里会暴露
 const BALL_DRAG: float = 0.8       # 足球：比例阻力（/秒）
 const BALL_FRICTION: float = 3.0   # 足球：恒定摩擦（米/秒²）
 const BALL_BOUNCE: float = 0.45    # 足球：撞墙/实心格反弹系数
@@ -311,6 +313,40 @@ func step() -> void:
 		"guard":
 			_guard_rules()
 	_rats_step()
+	_grass_tick()
+
+
+# 草丛隐身（和单机 zt_arena._grass_tick 一致）：在草格里、没倒地、1 秒内没出手没挨打、不是足球持球人、
+# 3.2 米内没有敌方的人或老鼠 → hid。快照里随“moving”字节下发，手机端把隐身的对手藏起来
+func _grass_tick() -> void:
+	var grass: Dictionary = lay.get("grass_set", {})
+	if grass.is_empty():
+		for g in lay.get("grass", []):
+			grass[g] = true
+		lay["grass_set"] = grass
+	for u in players:
+		var hid: bool = not grass.is_empty() and float(u["down"]) <= 0.0 and grass.has(R.pos_cell(lay, u["pos"])) and float(u.get("calm", 9.0)) >= GRASS_SHOW_T
+		if hid and mode == "soccer" and ball_holder == int(u["slot"]):
+			hid = false
+		if hid and mode != "guard":
+			for o in players:
+				if int(o["team"]) != int(u["team"]) and float(o["down"]) <= 0.0 and (o["pos"] as Vector3).distance_to(u["pos"]) < GRASS_SEE_R:
+					hid = false
+					break
+		if hid:
+			for r in rats:
+				if (r["pos"] as Vector3).distance_to(u["pos"]) < GRASS_SEE_R:
+					hid = false
+					break
+		u["hid"] = hid
+		if hid:
+			stats["hid_ticks"] = int(stats.get("hid_ticks", 0)) + 1   # 测试统计：有人隐身的步数
+		if not hid:
+			u["seen_at"] = u["pos"]
+
+
+func _hid(p: Dictionary) -> bool:
+	return bool(p.get("hid", false))
 
 
 # 脱战回血：出手或挨打把 calm 清零；倒地不回；满血停
@@ -525,8 +561,8 @@ func _damage_player(att: Dictionary, v: Dictionary, dmg: float, knock: float = R
 		return
 	# 奶酪争霸：身上奶酪越多越强（和单机 03c714b 一致）——出手乘攻击者的倍数，挨打除以自己的倍数
 	if not att.is_empty():
-		dmg *= _carry_k(att)
-	dmg /= _carry_k(v)
+		dmg *= _carry_k(att) * _power_k(att)
+	dmg /= _carry_k(v) * _power_k(v)   # 局外英雄等级：每级攻击、血量 +8%（和单机 _power_k 一致）
 	v["hp"] = float(v["hp"]) - dmg
 	v["calm"] = 0.0
 	var dir: Vector3 = dir_in
@@ -568,9 +604,14 @@ func _carry_k(p: Dictionary) -> float:
 	return 1.0 + 0.06 * float(mini(int(p.get("carry", 0)), 10))
 
 
+# 局外英雄等级（存档 [power]，1~11）：1 + 0.08 × (等级 - 1)
+func _power_k(p: Dictionary) -> float:
+	return 1.0 + 0.08 * float(clampi(int(p.get("power", 1)), 1, 11) - 1)
+
+
 func _damage_rat(att: Dictionary, r: Dictionary, dmg: float) -> void:
 	if not att.is_empty():
-		dmg *= _carry_k(att)
+		dmg *= _carry_k(att) * _power_k(att)
 	r["hp"] = float(r["hp"]) - dmg
 	if not att.is_empty():
 		_xp(att, dmg * 0.08)
@@ -1032,7 +1073,7 @@ func _rats_step() -> void:
 			var foe: Dictionary = {}
 			var fd: float = RAT_LEASH if bool(r.get("aggro", false)) else RAT_SIGHT
 			for p in players:
-				if float(p["down"]) <= 0.0 and float(p.get("safe", 0.0)) <= 0.0 and rpos.distance_to(p["pos"]) < fd:
+				if float(p["down"]) <= 0.0 and float(p.get("safe", 0.0)) <= 0.0 and not _hid(p) and rpos.distance_to(p["pos"]) < fd:
 					fd = rpos.distance_to(p["pos"])
 					foe = p
 			r["aggro"] = not foe.is_empty()
@@ -1064,7 +1105,7 @@ func _rats_step() -> void:
 			var prey: Dictionary = {}
 			var pd: float = 16.0 if lead >= 0 else 6.0
 			for p in players:
-				if float(p["down"]) > 0.0 or float(p.get("safe", 0.0)) > 0.0 or (lead >= 0 and int(p["team"]) != lead):
+				if float(p["down"]) > 0.0 or float(p.get("safe", 0.0)) > 0.0 or _hid(p) or (lead >= 0 and int(p["team"]) != lead):
 					continue
 				if rpos.distance_to(p["pos"]) < pd:
 					pd = rpos.distance_to(p["pos"])
@@ -1258,10 +1299,21 @@ func _cheese_plan(me: Dictionary, enemy: Dictionary) -> Dictionary:
 		var near_e: Dictionary = {}
 		var nd: float = 1e9
 		for p in players:
-			if int(p["team"]) != team and float(p["down"]) <= 0.0 and kp.distance_to(p["pos"]) < nd:
+			if int(p["team"]) != team and float(p["down"]) <= 0.0 and not _hid(p) and kp.distance_to(p["pos"]) < nd:
 				nd = kp.distance_to(p["pos"])
 				near_e = p
 		if is_same(keeper, me) or int(me["carry"]) >= 3:
+			# 先找 7 米内、离最近敌人 ≥4 米、在毒圈里的草丛躲进去（和单机一致）
+			var hide: Vector3 = Vector3.INF
+			var hd0: float = 7.0
+			for g in lay.get("grass", []):
+				var gp: Vector3 = R.cell_pos(lay, g)
+				var gd: float = pos.distance_to(gp)
+				if gd < hd0 and Vector2(gp.x, gp.z).length() < safe_r - 1.0 and (near_e.is_empty() or gp.distance_to(near_e["pos"]) >= 4.0):
+					hd0 = gd
+					hide = gp
+			if hide != Vector3.INF:
+				return {"goal": hide, "engage": 2.3, "chase": false}
 			var away: Vector3 = me["home"]
 			if not near_e.is_empty() and nd < 9.0:
 				var dv: Vector3 = pos - (near_e["pos"] as Vector3)
@@ -1281,6 +1333,9 @@ func _cheese_plan(me: Dictionary, enemy: Dictionary) -> Dictionary:
 		# 对方在倒计时：全队去追他们带奶酪最多的人
 		var tk: Dictionary = _cheese_keeper(1 - team)
 		if not tk.is_empty():
+			if _hid(tk):
+				# 藏进草里了：去他最后被看到的地方搜
+				return {"goal": tk.get("seen_at", tk["pos"]), "engage": 6.0, "chase": true}
 			return {"goal": tk["pos"], "engage": 6.0, "chase": false, "prey": tk}
 	# 平时：每队 1 号偷偷绕开打架去捡离敌人远的奶酪、只还手；其他人边捡边打。身上奶酪多（≥4）且本队领先（≥6）的也躲着点
 	var sneak: bool = slot % 3 == 1 or (int(me["carry"]) >= 4 and mine >= 6)
@@ -1292,7 +1347,7 @@ func _cheese_plan(me: Dictionary, enemy: Dictionary) -> Dictionary:
 		var d: float = pos.distance_to(ch["pos"])
 		if sneak:
 			for p in players:
-				if int(p["team"]) != team and float(p["down"]) <= 0.0 and (p["pos"] as Vector3).distance_to(ch["pos"]) < 4.0:
+				if int(p["team"]) != team and float(p["down"]) <= 0.0 and not _hid(p) and (p["pos"] as Vector3).distance_to(ch["pos"]) < 4.0:
 					d += 8.0
 		if d < best_d:
 			best_d = d
@@ -1316,7 +1371,7 @@ func _nearest_enemy(me: Dictionary) -> Dictionary:
 	if mode == "guard":
 		return best
 	for p in players:
-		if int(p["team"]) == int(me["team"]) or float(p["down"]) > 0.0:
+		if int(p["team"]) == int(me["team"]) or float(p["down"]) > 0.0 or _hid(p):
 			continue
 		var d: float = (me["pos"] as Vector3).distance_to(p["pos"])
 		if d < bd:

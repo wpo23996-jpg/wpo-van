@@ -405,9 +405,19 @@ func _send_queue(tok: int = 0) -> void:
 	o.put_u8(want_diff)
 	o.put_u8(int(round(ZT_SKILL.value() * 200.0)))   # 玩家水平 0~200：服务器按它配人、定补位人机强弱（旧服务器会忽略这个字节）
 	o.put_u8(1 if want_ranked else 0)   # 排位赛（只有排位改排位分）
+	o.put_u8(_power_lv())   # 局外英雄等级 1~11（战斗 b69f4f0）：服务器按它算这个人的攻击和受伤；旧服务器忽略
 	wire.send(1, o.data_array, true)
 	if state != "reconnecting":
 		state = "queued"
+
+
+# 当前英雄的局外等级（存档 zt_save.cfg [power] <hero_id>，1~11）
+func _power_lv() -> int:
+	if bot or hero_model == "":
+		return 1
+	var c := ConfigFile.new()
+	c.load("user://zt_save.cfg")
+	return clampi(int(c.get_value("power", hero_model, 1)), 1, 11)
 
 
 # 战斗场景搭好后调用：交出碰撞图（和画面同一张），告诉服务器可以开始了

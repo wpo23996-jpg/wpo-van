@@ -188,7 +188,7 @@ func _auto_aim(me: Dictionary) -> Vector3:
 	var bd: float = 8.5
 	for s in client.render:
 		var rs: Dictionary = client.render[s]
-		if int(s) == my_slot or bool(rs["down"]) or _team_of(int(s)) == my_team:
+		if int(s) == my_slot or bool(rs["down"]) or _team_of(int(s)) == my_team or bool(rs.get("hid", false)):
 			continue
 		var d: float = pos.distance_to(rs["pos"])
 		if d < bd:
@@ -238,6 +238,34 @@ func frame(dt: float, real: float) -> void:
 	arena.call("_hud_text")
 	_net_tip(real)
 	_ping_show(real)
+	_grass_see()
+
+
+# 我方的人站在草里：1.9 米内的草变半透明，看得到自己人（和单机 _grass_tick 的画面部分一致）
+func _grass_see() -> void:
+	var grass: Variant = arena.get("grass")
+	if not (grass is Dictionary) or (grass as Dictionary).is_empty():
+		return
+	var mine: Array = []
+	var ch: Dictionary = arena.get("chef")
+	if float(ch.get("down", 0.0)) <= 0.0:
+		mine.append(ch["pos"])
+	for s in slot_bot:
+		var b: Dictionary = slot_bot[s]
+		if int(b["team"]) == 0 and float(b.get("down", 0.0)) <= 0.0:
+			mine.append(b["pos"])
+	for c in grass:
+		var gh: Node3D = grass[c]
+		var see: bool = false
+		for p in mine:
+			if (p as Vector3).distance_to(gh.position) < 1.9:
+				see = true
+				break
+		var want: float = 0.55 if see else 0.0
+		if absf(float(gh.get_meta("tp", 0.0)) - want) > 0.01:
+			gh.set_meta("tp", want)
+			for mi in gh.find_children("*", "GeometryInstance3D", true, false):
+				(mi as GeometryInstance3D).transparency = want
 
 
 # 进球演出的 1.9 秒：画面停在进球那一刻（人物播欢呼/低头），不按快照挪人；结束后由快照把大家放回开球位
@@ -431,6 +459,7 @@ func _me(dt: float) -> void:
 	if down:
 		return
 	_ensure_alive(holder, anim)
+	chef["hid"] = bool(rs.get("hid", false))
 	# 出手：本机预测出手的那一步就播（不等服务器）
 	var an_n: int = int(rs["atk_n"])
 	var un_n: int = int(rs["ult_n"])
@@ -538,6 +567,10 @@ func _others(dt: float) -> void:
 		if down:
 			continue
 		_ensure_alive(node, b["anim"])
+		# 草丛隐身（服务器算好下发）：对手藏进草里就看不见，头顶血条 zt_arena 按 b["hid"] 不画
+		b["hid"] = bool(rs.get("hid", false))
+		if int(b["team"]) == 1 and bool(b["hid"]):
+			node.visible = false
 		b["down"] = 0.0
 		node.position = pos
 		b["yaw"] = float(rs["yaw"])

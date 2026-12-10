@@ -84,10 +84,16 @@ static func from_arena(arena: Node) -> Dictionary:
 	var path: Array = []
 	for w in arena.get("td_path"):
 		path.append(w)
+	# 草丛格（能走、不挡球，藏人用；58b655f）
+	var grass: Array = []
+	var gs: Variant = arena.get("grass")
+	if gs is Dictionary:
+		for c in gs:
+			grass.append(c)
 	return {"cols": int(arena.get("COLS")), "rows": int(arena.get("ROWS")), "cell": float(arena.get("CELL")),
 		"solid": solid, "crates": crates, "pot": arena.get("pot_cell"), "start": arena.get("start_cell"),
 		"spawns": (arena.get("spawns") as Array).duplicate(), "goals": (arena.get("goals") as Array).duplicate(),
-		"path": path, "pads": pads}
+		"path": path, "pads": pads, "grass": grass}
 
 
 static func copy(lay: Dictionary) -> Dictionary:

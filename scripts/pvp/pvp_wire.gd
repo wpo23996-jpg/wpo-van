@@ -223,7 +223,8 @@ static func put_player(b: StreamPeerBuffer, p: Dictionary) -> void:
 	b.put_u16(int(p["atk_n"]) & 0xffff)
 	b.put_u8(int(p["kos"]))
 	b.put_u8(int(p["deaths"]))
-	b.put_u8(1 if bool(p["moving"]) else 0)
+	# 第 0 位 = 在走动；第 1 位 = 在草丛里隐身（58b655f 起；旧手机只看是不是 1，隐身时会当成没在走，不影响别的）
+	b.put_u8((1 if bool(p["moving"]) else 0) | (2 if bool(p.get("hid", false)) else 0))
 	b.put_float(float(p["ult"]))
 	b.put_u16(int(p["ult_n"]) & 0xffff)
 	b.put_u8(mini(255, int(p["carry"])))
@@ -251,7 +252,9 @@ static func get_player(b: StreamPeerBuffer) -> Dictionary:
 	var atk_n: int = b.get_u16()
 	var kos: int = b.get_u8()
 	var deaths: int = b.get_u8()
-	var moving: bool = b.get_u8() == 1
+	var mv: int = b.get_u8()
+	var moving: bool = (mv & 1) == 1
+	var hid: bool = (mv & 2) == 2
 	var ult: float = b.get_float()
 	var ult_n: int = b.get_u16()
 	var carry: int = b.get_u8()
@@ -261,4 +264,4 @@ static func get_player(b: StreamPeerBuffer) -> Dictionary:
 	var xp: float = float(b.get_u8())
 	return {"slot": slot, "team": team, "pos": Vector3(x, 0, z), "home": Vector3(hx, 0, hz), "kv": Vector3(kx, 0, kz), "yaw": yaw,
 		"hp": hp, "ammo": ammo, "cd": cd, "down": down, "atk_n": atk_n, "kos": kos, "deaths": deaths, "moving": moving,
-		"ult": ult, "ult_n": ult_n, "carry": carry, "vel": Vector3(vx, 0, vz), "lv": lv, "xp": xp}
+		"ult": ult, "ult_n": ult_n, "carry": carry, "vel": Vector3(vx, 0, vz), "lv": lv, "xp": xp, "hid": hid}

@@ -240,8 +240,11 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			var ranked: bool = (b.get_u8() == 1) if b.get_available_bytes() > 0 else false
 			if mode == "guard":
 				ranked = false
+			# 局外英雄等级 1~11（旧手机没有这个字节 = 1）；只影响伤害倍数，范围卡死防乱报
+			var power: int = clampi(b.get_u8(), 1, 11) if b.get_available_bytes() > 0 else 1
 			_peer(from, nm)
 			peers[from]["skill"] = skill
+			peers[from]["power"] = power
 			if tok != 0 and _resume(from, tok, nm):
 				return
 			if tok != 0:
@@ -648,6 +651,16 @@ func _start_match(mode: String, diff: int, teams: Array, ranked: bool = false) -
 			mt.ai_k[t2] = SK.foe_k(_avg(foes))
 		elif not own.is_empty():
 			mt.ai_k[t2] = SK.ally_k(_avg(own))
+	# 局外英雄等级：真人用自己报的；补位人机取这局真人的平均（幽灵补位，看不出差别）
+	var pw_sum: float = 0.0
+	for s3 in seat_peer:
+		var pw: int = int(peers[seat_peer[s3]].get("power", 1)) if peers.has(seat_peer[s3]) else 1
+		mt.players[int(s3)]["power"] = pw
+		pw_sum += float(pw)
+	var pw_ai: int = clampi(roundi(pw_sum / maxf(1.0, float(seat_peer.size()))), 1, 11)
+	for i2 in cap:
+		if not seat_peer.has(i2):
+			mt.players[i2]["power"] = pw_ai
 	_out("PVP_SERVER match %d ai_k=%s" % [mid, str(mt.ai_k)])
 	matches[mid] = mt
 	match_peers[mid] = seat_peer
