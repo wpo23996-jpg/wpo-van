@@ -34,9 +34,22 @@ const GUARD_DIFFS: Array = [
 	{"name": "困难", "holes": 2, "hp": 1.00, "spd": 1.00, "waves": 6, "cheese": 80, "gold": 240},
 	{"name": "专家", "holes": 3, "hp": 1.25, "spd": 1.06, "waves": 7, "cheese": 100, "gold": 280},
 	{"name": "大师", "holes": 4, "hp": 1.55, "spd": 1.12, "waves": 8, "cheese": 120, "gold": 320}]
-const TURRET_KINDS: Array = ["chili", "honey"]
-const TURRET_COST: Array = [60, 50]
-const TURRET_REACH: Array = [5.4, 4.6]
+# 和单机 zt_arena TOWER_KINDS 一致（2026-12-10 每种塔专属攻击）：0 辣椒塔扇形喷火+着火、1 蜂蜜罐抛蜂蜜团留蜂蜜滩、2 肉丸投石机范围爆炸震退
+const TURRET_KINDS: Array = ["chili", "honey", "meat"]
+const TURRET_COST: Array = [60, 50, 70]
+const TURRET_REACH: Array = [4.8, 5.8, 7.4]
+const TURRET_CD: Array = [0.5, 1.7, 2.3]
+const CHILI_DMG: float = 7.0
+const CHILI_CONE: float = 0.55
+const CHILI_BURN: float = 2.0
+const CHILI_BURN_DPS: float = 5.0
+const HONEY_DMG: float = 6.0
+const HONEY_POOL_R: float = 1.7
+const HONEY_POOL_T: float = 3.5
+const HONEY_POOL_DPS: float = 2.5
+const MEAT_DMG: float = 34.0
+const MEAT_BLAST_R: float = 2.0
+const MEAT_PUSH: float = 6.0
 const LIVES: int = 20
 
 var id: int = 0
@@ -65,6 +78,8 @@ var ball_kicker: int = -1
 const BALL_GRAB_R: float = 1.15
 const BALL_HOLD_FWD: float = 1.0
 var turrets: Array = []        # [{pad, cd}]
+var lobs: Array = []           # 飞行中的蜂蜜团/肉丸 {kind, to, t, dur, mult}
+var pools: Array = []          # 地上的蜂蜜滩 {pos, r, t, dps, tick}
 var score: Array = [0, 0]      # 奶酪：两队手上奶酪合计；足球：进球数；守卫：未用
 var hold_team: int = -1
 var hold_left: float = 0.0
@@ -204,6 +219,7 @@ func _next_input(slot: int) -> Dictionary:
 	rep["ult"] = false
 	rep["build"] = false
 	rep["build_h"] = false
+	rep["build_m"] = false
 	rep["upg"] = false
 	return rep
 
@@ -260,6 +276,8 @@ func step() -> void:
 				_try_build(p, 0)
 			elif bool(inp.get("build_h", false)):
 				_try_build(p, 1)
+			elif bool(inp.get("build_m", false)):
+				_try_build(p, 2)
 			elif bool(inp.get("upg", false)):
 				_try_upgrade(p)
 		# 局内等级：每秒都有一点经验
@@ -819,6 +837,12 @@ func _guard_rules() -> void:
 				for p in players:
 					_xp(p, 10.0)
 			_ev_all(_ev(W.EV_WAVE, [["u8", wave]]))
+	_turrets_step()
+	if lives <= 0:
+		_finish(1)
+
+
+func _turrets_step() -> void:
 	var pads: Array = lay["pads"]
 	for t in turrets:
 		t["cd"] = float(t["cd"]) - R.DT
@@ -826,25 +850,94 @@ func _guard_rules() -> void:
 			continue
 		var tp: Vector3 = pads[int(t["pad"])]
 		var kind: int = int(t["kind"])
+		var lvl: int = int(t["lv"])
+		var reach: float = float(TURRET_REACH[kind]) + 0.6 * float(lvl - 1)
 		var best: Dictionary = {}
-		var bd: float = float(TURRET_REACH[kind]) + 0.6 * float(int(t["lv"]) - 1)
+		var bd: float = reach
 		for r in rats:
-			var d: float = tp.distance_to(r["pos"])
-			# 蜂蜜炮优先打还没被减速的老鼠（和单机一样）
-			if d < bd and (kind == 0 or float(r.get("slow", 0.0)) <= 0.2):
+			var real_d: float = tp.distance_to(r["pos"])
+			if real_d >= reach:
+				continue
+			var d: float = real_d
+			if kind == 1 and float(r.get("slow", 0.0)) > 0.2:
+				d += 3.0      # 蜂蜜罐优先挑还没被粘住的
+			if kind == 2:
+				d = reach - real_d   # 肉丸投石机优先砸射程内离塔最远的
+			if d < bd:
 				bd = d
 				best = r
 		if best.is_empty():
 			continue
-		var lvl: int = int(t["lv"])
-		t["cd"] = (0.55 if kind == 0 else 1.2) * pow(0.85, float(lvl - 1))
-		var mult: float = 1.0 + 0.6 * float(lvl - 1)
-		_ev_all(_ev(W.EV_SHOT, [["u8", int(t["pad"])], ["u16", int(best["id"])]]))
-		if kind == 1:
-			best["slow"] = 2.2
-		_damage_rat({}, best, (13.0 if kind == 0 else 6.0) * mult)
-	if lives <= 0:
-		_finish(1)
+		t["cd"] = float(TURRET_CD[kind]) * pow(0.85, float(lvl - 1))
+		var k: float = 1.0 + 0.6 * float(lvl - 1)
+		if kind == 0:
+			# 扇形喷火：扇形内（加 0.4 米余量，0.8 米内不论方向）所有老鼠吃伤害并着火
+			var dir: Vector3 = (best["pos"] as Vector3) - tp
+			dir.y = 0.0
+			dir = dir.normalized() if dir.length() > 0.01 else Vector3(1, 0, 0)
+			_ev_all(_ev(W.EV_SHOT, [["u8", int(t["pad"])], ["u16", int(best["id"])]]))
+			for r in rats.duplicate():
+				var v: Vector3 = (r["pos"] as Vector3) - tp
+				v.y = 0.0
+				if v.length() < reach + 0.4 and (v.length() < 0.8 or v.normalized().dot(dir) > cos(CHILI_CONE)):
+					r["burn"] = CHILI_BURN
+					r["burn_dps"] = maxf(float(r.get("burn_dps", 0.0)), CHILI_BURN_DPS * k)
+					_damage_rat({}, r, CHILI_DMG * k)
+		else:
+			# 高抛：落点按老鼠当前速度提前 0.6 倍飞行时间
+			var flight: float = 0.75 if kind == 1 else 0.95
+			var vel: Vector3 = ((best["pos"] as Vector3) - (best.get("last_pos", best["pos"]) as Vector3)) / R.DT
+			var to: Vector3 = (best["pos"] as Vector3) + Vector3(vel.x, 0, vel.z) * flight * 0.6
+			to.y = 0.0
+			lobs.append({"kind": kind, "to": to, "t": flight, "mult": k})
+			_ev_all(_ev(W.EV_LOB, [["u8", int(t["pad"])], ["u8", kind], ["pos", to], ["f", flight]]))
+	for lb in lobs.duplicate():
+		lb["t"] = float(lb["t"]) - R.DT
+		if float(lb["t"]) > 0.0:
+			continue
+		lobs.erase(lb)
+		var at: Vector3 = lb["to"]
+		var k2: float = float(lb["mult"])
+		if int(lb["kind"]) == 1:
+			for r in rats.duplicate():
+				if (r["pos"] as Vector3).distance_to(at) < HONEY_POOL_R:
+					r["slow"] = maxf(float(r.get("slow", 0.0)), 0.6)
+					_damage_rat({}, r, HONEY_DMG * k2)
+			pools.append({"pos": at, "r": HONEY_POOL_R, "t": HONEY_POOL_T, "dps": HONEY_POOL_DPS * k2, "tick": 0.0})
+		else:
+			for r in rats.duplicate():
+				var v2: Vector3 = (r["pos"] as Vector3) - at
+				v2.y = 0.0
+				if v2.length() < MEAT_BLAST_R:
+					var f: float = lerpf(1.0, 0.5, v2.length() / MEAT_BLAST_R)
+					var away: Vector3 = v2.normalized() if v2.length() > 0.05 else Vector3(1, 0, 0)
+					r["push"] = away * MEAT_PUSH
+					_damage_rat({}, r, MEAT_DMG * k2 * f)
+	for pl in pools.duplicate():
+		pl["t"] = float(pl["t"]) - R.DT
+		if float(pl["t"]) <= 0.0:
+			pools.erase(pl)
+			continue
+		pl["tick"] = float(pl["tick"]) - R.DT
+		var tick_now: bool = float(pl["tick"]) <= 0.0
+		if tick_now:
+			pl["tick"] = 0.5
+		for r in rats.duplicate():
+			if (r["pos"] as Vector3).distance_to(pl["pos"]) < float(pl["r"]):
+				r["slow"] = maxf(float(r.get("slow", 0.0)), 0.3)
+				if tick_now:
+					_damage_rat({}, r, float(pl["dps"]) * 0.5)
+	# 着火：每 0.5 秒掉 burn_dps × 0.5
+	for r in rats.duplicate():
+		if float(r.get("burn", 0.0)) <= 0.0:
+			continue
+		r["burn"] = float(r["burn"]) - R.DT
+		r["burn_tick"] = float(r.get("burn_tick", 0.0)) - R.DT
+		if float(r["burn_tick"]) <= 0.0:
+			r["burn_tick"] = 0.5
+			_damage_rat({}, r, float(r.get("burn_dps", 0.0)) * 0.5)
+		if float(r.get("burn", 0.0)) <= 0.0:
+			r["burn_dps"] = 0.0
 
 
 # ---------------- 老鼠 ----------------
@@ -856,6 +949,12 @@ func _spawn_rat(at: Vector3, hp: float, speed: float) -> void:
 
 func _rats_step() -> void:
 	for r in rats.duplicate():
+		r["last_pos"] = r["pos"]
+		# 肉丸爆炸把老鼠往外震（和单机一样按 9/秒衰减）
+		var pv: Vector3 = r.get("push", Vector3.ZERO)
+		if pv.length() > 0.05:
+			r["pos"] = R.push_out(lay, (r["pos"] as Vector3) + pv * R.DT, 0.45)
+			r["push"] = pv.lerp(Vector3.ZERO, 1.0 - exp(-R.DT * 9.0))
 		r["slow"] = maxf(0.0, float(r.get("slow", 0.0)) - R.DT)
 		r["bite"] = maxf(0.0, float(r["bite"]) - R.DT)
 		var rpos: Vector3 = r["pos"]
@@ -931,6 +1030,7 @@ func _bot_input(slot: int) -> Dictionary:
 	var atk: bool = false
 	var build: bool = false
 	var build_h: bool = false
+	var build_m: bool = false
 	var upg: bool = false
 	var enemy: Dictionary = _nearest_enemy(me)
 	var rat: Dictionary = _nearest_rat(pos)
@@ -984,8 +1084,13 @@ func _bot_input(slot: int) -> Dictionary:
 			if want_pad >= 0:
 				target = pads[want_pad]
 				if pos.distance_to(pads[want_pad]) < 2.0:
-					build = gold >= int(TURRET_COST[0])
-					build_h = not build
+					# 轮流造三种塔（按炮塔位编号），钱不够就造便宜的
+					var pick: int = want_pad % 3
+					if gold < int(TURRET_COST[pick]):
+						pick = 1
+					build = pick == 0
+					build_h = pick == 1
+					build_m = pick == 2
 			elif not rat.is_empty():
 				target = rat["pos"]
 			for t in turrets:
@@ -1020,7 +1125,7 @@ func _bot_input(slot: int) -> Dictionary:
 	elif mv.length() > 1.0:
 		mv = mv.normalized()
 	var ult_ok: bool = aim_at != Vector3.INF and pos.distance_to(aim_at) < R.ULT_RADIUS
-	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "upg": upg, "view": float(tick)}
+	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "view": float(tick)}
 
 
 func _nearest_enemy(me: Dictionary) -> Dictionary:

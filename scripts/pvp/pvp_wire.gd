@@ -43,6 +43,7 @@ const EV_BOLT: int = 20     # 飞出一道远程刀光（编号、起点、朝�
 const EV_BOLTEND: int = 21  # 刀光结束（打中或飞到头）
 const EV_LEVEL: int = 22    # 某人升级
 const EV_TURRETUP: int = 23 # 炮塔升级
+const EV_LOB: int = 24       # 蜂蜜罐/肉丸投石机抛出一发（炮塔位、种类、落点、飞行时间）；落地效果由服务器结算
 
 var mp: SceneMultiplayer
 var lag_ms: float = 0.0       # 往返延迟（每个方向一半）
@@ -164,7 +165,7 @@ static func put_input(b: StreamPeerBuffer, inp: Dictionary) -> void:
 	b.put_8(roundi(float(inp["mz"]) * 100.0))
 	b.put_u16(posmod(roundi(float(inp["aim"]) / TAU * 4096.0), 4096))
 	b.put_u8((1 if bool(inp.get("atk", false)) else 0) | (2 if bool(inp.get("ult", false)) else 0) | (4 if bool(inp.get("build", false)) else 0)
-		| (8 if bool(inp.get("build_h", false)) else 0) | (16 if bool(inp.get("upg", false)) else 0))
+		| (8 if bool(inp.get("build_h", false)) else 0) | (16 if bool(inp.get("upg", false)) else 0) | (32 if bool(inp.get("build_m", false)) else 0))
 	b.put_float(float(inp["view"]))
 
 
@@ -175,7 +176,7 @@ static func get_input(b: StreamPeerBuffer) -> Dictionary:
 	var aim: float = float(b.get_u16()) / 4096.0 * TAU
 	var fl: int = b.get_u8()
 	var view: float = b.get_float()
-	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": (fl & 1) != 0, "ult": (fl & 2) != 0, "build": (fl & 4) != 0, "build_h": (fl & 8) != 0, "upg": (fl & 16) != 0, "view": view}
+	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": (fl & 1) != 0, "ult": (fl & 2) != 0, "build": (fl & 4) != 0, "build_h": (fl & 8) != 0, "upg": (fl & 16) != 0, "build_m": (fl & 32) != 0, "view": view}
 
 
 static func put_pos(b: StreamPeerBuffer, p: Vector3) -> void:

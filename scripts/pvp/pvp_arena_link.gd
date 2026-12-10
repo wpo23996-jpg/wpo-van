@@ -33,7 +33,11 @@ var want_build: String = ""
 var want_upg: bool = false
 var ended: bool = false
 var hud_names: Dictionary = {}
-var last_hp: Dictionary = {}       # 座位 -> 上次看到的血量（看到回血就飘绿色 +N）
+var last_hp: Dictionary = {}
+var lob_vis: Array = []             # 画面上飞行中的蜂蜜团/肉丸（落地效果服务器算，这里只画）
+var pool_vis: Array = []            # 画面上的蜂蜜滩 [节点, 剩余秒]
+var burn_vis: Dictionary = {}       # 老鼠编号 -> 剩余着火秒数（只用来冒火苗）
+var burn_tick: float = 0.0       # 座位 -> 上次看到的血量（看到回血就飘绿色 +N）
 var ping_box: Control = null       # 右上角“退出”左边的小延迟（半透明、小字，不抢眼）
 var ping_t: float = 0.0
 var net_tip: Control = null         # 网络断开时屏幕中上方的“重新连接中”提示
@@ -157,7 +161,7 @@ func _input_for(me: Dictionary) -> Dictionary:
 		if float(me.get("ult", 0.0)) >= 1.0:
 			out["ult"] = true
 	if want_build != "":
-		out["build" if want_build == "chili" else "build_h"] = true
+		out[{"chili": "build", "honey": "build_h", "meat": "build_m"}.get(want_build, "build")] = true
 		want_build = ""
 	if want_upg:
 		out["upg"] = true
@@ -213,6 +217,7 @@ func frame(dt: float, real: float) -> void:
 		_ball(dt)
 	if mode == "guard":
 		_turrets()
+		_tower_fx(dt)
 	if not w.is_empty():
 		_hud_values(w)
 	arena.call("_camera", real)
@@ -643,6 +648,91 @@ func _ball(dt: float) -> void:
 		ball.position = bp
 
 
+func _tower_face(pp: Dictionary, at: Vector3) -> void:
+	var t: Variant = pp.get("tower")
+	if t is Dictionary and is_instance_valid((t as Dictionary).get("inst")):
+		var inst: Node3D = (t as Dictionary)["inst"]
+		inst.look_at(Vector3(at.x, inst.global_position.y, at.z), Vector3.UP, true)
+
+
+func _lob_start(pad: int, kind: int, to: Vector3, dur: float) -> void:
+	var pads: Array = arena.get("pads")
+	if pad >= pads.size():
+		return
+	var pp: Dictionary = pads[pad]
+	_tower_face(pp, to)
+	var node := Node3D.new()
+	arena.add_child(node)
+	var file: String = "res://assets/zt/fx/meatball.glb" if kind == 2 else "res://assets/zt/fx/honey_glob.glb"
+	if ResourceLoader.exists(file):
+		var m: Node3D = load(file).instantiate()
+		node.add_child(m)
+		arena.call("_fit", m, 0.6 if kind == 2 else 0.5)
+	else:
+		var s := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.32 if kind == 2 else 0.26
+		sm.height = sm.radius * 2.0
+		s.mesh = sm
+		s.material_override = arena.call("_mat", Color(0.55, 0.27, 0.16) if kind == 2 else Color(1.0, 0.72, 0.12), 0.25)
+		node.add_child(s)
+	var from: Vector3 = (pp["pos"] as Vector3) + Vector3(0, 1.6, 0)
+	node.position = from
+	lob_vis.append({"node": node, "kind": kind, "from": from, "to": to, "t": 0.0, "dur": maxf(0.1, dur), "apex": 3.2 if kind == 1 else 4.6})
+	arena.call("_sfx_k", "impactWood_heavy" if kind == 2 else "impactSoft_medium", -12.0 if kind == 2 else -14.0)
+
+
+func _tower_fx(dt: float) -> void:
+	for s in lob_vis.duplicate():
+		s["t"] = float(s["t"]) + dt
+		var u: float = clampf(float(s["t"]) / float(s["dur"]), 0.0, 1.0)
+		var node: Node3D = s["node"]
+		if is_instance_valid(node):
+			node.position = (s["from"] as Vector3).lerp((s["to"] as Vector3) + Vector3(0, 0.3, 0), u) + Vector3(0, 4.0 * float(s["apex"]) * u * (1.0 - u) * 0.5, 0)
+			node.rotation.x += dt * 9.0
+		if u < 1.0:
+			continue
+		lob_vis.erase(s)
+		if is_instance_valid(node):
+			node.queue_free()
+		var at: Vector3 = s["to"]
+		if int(s["kind"]) == 1:
+			var pools: Array = arena.get("pools")
+			var n0: int = pools.size()
+			arena.call("_honey_pool", at, 1.7, 3.5, 0.0)
+			if pools.size() > n0:
+				var pl: Dictionary = pools.pop_back()   # 单机的 _pools 联机时不跑，这里自己管消失
+				pool_vis.append([pl["node"], 3.5])
+			arena.call("_sfx_k", "impactSoft_heavy", -10.0)
+		else:
+			arena.call("_fx_parts", "smoke", at + Vector3(0, 0.4, 0), 14, 4.5, 2.2, 0.9, 1.2, 85.0, 1.0)
+			arena.call("_fx_parts", "crumb", at + Vector3(0, 0.5, 0), 16, 8.0, 0.55, 0.8, -14.0, 70.0, 0.3)
+			arena.call("_fx_parts", "spark", at + Vector3(0, 0.6, 0), 12, 9.0, 0.6, 0.35, -4.0, 80.0, 0.2)
+			arena.call("_hit_star", at + Vector3(0, 0.6, 0), 3.2)
+			arena.call("_wave_ring", at, Color(1.0, 0.62, 0.30), 2.0)
+			arena.set("shake", maxf(float(arena.get("shake")), 0.10))
+			arena.call("_sfx", "boom")
+	for pv in pool_vis.duplicate():
+		pv[1] = float(pv[1]) - dt
+		if float(pv[1]) <= 0.0:
+			pool_vis.erase(pv)
+			var pn: Node3D = pv[0]
+			if is_instance_valid(pn):
+				var tw := pn.create_tween()
+				tw.tween_property(pn, "scale", Vector3.ONE * 0.2, 0.3)
+				tw.tween_callback(pn.queue_free)
+	burn_tick -= dt
+	var puff: bool = burn_tick <= 0.0
+	if puff:
+		burn_tick = 0.5
+	for rid in burn_vis.keys():
+		burn_vis[rid] = float(burn_vis[rid]) - dt
+		if float(burn_vis[rid]) <= 0.0 or not rat_map.has(rid):
+			burn_vis.erase(rid)
+		elif puff:
+			arena.call("_fx_parts", "flame", (rat_map[rid]["pos"] as Vector3) + Vector3(0, 0.7, 0), 3, 1.2, 0.55, 0.45, 2.5, 30.0, 0.25)
+
+
 func _turrets() -> void:
 	var pads: Array = arena.get("pads")
 	var want: Dictionary = {}
@@ -654,7 +744,7 @@ func _turrets() -> void:
 			var gold: int = arena.get("gold")
 			arena.set("gold", 99999)
 			arena.set("build_pad", i)
-			arena.call("_build", "chili" if int(want[i]["kind"]) == 0 else "honey")
+			arena.call("_build", ["chili", "honey", "meat"][clampi(int(want[i]["kind"]), 0, 2)])
 			arena.set("build_pad", -1)
 			arena.set("gold", gold)
 			turret_seen[i] = 1
@@ -664,7 +754,10 @@ func _turrets() -> void:
 				(t0["inst"] as Node3D).queue_free()
 			p["tower"] = null
 		if want.has(i) and p["tower"] != null:
-			while int((p["tower"] as Dictionary).get("lv", 1)) < int(want[i]["lv"]):
+			turret_seen[i] = int(want[i]["lv"])
+			for _k in 4:   # 最多补 4 次，防止单机升级函数拒绝时死循环
+				if int((p["tower"] as Dictionary).get("lv", 1)) >= int(want[i]["lv"]):
+					break
 				var gold2: int = arena.get("gold")
 				arena.set("gold", 99999)
 				arena.set("up_pad", i)
@@ -818,11 +911,27 @@ func _on_event(kind: int, d: Dictionary) -> void:
 				_free_bolt(bo2, true)
 				bolt_map.erase(id2)
 		W.EV_SHOT:
+			# 辣椒塔喷火（伤害服务器算好了，这里只画：喷火粒子、地上橙色扇形、扇形里的老鼠身上着火 2 秒）
 			var rid2: int = int(d["id"])
-			if rat_map.has(rid2):
-				var rp: Vector3 = rat_map[rid2]["pos"]
-				arena.call("_burst", rp + Vector3(0, 0.5, 0), Color(1.0, 0.5, 0.15), 6, 3.5)
-				arena.call("_wave_ring", rp, Color(1.0, 0.6, 0.2), 0.9)
+			var pads2: Array = arena.get("pads")
+			if rat_map.has(rid2) and int(d["pad"]) < pads2.size():
+				var pp: Dictionary = pads2[int(d["pad"])]
+				var tp: Vector3 = pp["pos"]
+				var dir2: Vector3 = (rat_map[rid2]["pos"] as Vector3) - tp
+				dir2.y = 0.0
+				dir2 = dir2.normalized() if dir2.length() > 0.01 else Vector3(1, 0, 0)
+				var reach2: float = 4.8 + 0.6 * float(int(turret_seen.get(int(d["pad"]), 1)) - 1)
+				_tower_face(pp, tp + dir2)
+				arena.call("_fx_jet", "flame", tp + Vector3(0, 0.8, 0) + dir2 * 0.5, dir2, reach2, 0.95, 0.55 * 0.7)
+				arena.call("_ground_fx", tp, atan2(dir2.x, dir2.z), reach2, 0.55, Color(1.0, 0.45, 0.10, 0.30), 0.30)
+				arena.call("_sfx", "swing")
+				for rid3 in rat_map:
+					var v3: Vector3 = (rat_map[rid3]["pos"] as Vector3) - tp
+					v3.y = 0.0
+					if v3.length() < reach2 + 0.4 and (v3.length() < 0.8 or v3.normalized().dot(dir2) > cos(0.55)):
+						burn_vis[rid3] = 2.0
+		W.EV_LOB:
+			_lob_start(int(d["pad"]), int(d["kind"]), d["to"], float(d["dur"]))
 		W.EV_LEVEL:
 			if int(d["slot"]) == my_slot:
 				arena.call("_level_up")

@@ -509,7 +509,7 @@ func _make_input() -> Dictionary:
 		inp = {"mx": 0.0, "mz": 0.0, "aim": 0.0, "atk": false}
 	return {"mx": R.quant_axis(float(inp.get("mx", 0.0))), "mz": R.quant_axis(float(inp.get("mz", 0.0))), "aim": R.quant_yaw(float(inp.get("aim", 0.0))),
 		"atk": bool(inp.get("atk", false)), "ult": bool(inp.get("ult", false)), "build": bool(inp.get("build", false)),
-		"build_h": bool(inp.get("build_h", false)), "upg": bool(inp.get("upg", false))}
+		"build_h": bool(inp.get("build_h", false)), "build_m": bool(inp.get("build_m", false)), "upg": bool(inp.get("upg", false))}
 
 
 func _local_tick() -> void:
@@ -615,7 +615,7 @@ func _bot_input() -> Dictionary:
 	if aim_at != Vector3.INF:
 		aim = atan2(aim_at.x - mypos.x, aim_at.z - mypos.z)
 		atk = rng.randf() < 0.5
-	return {"mx": mv.x, "mz": mv.z, "aim": aim, "atk": atk, "ult": float(me.get("ult", 0.0)) >= 1.0 and aim_at != Vector3.INF, "build": String(info["mode"]) == "guard" and int(world.get("gold", 0)) >= 60, "build_h": String(info["mode"]) == "guard" and int(world.get("gold", 0)) >= 50}
+	return {"mx": mv.x, "mz": mv.z, "aim": aim, "atk": atk, "ult": float(me.get("ult", 0.0)) >= 1.0 and aim_at != Vector3.INF, "build": String(info["mode"]) == "guard" and int(world.get("gold", 0)) >= 60, "build_h": String(info["mode"]) == "guard" and int(world.get("gold", 0)) >= 50, "build_m": String(info["mode"]) == "guard" and int(world.get("gold", 0)) >= 70 and rng.randf() < 0.5}
 
 
 # ---------------- 收包 ----------------
@@ -858,6 +858,8 @@ func _on_event(b: StreamPeerBuffer) -> void:
 			d = {"slot": b.get_u8(), "lv": b.get_u8()}
 		W.EV_SHOT:
 			d = {"pad": b.get_u8(), "id": b.get_u16()}
+		W.EV_LOB:
+			d = {"pad": b.get_u8(), "kind": b.get_u8(), "to": W.get_pos(b), "dur": b.get_float()}
 		W.EV_WAVE:
 			d = {"wave": b.get_u8()}
 		W.EV_LEAK:
