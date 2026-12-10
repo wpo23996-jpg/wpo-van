@@ -1,0 +1,376 @@
+class_name ZtCC
+extends RefCounted
+# 捏角色（试做）：所有零件都在同一个模型 assets/zt/cc/cc_parts.glb 里，共用一副骨架（KayKit Rig_Medium，CC0）和一套动作。
+# 零件清单在 assets/zt/cc/cc_meta.json（由 tools/cc/build_cc.py 生成）：头、上衣（含两只手臂）、裤鞋、头饰、背饰，以及每个网格换色用的色块。
+# 玩家选的零件留下，其余删掉；武器和盾另外挂到手上的 handslot 骨头；再按选的颜色给衣服、头发、皮肤换色。
+# 选好的角色存成一份 hero.json（user://zt_cc_hero.json），战斗和大厅照常用 ZtHero.spawn 读它，
+# ZtHero.spawn 看到 "cc" 字段就调这里的 dress()。
+
+const MODEL: String = "res://assets/zt/cc/cc_parts.glb"
+const META: String = "res://assets/zt/cc/cc_meta.json"
+const SHADER: String = "res://assets/zt/cc/cc_toon.gdshader"
+const SAVE_PATH: String = "user://zt_cc_hero.json"
+const WEAPON_DIR: String = "res://assets/zt/cc/w/"
+
+# 零件显示名（id 来自 cc_meta.json；没写的用 id）
+const NAMES: Dictionary = {
+	"ActionFigure": "红头带硬汉", "AvianSwordsman": "小鸟剑士", "Barbarian": "光头灰胡", "Caveman": "野人", "Cleric": "牧师",
+	"Clown": "小丑", "Driver": "司机", "Druid": "鹿角兜帽", "Engineer": "红胡子大叔", "Farmer_A": "农夫大叔", "Farmer_B": "农夫小哥",
+	"Farmer": "背带裤", "Helper_A": "金发精灵", "Helper_B": "橙发精灵", "Hiker": "登山客", "Knight": "骑士", "Lorekeeper": "白胡子爷爷",
+	"Mage": "法师", "MagicalGirl": "魔法少女", "Marksman": "兜帽狙击手", "MonsterCostume": "恐龙服小孩", "Monster": "恐龙", "Ninja": "忍者",
+	"Paladin": "圣骑士", "PlantWarrior": "草叶战士", "Protagonist_A": "鸭舌帽女孩", "Protagonist_B": "反戴帽男孩", "Ranger": "游侠",
+	"Robot_One": "机器人甲", "Robot_Two": "机器人乙", "RogueHooded": "绿兜帽", "Rogue": "棕发女侠", "SpaceRanger": "太空员",
+	"Superhero": "超级英雄", "Survivalist": "老兵", "Tiefling": "小恶魔", "ToySoldier": "玩具兵", "Vampire": "吸血鬼", "Witch": "红发姑娘",
+	"ActionFigure_Headband": "红头带", "Barbarian_BearHat": "熊头帽", "Clown_Hat": "小丑帽", "Driver_Sunglasses": "墨镜",
+	"Engineer_Goggles": "护目镜", "Farmer_A_Hat": "草帽", "Farmer_B_Hat": "草帽（宽）", "Helper_A_Hat": "精灵帽", "Helper_B_Hat": "精灵帽（花）",
+	"Hiker_Hat": "棒球帽", "Knight_Helmet": "骑士头盔", "Lorekeeper_Glasses": "圆眼镜", "Mage_Hat": "巫师帽",
+	"Marksman_NightvisionGoggles": "夜视镜", "Ninja_Headband": "忍者头巾", "Ninja_Mask": "忍者面罩", "Paladin_Helmet": "圣骑士头盔",
+	"Protagonist_A_Glasses": "大框眼镜", "RogueHooded_Mask": "蒙面巾", "SpaceRanger_Helmet": "太空头盔", "ToySoldier_Hat": "高筒军帽",
+	"Witch_Glasses": "小圆镜", "Witch_Hat": "尖顶帽",
+	"AvianSwordsman_Cloak": "羽毛斗篷", "AvianSwordsman_Tail": "鸟尾巴", "Druid_Backpack": "草药包", "Engineer_Backpack": "工具背包",
+	"Hiker_Backpack": "登山包", "Knight_Cape": "红披风", "Mage_Cape": "紫披风", "Paladin_Cape": "圣骑士披风", "PlantWarrior_Cloak": "叶子斗篷",
+	"Protagonist_A_Backpack": "书包", "Protagonist_B_Backpack": "运动背包", "Ranger_Cape": "蓝披风", "Ranger_Quiver": "箭筒",
+	"RogueHooded_Cape": "绿斗篷", "Rogue_Cape": "绿披风", "SpaceRanger_Jetpack": "喷气背包", "Superhero_Cape": "英雄披风",
+	"Tiefling_Tail": "恶魔尾巴", "ToySoldier_WindupKey": "发条钥匙", "Vampire_Wings": "蝙蝠翅膀",
+}
+# 眼镜、面罩类可以和帽子同时戴；其余头饰算“帽子”，只能戴一顶
+const FACE_WEAR: Array = ["Driver_Sunglasses", "Engineer_Goggles", "Lorekeeper_Glasses", "Marksman_NightvisionGoggles", "Ninja_Mask", "Protagonist_A_Glasses", "RogueHooded_Mask", "Witch_Glasses"]
+# 自带头巾、兜帽、头盔或特殊头型的头，戴帽子会穿模：这些头不能再戴帽子（眼镜可以）
+const NO_HAT_HEADS: Array = ["Druid", "RogueHooded", "Monster", "MonsterCostume", "Robot_One", "Robot_Two", "SpaceRanger", "PlantWarrior", "AvianSwordsman", "Cleric", "Ninja", "Tiefling", "Marksman", "Protagonist_A", "Protagonist_B", "Superhero"]
+
+# 武器决定打法：[id, 显示名, 文件, attack 用哪段动作, 近战/远程, 出手时刻（秒）, 双手]
+const WEAPONS: Array = [
+	["none", "空手", "", "atk_punch", "melee", 0.30, false],
+	["pan", "平底锅", "kitchen_pan_A", "atk_1h_chop", "melee", 0.40, false],
+	["knife", "菜刀", "kitchen_knife", "atk_1h", "melee", 0.36, false],
+	["sword", "单手剑", "sword_1handed", "atk_1h", "melee", 0.36, false],
+	["axe", "斧头", "axe_1handed", "atk_1h_chop", "melee", 0.40, false],
+	["dagger", "匕首", "dagger", "atk_1h_stab", "melee", 0.30, false],
+	["wrench", "大扳手", "engineer_Wrench", "atk_1h_chop", "melee", 0.40, false],
+	["mug", "大酒杯", "mug_full", "atk_1h", "melee", 0.36, false],
+	["clown_hammer", "玩具锤", "clown_hammer", "atk_1h_chop", "melee", 0.40, false],
+	["paladin_hammer", "战锤", "paladin_hammer", "atk_1h_chop", "melee", 0.40, false],
+	["hammer", "木工锤", "Hammer", "atk_1h_chop", "melee", 0.40, false],
+	["katana", "武士刀", "Ninja_Katana", "atk_1h", "melee", 0.36, false],
+	["space_blade", "光剑", "SpaceRanger_Blade", "atk_1h", "melee", 0.36, false],
+	["tiefling_sword", "弯刀", "Tiefling_Sword", "atk_1h", "melee", 0.36, false],
+	["vampire_sword", "细剑", "Vampire_Sword", "atk_1h_stab", "melee", 0.30, false],
+	["bird_sword", "羽毛剑", "AvianSwordsman_Sword", "atk_1h", "melee", 0.36, false],
+	["candycane", "拐杖糖", "Candycane", "atk_1h", "melee", 0.36, false],
+	["club", "狼牙棒", "Caveman_Club", "atk_1h_chop", "melee", 0.40, false],
+	["pestle", "捣药杵", "Pestle", "atk_1h_chop", "melee", 0.40, false],
+	["sword2", "双手巨剑", "sword_2handed", "atk_2h", "melee", 0.46, true],
+	["axe2", "双手巨斧", "axe_2handed", "atk_2h_chop", "melee", 0.50, true],
+	["spear", "长矛", "Caveman_Spear", "atk_2h", "melee", 0.46, true],
+	["pitchfork", "草叉", "pitchfork", "atk_2h", "melee", 0.46, true],
+	["broom", "扫帚", "Broom", "atk_2h", "melee", 0.46, true],
+	["staff", "法杖", "staff", "atk_magic", "ranged", 0.40, false],
+	["lore_staff", "长老杖", "Lorekeeper_Staff", "atk_magic", "ranged", 0.40, false],
+	["wand", "魔杖", "wand", "atk_magic", "ranged", 0.40, false],
+	["girl_wand", "星星棒", "MagicalGirl_Wand", "atk_magic", "ranged", 0.40, false],
+	["crossbow", "手弩", "crossbow_1handed", "atk_shoot1h", "ranged", 0.12, false],
+	["pistol", "手枪", "Gun", "atk_shoot1h", "ranged", 0.12, false],
+	["shotgun", "喷子", "shotgun", "atk_shoot2h", "ranged", 0.12, true],
+	["space_rifle", "激光枪", "SpaceRanger_Rifle", "atk_shoot2h", "ranged", 0.12, true],
+	["rifle", "狙击枪", "Marksman_Rifle", "atk_shoot2h", "ranged", 0.12, true],
+	["toy_rifle", "玩具枪", "ToySoldier_Rifle", "atk_shoot2h", "ranged", 0.12, true],
+]
+const OFFHANDS: Array = [
+	["none", "不拿", ""],
+	["shield_round", "圆盾", "shield_round"],
+	["shield_badge", "纹章盾", "shield_badge"],
+	["shield_square", "方盾", "shield_square"],
+	["shield_spikes", "尖刺盾", "shield_spikes"],
+	["paladin_shield", "圣骑士盾", "paladin_shield"],
+	["cleric_shield", "十字盾", "Cleric_Shield"],
+	["leaf_shield", "叶子盾", "PlantWarrior_Shield"],
+	["knight_shield", "黑铁盾", "BlackKnight_Shield"],
+	["riot_shield", "防暴盾", "ballistic_shield_A"],
+]
+# 可选颜色（衣服主色 / 发色 / 肤色）。第 0 个 = 保持原色
+const OUTFIT_COLORS: Array = [null, Color("#e8463c"), Color("#ff9a1f"), Color("#f5d03a"), Color("#9bd24a"), Color("#4cc46a"), Color("#2fb3c9"), Color("#3a7de8"), Color("#8c5ae0"), Color("#ec5fa8"), Color("#8b5a3c"), Color("#3c3f4a"), Color("#f2efe6")]
+const HAIR_COLORS: Array = [null, Color("#2b2320"), Color("#6b3f24"), Color("#c9772f"), Color("#f2cf68"), Color("#e8e3da"), Color("#e2483f"), Color("#3f8ce8"), Color("#4cc46a"), Color("#e36bb6"), Color("#9a6ae0")]
+const SKIN_COLORS: Array = [null, Color("#ffe3cc"), Color("#f1c39c"), Color("#d39a6c"), Color("#a86c45"), Color("#6e4329"), Color("#9fd27a"), Color("#8fc7ee")]
+const TOON: Dictionary = {"shadow_level": 0.80, "lit_level": 1.04, "wrap_soft": 0.55, "rim_strength": 0.22, "saturation": 0.95}
+
+# 预设角色：捏脸页的起点
+const PRESETS: Array = [
+	["锅铲少女", {"head": "Rogue", "body": "Rogue", "legs": "Rogue", "hat": "none", "face": "none", "back": "Rogue_Cape", "weapon": "pan", "offhand": "none", "outfit": 1, "hair": 0, "skin": 0}],
+	["扳手大叔", {"head": "Engineer", "body": "Engineer", "legs": "Engineer", "hat": "none", "face": "Engineer_Goggles", "back": "Engineer_Backpack", "weapon": "wrench", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["紫袍法师", {"head": "Mage", "body": "Mage", "legs": "Mage", "hat": "Mage_Hat", "face": "none", "back": "Mage_Cape", "weapon": "staff", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["铁甲骑士", {"head": "Knight", "body": "Knight", "legs": "Knight", "hat": "Knight_Helmet", "face": "none", "back": "Knight_Cape", "weapon": "sword", "offhand": "shield_round", "outfit": 0, "hair": 0, "skin": 0}],
+	["魔法少女", {"head": "MagicalGirl", "body": "MagicalGirl", "legs": "MagicalGirl", "hat": "none", "face": "none", "back": "none", "weapon": "girl_wand", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["墨镜司机", {"head": "Driver", "body": "Driver", "legs": "Driver", "hat": "none", "face": "Driver_Sunglasses", "back": "none", "weapon": "pistol", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["小丑", {"head": "Clown", "body": "Clown", "legs": "Clown", "hat": "Clown_Hat", "face": "none", "back": "none", "weapon": "clown_hammer", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["恐龙仔", {"head": "MonsterCostume", "body": "MonsterCostume", "legs": "MonsterCostume", "hat": "none", "face": "none", "back": "none", "weapon": "knife", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["忍者", {"head": "Ninja", "body": "Ninja", "legs": "Ninja", "hat": "none", "face": "Ninja_Mask", "back": "none", "weapon": "katana", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["太空员", {"head": "SpaceRanger", "body": "SpaceRanger", "legs": "SpaceRanger", "hat": "none", "face": "none", "back": "SpaceRanger_Jetpack", "weapon": "space_rifle", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["精灵小子", {"head": "Helper_A", "body": "Helper_A", "legs": "Helper_A", "hat": "Helper_A_Hat", "face": "none", "back": "none", "weapon": "candycane", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["熊帽猛男", {"head": "Barbarian", "body": "Barbarian", "legs": "Barbarian", "hat": "Barbarian_BearHat", "face": "none", "back": "none", "weapon": "axe2", "offhand": "none", "outfit": 0, "hair": 0, "skin": 3}],
+]
+
+static var _meta: Dictionary = {}
+
+
+static func meta() -> Dictionary:
+	if _meta.is_empty():
+		var f := FileAccess.open(META, FileAccess.READ)
+		if f != null:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary:
+				_meta = d
+	return _meta
+
+
+static func label(id: String) -> String:
+	return String(NAMES.get(id, id))
+
+
+# 各类别可选项：[[id, 显示名], …]；帽子、眼镜、背饰第一项是“不戴”
+static func options(cat: String) -> Array:
+	var out: Array = []
+	var m: Dictionary = meta()
+	match cat:
+		"head":
+			for x in m.get("heads", []): out.append([String(x["id"]), label(String(x["id"]))])
+		"body":
+			for x in m.get("bodies", []): out.append([String(x["id"]), label(String(x["id"]))])
+		"legs":
+			for x in m.get("legs", []): out.append([String(x["id"]), label(String(x["id"]))])
+		"hat", "face":
+			out.append(["none", "不戴"])
+			for x in m.get("headwear", []):
+				var face: bool = FACE_WEAR.has(String(x["id"]))
+				if face == (cat == "face"):
+					out.append([String(x["id"]), label(String(x["id"]))])
+		"back":
+			out.append(["none", "不背"])
+			for x in m.get("back", []):
+				if not HIDE_PARTS.has(String(x["id"])):
+					out.append([String(x["id"]), label(String(x["id"]))])
+		"weapon":
+			for w in WEAPONS: out.append([String(w[0]), String(w[1])])
+		"offhand":
+			for w in OFFHANDS: out.append([String(w[0]), String(w[1])])
+	return out
+
+
+static func default_cfg() -> Dictionary:
+	return (PRESETS[0][1] as Dictionary).duplicate()
+
+
+static func _row(list: Array, id: String) -> Array:
+	for r in list:
+		if String(r[0]) == id:
+			return r
+	return list[0]
+
+
+static func _meshes(cat: String, id: String) -> Array:
+	for x in meta().get(cat, []):
+		if String(x["id"]) == id:
+			return x["meshes"] if x.has("meshes") else [x["mesh"]]
+	return []
+
+
+static func weapon_row(cfg: Dictionary) -> Array:
+	return _row(WEAPONS, String(cfg.get("weapon", "none")))
+
+
+# 只配自己那颗头的帽子（小丑帽是架在小丑的大爆炸头上的，别的头戴会悬空）
+const HAT_ONLY: Dictionary = {"Clown_Hat": ["Clown"]}
+# 和别的身体搭不上的背饰（斗篷是按原角色的身形做的，换了身体会整片藏进身体里），先不放出来
+const HIDE_PARTS: Array = ["AvianSwordsman_Cloak", "PlantWarrior_Cloak"]
+
+
+static func hat_ok(head: String, hat: String) -> bool:
+	if hat == "none":
+		return true
+	if HAT_ONLY.has(hat):
+		return (HAT_ONLY[hat] as Array).has(head)
+	return not NO_HAT_HEADS.has(head)
+
+
+static func offhand_ok(cfg: Dictionary) -> bool:
+	return not bool(weapon_row(cfg)[6])
+
+
+# 由选择生成一份 hero.json 的内容（ZtHero.spawn / 战斗 / 大厅都认）
+static func make_def(cfg: Dictionary, cname: String = "我的角色") -> Dictionary:
+	var w: Array = weapon_row(cfg)
+	var ranged: bool = String(w[4]) == "ranged"
+	var d: Dictionary = {
+		"id": "cc_player",
+		"name": cname,
+		"model": MODEL,
+		"height_m": 2.2,
+		"anims": {"idle": "idle", "walk": "walk", "run": "run", "attack": "attack", "hit": "hit", "die": "die", "cheer": "cheer", "lobby": "lobby_idle"},
+		"attack_fire_s": float(w[5]),
+		"style": "ranged" if ranged else "melee",
+		"lobby_yaw_deg": -35.0,
+		"attack_label": String(w[1]),
+		"price": 0,
+		"rarity": 1,
+		"about": "自己捏的角色（试做）",
+		"muzzle_bone": "handslot.r",
+		"cc": cfg.duplicate(),
+	}
+	if ranged:
+		var magic: bool = String(w[3]) == "atk_magic"
+		var arrow: bool = String(w[0]) == "crossbow"
+		d["projectile"] = {"model": "res://assets/zt/cc/proj_" + ("orb" if magic else ("arrow" if arrow else "pellet")) + ".glb",
+			"size_m": 0.55, "speed": 15.0, "range": 7.0, "arc_h": 0.35 if magic else 0.12, "spin_deg": 0.0 if arrow else 540.0}
+	return d
+
+
+static func save_def(cfg: Dictionary, cname: String = "我的角色") -> String:
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		return ""
+	f.store_string(JSON.stringify(make_def(cfg, cname), "  "))
+	f.close()
+	return SAVE_PATH
+
+
+static func has_saved() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+static func load_cfg() -> Dictionary:
+	var d: Dictionary = ZtHero.load_def(SAVE_PATH)
+	var c = d.get("cc", null)
+	return (c as Dictionary).duplicate() if c is Dictionary else default_cfg()
+
+
+static func spawn_cfg(cfg: Dictionary) -> Node3D:
+	return ZtHero.spawn(make_def(cfg))
+
+
+# 留下选中的零件，删掉其余零件（只隐藏的话包围盒还算它们，归一化身高会错）；换颜色；按武器换 attack 动作
+static func dress(inst: Node3D, def: Dictionary) -> void:
+	var cfg: Dictionary = def.get("cc", {})
+	var keep: Dictionary = {}
+	var head: String = String(cfg.get("head", ""))
+	for m in _meshes("heads", head): keep[String(m)] = "head"
+	for m in _meshes("bodies", String(cfg.get("body", ""))): keep[String(m)] = "body"
+	for m in _meshes("legs", String(cfg.get("legs", ""))): keep[String(m)] = "legs"
+	var hat: String = String(cfg.get("hat", "none"))
+	if hat_ok(head, hat):
+		for m in _meshes("headwear", hat): keep[String(m)] = "hat"
+	for m in _meshes("headwear", String(cfg.get("face", "none"))): keep[String(m)] = "hat"
+	for m in _meshes("back", String(cfg.get("back", "none"))): keep[String(m)] = "back"
+	var w: Array = weapon_row(cfg)
+	var oh: String = String(_row(OFFHANDS, String(cfg.get("offhand", "none")))[2]) if offhand_ok(cfg) else ""
+	var sh: Shader = load(SHADER)
+	var oc = _pick(OUTFIT_COLORS, int(cfg.get("outfit", 0)))
+	var hc = _pick(HAIR_COLORS, int(cfg.get("hair", 0)))
+	var sc = _pick(SKIN_COLORS, int(cfg.get("skin", 0)))
+	var masks: Dictionary = meta().get("masks", {})
+	for mn in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		var nm: String = String(mi.name)
+		if not keep.has(nm):
+			# 头饰挂在 BoneAttachment3D 下面，连挂点一起删
+			var p: Node = mi.get_parent()
+			p.remove_child(mi)
+			mi.free()
+			if p is BoneAttachment3D and p.get_child_count() == 0:
+				p.get_parent().remove_child(p)
+				p.free()
+			continue
+		_toon(mi, sh, nm, masks.get(nm, {}), oc, hc if String(keep[nm]) == "head" else null, sc)
+	# 武器、盾挂在手上的 handslot 骨头（KayKit 的武器原点就是握把，挂上去不用再调位置）
+	var sk: Skeleton3D = inst.find_child("Skeleton3D", true, false)
+	if sk != null:
+		_hold(sk, "handslot.r", String(w[2]), sh)
+		_hold(sk, "handslot.l", oh, sh)
+	var an: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
+	if an != null:
+		var lib: AnimationLibrary = an.get_animation_library("")
+		if lib != null:
+			# 动作库是所有实例共用的资源，先复制一份再改，不然换装时会改到别的实例正在播的动作（会崩）
+			lib = lib.duplicate()
+			an.remove_animation_library("")
+			an.add_animation_library("", lib)
+		var atk: String = String(w[3])
+		if lib != null and lib.has_animation(atk):
+			if lib.has_animation("attack"):
+				lib.remove_animation("attack")
+			lib.add_animation("attack", lib.get_animation(atk))
+		# 大厅待机：双手近战武器用持武器待机，其余用普通待机
+		var lob: String = "idle_2h" if bool(w[6]) and String(w[4]) == "melee" else "idle"
+		if lib != null and lib.has_animation(lob):
+			if lib.has_animation("lobby_idle"):
+				lib.remove_animation("lobby_idle")
+			var la: Animation = lib.get_animation(lob).duplicate()
+			la.loop_mode = Animation.LOOP_LINEAR
+			lib.add_animation("lobby_idle", la)
+
+
+static func _hold(sk: Skeleton3D, bone: String, file: String, sh: Shader) -> void:
+	if file == "" or sk.find_bone(bone) < 0 or not ResourceLoader.exists(WEAPON_DIR + file + ".glb"):
+		return
+	var ps: PackedScene = load(WEAPON_DIR + file + ".glb")
+	if ps == null:
+		return
+	var ba := BoneAttachment3D.new()
+	ba.name = "Hold_" + bone.replace(".", "_")
+	ba.bone_name = bone
+	sk.add_child(ba)
+	var wi: Node3D = ps.instantiate()
+	# 网格直接挂在挂点下面：大厅和战斗量身高时会跳过挂点下的网格，武器不算进身高
+	for mn in wi.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		var xf: Transform3D = Transform3D.IDENTITY
+		var nd: Node = mi
+		while nd != null and nd != wi:
+			xf = (nd as Node3D).transform * xf
+			nd = nd.get_parent()
+		mi.owner = null
+		mi.get_parent().remove_child(mi)
+		mi.transform = xf
+		if file.begins_with("kitchen_"):
+			# 厨房道具比 KayKit 武器做得大，按握把为中心缩小一点，和角色比例对上
+			mi.transform = Transform3D(Basis().scaled(Vector3.ONE * 0.75), Vector3.ZERO) * xf
+		mi.name = "Weapon_" + file
+		ba.add_child(mi)
+		_toon(mi, sh, String(mi.name), {}, null, null, null)
+	wi.free()
+
+
+static var _sh2: Shader = null
+static func _two_sided(sh: Shader) -> Shader:
+	if _sh2 == null:
+		_sh2 = Shader.new()
+		_sh2.code = sh.code.replace("cull_back", "cull_disabled")
+	return _sh2
+
+
+static func _pick(list: Array, i: int):
+	return list[i] if i > 0 and i < list.size() else null
+
+
+static func _toon(mi: MeshInstance3D, sh: Shader, nm: String, mk: Dictionary, oc, hc, sc) -> void:
+	if mi.mesh == null or sh == null:
+		return
+	for si in mi.mesh.get_surface_count():
+		var m0: Material = mi.mesh.surface_get_material(si)
+		if not (m0 is StandardMaterial3D) or (m0 as StandardMaterial3D).albedo_texture == null:
+			continue
+		var m := ShaderMaterial.new()
+		# 披风、斗篷、翅膀是单层面片，背面也要画，不然从某些角度看会消失
+		m.shader = _two_sided(sh) if (nm.contains("Cape") or nm.contains("Cloak") or nm.contains("Wing")) else sh
+		m.resource_name = m0.resource_name
+		m.set_shader_parameter("tex", (m0 as StandardMaterial3D).albedo_texture)
+		for k in TOON:
+			m.set_shader_parameter(k, TOON[k])
+		if oc != null and int(mk.get("outfit", 0)) != 0:
+			m.set_shader_parameter("dye_mask", int(mk["outfit"]))
+			m.set_shader_parameter("dye_color", oc)
+		if hc != null and int(mk.get("hair", 0)) != 0:
+			m.set_shader_parameter("hair_mask", int(mk["hair"]))
+			m.set_shader_parameter("hair_color", hc)
+		if sc != null and int(mk.get("skin", 0)) != 0:
+			m.set_shader_parameter("skin_mask", int(mk["skin"]))
+			m.set_shader_parameter("skin_color", sc)
+		mi.set_surface_override_material(si, m)

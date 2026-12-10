@@ -404,6 +404,15 @@ func _load_hero_defs() -> void:
 			continue
 		hero_defs[id] = d
 		HEROES.insert(mini(1 + hero_defs.size() - 1, HEROES.size()), [id, String(d.get("name", id)), int(d.get("price", 0)), clampi(int(d.get("rarity", 1)), 0, 2), String(d.get("about", "新英雄")), "classic"])
+	# 捏角色（试做）：玩家保存过自己捏的角色，就当一个免费英雄加进来（id = cc_player）
+	if ZtCC.has_saved() and not hero_defs.has("cc_player"):
+		# 用最新的零件规则重新生成一次（游戏更新后旧存档也跟着用新数值）
+		var old: Dictionary = ZtHero.load_def(ZtCC.SAVE_PATH)
+		ZtCC.save_def(ZtCC.load_cfg(), String(old.get("name", "我的角色")))
+		var cd: Dictionary = ZtHero.load_def(ZtCC.SAVE_PATH)
+		if String(cd.get("id", "")) == "cc_player" and ResourceLoader.exists(String(cd.get("model", ""))):
+			hero_defs["cc_player"] = cd
+			HEROES.insert(mini(1, HEROES.size()), ["cc_player", String(cd.get("name", "我的角色")), 0, 1, String(cd.get("about", "自己捏的角色")), "classic"])
 
 
 func _hero_spawn(id: String) -> Node3D:
@@ -2379,6 +2388,8 @@ func _commit_match() -> void:
 	for path in HERO_DEFS:
 		if hero_defs.has(hero_id) and String(ZtHero.load_def(String(path)).get("id", "")) == hero_id:
 			Engine.set_meta("zt_hero_json", String(path))
+	if hero_id == "cc_player" and hero_defs.has("cc_player"):
+		Engine.set_meta("zt_hero_json", ZtCC.SAVE_PATH)
 
 
 func _vs_show() -> void:
@@ -3867,9 +3878,19 @@ func _fill_wardrobe() -> void:
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	wardrobe_info.add_child(sc)
 	var strip := Control.new()
-	strip.custom_minimum_size = Vector2(HEROES.size() * 314.0, 452)
+	strip.custom_minimum_size = Vector2(HEROES.size() * 321.0 + 220.0, 452)
 	sc.add_child(strip)
-	var x: float = 0.0
+	# 第一张：进捏角色界面（试做）
+	var mk := _btn("捏角色", Vector2(200, 448), Color(0.64, 0.38, 0.96), 32)
+	mk.position = Vector2(0, 0)
+	mk.pressed.connect(_go_scene.bind("res://zt_cc.tscn"))
+	strip.add_child(mk)
+	var mk_t := _label("自己搭配\n发型 衣服 帽子\n武器 颜色", 17, Color(1, 1, 1), 6)
+	mk_t.position = Vector2(0, 280)
+	mk_t.size = Vector2(200, 100)
+	mk_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mk.add_child(mk_t)
+	var x: float = 220.0
 	spin = []
 	for s in HEROES:
 		var id: String = String(s[0])

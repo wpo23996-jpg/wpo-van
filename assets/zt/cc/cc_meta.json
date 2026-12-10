@@ -1,0 +1,2281 @@
+{
+ "heads": [
+  {
+   "id": "ActionFigure",
+   "mesh": "ActionFigure_Head"
+  },
+  {
+   "id": "AvianSwordsman",
+   "mesh": "AvianSwordsman_Head"
+  },
+  {
+   "id": "Barbarian",
+   "mesh": "Barbarian_Head"
+  },
+  {
+   "id": "Caveman",
+   "mesh": "Caveman_Head"
+  },
+  {
+   "id": "Cleric",
+   "mesh": "Cleric_Head"
+  },
+  {
+   "id": "Clown",
+   "mesh": "Clown_Head"
+  },
+  {
+   "id": "Driver",
+   "mesh": "Driver_Head"
+  },
+  {
+   "id": "Druid",
+   "mesh": "Druid_Head"
+  },
+  {
+   "id": "Engineer",
+   "mesh": "Engineer_Head"
+  },
+  {
+   "id": "Farmer_A",
+   "mesh": "Farmer_A_Head"
+  },
+  {
+   "id": "Farmer_B",
+   "mesh": "Farmer_B_Head"
+  },
+  {
+   "id": "Helper_A",
+   "mesh": "Helper_A_Head"
+  },
+  {
+   "id": "Helper_B",
+   "mesh": "Helper_B_Head"
+  },
+  {
+   "id": "Hiker",
+   "mesh": "Hiker_Head"
+  },
+  {
+   "id": "Knight",
+   "mesh": "Knight_Head"
+  },
+  {
+   "id": "Lorekeeper",
+   "mesh": "Lorekeeper_Head"
+  },
+  {
+   "id": "Mage",
+   "mesh": "Mage_Head"
+  },
+  {
+   "id": "MagicalGirl",
+   "mesh": "MagicalGirl_Head"
+  },
+  {
+   "id": "Marksman",
+   "mesh": "Marksman_Head"
+  },
+  {
+   "id": "MonsterCostume",
+   "mesh": "MonsterCostume_Head"
+  },
+  {
+   "id": "Monster",
+   "mesh": "Monster_Head"
+  },
+  {
+   "id": "Ninja",
+   "mesh": "Ninja_Head"
+  },
+  {
+   "id": "Paladin",
+   "mesh": "Paladin_Head"
+  },
+  {
+   "id": "PlantWarrior",
+   "mesh": "PlantWarrior_Head"
+  },
+  {
+   "id": "Protagonist_A",
+   "mesh": "Protagonist_A_Head"
+  },
+  {
+   "id": "Protagonist_B",
+   "mesh": "Protagonist_B_Head"
+  },
+  {
+   "id": "Ranger",
+   "mesh": "Ranger_Head"
+  },
+  {
+   "id": "Robot_One",
+   "mesh": "Robot_One_Head"
+  },
+  {
+   "id": "Robot_Two",
+   "mesh": "Robot_Two_Head"
+  },
+  {
+   "id": "RogueHooded",
+   "mesh": "RogueHooded_Head"
+  },
+  {
+   "id": "Rogue",
+   "mesh": "Rogue_Head"
+  },
+  {
+   "id": "SpaceRanger",
+   "mesh": "SpaceRanger_Head"
+  },
+  {
+   "id": "Superhero",
+   "mesh": "Superhero_Head"
+  },
+  {
+   "id": "Survivalist",
+   "mesh": "Survivalist_Head"
+  },
+  {
+   "id": "Tiefling",
+   "mesh": "Tiefling_Head"
+  },
+  {
+   "id": "ToySoldier",
+   "mesh": "ToySoldier_Head"
+  },
+  {
+   "id": "Vampire",
+   "mesh": "Vampire_Head"
+  },
+  {
+   "id": "Witch",
+   "mesh": "Witch_Head"
+  }
+ ],
+ "bodies": [
+  {
+   "id": "ActionFigure",
+   "meshes": [
+    "ActionFigure_Body",
+    "ActionFigure_ArmLeft",
+    "ActionFigure_ArmRight"
+   ]
+  },
+  {
+   "id": "AvianSwordsman",
+   "meshes": [
+    "AvianSwordsman_Body",
+    "AvianSwordsman_ArmLeft",
+    "AvianSwordsman_ArmRight"
+   ]
+  },
+  {
+   "id": "Barbarian",
+   "meshes": [
+    "Barbarian_Body",
+    "Barbarian_ArmLeft",
+    "Barbarian_ArmRight"
+   ]
+  },
+  {
+   "id": "Caveman",
+   "meshes": [
+    "Caveman_Body",
+    "Caveman_ArmLeft",
+    "Caveman_ArmRight"
+   ]
+  },
+  {
+   "id": "Cleric",
+   "meshes": [
+    "Cleric_Body",
+    "Cleric_ArmLeft",
+    "Cleric_ArmRight"
+   ]
+  },
+  {
+   "id": "Clown",
+   "meshes": [
+    "Clown_Body",
+    "Clown_ArmLeft",
+    "Clown_ArmRight"
+   ]
+  },
+  {
+   "id": "Driver",
+   "meshes": [
+    "Driver_Body",
+    "Driver_ArmLeft",
+    "Driver_ArmRight"
+   ]
+  },
+  {
+   "id": "Druid",
+   "meshes": [
+    "Druid_Body",
+    "Druid_ArmLeft",
+    "Druid_ArmRight"
+   ]
+  },
+  {
+   "id": "Engineer",
+   "meshes": [
+    "Engineer_Body",
+    "Engineer_ArmLeft",
+    "Engineer_ArmRight"
+   ]
+  },
+  {
+   "id": "Farmer",
+   "meshes": [
+    "Farmer_Body",
+    "Farmer_ArmLeft",
+    "Farmer_ArmRight"
+   ]
+  },
+  {
+   "id": "Helper_A",
+   "meshes": [
+    "Helper_A_Body",
+    "Helper_A_ArmLeft",
+    "Helper_A_ArmRight"
+   ]
+  },
+  {
+   "id": "Helper_B",
+   "meshes": [
+    "Helper_B_Body",
+    "Helper_B_ArmLeft",
+    "Helper_B_ArmRight"
+   ]
+  },
+  {
+   "id": "Hiker",
+   "meshes": [
+    "Hiker_Body",
+    "Hiker_ArmLeft",
+    "Hiker_ArmRight"
+   ]
+  },
+  {
+   "id": "Knight",
+   "meshes": [
+    "Knight_Body",
+    "Knight_ArmLeft",
+    "Knight_ArmRight"
+   ]
+  },
+  {
+   "id": "Lorekeeper",
+   "meshes": [
+    "Lorekeeper_Body",
+    "Lorekeeper_ArmLeft",
+    "Lorekeeper_ArmRight"
+   ]
+  },
+  {
+   "id": "Mage",
+   "meshes": [
+    "Mage_Body",
+    "Mage_ArmLeft",
+    "Mage_ArmRight"
+   ]
+  },
+  {
+   "id": "MagicalGirl",
+   "meshes": [
+    "MagicalGirl_Body",
+    "MagicalGirl_ArmLeft",
+    "MagicalGirl_ArmRight"
+   ]
+  },
+  {
+   "id": "Marksman",
+   "meshes": [
+    "Marksman_Body",
+    "Marksman_ArmLeft",
+    "Marksman_ArmRight"
+   ]
+  },
+  {
+   "id": "MonsterCostume",
+   "meshes": [
+    "MonsterCostume_Body",
+    "MonsterCostume_ArmLeft",
+    "MonsterCostume_ArmRight"
+   ]
+  },
+  {
+   "id": "Ninja",
+   "meshes": [
+    "Ninja_Chest",
+    "Ninja_ArmLeft",
+    "Ninja_ArmRight"
+   ]
+  },
+  {
+   "id": "Paladin",
+   "meshes": [
+    "Paladin_Body",
+    "Paladin_ArmLeft",
+    "Paladin_ArmRight"
+   ]
+  },
+  {
+   "id": "PlantWarrior",
+   "meshes": [
+    "PlantWarrior_Body",
+    "PlantWarrior_ArmLeft",
+    "PlantWarrior_ArmRight"
+   ]
+  },
+  {
+   "id": "Protagonist_A",
+   "meshes": [
+    "Protagonist_A_Body",
+    "Protagonist_A_ArmLeft",
+    "Protagonist_A_ArmRight"
+   ]
+  },
+  {
+   "id": "Protagonist_B",
+   "meshes": [
+    "Protagonist_B_Body",
+    "Protagonist_B_ArmLeft",
+    "Protagonist_B_ArmRight"
+   ]
+  },
+  {
+   "id": "Ranger",
+   "meshes": [
+    "Ranger_Body",
+    "Ranger_ArmLeft",
+    "Ranger_ArmRight"
+   ]
+  },
+  {
+   "id": "Robot_One",
+   "meshes": [
+    "Robot_One_Body",
+    "Robot_One_ArmLeft",
+    "Robot_One_ArmRight"
+   ]
+  },
+  {
+   "id": "Robot_Two",
+   "meshes": [
+    "Robot_Two_Body",
+    "Robot_Two_ArmLeft",
+    "Robot_Two_ArmRight"
+   ]
+  },
+  {
+   "id": "RogueHooded",
+   "meshes": [
+    "RogueHooded_Body",
+    "RogueHooded_ArmLeft",
+    "RogueHooded_ArmRight"
+   ]
+  },
+  {
+   "id": "Rogue",
+   "meshes": [
+    "Rogue_Body",
+    "Rogue_ArmLeft",
+    "Rogue_ArmRight"
+   ]
+  },
+  {
+   "id": "SpaceRanger",
+   "meshes": [
+    "SpaceRanger_Body",
+    "SpaceRanger_ArmLeft",
+    "SpaceRanger_ArmRight"
+   ]
+  },
+  {
+   "id": "Superhero",
+   "meshes": [
+    "Superhero_Body",
+    "Superhero_ArmLeft",
+    "Superhero_ArmRight"
+   ]
+  },
+  {
+   "id": "Survivalist",
+   "meshes": [
+    "Survivalist_Body",
+    "Survivalist_ArmLeft",
+    "Survivalist_ArmRight"
+   ]
+  },
+  {
+   "id": "Tiefling",
+   "meshes": [
+    "Tiefling_Body",
+    "Tiefling_ArmLeft",
+    "Tiefling_ArmRight"
+   ]
+  },
+  {
+   "id": "ToySoldier",
+   "meshes": [
+    "ToySoldier_Body",
+    "ToySoldier_ArmLeft",
+    "ToySoldier_ArmRight"
+   ]
+  },
+  {
+   "id": "Vampire",
+   "meshes": [
+    "Vampire_Body",
+    "Vampire_ArmLeft",
+    "Vampire_ArmRight"
+   ]
+  },
+  {
+   "id": "Witch",
+   "meshes": [
+    "Witch_Body",
+    "Witch_ArmLeft",
+    "Witch_ArmRight"
+   ]
+  }
+ ],
+ "legs": [
+  {
+   "id": "ActionFigure",
+   "meshes": [
+    "ActionFigure_LegLeft",
+    "ActionFigure_LegRight"
+   ]
+  },
+  {
+   "id": "AvianSwordsman",
+   "meshes": [
+    "AvianSwordsman_LegLeft",
+    "AvianSwordsman_LegRight"
+   ]
+  },
+  {
+   "id": "Barbarian",
+   "meshes": [
+    "Barbarian_LegLeft",
+    "Barbarian_LegRight"
+   ]
+  },
+  {
+   "id": "Caveman",
+   "meshes": [
+    "Caveman_LegLeft",
+    "Caveman_LegRight"
+   ]
+  },
+  {
+   "id": "Cleric",
+   "meshes": [
+    "Cleric_LegLeft",
+    "Cleric_LegRight"
+   ]
+  },
+  {
+   "id": "Clown",
+   "meshes": [
+    "Clown_LegLeft",
+    "Clown_LegRight"
+   ]
+  },
+  {
+   "id": "Driver",
+   "meshes": [
+    "Driver_LegLeft",
+    "Driver_LegRight"
+   ]
+  },
+  {
+   "id": "Druid",
+   "meshes": [
+    "Druid_LegLeft",
+    "Druid_LegRight"
+   ]
+  },
+  {
+   "id": "Engineer",
+   "meshes": [
+    "Engineer_LegLeft",
+    "Engineer_LegRight"
+   ]
+  },
+  {
+   "id": "Farmer",
+   "meshes": [
+    "Farmer_LegLeft",
+    "Farmer_LegRight"
+   ]
+  },
+  {
+   "id": "Helper_A",
+   "meshes": [
+    "Helper_A_LegLeft",
+    "Helper_A_LegRight"
+   ]
+  },
+  {
+   "id": "Helper_B",
+   "meshes": [
+    "Helper_B_LegLeft",
+    "Helper_B_LegRight"
+   ]
+  },
+  {
+   "id": "Hiker",
+   "meshes": [
+    "Hiker_LegLeft",
+    "Hiker_LegRight"
+   ]
+  },
+  {
+   "id": "Knight",
+   "meshes": [
+    "Knight_LegLeft",
+    "Knight_LegRight"
+   ]
+  },
+  {
+   "id": "Lorekeeper",
+   "meshes": [
+    "Lorekeeper_LegLeft",
+    "Lorekeeper_LegRight"
+   ]
+  },
+  {
+   "id": "Mage",
+   "meshes": [
+    "Mage_LegLeft",
+    "Mage_LegRight"
+   ]
+  },
+  {
+   "id": "MagicalGirl",
+   "meshes": [
+    "MagicalGirl_LegLeft",
+    "MagicalGirl_LegRight"
+   ]
+  },
+  {
+   "id": "Marksman",
+   "meshes": [
+    "Marksman_LegLeft",
+    "Marksman_LegRight"
+   ]
+  },
+  {
+   "id": "MonsterCostume",
+   "meshes": [
+    "MonsterCostume_LegLeft",
+    "MonsterCostume_LegRight"
+   ]
+  },
+  {
+   "id": "Ninja",
+   "meshes": [
+    "Ninja_LegLeft",
+    "Ninja_LegRight"
+   ]
+  },
+  {
+   "id": "Paladin",
+   "meshes": [
+    "Paladin_LegLeft",
+    "Paladin_LegRight"
+   ]
+  },
+  {
+   "id": "PlantWarrior",
+   "meshes": [
+    "PlantWarrior_LegLeft",
+    "PlantWarrior_LegRight"
+   ]
+  },
+  {
+   "id": "Protagonist_A",
+   "meshes": [
+    "Protagonist_A_LegLeft",
+    "Protagonist_A_LegRight"
+   ]
+  },
+  {
+   "id": "Protagonist_B",
+   "meshes": [
+    "Protagonist_B_LegLeft",
+    "Protagonist_B_LegRight"
+   ]
+  },
+  {
+   "id": "Ranger",
+   "meshes": [
+    "Ranger_LegLeft",
+    "Ranger_LegRight"
+   ]
+  },
+  {
+   "id": "Robot_One",
+   "meshes": [
+    "Robot_One_LegLeft",
+    "Robot_One_LegRight"
+   ]
+  },
+  {
+   "id": "Robot_Two",
+   "meshes": [
+    "Robot_Two_LegLeft",
+    "Robot_Two_LegRight"
+   ]
+  },
+  {
+   "id": "RogueHooded",
+   "meshes": [
+    "RogueHooded_LegLeft",
+    "RogueHooded_LegRight"
+   ]
+  },
+  {
+   "id": "Rogue",
+   "meshes": [
+    "Rogue_LegLeft",
+    "Rogue_LegRight"
+   ]
+  },
+  {
+   "id": "SpaceRanger",
+   "meshes": [
+    "SpaceRanger_LegLeft",
+    "SpaceRanger_LegRight"
+   ]
+  },
+  {
+   "id": "Superhero",
+   "meshes": [
+    "Superhero_LegLeft",
+    "Superhero_LegRight"
+   ]
+  },
+  {
+   "id": "Survivalist",
+   "meshes": [
+    "Survivalist_LegLeft",
+    "Survivalist_LegRight"
+   ]
+  },
+  {
+   "id": "Tiefling",
+   "meshes": [
+    "Tiefling_LegLeft",
+    "Tiefling_LegRight"
+   ]
+  },
+  {
+   "id": "ToySoldier",
+   "meshes": [
+    "ToySoldier_LegLeft",
+    "ToySoldier_LegRight"
+   ]
+  },
+  {
+   "id": "Vampire",
+   "meshes": [
+    "Vampire_LegLeft",
+    "Vampire_LegRight"
+   ]
+  },
+  {
+   "id": "Witch",
+   "meshes": [
+    "Witch_LegLeft",
+    "Witch_LegRight"
+   ]
+  }
+ ],
+ "headwear": [
+  {
+   "id": "ActionFigure_Headband",
+   "meshes": [
+    "ActionFigure_Headband"
+   ]
+  },
+  {
+   "id": "Barbarian_BearHat",
+   "meshes": [
+    "Barbarian_BearHat"
+   ]
+  },
+  {
+   "id": "Clown_Hat",
+   "meshes": [
+    "Clown_Hat"
+   ]
+  },
+  {
+   "id": "Driver_Sunglasses",
+   "meshes": [
+    "Driver_Sunglasses"
+   ]
+  },
+  {
+   "id": "Engineer_Goggles",
+   "meshes": [
+    "Engineer_Goggles"
+   ]
+  },
+  {
+   "id": "Farmer_A_Hat",
+   "meshes": [
+    "Farmer_A_Hat"
+   ]
+  },
+  {
+   "id": "Farmer_B_Hat",
+   "meshes": [
+    "Farmer_B_Hat"
+   ]
+  },
+  {
+   "id": "Helper_A_Hat",
+   "meshes": [
+    "Helper_A_Hat"
+   ]
+  },
+  {
+   "id": "Helper_B_Hat",
+   "meshes": [
+    "Helper_B_Hat"
+   ]
+  },
+  {
+   "id": "Hiker_Hat",
+   "meshes": [
+    "Hiker_Hat"
+   ]
+  },
+  {
+   "id": "Knight_Helmet",
+   "meshes": [
+    "Knight_Helmet",
+    "Knight_HelmetVisor"
+   ]
+  },
+  {
+   "id": "Lorekeeper_Glasses",
+   "meshes": [
+    "Lorekeeper_Glasses"
+   ]
+  },
+  {
+   "id": "Mage_Hat",
+   "meshes": [
+    "Mage_Hat"
+   ]
+  },
+  {
+   "id": "Marksman_NightvisionGoggles",
+   "meshes": [
+    "Marksman_NightvisionGoggles"
+   ]
+  },
+  {
+   "id": "Ninja_Headband",
+   "meshes": [
+    "Ninja_Headband"
+   ]
+  },
+  {
+   "id": "Ninja_Mask",
+   "meshes": [
+    "Ninja_Mask"
+   ]
+  },
+  {
+   "id": "Paladin_Helmet",
+   "meshes": [
+    "Paladin_Helmet"
+   ]
+  },
+  {
+   "id": "Protagonist_A_Glasses",
+   "meshes": [
+    "Protagonist_A_Glasses"
+   ]
+  },
+  {
+   "id": "RogueHooded_Mask",
+   "meshes": [
+    "RogueHooded_Mask"
+   ]
+  },
+  {
+   "id": "SpaceRanger_Helmet",
+   "meshes": [
+    "SpaceRanger_Helmet"
+   ]
+  },
+  {
+   "id": "ToySoldier_Hat",
+   "meshes": [
+    "ToySoldier_Hat"
+   ]
+  },
+  {
+   "id": "Witch_Glasses",
+   "meshes": [
+    "Witch_Glasses"
+   ]
+  },
+  {
+   "id": "Witch_Hat",
+   "meshes": [
+    "Witch_Hat"
+   ]
+  }
+ ],
+ "back": [
+  {
+   "id": "AvianSwordsman_Cloak",
+   "meshes": [
+    "AvianSwordsman_Cloak"
+   ]
+  },
+  {
+   "id": "AvianSwordsman_Tail",
+   "meshes": [
+    "AvianSwordsman_Tail"
+   ]
+  },
+  {
+   "id": "Druid_Backpack",
+   "meshes": [
+    "Druid_Backpack"
+   ]
+  },
+  {
+   "id": "Engineer_Backpack",
+   "meshes": [
+    "Engineer_Backpack"
+   ]
+  },
+  {
+   "id": "Hiker_Backpack",
+   "meshes": [
+    "Hiker_Backpack"
+   ]
+  },
+  {
+   "id": "Knight_Cape",
+   "meshes": [
+    "Knight_Cape"
+   ]
+  },
+  {
+   "id": "Mage_Cape",
+   "meshes": [
+    "Mage_Cape"
+   ]
+  },
+  {
+   "id": "Paladin_Cape",
+   "meshes": [
+    "Paladin_Cape"
+   ]
+  },
+  {
+   "id": "PlantWarrior_Cloak",
+   "meshes": [
+    "PlantWarrior_Cloak"
+   ]
+  },
+  {
+   "id": "Protagonist_A_Backpack",
+   "meshes": [
+    "Protagonist_A_Backpack"
+   ]
+  },
+  {
+   "id": "Protagonist_B_Backpack",
+   "meshes": [
+    "Protagonist_B_Backpack"
+   ]
+  },
+  {
+   "id": "Ranger_Cape",
+   "meshes": [
+    "Ranger_Cape"
+   ]
+  },
+  {
+   "id": "Ranger_Quiver",
+   "meshes": [
+    "Ranger_Quiver"
+   ]
+  },
+  {
+   "id": "RogueHooded_Cape",
+   "meshes": [
+    "RogueHooded_Cape"
+   ]
+  },
+  {
+   "id": "Rogue_Cape",
+   "meshes": [
+    "Rogue_Cape"
+   ]
+  },
+  {
+   "id": "SpaceRanger_Jetpack",
+   "meshes": [
+    "SpaceRanger_Jetpack"
+   ]
+  },
+  {
+   "id": "Superhero_Cape",
+   "meshes": [
+    "Superhero_Cape"
+   ]
+  },
+  {
+   "id": "Tiefling_Tail",
+   "meshes": [
+    "Tiefling_Tail"
+   ]
+  },
+  {
+   "id": "ToySoldier_WindupKey",
+   "meshes": [
+    "ToySoldier_WindupKey"
+   ]
+  },
+  {
+   "id": "Vampire_Wings",
+   "meshes": [
+    "Vampire_WingLeft",
+    "Vampire_WingRight"
+   ]
+  }
+ ],
+ "masks": {
+  "ActionFigure_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 0
+  },
+  "ActionFigure_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 268435456
+  },
+  "ActionFigure_Body": {
+   "skin": 65537,
+   "hair": 0,
+   "outfit": 131072
+  },
+  "ActionFigure_Head": {
+   "skin": 3,
+   "hair": 1024,
+   "outfit": 0
+  },
+  "ActionFigure_Headband": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 268435456
+  },
+  "ActionFigure_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 131072
+  },
+  "ActionFigure_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 131072
+  },
+  "AvianSwordsman_ArmLeft": {
+   "skin": 8320,
+   "hair": 0,
+   "outfit": 33
+  },
+  "AvianSwordsman_ArmRight": {
+   "skin": 8320,
+   "hair": 0,
+   "outfit": 33
+  },
+  "AvianSwordsman_Body": {
+   "skin": 8192,
+   "hair": 0,
+   "outfit": 32800
+  },
+  "AvianSwordsman_Cloak": {
+   "skin": 8192,
+   "hair": 0,
+   "outfit": 0
+  },
+  "AvianSwordsman_Head": {
+   "skin": 8,
+   "hair": 1,
+   "outfit": 0
+  },
+  "AvianSwordsman_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32784
+  },
+  "AvianSwordsman_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32784
+  },
+  "AvianSwordsman_Tail": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 1
+  },
+  "Barbarian_ArmLeft": {
+   "skin": 8257,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Barbarian_ArmRight": {
+   "skin": 8257,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Barbarian_BearHat": {
+   "skin": 33554688,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Barbarian_Body": {
+   "skin": 33554497,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Barbarian_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Barbarian_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Barbarian_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Caveman_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Caveman_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Caveman_Body": {
+   "skin": 33,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Caveman_Head": {
+   "skin": 11,
+   "hair": 16,
+   "outfit": 0
+  },
+  "Caveman_LegLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Caveman_LegRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Cleric_ArmLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Cleric_ArmRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Cleric_Body": {
+   "skin": 4160,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Cleric_Head": {
+   "skin": 1,
+   "hair": 512,
+   "outfit": 0
+  },
+  "Cleric_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Cleric_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Clown_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 16777216
+  },
+  "Clown_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 16777216
+  },
+  "Clown_Body": {
+   "skin": 33554432,
+   "hair": 0,
+   "outfit": 285212672
+  },
+  "Clown_Hat": {
+   "skin": 33619968,
+   "hair": 0,
+   "outfit": 268435456
+  },
+  "Clown_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Clown_LegLeft": {
+   "skin": 36175872,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Clown_LegRight": {
+   "skin": 2621440,
+   "hair": 0,
+   "outfit": 268435456
+  },
+  "Driver_ArmLeft": {
+   "skin": 513,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Driver_ArmRight": {
+   "skin": 513,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Driver_Body": {
+   "skin": 3221225984,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Driver_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Driver_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Driver_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Driver_Sunglasses": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Druid_ArmLeft": {
+   "skin": 65,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Druid_ArmRight": {
+   "skin": 65,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Druid_Backpack": {
+   "skin": 536870944,
+   "hair": 0,
+   "outfit": 16777216
+  },
+  "Druid_Body": {
+   "skin": 32865,
+   "hair": 0,
+   "outfit": 131328
+  },
+  "Druid_Head": {
+   "skin": 1059,
+   "hair": 256,
+   "outfit": 0
+  },
+  "Druid_LegLeft": {
+   "skin": 32801,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Druid_LegRight": {
+   "skin": 32801,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Engineer_ArmLeft": {
+   "skin": 8396800,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Engineer_ArmRight": {
+   "skin": 8396800,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Engineer_Backpack": {
+   "skin": 33554528,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Engineer_Body": {
+   "skin": 163872,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Engineer_Goggles": {
+   "skin": 16777216,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Engineer_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Engineer_LegLeft": {
+   "skin": 32768,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Engineer_LegRight": {
+   "skin": 32768,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Farmer_A_Hat": {
+   "skin": 1056,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Farmer_A_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Farmer_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Farmer_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Farmer_B_Hat": {
+   "skin": 1056,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Farmer_B_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Farmer_Body": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Farmer_LegLeft": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Farmer_LegRight": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Helper_A_ArmLeft": {
+   "skin": 65537,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Helper_A_ArmRight": {
+   "skin": 65537,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Helper_A_Body": {
+   "skin": 327744,
+   "hair": 0,
+   "outfit": 4194560
+  },
+  "Helper_A_Hat": {
+   "skin": 65536,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Helper_A_Head": {
+   "skin": 65539,
+   "hair": 4194304,
+   "outfit": 0
+  },
+  "Helper_A_LegLeft": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 4194560
+  },
+  "Helper_A_LegRight": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 4194560
+  },
+  "Helper_B_ArmLeft": {
+   "skin": 65537,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Helper_B_ArmRight": {
+   "skin": 65537,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Helper_B_Body": {
+   "skin": 327744,
+   "hair": 0,
+   "outfit": 4194560
+  },
+  "Helper_B_Hat": {
+   "skin": 65536,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Helper_B_Head": {
+   "skin": 131073,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Helper_B_LegLeft": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 4194560
+  },
+  "Helper_B_LegRight": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 4194560
+  },
+  "Hiker_ArmLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 1024
+  },
+  "Hiker_ArmRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 1024
+  },
+  "Hiker_Backpack": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 2560
+  },
+  "Hiker_Body": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 3072
+  },
+  "Hiker_Hat": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 2048
+  },
+  "Hiker_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Hiker_LegLeft": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Hiker_LegRight": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Knight_ArmLeft": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Knight_ArmRight": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Knight_Body": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Knight_Cape": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Knight_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Knight_Helmet": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Knight_HelmetVisor": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Knight_LegLeft": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Knight_LegRight": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Lorekeeper_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 2048
+  },
+  "Lorekeeper_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 2048
+  },
+  "Lorekeeper_Body": {
+   "skin": 608,
+   "hair": 0,
+   "outfit": 2048
+  },
+  "Lorekeeper_Glasses": {
+   "skin": 32,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Lorekeeper_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Lorekeeper_LegLeft": {
+   "skin": 33,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Lorekeeper_LegRight": {
+   "skin": 33,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Mage_ArmLeft": {
+   "skin": 8388608,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Mage_ArmRight": {
+   "skin": 8388608,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Mage_Body": {
+   "skin": 32,
+   "hair": 0,
+   "outfit": 33024
+  },
+  "Mage_Cape": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 1024
+  },
+  "Mage_Hat": {
+   "skin": 32,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Mage_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Mage_LegLeft": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Mage_LegRight": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "MagicalGirl_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 16384
+  },
+  "MagicalGirl_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 16384
+  },
+  "MagicalGirl_Body": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 20480
+  },
+  "MagicalGirl_Head": {
+   "skin": 3,
+   "hair": 16384,
+   "outfit": 0
+  },
+  "MagicalGirl_LegLeft": {
+   "skin": 2048,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "MagicalGirl_LegRight": {
+   "skin": 2048,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Marksman_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 8192
+  },
+  "Marksman_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 8192
+  },
+  "Marksman_Body": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 8192
+  },
+  "Marksman_Head": {
+   "skin": 1,
+   "hair": 8192,
+   "outfit": 16384
+  },
+  "Marksman_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 8192
+  },
+  "Marksman_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 8192
+  },
+  "Marksman_NightvisionGoggles": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Monster_Head": {
+   "skin": 65536,
+   "hair": 16777216,
+   "outfit": 268435456
+  },
+  "MonsterCostume_ArmLeft": {
+   "skin": 65536,
+   "hair": 0,
+   "outfit": 16777216
+  },
+  "MonsterCostume_ArmRight": {
+   "skin": 65536,
+   "hair": 0,
+   "outfit": 16777216
+  },
+  "MonsterCostume_Body": {
+   "skin": 65536,
+   "hair": 0,
+   "outfit": 16777216
+  },
+  "MonsterCostume_Head": {
+   "skin": 65537,
+   "hair": 16777216,
+   "outfit": 0
+  },
+  "MonsterCostume_LegLeft": {
+   "skin": 65536,
+   "hair": 0,
+   "outfit": 16777216
+  },
+  "MonsterCostume_LegRight": {
+   "skin": 65536,
+   "hair": 0,
+   "outfit": 16777216
+  },
+  "Ninja_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Ninja_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Ninja_Chest": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Ninja_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Ninja_Headband": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Ninja_LegLeft": {
+   "skin": 16448,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Ninja_LegRight": {
+   "skin": 16448,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Ninja_Mask": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Paladin_ArmLeft": {
+   "skin": 24,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Paladin_ArmRight": {
+   "skin": 24,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Paladin_Body": {
+   "skin": 24,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Paladin_Cape": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 268435456
+  },
+  "Paladin_Head": {
+   "skin": 1,
+   "hair": 67108864,
+   "outfit": 0
+  },
+  "Paladin_Helmet": {
+   "skin": 24,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Paladin_LegLeft": {
+   "skin": 24,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Paladin_LegRight": {
+   "skin": 24,
+   "hair": 0,
+   "outfit": 512
+  },
+  "PlantWarrior_ArmLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "PlantWarrior_ArmRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "PlantWarrior_Body": {
+   "skin": 128,
+   "hair": 0,
+   "outfit": 96
+  },
+  "PlantWarrior_Cloak": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32
+  },
+  "PlantWarrior_Head": {
+   "skin": 0,
+   "hair": 64,
+   "outfit": 32
+  },
+  "PlantWarrior_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 96
+  },
+  "PlantWarrior_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 96
+  },
+  "Protagonist_A_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Protagonist_A_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Protagonist_A_Backpack": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Protagonist_A_Body": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Protagonist_A_Glasses": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Protagonist_A_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 256
+  },
+  "Protagonist_A_LegLeft": {
+   "skin": 8193,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Protagonist_A_LegRight": {
+   "skin": 8193,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Protagonist_B_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 128
+  },
+  "Protagonist_B_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 128
+  },
+  "Protagonist_B_Backpack": {
+   "skin": 8192,
+   "hair": 0,
+   "outfit": 128
+  },
+  "Protagonist_B_Body": {
+   "skin": 8193,
+   "hair": 0,
+   "outfit": 4224
+  },
+  "Protagonist_B_Head": {
+   "skin": 8193,
+   "hair": 2,
+   "outfit": 128
+  },
+  "Protagonist_B_LegLeft": {
+   "skin": 8193,
+   "hair": 0,
+   "outfit": 4224
+  },
+  "Protagonist_B_LegRight": {
+   "skin": 8193,
+   "hair": 0,
+   "outfit": 4224
+  },
+  "Ranger_ArmLeft": {
+   "skin": 65,
+   "hair": 0,
+   "outfit": 8388736
+  },
+  "Ranger_ArmRight": {
+   "skin": 65,
+   "hair": 0,
+   "outfit": 8388736
+  },
+  "Ranger_Body": {
+   "skin": 96,
+   "hair": 0,
+   "outfit": 384
+  },
+  "Ranger_Cape": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Ranger_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Ranger_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 524288
+  },
+  "Ranger_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 524288
+  },
+  "Ranger_Quiver": {
+   "skin": 24576,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Robot_One_ArmLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32
+  },
+  "Robot_One_ArmRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Robot_One_Body": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Robot_One_Head": {
+   "skin": 0,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Robot_One_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Robot_One_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Robot_Two_ArmLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 32
+  },
+  "Robot_Two_ArmRight": {
+   "skin": 134217728,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Robot_Two_Body": {
+   "skin": 134217728,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Robot_Two_Head": {
+   "skin": 134217728,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Robot_Two_LegLeft": {
+   "skin": 134217728,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Robot_Two_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Rogue_ArmLeft": {
+   "skin": 8388641,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Rogue_ArmRight": {
+   "skin": 8388641,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Rogue_Body": {
+   "skin": 96,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Rogue_Cape": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Rogue_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Rogue_LegLeft": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Rogue_LegRight": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 0
+  },
+  "RogueHooded_ArmLeft": {
+   "skin": 8388641,
+   "hair": 0,
+   "outfit": 256
+  },
+  "RogueHooded_ArmRight": {
+   "skin": 8388641,
+   "hair": 0,
+   "outfit": 256
+  },
+  "RogueHooded_Body": {
+   "skin": 96,
+   "hair": 0,
+   "outfit": 768
+  },
+  "RogueHooded_Cape": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 512
+  },
+  "RogueHooded_Head": {
+   "skin": 3,
+   "hair": 512,
+   "outfit": 0
+  },
+  "RogueHooded_LegLeft": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 0
+  },
+  "RogueHooded_LegRight": {
+   "skin": 524288,
+   "hair": 0,
+   "outfit": 0
+  },
+  "RogueHooded_Mask": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 256
+  },
+  "SpaceRanger_ArmLeft": {
+   "skin": 8388608,
+   "hair": 0,
+   "outfit": 0
+  },
+  "SpaceRanger_ArmRight": {
+   "skin": 8388608,
+   "hair": 0,
+   "outfit": 0
+  },
+  "SpaceRanger_Body": {
+   "skin": 8388608,
+   "hair": 0,
+   "outfit": 0
+  },
+  "SpaceRanger_Head": {
+   "skin": 33554435,
+   "hair": 32768,
+   "outfit": 0
+  },
+  "SpaceRanger_Helmet": {
+   "skin": 8388608,
+   "hair": 0,
+   "outfit": 0
+  },
+  "SpaceRanger_Jetpack": {
+   "skin": 8388608,
+   "hair": 0,
+   "outfit": 0
+  },
+  "SpaceRanger_LegLeft": {
+   "skin": 8388608,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "SpaceRanger_LegRight": {
+   "skin": 8388608,
+   "hair": 0,
+   "outfit": 32768
+  },
+  "Superhero_ArmLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Superhero_ArmRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Superhero_Body": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Superhero_Cape": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 512
+  },
+  "Superhero_Head": {
+   "skin": 3,
+   "hair": 256,
+   "outfit": 512
+  },
+  "Superhero_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Superhero_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Survivalist_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Survivalist_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Survivalist_Body": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 1048576
+  },
+  "Survivalist_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Survivalist_LegLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Survivalist_LegRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Tiefling_ArmLeft": {
+   "skin": 192,
+   "hair": 0,
+   "outfit": 1
+  },
+  "Tiefling_ArmRight": {
+   "skin": 192,
+   "hair": 0,
+   "outfit": 1
+  },
+  "Tiefling_Body": {
+   "skin": 128,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Tiefling_Head": {
+   "skin": 512,
+   "hair": 2,
+   "outfit": 1
+  },
+  "Tiefling_LegLeft": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Tiefling_LegRight": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Tiefling_Tail": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 1
+  },
+  "ToySoldier_ArmLeft": {
+   "skin": 262145,
+   "hair": 0,
+   "outfit": 1048576
+  },
+  "ToySoldier_ArmRight": {
+   "skin": 262145,
+   "hair": 0,
+   "outfit": 1048576
+  },
+  "ToySoldier_Body": {
+   "skin": 786432,
+   "hair": 0,
+   "outfit": 9437184
+  },
+  "ToySoldier_Hat": {
+   "skin": 802816,
+   "hair": 0,
+   "outfit": 1048576
+  },
+  "ToySoldier_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 0
+  },
+  "ToySoldier_LegLeft": {
+   "skin": 262144,
+   "hair": 0,
+   "outfit": 8388608
+  },
+  "ToySoldier_LegRight": {
+   "skin": 262144,
+   "hair": 0,
+   "outfit": 8388608
+  },
+  "ToySoldier_WindupKey": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Vampire_ArmLeft": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Vampire_ArmRight": {
+   "skin": 1,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Vampire_Body": {
+   "skin": 4096,
+   "hair": 0,
+   "outfit": 768
+  },
+  "Vampire_Head": {
+   "skin": 1,
+   "hair": 2,
+   "outfit": 0
+  },
+  "Vampire_LegLeft": {
+   "skin": 4096,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Vampire_LegRight": {
+   "skin": 4096,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Vampire_WingLeft": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Vampire_WingRight": {
+   "skin": 0,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Witch_ArmLeft": {
+   "skin": 65537,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Witch_ArmRight": {
+   "skin": 65537,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Witch_Body": {
+   "skin": 196609,
+   "hair": 0,
+   "outfit": 256
+  },
+  "Witch_Glasses": {
+   "skin": 672288,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Witch_Hat": {
+   "skin": 262656,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Witch_Head": {
+   "skin": 3,
+   "hair": 4,
+   "outfit": 0
+  },
+  "Witch_LegLeft": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  },
+  "Witch_LegRight": {
+   "skin": 64,
+   "hair": 0,
+   "outfit": 0
+  }
+ }
+}

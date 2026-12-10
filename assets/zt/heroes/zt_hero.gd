@@ -21,7 +21,11 @@ static func spawn(def: Dictionary) -> Node3D:
 	if ps == null:
 		return null
 	var inst: Node3D = ps.instantiate()
-	apply_toon(inst, def.get("toon", {}))
+	if def.has("cc"):
+		# 捏角色（试做）：同一个零件模型，按选择留零件、换色、换攻击动作（卡通材质由它自己上）
+		load("res://scripts/zt_cc.gd").dress(inst, def)
+	else:
+		apply_toon(inst, def.get("toon", {}))
 	var an: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
 	if an != null:
 		var anims: Dictionary = def.get("anims", {})
