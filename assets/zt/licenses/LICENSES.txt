@@ -21,6 +21,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 【昵称屏蔽词库 Nickname filter word lists】（只用于检查昵称，不在游戏里显示）
 - Sensitive-lexicon, Copyright (c) 2024 Konsheng. MIT License (same text as above).
 - profanity-list by censor-text — released into the public domain (The Unlicense).
+- sensitive-word by houbb (github.com/houbb/sensitive-word) — Apache License 2.0.
+- ToolGood.Words by ToolGood (github.com/toolgood/ToolGood.Words) — Apache License 2.0.
+- List of Dirty, Naughty, Obscene, and Otherwise Bad Words by Shutterstock (LDNOOBW) — Creative Commons Attribution 4.0 International (CC BY 4.0).
+- profanity-list by David Sojevic — MIT License.
+- profane-words by Zac Anger — WTFPL.
+  (Name-filter word lists only; merged, normalized and stored obfuscated in scripts/pvp/name_block.dat.)
 
 【游戏引擎 Engine】Godot Engine — Copyright (c) 2014-present Godot Engine contributors; Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur. MIT License (same text as above).
 

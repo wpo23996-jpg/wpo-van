@@ -29,10 +29,14 @@ static func load_list(path: String = DAT, extra: PackedStringArray = PackedStrin
 	if not FileAccess.file_exists(p) and FileAccess.file_exists(OS.get_executable_path().get_base_dir() + "/name_block.dat"):
 		p = OS.get_executable_path().get_base_dir() + "/name_block.dat"
 	if FileAccess.file_exists(p):
-		var raw: PackedByteArray = Marshalls.base64_to_raw(FileAccess.get_file_as_string(p).strip_edges())
+		var raw: PackedByteArray = FileAccess.get_file_as_bytes(p)
+		var packed: bool = raw.size() > 4 and raw.slice(0, 4).get_string_from_ascii() == "ZTN1"   # 新格式：压缩过的二进制（2026-12-11）
+		raw = raw.slice(4) if packed else Marshalls.base64_to_raw(raw.get_string_from_utf8().strip_edges())
 		var k: PackedByteArray = KEY.to_utf8_buffer()
 		for i in raw.size():
 			raw[i] = raw[i] ^ k[i % k.size()]
+		if packed:
+			raw = raw.decompress_dynamic(8 << 20, FileAccess.COMPRESSION_DEFLATE)
 		words = raw.get_string_from_utf8().split("\n", false)
 	for w in extra:
 		var n: String = norm(w)
@@ -45,6 +49,13 @@ static func load_list(path: String = DAT, extra: PackedStringArray = PackedStrin
 			short_words[w] = true
 	loaded = true
 	return words.size()
+
+
+# 手机上查完就放掉（词库 6 万多词，常驻内存不划算；服务器一直留着）
+static func unload() -> void:
+	long_words = PackedStringArray()
+	short_words = {}
+	loaded = false
 
 
 # 不用空格分词的文字：中日韩、泰、老挝、缅甸、高棉等
@@ -98,6 +109,10 @@ static func _tokens(s: String) -> PackedStringArray:
 	for i in t.length():
 		var ch: String = String(LEET.get(t[i], t[i]))
 		if _keep(ch.unicode_at(0)):
+			# 拉丁字母和中日韩等文字交界处也断开（“SB玩家”要拆出 sb）
+			if cur != "" and _spaced_script(cur.right(1)) != _spaced_script(ch):
+				out.append(cur)
+				cur = ""
 			cur += ch
 		elif cur != "":
 			out.append(cur)

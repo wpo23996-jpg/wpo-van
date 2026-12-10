@@ -737,6 +737,7 @@ func _rename_go() -> void:
 		m._close()
 		return
 	var why: String = NF.check(want)   # 手机先查一遍，服务器还会再查
+	NF.unload()   # 查完就放掉词库，不占手机内存
 	if why != "":
 		_rename_msg(NF.reason_text(why), true)
 		m._sfx("card")
