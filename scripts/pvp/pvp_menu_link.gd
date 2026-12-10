@@ -339,7 +339,7 @@ func _fill_region() -> void:
 	var h: float = HEAD + shown * ROW + NOTE
 	region_card.size = Vector2(W, h)
 	region_card.position = Vector2(chip.position.x + chip.size.x - W, chip.position.y + chip.size.y + 6.0)
-	region_card.add_theme_stylebox_override("panel", menu.call("_box", Color(0.2, 0.22, 0.27, 0.97), 4, Color(0.1, 0.11, 0.14), 1))
+	region_card.add_theme_stylebox_override("panel", menu.call("_box", Color(0.27, 0.28, 0.3, 0.97), 1, Color(0.17, 0.18, 0.2), 1))
 	var auto: bool = not bool(cfg.get_value("net", "region_manual", false))
 	var h1: Label = menu.call("_label", "服务器", 12, Color(0.62, 0.65, 0.7), 0)
 	h1.position = Vector2(10, 6)
@@ -349,7 +349,7 @@ func _fill_region() -> void:
 	tab.text = "自动最快"
 	tab.add_theme_font_override("font", menu.get("font"))
 	tab.add_theme_font_size_override("font_size", 12)
-	tab.add_theme_color_override("font_color", Color(1, 1, 1) if auto else Color(0.55, 0.58, 0.64))
+	tab.add_theme_color_override("font_color", Color(1, 1, 1) if auto else Color(0.66, 0.68, 0.72))
 	tab.add_theme_color_override("font_hover_color", Color(1, 1, 1))
 	tab.position = Vector2(62, 0)
 	tab.size = Vector2(72, HEAD)
@@ -366,7 +366,7 @@ func _fill_region() -> void:
 	h3.position = Vector2(W - 36, 6)
 	region_body.add_child(h3)
 	var listbg := ColorRect.new()
-	listbg.color = Color(0.94, 0.95, 0.97, 0.97)
+	listbg.color = Color(0.84, 0.85, 0.86, 0.98)
 	listbg.position = Vector2(2, HEAD)
 	listbg.size = Vector2(W - 4, shown * ROW)
 	listbg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -396,7 +396,7 @@ func _fill_region() -> void:
 		list.add_child(row)
 		if sel:
 			var hl := ColorRect.new()
-			hl.color = Color(1.0, 0.86, 0.3, 0.28)
+			hl.color = Color(0.66, 0.73, 0.7)
 			hl.size = row.size
 			hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(hl)
@@ -409,7 +409,7 @@ func _fill_region() -> void:
 			row.add_child(sep)
 		# 勾选框
 		var box := Panel.new()
-		box.add_theme_stylebox_override("panel", menu.call("_box", Color(0.24, 0.26, 0.3) if sel else Color(0.36, 0.38, 0.42), 2, Color(0.15, 0.16, 0.2), 1))
+		box.add_theme_stylebox_override("panel", menu.call("_box", Color(0.2, 0.21, 0.24), 2, Color(0.2, 0.21, 0.24), 0))
 		box.position = Vector2(8, 7)
 		box.size = Vector2(14, 14)
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -419,23 +419,24 @@ func _fill_region() -> void:
 			ct.texture = ck
 			ct.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ct.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			ct.position = Vector2(6, 3)
-			ct.size = Vector2(20, 20)
+			ct.position = Vector2(7, 5)
+			ct.size = Vector2(16, 16)
+			ct.modulate = Color(3, 3, 3)
 			ct.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(ct)
-		var fl: Texture2D = art("flag_" + String(s.get("flag", "")))
+		var fl: Texture2D = art("flag_s_" + String(s.get("flag", "")))   # 小尺寸用细边国旗，粗描边徽章只在大图用
 		var tx: float = 30.0
 		if fl != null:
 			var ft := TextureRect.new()
 			ft.texture = fl
 			ft.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ft.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			ft.position = Vector2(29, 5)
-			ft.size = Vector2(24, 19)
+			ft.position = Vector2(30, 6)
+			ft.size = Vector2(22, 16)
 			ft.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(ft)
-			tx = 58.0
-		var nm: Label = menu.call("_label", String(s.get("name", id)), 14, Color(0.16, 0.18, 0.22), 0)
+			tx = 60.0
+		var nm: Label = menu.call("_label", String(s.get("name", id)), 14, Color(0.2, 0.21, 0.24), 0)
 		nm.position = Vector2(tx, 3)
 		nm.size = Vector2(130, 22)
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -444,7 +445,7 @@ func _fill_region() -> void:
 		var lvl: int = 0 if ms < 0.0 else (4 if ms < 60.0 else (3 if ms < 90.0 else (2 if ms < 160.0 else 1)))
 		var pc: Color = Color(0.5, 0.52, 0.58) if ms == -2.0 else (Color(0.12, 0.62, 0.26) if lvl >= 3 else (Color(0.86, 0.62, 0.04) if lvl == 2 else Color(0.86, 0.2, 0.2)))
 		var st: String = "…" if ms == -2.0 else ("连不上" if ms < 0.0 else "%dms" % int(ms))
-		var pl: Label = menu.call("_label", st, 13, pc, 0)
+		var pl: Label = menu.call("_label", st, 13, Color(0.86, 0.2, 0.2) if ms < 0.0 and ms != -2.0 else Color(0.2, 0.21, 0.24), 0)   # 照 Valorant：数字深灰，颜色只在信号格上
 		pl.position = Vector2(150, 3)
 		pl.size = Vector2(70, 22)
 		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -462,7 +463,7 @@ func _fill_region() -> void:
 		else:   # 信号格图还没出：先用 4 根小竖条
 			for k in 4:
 				var bar := ColorRect.new()
-				bar.color = pc if k < lvl else Color(0.72, 0.74, 0.78)
+				bar.color = pc if k < lvl else Color(0.62, 0.63, 0.66)
 				bar.size = Vector2(3, 4 + k * 3)
 				bar.position = Vector2(229 + k * 5, 21 - bar.size.y)
 				bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
