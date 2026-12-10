@@ -20,12 +20,19 @@ print(f"# {d}")
 print("| 座位 | 往返延迟 ms | 自己角色预测偏差 >10cm 次数 | 别人角色：停顿帧 / 瞬移帧 / 总帧 | 旧做法同一时刻：停顿帧 / 瞬移帧 | 命中判定一致（倒回 / 不倒回 / 总次数） | 最终比分与服务器一致 |")
 print("|---|---|---|---|---|---|---|")
 same_all = True
+
+
+def _pl(ps):
+    # 结算里每人只比客户端也收到的字段（服务器多记的 picks 等不算差异）
+    return [{k: p.get(k) for k in ("slot", "kos", "deaths", "carry")} for p in (ps or [])]
+
+
 for c in rows:
     if "end" in c:   # 第二阶段起的格式：比分、每人击倒/阵亡/携带、胜方、击倒和拾取事件数
         b = srv["board"] if srv else {}
         e = c["end"]
         want_ab = [b.get("lives"), b.get("wave")] if srv and srv.get("mode") == "guard" else b.get("score")   # 守卫战结算发的是剩余奶酪血和波数
-        same = srv is not None and [e.get("a"), e.get("b")] == want_ab and e.get("players") == b.get("players") \
+        same = srv is not None and [e.get("a"), e.get("b")] == want_ab and _pl(e.get("players")) == _pl(b.get("players")) \
             and e.get("winner") == b.get("winner") and (c.get("reconnects", 0) > 0 or (c["events"].get("2", 0) == srv["stats"]["kos"] and c["events"].get("9", 0) == srv["stats"]["picks"]))
         # 中途断线的人：断线那几秒的击倒/拾取播报收不到，只比最终比分和每人数据
     else:
