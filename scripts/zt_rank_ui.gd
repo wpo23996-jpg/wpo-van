@@ -311,7 +311,7 @@ func _row_body(p: Control, pos: int, d: Dictionary) -> void:
 	_text(p, "#" + String(d.get("tag", "")), 14, Vector2(212, 34), Color(0.7, 0.8, 1.0), 300, HORIZONTAL_ALIGNMENT_LEFT, 3)
 	var bt: Texture2D = badge_tex(String(d.get("badge", "")))
 	if bt != null:
-		_tex(p, bt, Vector2(730, 4), Vector2(52, 54))
+		_tex(p, bt, Vector2(726, 2), Vector2(60, 58))
 	else:
 		_text(p, "—", 22, Vector2(730, 14), Color(0.6, 0.66, 0.8), 52, HORIZONTAL_ALIGNMENT_CENTER)
 	var icon: String = m.LC + ("trophy_small.png" if board_kind == "pts" else "cheese.png")
@@ -403,7 +403,7 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 	var bt: Texture2D = badge_tex(letter)
 	var nx: int = int(d.get("next_settle", 0))
 	if bt != null:
-		var big := _tex(bc, bt, Vector2(70, 48), Vector2(160, 166))
+		var big := _tex(bc, bt, Vector2(64, 40), Vector2(172, 172))
 		big.pivot_offset = big.size * 0.5
 		big.scale = Vector2(0.6, 0.6)
 		var tw := big.create_tween()
@@ -458,7 +458,7 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 		_panel(card, Rect2(0, 0, 112, 146), Color(0.12, 0.17, 0.38), 12, Color(0.05, 0.05, 0.09), 4, 4)
 		var t2: Texture2D = badge_tex(String(h.get("b", "")))
 		if t2 != null:
-			_tex(card, t2, Vector2(22, 8), Vector2(68, 70))
+			_tex(card, t2, Vector2(18, 4), Vector2(76, 76))
 		_text(card, week_label(int(h.get("w", 0))), 14, Vector2(0, 82), Color(0.85, 0.9, 1.0), 112, HORIZONTAL_ALIGNMENT_CENTER, 3)
 		_text(card, "第 %d/%d 名" % [int(h.get("pos", 0)), int(h.get("of", 0))], 13, Vector2(0, 104), Color(1.0, 0.85, 0.4), 112, HORIZONTAL_ALIGNMENT_CENTER, 3)
 		_text(card, "%d 分" % int(h.get("pts", 0)), 13, Vector2(0, 124), Color(0.75, 0.84, 1.0), 112, HORIZONTAL_ALIGNMENT_CENTER, 3)
@@ -579,7 +579,8 @@ func _on_me_changed() -> void:
 	var bt: Texture2D = badge_tex(String(me().get("badge", "")))
 	if bt != null:
 		plate_badge.texture = bt
-		plate_badge.size = Vector2(70, 73)
+		plate_badge.size = Vector2(70, 70)
+		plate_badge.position = Vector2(102, 8)   # S 牌的帽子和翅膀不顶到屏幕上沿、不压名字
 
 
 # VS 卡片：右上角挂段位牌，名字条右上小国旗。联机局用服务器给的（人机也给了跟真人相近的牌），
@@ -605,7 +606,7 @@ func vs_decorate(hold: Control, plate: Control, name_lab: Label, me_card: bool, 
 	var r: Dictionary = vs_rank(me_card, idx)
 	var bt: Texture2D = badge_tex(String(r.get("badge", "")))
 	if bt != null:
-		var b := _tex(hold, bt, Vector2(138, 6), Vector2(52, 54))
+		var b := _tex(hold, bt, Vector2(132, 2), Vector2(60, 60))
 		b.pivot_offset = b.size * 0.5
 		b.rotation_degrees = 6.0
 	var ft: Texture2D = flag_tex(String(r.get("cc", "")))
