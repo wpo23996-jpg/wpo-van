@@ -114,6 +114,9 @@ const LV_MAX: int = 10
 const LV_NEED: Array = [0, 60, 90, 120, 150, 180, 210, 240, 270, 300]   # 从 n 级升到 n+1 级要的经验
 const LV_DMG: Array = [0.0, 0.58, 0.64, 0.70, 0.76, 0.82, 0.88, 0.94, 1.00, 1.06, 1.12]
 # 奶酪争霸 3v3（用户 2026-12-11）：身上奶酪越多越强，像荒野乱斗的能量方块。每块攻击 +6%、血量 +6%（按受伤除以同一倍数算），最多算 10 块
+const BALL_DRAG: float = 0.8        # 足球：比例阻力（每秒）
+const BALL_FRICTION: float = 3.0    # 足球：恒定摩擦（米/秒²）
+const BALL_BOUNCE: float = 0.45     # 足球撞墙反弹保留的速度（原来 0.82，弹回来太远，像被推回场中）
 const CHEESE_BUFF: float = 0.06
 const CHEESE_BUFF_MAX: int = 10
 var lv: int = 1
@@ -7534,13 +7537,18 @@ func _soccer_rules(dt: float) -> void:
 			ball_vel = Vector3.ZERO
 	if ball_holder.is_empty():
 		ball_pos += ball_vel * dt
-		ball_vel = ball_vel.lerp(Vector3.ZERO, minf(1.0, dt * 2.5))
+		# 球的减速（用户 2026-12-11：踢出去像撞了空气墙，落不到角落）。原来每秒衰减 2.5 倍，普通一脚只滚 6.6 米就停；
+		# 现在按"比例阻力 + 恒定摩擦"：普通踢约 12.7 米、大招约 20 米，最后干脆停住，不会拖着慢慢蹭
+		var bsp: float = ball_vel.length()
+		if bsp > 0.0:
+			var nsp: float = maxf(0.0, bsp - (BALL_DRAG * bsp + BALL_FRICTION) * dt)
+			ball_vel = ball_vel * (nsp / bsp)
 		_ball_pickup()
 	var lim_x: float = float(COLS) * CELL * 0.5 - 0.8
 	var lim_z: float = float(ROWS) * CELL * 0.5 - 0.8
 	if absf(ball_pos.z) > lim_z:
 		ball_pos.z = clampf(ball_pos.z, -lim_z, lim_z)
-		ball_vel.z = -ball_vel.z * 0.82
+		ball_vel.z = -ball_vel.z * BALL_BOUNCE
 	if ball_pos.x > lim_x and absf(ball_pos.z) < 2.8:
 		score_p += 1
 		_xp_add(true, 25.0)
@@ -7568,7 +7576,7 @@ func _soccer_rules(dt: float) -> void:
 			return
 	elif absf(ball_pos.x) > lim_x:
 		ball_pos.x = clampf(ball_pos.x, -lim_x, lim_x)
-		ball_vel.x = -ball_vel.x * 0.82
+		ball_vel.x = -ball_vel.x * BALL_BOUNCE
 	if _c3() and ball_vel.length() > 9.0:
 		# 照影片 A：被锅击飞的奶酪球拖着一条火焰
 		ball_fx_t -= dt
