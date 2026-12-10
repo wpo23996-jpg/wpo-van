@@ -81,6 +81,7 @@ func _font() -> void:
 		mix.base_font = load(f_en)
 		mix.fallbacks = [load(f_cn), sf]
 		font = mix
+	font = ZtLang.font()   # 按当前语言换字体链（scripts/zt_lang.gd）
 
 
 func _sfx_setup() -> void:

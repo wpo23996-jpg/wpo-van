@@ -14,6 +14,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [autoload]
 
+ZtLang="*res://scripts/zt_lang.gd"
 ZtScreen="*res://scripts/zt_screen.gd"
 ZtFade="*res://scripts/zt_fade.gd"
 
@@ -25,6 +26,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/stretch/scale=1.0
 window/handheld/orientation=4
+
+[internationalization]
+
+locale/include_text_server_data=true
 
 [input_devices]
 

@@ -35,7 +35,7 @@ func _ready() -> void:
 	var sf := SystemFont.new()
 	sf.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "WenQuanYi Zen Hei", "sans-serif"])
 	sf.font_weight = 900
-	font = sf
+	font = ZtLang.font()
 	get_viewport().msaa_3d = Viewport.MSAA_2X
 	_build_env()
 	_build_map()

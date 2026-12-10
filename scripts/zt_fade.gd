@@ -230,14 +230,7 @@ func _boot() -> void:
 
 
 func _splash_font() -> Font:
-	var f_en: String = "res://assets/fonts/LilitaOne-Regular.ttf"
-	var f_cn: String = "res://assets/fonts/ZCOOLKuaiLe-Regular.ttf"
-	if not (ResourceLoader.exists(f_en) and ResourceLoader.exists(f_cn)):
-		return null
-	var mix := FontVariation.new()
-	mix.base_font = load(f_en)
-	mix.fallbacks = [load(f_cn)]
-	return mix
+	return ZtLang.font()
 
 
 func _splash_label(text: String, size: int, col: Color, outline: int, font: Font) -> Label:

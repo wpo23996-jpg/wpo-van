@@ -716,6 +716,7 @@ func _ready() -> void:
 		mix.base_font = load(f_en)
 		mix.fallbacks = [load(f_cn), sf]
 		font = mix
+	font = ZtLang.font()   # 按当前语言换字体链（scripts/zt_lang.gd）
 	get_viewport().msaa_3d = Viewport.MSAA_2X   # 4X 在本机软件渲染器 + 远镜头下会崩溃（实测），2X 稳定，手机上也更省
 	for n in ["click", "upgrade", "swing", "hit", "coin", "boom", "win"]:
 		var path: String = A + "sfx/sfx_%s.wav" % n

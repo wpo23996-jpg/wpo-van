@@ -827,6 +827,7 @@ func _ready() -> void:
 		mix.base_font = en
 		mix.fallbacks = [cn, sf]
 		font = mix
+	font = ZtLang.font()   # 按当前语言换字体链（scripts/zt_lang.gd）
 	_sfx_setup()
 	live_bg = ColorRect.new()
 	live_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -932,6 +933,9 @@ func _ready() -> void:
 				if want == "levels":
 					_show_page("modes", true)
 				_open(want)
+	if Engine.has_meta("zt_reopen_settings"):
+		Engine.remove_meta("zt_reopen_settings")
+		_open.call_deferred("settings")
 	# 联机（scripts/pvp/pvp_menu_link.gd）：连接状态牌、选服务器地区、组队队伍码、真匹配；连不上自动退回人机
 	net_ui = load("res://scripts/pvp/pvp_menu_link.gd").new()
 	add_child(net_ui)
@@ -3762,9 +3766,46 @@ func _team_set(n: int) -> void:
 
 
 func _build_settings() -> void:
-	var card := _popup_root("settings", "设置", Vector2(520, 360))
+	var card := _popup_root("settings", "设置", Vector2(520, 456))
 	settings_info = Control.new()
 	card.add_child(settings_info)
+	# 语言列表：21 种语言，每个按钮写这门语言自己的名字（不翻译）
+	var lc := _popup_root("lang", "语言", Vector2(960, 600))
+	lang_grid = GridContainer.new()
+	lang_grid.columns = 3
+	lang_grid.add_theme_constant_override("h_separation", 16)
+	lang_grid.add_theme_constant_override("v_separation", 10)
+	lang_grid.position = Vector2(42, 84)
+	lc.add_child(lang_grid)
+
+
+var lang_grid: GridContainer
+
+
+func _fill_lang() -> void:
+	for c in lang_grid.get_children():
+		c.get_parent().remove_child(c)
+		c.queue_free()
+	for e in ZtLang.LANGS:
+		var code: String = String(e[0])
+		var cur: bool = code == ZtLang.locale
+		var b := _btn(String(e[1]), Vector2(280, 60), YELLOW if cur else SLATE, 26, 0.0, 6)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		# 每个名字用它自己语言的字体，选之前就能认出来
+		b.add_theme_font_override("font", ZtLang.font_for(code))
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.pressed.connect(_pick_lang.bind(code))
+		lang_grid.add_child(b)
+
+
+func _pick_lang(code: String) -> void:
+	if code == ZtLang.locale:
+		_open("settings")
+		return
+	ZtLang.set_locale(code)
+	# 换语言后整个大厅重建一次（字体、排版都按新语言来），回来时自动打开设置
+	Engine.set_meta("zt_reopen_settings", true)
+	_go_scene("res://zt_menu.tscn")
 
 
 func _fill_settings() -> void:
@@ -3799,12 +3840,40 @@ func _fill_settings() -> void:
 	sw.add_child(state)
 	var hit := _vgroup(settings_info, Rect2(40, 84, 440, 84))
 	_vtap(hit, _settings_mute_anim.bind(sw, knob, state))
+	# 语言：左边写「语言」，右边是当前语言的名字和箭头，点开语言列表
+	var lrow := Panel.new()
+	lrow.add_theme_stylebox_override("panel", _box(SLATE, 16, INK, 4, 5))
+	lrow.position = Vector2(40, 184)
+	lrow.size = Vector2(440, 84)
+	settings_info.add_child(lrow)
+	var llab := _label("语言", 30, Color(1, 1, 1), 8)
+	llab.position = Vector2(28, 18)
+	lrow.add_child(llab)
+	var pill := Panel.new()
+	pill.add_theme_stylebox_override("panel", _box(NAVY, 22, INK, 4))
+	pill.position = Vector2(196, 14)
+	pill.size = Vector2(228, 56)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lrow.add_child(pill)
+	var cur := _label(ZtLang.native_name(ZtLang.locale), 24, YELLOW, 6)
+	cur.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	cur.position = Vector2(10, 8)
+	cur.size = Vector2(170, 40)
+	cur.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cur.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cur.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	pill.add_child(cur)
+	var arr := _label("›", 40, Color(1, 1, 1), 6)
+	arr.position = Vector2(186, -2)
+	pill.add_child(arr)
+	var lhit := _vgroup(settings_info, Rect2(40, 184, 440, 84))
+	_vtap(lhit, _open.bind("lang"))
 	var how := _btn("玩法说明", Vector2(440, 78), YELLOW, 30)
-	how.position = Vector2(40, 192)
+	how.position = Vector2(40, 290)
 	how.pressed.connect(_open.bind("help"))
 	settings_info.add_child(how)
 	var ver := _label("灶台乱斗 V1 测试版", 16, Color(0.75, 0.82, 1.0), 4)
-	ver.position = Vector2(0, 292)
+	ver.position = Vector2(0, 392)
 	ver.size = Vector2(520, 24)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	settings_info.add_child(ver)
@@ -3867,6 +3936,8 @@ func _open(name_: String) -> void:
 		_fill_team()
 	elif name_ == "settings":
 		_fill_settings()
+	elif name_ == "lang":
+		_fill_lang()
 	elif name_ == "friends":
 		_fill_friends(bool(get_meta("social_search", false)))
 		set_meta("social_search", false)
@@ -3891,6 +3962,8 @@ func _open(name_: String) -> void:
 		_stagger(team_info.get_children(), 0.08)
 	elif name_ == "settings":
 		_stagger(settings_info.get_children(), 0.08)
+	elif name_ == "lang":
+		_stagger(lang_grid.get_children(), 0.06)
 
 
 func _close() -> void:

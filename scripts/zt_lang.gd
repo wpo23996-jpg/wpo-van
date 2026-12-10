@@ -1,0 +1,345 @@
+extends Node
+# 多语言（自动加载 ZtLang）。
+# - 代码里的界面字照旧写中文；Label/Button/Label3D 等会自动经过 TranslationServer 翻译，
+#   所以大多数地方不用改代码。自己 draw_string 画的字要用 ZtLang.t("中文")。
+# - 译文在 assets/i18n/<语言>.json：{"name": "English", "t": {"中文原文": "译文"}}。
+#   原文里带 %d / %s / %02d / %.1f 的是模板：游戏里拼出来的字（如「第 3 关」）会按模板匹配，
+#   译文用 {0} {1} … 按顺序（也可以调换顺序）放回这些值；%s 取到的中文会再翻译一遍。
+# - 语言存在 user://zt_lang.cfg。没选过时：手机跟随系统语言（不支持的语言用英语）；
+#   电脑/云端测试默认简体中文，命令行 --lang=en 可以临时指定。
+# - 字体：每种语言用一套开源可商用（SIL OFL）字体，见 assets/fonts/，ZtLang.font() 取当前语言的字体链。
+# - 录未翻译的字：命令行加 --i18n-rec=/tmp/miss.txt，所有没有译文的中文会被记下来。
+
+signal changed
+
+const CFG: String = "user://zt_lang.cfg"
+const DIR: String = "res://assets/i18n/"
+const FONT_DIR: String = "res://assets/fonts/"
+
+# 代码、本地名字（设置里按这个顺序显示）、是否从右往左
+const LANGS: Array = [
+	["zh_CN", "简体中文", false],
+	["zh_TW", "繁體中文", false],
+	["en", "English", false],
+	["ja", "日本語", false],
+	["ko", "한국어", false],
+	["fr", "Français", false],
+	["de", "Deutsch", false],
+	["es", "Español", false],
+	["pt", "Português", false],
+	["it", "Italiano", false],
+	["nl", "Nederlands", false],
+	["fi", "Suomi", false],
+	["nb", "Norsk bokmål", false],
+	["tr", "Türkçe", false],
+	["ru", "Русский", false],
+	["id", "Bahasa Indonesia", false],
+	["ms", "Bahasa Melayu", false],
+	["vi", "Tiếng Việt", false],
+	["th", "ไทย", false],
+	["ar", "العربية", true],
+	["he", "עברית", true],
+]
+
+var locale: String = "zh_CN"
+var _tr: ZtTranslation = null
+var _fonts: Dictionary = {}
+var _rec_path: String = ""
+
+
+class ZtTranslation extends Translation:
+	var exact: Dictionary = {}
+	var tpls: Array = []        # [regex, 每个占位符是否 %s, 译文, 最长的固定片段]
+	var cache: Dictionary = {}
+	var rec: Dictionary = {}
+	var rec_path: String = ""
+
+	func setup(loc: String, table: Dictionary) -> void:
+		locale = loc
+		exact = table
+		for k in table.keys():
+			var src: String = String(k)
+			if src.find("%") < 0:
+				continue
+			var pat := ""
+			var kinds: Array = []
+			var longest := ""
+			var lit := ""
+			var i := 0
+			while i < src.length():
+				var c := src[i]
+				if c == "%" and i + 1 < src.length():
+					var j := i + 1
+					while j < src.length() and "0123456789.-+".find(src[j]) >= 0:
+						j += 1
+					if j < src.length() and "dsfi%".find(src[j]) >= 0:
+						var ty := src[j]
+						if ty == "%":
+							lit += "%"
+							pat += "%"
+						else:
+							if lit.length() > longest.length():
+								longest = lit
+							lit = ""
+							if ty == "s":
+								pat += "(.+?)"
+								kinds.append(true)
+							else:
+								pat += "(-?[0-9]+(?:\\.[0-9]+)?)"
+								kinds.append(false)
+						i = j + 1
+						continue
+				lit += c
+				pat += _esc(c)
+				i += 1
+			if lit.length() > longest.length():
+				longest = lit
+			if kinds.is_empty():
+				# 只有 %% 的字，按把 %% 换成 % 之后的原样再存一份
+				exact[src.replace("%%", "%")] = table[k]
+				continue
+			var re := RegEx.new()
+			if re.compile("^" + pat + "$") == OK:
+				tpls.append([re, kinds, String(table[k]), longest])
+		# 固定片段越长越先试，避免「%s」这种太宽的模板抢先
+		tpls.sort_custom(func(a, b): return String(a[3]).length() > String(b[3]).length())
+
+	static func _esc(c: String) -> String:
+		if "\\^$.|?*+()[]{}".find(c) >= 0:
+			return "\\" + c
+		return c
+
+	func _get_message(src_message: StringName, _context: StringName) -> StringName:
+		var s: String = String(src_message)
+		if s.is_empty() or not ZtTranslation.has_cjk(s):
+			return src_message
+		if exact.has(s):
+			return StringName(String(exact[s]))
+		if cache.has(s):
+			return cache[s]
+		var out: String = look(s, 0)
+		if cache.size() > 4000:
+			cache.clear()
+		cache[s] = StringName(out)
+		return cache[s]
+
+	func look(s: String, depth: int) -> String:
+		if exact.has(s):
+			return String(exact[s])
+		# 多行字一行一行翻
+		if s.find("\n") >= 0 and depth < 3:
+			var parts: PackedStringArray = s.split("\n")
+			var outp: PackedStringArray = []
+			for p in parts:
+				outp.append(look(p, depth + 1) if ZtTranslation.has_cjk(p) else p)
+			return "\n".join(outp)
+		# 前后的空格不算
+		var st := s.strip_edges()
+		if st != s and st != "" and exact.has(st):
+			return s.replace(st, String(exact[st]))
+		for t in tpls:
+			if String(t[3]) != "" and s.find(String(t[3])) < 0:
+				continue
+			var m: RegExMatch = (t[0] as RegEx).search(s)
+			if m == null:
+				continue
+			var res: String = String(t[2])
+			var kinds: Array = t[1]
+			for gi in kinds.size():
+				var v: String = m.get_string(gi + 1)
+				if kinds[gi] and depth < 3 and ZtTranslation.has_cjk(v):
+					v = look(v, depth + 1)
+				res = res.replace("{%d}" % gi, v)
+			return res
+		if depth == 0:
+			_record(s)
+		return s
+
+	func _record(s: String) -> void:
+		if rec_path == "" or rec.has(s):
+			return
+		rec[s] = true
+		var f := FileAccess.open(rec_path, FileAccess.READ_WRITE if FileAccess.file_exists(rec_path) else FileAccess.WRITE)
+		if f != null:
+			f.seek_end()
+			f.store_line(s.c_escape())
+			f.close()
+
+	static func has_cjk(s: String) -> bool:
+		for i in s.length():
+			var u := s.unicode_at(i)
+			if (u >= 0x3000 and u <= 0x9fff) or (u >= 0xff00 and u <= 0xffef):
+				return true
+		return false
+
+
+func _enter_tree() -> void:
+	var want := ""
+	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+		if a.begins_with("--lang="):
+			want = a.substr(7)
+		elif a.begins_with("--i18n-rec="):
+			_rec_path = a.substr(11)
+	if want == "":
+		var cf := ConfigFile.new()
+		if cf.load(CFG) == OK:
+			want = String(cf.get_value("lang", "locale", ""))
+	if want == "":
+		if OS.has_feature("mobile"):
+			want = system_locale()
+		else:
+			want = "zh_CN"
+	_apply(normalize(want))
+
+
+func system_locale() -> String:
+	return normalize(OS.get_locale())
+
+
+# 把系统给的各种写法（zh-Hans-CN、zh_HK、nn_NO、iw…）归到我们支持的代码，不支持的给英语
+func normalize(raw: String) -> String:
+	var l := raw.replace("-", "_")
+	var lo := l.to_lower()
+	if lo.begins_with("zh"):
+		if lo.find("hant") >= 0 or lo.ends_with("_tw") or lo.ends_with("_hk") or lo.ends_with("_mo"):
+			return "zh_TW"
+		return "zh_CN"
+	var base := lo.split("_")[0]
+	match base:
+		"no", "nn", "nb":
+			return "nb"
+		"iw":
+			return "he"
+		"in":
+			return "id"
+	for e in LANGS:
+		if String(e[0]) == base:
+			return base
+	return "en"
+
+
+func set_locale(code: String) -> void:
+	code = normalize(code)
+	var cf := ConfigFile.new()
+	cf.load(CFG)
+	cf.set_value("lang", "locale", code)
+	cf.save(CFG)
+	if code != locale:
+		_apply(code)
+		changed.emit()
+
+
+func is_rtl() -> bool:
+	for e in LANGS:
+		if String(e[0]) == locale:
+			return bool(e[2])
+	return false
+
+
+func native_name(code: String) -> String:
+	for e in LANGS:
+		if String(e[0]) == code:
+			return String(e[1])
+	return code
+
+
+# 自己画的字用这个翻
+func t(s: String) -> String:
+	return String(TranslationServer.translate(s))
+
+
+func _apply(code: String) -> void:
+	if _tr != null:
+		TranslationServer.remove_translation(_tr)
+		_tr = null
+	locale = code
+	var table: Dictionary = {}
+	if code != "zh_CN":
+		var path := DIR + code + ".json"
+		if FileAccess.file_exists(path):
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if d is Dictionary and d.get("t") is Dictionary:
+				table = d["t"]
+	if code != "zh_CN" or _rec_path != "":
+		_tr = ZtTranslation.new()
+		_tr.rec_path = _rec_path
+		_tr.setup(code, table)
+		TranslationServer.add_translation(_tr)
+	TranslationServer.set_locale(code)
+	ThemeDB.fallback_font = font()
+
+
+func _ff(file: String) -> Font:
+	var p := FONT_DIR + file
+	if not ResourceLoader.exists(p):
+		return null
+	return load(p)
+
+
+func _weight(f: Font, w: int, embolden: float = 0.0) -> Font:
+	if f == null:
+		return null
+	var v := FontVariation.new()
+	v.base_font = f
+	if w > 0:
+		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): w}
+	if embolden > 0.0:
+		v.variation_embolden = embolden
+	return v
+
+
+# 当前语言的美术字：数字和英文尽量统一用 Lilita One，其它文字用这门语言自己的字体，
+# 最后退回站酷快乐体和系统字体（只有极少数字会用到）。
+func font() -> Font:
+	return font_for(locale)
+
+
+func font_for(loc: String) -> Font:
+	if _fonts.has(loc):
+		return _fonts[loc]
+	var lilita := _ff("LilitaOne-Regular.ttf")
+	var kuaile := _ff("ZCOOLKuaiLe-Regular.ttf")
+	var chain: Array = []
+	match loc:
+		"zh_CN":
+			chain = [lilita, kuaile]
+		"zh_TW":
+			chain = [lilita, _weight(_ff("Huninn-Regular.ttf"), 0, 0.7)]
+		"ja":
+			chain = [lilita, _ff("MPLUSRounded1c-ExtraBold.ttf")]
+		"ko":
+			chain = [lilita, _ff("Jua-Regular.ttf")]
+		"th":
+			chain = [lilita, _ff("Mitr-SemiBold.ttf")]
+		"ru", "he":
+			chain = [lilita, _weight(_ff("Rubik.ttf"), 800)]
+		"ar":
+			chain = [lilita, _weight(_ff("BalooBhaijaan2.ttf"), 800)]
+		"tr", "vi":
+			# Lilita One 缺 ğ ş ı 和越南文的声调字母，整句换 Baloo 2，免得一个词里两种字体
+			chain = [_weight(_ff("Baloo2.ttf"), 800)]
+		_:
+			chain = [lilita, _weight(_ff("Baloo2.ttf"), 800)]
+	if loc != "zh_CN" and loc != "zh_TW" and loc != "ja":
+		chain.append(kuaile)
+	var sf := SystemFont.new()
+	sf.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "sans-serif"])
+	sf.font_weight = 900
+	chain.append(sf)
+	var clean: Array[Font] = []
+	for f in chain:
+		if f != null:
+			clean.append(f)
+	# 第一个字体本身是 FontVariation（带粗细）时直接用它当外层，再包一层会把粗细设置盖掉
+	var mix: FontVariation
+	if clean[0] is FontVariation:
+		mix = (clean[0] as FontVariation).duplicate()
+	else:
+		mix = FontVariation.new()
+		mix.base_font = clean[0]
+	var rest: Array[Font] = []
+	for i in range(1, clean.size()):
+		rest.append(clean[i])
+	mix.fallbacks = rest
+	_fonts[loc] = mix
+	return mix
