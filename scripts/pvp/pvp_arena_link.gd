@@ -101,6 +101,13 @@ func attach(a: Node) -> void:
 	if not client.net_event.is_connected(_on_event):
 		client.net_event.connect(_on_event)
 	client.set_ready(L.from_arena(arena))
+	# 联机对局不能中途退出（照荒野乱斗）：把战斗右上角的「退出」按钮藏起来；结算页有自己的返回按钮
+	var ui_l: Node = arena.get("ui")
+	if ui_l != null:
+		for c in ui_l.get_children():
+			if c is Button and (c as Button).text == "退出":
+				(c as Button).visible = false
+				(c as Button).disabled = true
 	my_prev = arena.get("chef")["pos"]
 
 
@@ -227,7 +234,7 @@ func _ping_show(real: float) -> void:
 		ping_box = Control.new()
 		ping_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ping_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		ping_box.position = Vector2(-182, 28)
+		ping_box.position = Vector2(-100, 28)
 		ping_box.size = Vector2(80, 24)
 		ping_box.modulate.a = 0.6
 		var dot := Panel.new()
