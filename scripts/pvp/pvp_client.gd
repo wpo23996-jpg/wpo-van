@@ -32,6 +32,7 @@ var bot: bool = false
 var log_path: String = ""
 var seed_v: int = 7
 var quit_after_end: bool = false
+var requeue_n: int = 0              # 测试：打完再排几局（不退出程序，模拟玩家连打几局）
 var auto_mode: String = ""          # 测试：启动后直接排这个模式
 var auto_diff: int = 1
 var party_file: String = ""         # 测试组队：文件不存在就开队并把队伍码写进去，存在就读码进队
@@ -164,6 +165,8 @@ func _ready() -> void:
 			use_arena = true
 		elif a == "--quit-after-end":
 			quit_after_end = true
+		elif a.begins_with("--requeue="):
+			requeue_n = int(a.substr(10))
 		elif a.begins_with("--trace="):
 			trace = FileAccess.open(a.substr(8), FileAccess.WRITE)
 	if bot:
@@ -463,6 +466,19 @@ func _on_matched(b: StreamPeerBuffer) -> void:
 	pred_hist.clear()
 	seq = 0
 	me = {}
+	# 用户 2026-12-11 真机：打完一局（ended=true）后不重开游戏再开一局，ended 一直留着 → _local_tick 直接返回、
+	# 一条操作都不发，人物站在出生点走不动。每次匹配成功（新局或重连）都清掉上一局的结束状态
+	ended = false
+	end_data = {}
+	if not resumed:
+		world = {}
+		render.clear()
+		rats_r.clear()
+		cheeses_r.clear()
+		turrets_r.clear()
+		knock_seqs.clear()
+		play_t = 0.0
+		dropped_once = false
 	state = "matched"
 	if resumed:
 		m_reconnects += 1
@@ -957,7 +973,11 @@ func _on_event(b: StreamPeerBuffer) -> void:
 	net_event.emit(kind, d)
 	if kind == W.EV_END:
 		_report()
-		if quit_after_end:
+		_out("PVP_CLIENT match end: sent %d inputs this match" % seq)
+		if requeue_n > 0:
+			requeue_n -= 1
+			get_tree().create_timer(2.0).timeout.connect(func(): queue(want_mode, want_diff))
+		elif quit_after_end:
 			get_tree().create_timer(1.0).timeout.connect(func(): get_tree().quit(0))
 
 
