@@ -42,6 +42,10 @@ func attach(menu: Node) -> void:
 	rk.set("my_hero", String(m.get("hero_id")))
 	rk.connect("me_changed", _on_me_changed)
 	board_card = m._popup_root("ranking", "排行榜", Vector2(1160, 640))
+	for c in board_card.get_children():
+		if c is Label:
+			c.set_meta("zl_maxw", 180.0)   # 外语标题别压到右边的「排位榜」页签
+			break
 	board_body = Control.new()
 	board_card.add_child(board_body)
 	prof_card = m._popup_root("profile", "玩家主页", Vector2(1000, 610))

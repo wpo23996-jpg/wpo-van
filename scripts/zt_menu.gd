@@ -1553,9 +1553,11 @@ func _build_home() -> void:
 	mode.add_child(left_t)
 	home_mode_name = _vl("灶台守卫战", 25, Color(1, 1, 1), 5)
 	home_mode_name.position = Vector2(14, 26)
+	home_mode_name.set_meta("zl_maxw", 178.0)   # 外语模式名别压到右边的人数框
 	mode.add_child(home_mode_name)
 	home_mode_sub = _vl("4人联机", 18, Color(1.0, 0.40, 0.22), 4)   # 荒野乱斗活动卡的副标题是红橙色
 	home_mode_sub.position = Vector2(14, 58)
+	home_mode_sub.set_meta("zl_maxw", 178.0)
 	mode.add_child(home_mode_sub)
 	_vpanel(mode, Rect2(196, 24, 78, 68), Color(0.15, 0.41, 0.74), 2)
 	_vs(mg, "person")
@@ -5113,6 +5115,7 @@ func _social_row(parent: Control, w: float, nm: String, sub: String, btns: Array
 		bx -= float(it[3])
 		bt.position = Vector2(bx, 10)
 		bt.pressed.connect(it[2])
+		bt.set_meta("zl_minf", 0.45)   # 外语按钮字（如法语「奖杯不够」）较长，允许多缩一点
 		row.add_child(bt)
 		bx -= 10.0
 	# 外语较长时，名字和小字不要盖到右边的按钮上（ZtLang 按这个宽度缩字）

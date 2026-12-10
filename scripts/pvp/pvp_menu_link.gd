@@ -516,6 +516,7 @@ func _fill_region() -> void:
 	note.position = Vector2(10, HEAD + shown * ROW + 6)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.size = Vector2(W - 20, NOTE - 10)
+	note.set_meta("zl_h0", NOTE - 10.0)   # 外语说明折行后超过这个高度就缩字
 	region_body.add_child(note)
 	note.set_deferred("size", Vector2(W - 20, NOTE - 10))   # 刚设换行的这一帧最小宽度还是整行长度，外语长句会把框撑宽；下一帧再收回
 
