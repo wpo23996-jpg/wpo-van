@@ -33,6 +33,8 @@ var want_build: String = ""
 var want_upg: bool = false
 var ended: bool = false
 var hud_names: Dictionary = {}
+var ping_box: Control = null       # 右上角“退出”左边的小延迟（半透明、小字，不抢眼）
+var ping_t: float = 0.0
 var net_tip: Control = null         # 网络断开时屏幕中上方的“重新连接中”提示
 var snap_seen: int = -1
 var snap_quiet: float = 0.0
@@ -208,6 +210,55 @@ func frame(dt: float, real: float) -> void:
 	arena.call("_camera", real)
 	arena.call("_hud_text")
 	_net_tip(real)
+	_ping_show(real)
+
+
+# 延迟：每 0.5 秒刷新；绿 <80ms、黄 <150ms、红 ≥150ms；整体半透明
+func _ping_show(real: float) -> void:
+	ping_t -= real
+	if ping_t > 0.0:
+		return
+	ping_t = 0.5
+	if ping_box == null:
+		var layer: Node = arena.get("ui")
+		if layer == null:
+			return
+		ping_box = Control.new()
+		ping_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ping_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		ping_box.position = Vector2(-182, 28)
+		ping_box.size = Vector2(80, 24)
+		ping_box.modulate.a = 0.6
+		var dot := Panel.new()
+		dot.name = "Dot"
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(5)
+		dot.add_theme_stylebox_override("panel", sb)
+		dot.position = Vector2(4, 7)
+		dot.size = Vector2(10, 10)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ping_box.add_child(dot)
+		var l := Label.new()
+		l.name = "Ms"
+		var f: Variant = arena.get("font")
+		if f is Font:
+			l.add_theme_font_override("font", f)
+		l.add_theme_font_size_override("font_size", 16)
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		l.add_theme_constant_override("outline_size", 4)
+		l.position = Vector2(18, 0)
+		l.size = Vector2(62, 24)
+		ping_box.add_child(l)
+		layer.add_child(ping_box)
+	var ms: float = float(client.call("ping_ms"))
+	var lab: Label = ping_box.get_node("Ms")
+	var col: Color = Color(0.4, 0.9, 0.45) if ms < 80.0 else (Color(1.0, 0.82, 0.25) if ms < 150.0 else Color(1.0, 0.4, 0.35))
+	if String(client.get("state")) == "reconnecting" or ms <= 0.0:
+		lab.text = "--"
+		col = Color(0.7, 0.7, 0.75)
+	else:
+		lab.text = "%dms" % roundi(ms)
+	((ping_box.get_node("Dot") as Panel).get_theme_stylebox("panel") as StyleBoxFlat).bg_color = col
 
 
 # 服务器 1.2 秒没新画面，或客户端正在重连：显示提示；恢复后淡出
