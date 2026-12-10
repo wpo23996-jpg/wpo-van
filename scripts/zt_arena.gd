@@ -117,6 +117,9 @@ const LV_DMG: Array = [0.0, 0.58, 0.64, 0.70, 0.76, 0.82, 0.88, 0.94, 1.00, 1.06
 const BALL_DRAG: float = 0.8        # 足球：比例阻力（每秒）
 const BALL_FRICTION: float = 3.0    # 足球：恒定摩擦（米/秒²）
 const BALL_BOUNCE: float = 0.45     # 足球撞墙反弹保留的速度（原来 0.82，弹回来太远，像被推回场中）
+# 局外英雄等级（像荒野乱斗的英雄等级，存档 [power] <hero_id> = 1..11）：每升一级攻击、血量各 +8%（血量按受伤除以倍数算）
+const POWER_MAX: int = 11
+const POWER_STEP: float = 0.08
 const CHEESE_BUFF: float = 0.06
 const CHEESE_BUFF_MAX: int = 10
 var lv: int = 1
@@ -240,6 +243,7 @@ const TOWER_KINDS: Dictionary = {
 var limit: float = 0.0
 var skin: String = "classic"
 var hero_id: String = "hero_mech_chef"
+var power_lv: int = 1
 var wk_lv: Dictionary = {"chili": 1, "honey": 1, "meat": 1}
 var allies: Array = []
 var bots: Array = []          # 3v3 人机（队友 team 0、对手 team 1），见 _spawn_bots
@@ -700,6 +704,8 @@ func _ready() -> void:
 			hero_arg = a.substr(7)
 		elif a.begins_with("--floor="):
 			floor_dim = float(a.substr(8))
+		elif a.begins_with("--power="):
+			power_lv = clampi(int(a.substr(8)), 1, POWER_MAX)
 		elif a == "--chef=idle":
 			demo_idle = true
 		elif a.begins_with("--endat="):
@@ -724,6 +730,7 @@ func _ready() -> void:
 	if not demo and cfg.load(SAVE) == OK:
 		skin = String(cfg.get_value("chef", "skin", "classic"))
 		hero_id = String(cfg.get_value("chef", "hero_id", "hero_mech_chef"))
+		power_lv = clampi(int(cfg.get_value("power", hero_id, 1)), 1, POWER_MAX)
 		muted = bool(cfg.get_value("settings", "mute", false))
 		for k in wk_lv.keys():
 			wk_lv[k] = clampi(int(cfg.get_value("workshop", k, 1)), 1, 5)
@@ -3447,6 +3454,10 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool, quiet: bool 
 
 # ---------- 局内等级（攻击伤害随等级上涨）
 
+func _power_k() -> float:
+	return 1.0 + POWER_STEP * float(power_lv - 1)
+
+
 func _cheese_k(u: Dictionary) -> float:
 	# 身上奶酪带来的加成倍数（只在 3v3 奶酪争霸）
 	if mode != "cheese" or bots.is_empty() or u.is_empty():
@@ -3458,7 +3469,7 @@ func _atk_k(by_chef: bool) -> float:
 	if not _c3():
 		return 1.0
 	if by_chef:
-		return float(LV_DMG[lv]) * _cheese_k(chef)
+		return float(LV_DMG[lv]) * _cheese_k(chef) * _power_k()
 	if not atk_src.is_empty():
 		return float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)]) * _cheese_k(atk_src)
 	return 1.0   # 炮塔不吃英雄等级
@@ -3881,7 +3892,7 @@ func _ensure_idle(anim: AnimationPlayer) -> void:
 func _chef_hurt(dmg: float) -> void:
 	if _c3() and not atk_src.is_empty():
 		dmg *= float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)]) * _cheese_k(atk_src)
-	dmg /= _cheese_k(chef)   # 奶酪多血量也高：同样一下扣得少
+	dmg /= _cheese_k(chef) * _power_k()   # 奶酪多、英雄等级高，血量也高：同样一下扣得少
 	chef["hp"] = float(chef["hp"]) - dmg
 	chef["calm"] = 0.0
 	var h_an: AnimationPlayer = chef.get("anim")
@@ -7543,6 +7554,16 @@ func _soccer_rules(dt: float) -> void:
 		if bsp > 0.0:
 			var nsp: float = maxf(0.0, bsp - (BALL_DRAG * bsp + BALL_FRICTION) * dt)
 			ball_vel = ball_vel * (nsp / bsp)
+		# 球撞到木箱、岛台、台面这些实心格会弹开，不会穿进去停在人够不着的地方（用户 2026-12-11：球要在任何地方都踢得到）
+		var bp1: Vector3 = _push_out(ball_pos, BALL_D * 0.42)
+		var bn: Vector3 = bp1 - ball_pos
+		bn.y = 0.0
+		if bn.length() > 0.001:
+			bn = bn.normalized()
+			var vn: float = ball_vel.dot(bn)
+			if vn < 0.0:
+				ball_vel -= bn * vn * (1.0 + BALL_BOUNCE)
+			ball_pos = bp1
 		_ball_pickup()
 	var lim_x: float = float(COLS) * CELL * 0.5 - 0.8
 	var lim_z: float = float(ROWS) * CELL * 0.5 - 0.8
