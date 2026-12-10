@@ -34,6 +34,9 @@ var ren_edit: LineEdit
 var ren_msg: Label
 var ren_ok: Button
 var ren_busy: bool = false
+var rk_chips: Dictionary = {}      # 排位卡里的模式按钮
+var rk_week: Label
+var rk_badge: TextureRect
 
 
 func attach(menu: Node) -> void:
@@ -52,6 +55,7 @@ func attach(menu: Node) -> void:
 	prof_body = Control.new()
 	prof_card.add_child(prof_body)
 	_build_rename()
+	_build_ranked_card()
 	# 盖在右上角联机连接牌（z 60）上面，不然它会挡住关闭按钮
 	for nm in ["ranking", "profile", "rename"]:
 		(m.get("popups")[nm] as Control).z_index = 70
@@ -228,7 +232,7 @@ func _fill_board() -> void:
 func _board_note_text() -> void:
 	var nx: int = int(me().get("next_settle", RW.week_start(RW.week_of(int(Time.get_unix_time_from_system())) + 1)))
 	if board_kind == "pts":
-		board_note.text = "段位牌每周结算：%s（还有 %s）· 本周打满 %d 局排位赛才参加结算 · 人机不上榜" % [local_when(nx), left_text(nx), RW.MIN_WEEK_GAMES]
+		board_note.text = "段位牌每周结算：%s（还有 %s）· 本周打满 %d 局排位赛才参加结算 · 只有排位赛算分，中途逃跑按输算再扣 %d 分 · 人机不上榜" % [local_when(nx), left_text(nx), RW.MIN_WEEK_GAMES, RW.LEAVE_PENALTY]
 	else:
 		board_note.text = "本周联机对局拿到的奶酪（赢 90、平 40、输 15，奶酪争霸每捡一块 +5）· %s 清零" % local_when(nx)
 
@@ -270,7 +274,7 @@ func _on_top(seq: int, r: Dictionary) -> void:
 		board_list.remove_child(c)
 		c.queue_free()
 	if rows.is_empty():
-		_board_status("这个榜还没有人，打一局联机就能上榜！" if board_kind == "pts" else "本周还没有人拿到奶酪")
+		_board_status("这个榜还没有人，打一局排位赛就能上榜！" if board_kind == "pts" else "本周还没有人拿到奶酪")
 	var my_tag: String = String(me().get("tag", ""))
 	for i in rows.size():
 		var row: Control = _row(i + 1, rows[i], String(rows[i]["tag"]) == my_tag)
@@ -334,7 +338,7 @@ func _my_row(d: Dictionary) -> void:
 		row["name"] = "我"
 	_row_body(p, int(mine.get("pos", 0)), row)
 	if int(mine.get("pos", 0)) == 0:
-		var hint: String = "打一局联机就能上榜" if board_kind == "pts" else "本周还没拿到奶酪"
+		var hint: String = "打一局排位赛就能上榜" if board_kind == "pts" else "本周还没拿到奶酪"
 		if not bool(rk.call("available")) or mine.get("tag", "") == "":
 			hint = "联网后显示我的名次"
 		_text(p, hint, 15, Vector2(212, 34), Color(1.0, 0.85, 0.4), 480, HORIZONTAL_ALIGNMENT_LEFT, 3)
@@ -469,6 +473,127 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 	m._stagger(prof_body.get_children(), 0.04)
 
 
+# ---------------- 排位赛入口（选模式页的排位卡） ----------------
+# 用户 2026-12-11：单独做排位赛，可以选模式；其他是普通匹配。荒野乱斗的做法：模式页里一张单独的排位卡，
+# 选了排位就回大厅，大厅模式框写“3v3 排位赛”，点开始对战进排位队列。守卫战是合作打老鼠，不进排位。
+const RANKED_MODES: Array = [["cheese", "奶酪争霸"], ["soccer", "奶酪足球"]]
+
+
+func _build_ranked_card() -> void:
+	var root: Control = (m.get("pages") as Dictionary).get("modes")
+	if root == null:
+		return
+	var tabs: Dictionary = m.get("sel_tabs")
+	if tabs.has("guard"):
+		(tabs["guard"] as Control).position = Vector2(46, 108)   # 上排：守卫战在左，排位赛在右
+	var ui: String = "res://assets/zt/ui/"
+	var sz := Vector2(578, 276)
+	var card := Button.new()
+	card.focus_mode = Control.FOCUS_NONE
+	card.position = Vector2(654, 108)
+	card.size = sz
+	card.pivot_offset = sz * 0.5
+	for sn in ["normal", "hover", "pressed"]:
+		card.add_theme_stylebox_override(sn, m._box(Color(0.05, 0.05, 0.09), 18, Color(0.05, 0.05, 0.09), 6, 10, 0.06))
+	m.bind_juicy_button(card)
+	card.pressed.connect(func() -> void: _pick_ranked(String(m.get("arena_mode")) if String(m.get("arena_mode")) != "guard" else "cheese"))
+	root.add_child(card)
+	tabs["ranked"] = card
+	var inner := Control.new()
+	inner.position = Vector2(6, 6)
+	inner.size = Vector2(sz.x - 12.0, sz.y - 20.0)
+	inner.clip_contents = true
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(inner)
+	var banner: String = ui + "banner_ranked.jpg" if ResourceLoader.exists(ui + "banner_ranked.jpg") else m.ART + "bg_versus.jpg"   # 正式图未出前用蓝红对抗底图
+	var art := TextureRect.new()
+	art.texture = load(banner)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.position = Vector2(0, 68)
+	art.size = Vector2(inner.size.x, inner.size.y - 68.0)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(art)
+	var hdr := ColorRect.new()
+	hdr.color = Color(0.86, 0.2, 0.32)
+	hdr.size = Vector2(inner.size.x, 82)
+	hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(hdr)
+	var hi := ColorRect.new()
+	hi.color = Color(1, 1, 1, 0.25)
+	hi.size = Vector2(inner.size.x, 9)
+	hi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(hi)
+	var div := ColorRect.new()
+	div.color = Color(0.05, 0.05, 0.09)
+	div.position = Vector2(0, 80)
+	div.size = Vector2(inner.size.x, 5)
+	div.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(div)
+	var title: Label = m._label("排位赛", 36, Color(1, 1, 1), 12)
+	title.position = Vector2(106, 6)
+	inner.add_child(title)
+	var sub: Label = m._label("赢了加排位分 · 每周一结算段位牌", 17, Color(1.0, 0.96, 0.9), 5)
+	sub.position = Vector2(108, 52)
+	inner.add_child(sub)
+	var hex_path: String = ui + "hex_ranked.png" if ResourceLoader.exists(ui + "hex_ranked.png") else RANK_ART + "badge_S.png"
+	_tex(card, load(hex_path), Vector2(-10, -14), Vector2(114, 114))
+	# 选模式：两个大按钮压在插画上
+	var x: float = 22.0
+	for it in RANKED_MODES:
+		var b: Button = m._btn(String(it[1]), Vector2(200, 60), Color(0.97, 0.93, 0.82), 24, -0.06, 7)
+		b.position = Vector2(x, 176)
+		b.pressed.connect(_pick_ranked.bind(String(it[0])))
+		card.add_child(b)
+		rk_chips[it[0]] = b
+		x += 216.0
+	# 右上：自己的牌子 + 本周局数
+	rk_badge = _tex(card, null, Vector2(sz.x - 84, 92), Vector2(64, 64))
+	rk_week = _text(card, "", 15, Vector2(sz.x - 214, 156), Color(1, 1, 1), 196, HORIZONTAL_ALIGNMENT_RIGHT, 5)
+	var pill := Panel.new()
+	pill.add_theme_stylebox_override("panel", m._box(Color(0.78, 0.14, 0.26), 10, Color(0.05, 0.05, 0.09), 3, 3, 0.10))
+	pill.position = Vector2(sz.x - 124.0, sz.y - 54.0)
+	pill.size = Vector2(110, 32)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(pill)
+	var pl: Label = m._label("3v3 排位", 15, Color(1, 1, 1), 5)
+	pl.size = pill.size - Vector2(0, 4)
+	pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pill.add_child(pl)
+	refresh_ranked_card()
+
+
+func refresh_ranked_card() -> void:
+	if rk_week == null:
+		return
+	var on: bool = bool(m.get("ranked"))
+	for k in rk_chips:
+		var b: Button = rk_chips[k]
+		var sel: bool = on and String(m.get("arena_mode")) == String(k)
+		var col: Color = Color(1.0, 0.78, 0.16) if sel else Color(0.97, 0.93, 0.82)
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			b.add_theme_stylebox_override(st, m._box(col.darkened(0.12) if st == "pressed" else col, 14, Color(0.05, 0.05, 0.09), 5 if not sel else 6, 3 if st == "pressed" else 7, -0.06))
+	var d: Dictionary = me()
+	rk_badge.texture = badge_tex(String(d.get("badge", "")))
+	var need: int = int(d.get("min_games", RW.MIN_WEEK_GAMES))
+	rk_week.text = "本周排位 %d/%d 局" % [int(d.get("wk_games", 0)), need] if d.has("pts") else "联网后显示本周局数"
+
+
+func _pick_ranked(mode: String) -> void:
+	m.set("arena_mode", mode)
+	m.set("ranked", true)
+	var cfg: ConfigFile = m.get("cfg")
+	cfg.set_value("ui", "arena_mode", mode)
+	cfg.set_value("ui", "ranked", true)
+	cfg.save(m.SAVE)
+	m._sfx("click")
+	refresh_ranked_card()
+	m._refresh_home()
+	m._show_page("home", false)
+	m._say("已选择：排位赛 · " + String(m.ARENA_TITLE[mode]))
+
+
 # ---------------- 改名 ----------------
 
 func _build_rename() -> void:
@@ -574,6 +699,7 @@ func _set_plate_name() -> void:
 
 
 func _on_me_changed() -> void:
+	refresh_ranked_card()
 	# 排行榜开着、第一次拿到自己的国家：补上“本国”按钮
 	if m.get("popup") == "ranking" and board_cc_shown == "" and String(me().get("cc", "")) != "":
 		_fill_board()

@@ -423,7 +423,9 @@ func _report(m: Dictionary, addr: String) -> bool:
 		humans.append([i, String(f["id"])])
 	if humans.is_empty():
 		return true
-	var ranked: bool = mode == "cheese" or mode == "soccer"
+	# 只有排位赛改排位分、算本周局数（用户 2026-12-11：单独的排位入口，其余是普通匹配）；奶酪榜所有联机局都算
+	var ranked: bool = bool(m.get("ranked", false)) and (mode == "cheese" or mode == "soccer")
+	var left: Array = m.get("left", [])
 	var avg: float = 0.0
 	for h in humans:
 		avg += float(players[h[1]]["pts"])
@@ -462,7 +464,13 @@ func _report(m: Dictionary, addr: String) -> bool:
 			else:
 				foe_sum += avg
 		var foe_avg: float = foe_sum / float(maxi(foe_n, 1))
+		var fled: bool = left.has(int(h[0])) or left.has(float(h[0]))
+		if fled:
+			score = 0.0   # 排位中途走了没回来：按输算，再额外扣分
 		var d: int = RW.delta(float(p["pts"]), foe_avg, score, foe_h, foe_n)
+		if fled:
+			d = mini(d, 0) - RW.LEAVE_PENALTY
+			p["fled"] = int(p.get("fled", 0)) + 1
 		# 防刷分：同一批真人对手 24 小时内第 4 次起赢了不加分
 		if d > 0 and foe_h > 0:
 			foe_ids.sort()

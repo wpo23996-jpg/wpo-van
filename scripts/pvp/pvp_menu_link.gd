@@ -856,7 +856,7 @@ func start_matchmaking() -> bool:
 	if client.in_party():
 		client.party_mode(mode, int(menu.get("cfg").get_value("arena", "guard_diff", 1)))
 	client.hero_model = String(menu.get("hero_id"))
-	client.queue(mode, int(menu.get("cfg").get_value("arena", "guard_diff", 1)))
+	client.queue(mode, int(menu.get("cfg").get_value("arena", "guard_diff", 1)), bool(menu.get("ranked")))
 	var lab: Label = menu.get("match_lab")
 	if lab != null:
 		lab.text = "正在寻找玩家"
@@ -882,6 +882,11 @@ func _on_connection(ok: bool) -> void:
 
 
 func _to_ai(why: String) -> void:
+	# 排位赛不退回人机（不算分会让玩家白打）：直接取消匹配
+	if bool(menu.get("ranked")):
+		menu.call("_say", "排位赛连不上联机服务器，先打普通匹配吧")
+		menu.call("_match_cancel")
+		return
 	# 退回原来的人机匹配：空位逐个由 AI 补上
 	fallback = true
 	menu.call("_say", why)
@@ -959,6 +964,7 @@ func _on_matched(info: Dictionary) -> void:
 	match_ranks = ([rk[slot] if slot < rk.size() else {}] + rk_m + rk_f) if not rk.is_empty() else []
 	menu.set("match_names", vs_names)
 	menu.set("arena_mode", mode)
+	menu.set("ranked", bool(info.get("ranked", false)))   # 队员跟着队长：这局是不是排位赛
 	menu.set("match_found", int(menu.get("match_total")))
 	if menu.get("match_box") != null:
 		menu.call("_match_count")

@@ -61,7 +61,7 @@ func _initialize() -> void:
 				if s < 3: p0 += v
 				else: p1 += v
 			rid += 1
-			S._report({"rid": "seed%d" % rid, "mode": "cheese" if g % 2 == 0 else "soccer", "winner": 0 if p0 + rng.randf_range(-25, 25) > p1 else 1, "seats": seats}, "127.0.0.1")
+			S._report({"ranked": true, "rid": "seed%d" % rid, "mode": "cheese" if g % 2 == 0 else "soccer", "winner": 0 if p0 + rng.randf_range(-25, 25) > p1 else 1, "seats": seats}, "127.0.0.1")
 	for id in ids:
 		(S.db["players"][id] as Dictionary).erase("secret_plain")
 	S.fake_now = 0

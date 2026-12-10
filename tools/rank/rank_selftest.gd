@@ -42,22 +42,22 @@ func _initialize() -> void:
 			if s < 3: power0 += v
 			else: power1 += v
 		rid += 1
-		S._report({"rid": str(rid), "mode": "cheese", "winner": 0 if power0 + rng.randf_range(-30, 30) > power1 else 1, "seats": seats}, "127.0.0.1")
+		S._report({"ranked": true, "rid": str(rid), "mode": "cheese", "winner": 0 if power0 + rng.randf_range(-30, 30) > power1 else 1, "seats": seats}, "127.0.0.1")
 	# 重复上报同一局不重复算
 	var before: int = int(S.db["players"][ids[0]]["games"])
-	S._report({"rid": "1", "mode": "cheese", "winner": 0, "seats": [{"team": 0, "ai": false, "ticket": tickets[ids[0]]}]}, "127.0.0.1")
+	S._report({"ranked": true, "rid": "1", "mode": "cheese", "winner": 0, "seats": [{"team": 0, "ai": false, "ticket": tickets[ids[0]]}]}, "127.0.0.1")
 	print("dup report games ", before, " -> ", int(S.db["players"][ids[0]]["games"]))
 	# 伪造入场券（改了排位分）不算
 	var fake: String = String(tickets[ids[5]]).replace("|1000|", "|9999|")
 	var b5: int = int(S.db["players"][ids[5]]["games"])
-	S._report({"rid": "fake", "mode": "cheese", "winner": 0, "seats": [{"team": 0, "ai": false, "ticket": fake}, {"team": 1, "ai": true}]}, "127.0.0.1")
+	S._report({"ranked": true, "rid": "fake", "mode": "cheese", "winner": 0, "seats": [{"team": 0, "ai": false, "ticket": fake}, {"team": 1, "ai": true}]}, "127.0.0.1")
 	print("forged ticket games ", b5, " -> ", int(S.db["players"][ids[5]]["games"]))
 	# 刷分：同一批真人对手连打 6 局都赢
 	var farmer: String = ids[39]
 	var gains: Array = []
 	for k in 6:
 		var p0: int = int(S.db["players"][farmer]["pts"])
-		S._report({"rid": "farm%d" % k, "mode": "cheese", "winner": 0, "seats": [
+		S._report({"ranked": true, "rid": "farm%d" % k, "mode": "cheese", "winner": 0, "seats": [
 			{"team": 0, "ai": false, "ticket": tickets[farmer]}, {"team": 0, "ai": true}, {"team": 0, "ai": true},
 			{"team": 1, "ai": false, "ticket": tickets[ids[38]]}, {"team": 1, "ai": true}, {"team": 1, "ai": true}]}, "127.0.0.1")
 		gains.append(int(S.db["players"][farmer]["pts"]) - p0)
@@ -66,11 +66,18 @@ func _initialize() -> void:
 	var bot_gain: Array = []
 	for k in 3:
 		var p1: int = int(S.db["players"][ids[20]]["pts"])
-		S._report({"rid": "bots%d" % k, "mode": "soccer", "winner": 0, "seats": [
+		S._report({"ranked": true, "rid": "bots%d" % k, "mode": "soccer", "winner": 0, "seats": [
 			{"team": 0, "ai": false, "ticket": tickets[ids[20]]}, {"team": 0, "ai": true}, {"team": 0, "ai": true},
 			{"team": 1, "ai": true}, {"team": 1, "ai": true}, {"team": 1, "ai": true}]}, "127.0.0.1")
 		bot_gain.append(int(S.db["players"][ids[20]]["pts"]) - p1)
 	print("vs all bots gains ", bot_gain)
+	# 普通匹配不改分；排位中途逃跑按输再扣 15
+	var pn: int = int(S.db["players"][ids[10]]["pts"])
+	S._report({"rid": "normal1", "mode": "cheese", "winner": 0, "seats": [{"team": 0, "ai": false, "ticket": tickets[ids[10]]}, {"team": 1, "ai": true}]}, "127.0.0.1")
+	print("normal match pts change ", int(S.db["players"][ids[10]]["pts"]) - pn, " (应为 0)")
+	pn = int(S.db["players"][ids[11]]["pts"])
+	S._report({"ranked": true, "left": [0], "rid": "flee1", "mode": "soccer", "winner": 0, "seats": [{"team": 0, "ai": false, "ticket": tickets[ids[11]]}, {"team": 1, "ai": true}]}, "127.0.0.1")
+	print("fled (team won) pts change ", int(S.db["players"][ids[11]]["pts"]) - pn, " (应为负)")
 	# 昵称：先改成一个（假设漏网的）名字，被 5 个不同的人举报 -> 重置并记进自学词库，以后同名起不了
 	S._load_names()
 	print("rename ok -> ", S._rename({"id": ids[30], "secret": "secret%010d" % 30, "name": "漏网之名"}).get("ok"))

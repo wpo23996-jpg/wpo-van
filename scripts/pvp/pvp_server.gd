@@ -58,6 +58,7 @@ var rank_wait: float = 0.0
 var boot_id: String = ""
 var seat_rank: Dictionary = {}    # 对局 -> [{badge, pts, cc}]（每个座位，人机是跟着真人编的）
 var seat_ticket: Dictionary = {}  # 对局 -> {座位: 入场券}
+var match_ranked: Dictionary = {} # 对局 -> 是不是排位赛
 
 
 func _ready() -> void:
@@ -235,6 +236,10 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			var tok: int = b.get_u64()
 			var diff: int = b.get_u8() if b.get_available_bytes() > 0 else 1
 			var skill: float = clampf(float(b.get_u8()) / 200.0, 0.0, 1.0) if b.get_available_bytes() > 0 else 0.5
+			# 排位赛（用户 2026-12-11：单独的排位入口，只有排位改排位分）；旧手机没有这个字节 = 普通匹配；守卫战没有排位
+			var ranked: bool = (b.get_u8() == 1) if b.get_available_bytes() > 0 else false
+			if mode == "guard":
+				ranked = false
 			_peer(from, nm)
 			peers[from]["skill"] = skill
 			if tok != 0 and _resume(from, tok, nm):
@@ -260,13 +265,13 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			var cap: int = 4 if mode == "guard" else 6
 			if group.size() > (cap if mode == "guard" else 3):
 				group = group.slice(0, cap if mode == "guard" else 3)
-			var qk: String = _qkey(mode, diff)
+			var qk: String = ("r:" if ranked else "") + _qkey(mode, diff)
 			if not queues.has(qk):
 				queues[qk] = []
 			var gsk: float = 0.0
 			for pid in group:
 				gsk += float(peers[pid].get("skill", 0.5)) if peers.has(pid) else 0.5
-			(queues[qk] as Array).append({"peers": group, "at": W.now(), "mode": mode, "diff": diff, "skill": gsk / float(group.size())})
+			(queues[qk] as Array).append({"peers": group, "at": W.now(), "mode": mode, "diff": diff, "skill": gsk / float(group.size()), "ranked": ranked})
 			for pid in group:
 				peers[pid]["queue"] = qk
 			_out("PVP_SERVER queue %s peers=%s name=%s" % [qk, str(group), nm])
@@ -478,7 +483,7 @@ func _lobby_updates() -> void:
 				o.put_u8(W.T_LOBBY)
 				o.put_u8(mini(cap, n))
 				o.put_u8(cap)
-				o.put_float(maxf(0.0, fill_wait - (W.now() - oldest)))
+				o.put_float(maxf(0.0, _fill_wait_for(String(qk)) - (W.now() - oldest)))
 				wire.send(pid, o.data_array, true)
 
 
@@ -532,6 +537,7 @@ func _close_match(mid: int) -> void:
 	ended_at.erase(mid)
 	seat_rank.erase(mid)
 	seat_ticket.erase(mid)
+	match_ranked.erase(mid)
 
 
 static func _avg(a: Array) -> float:
@@ -567,7 +573,7 @@ func _form_matches() -> void:
 		var n: int = 0
 		for g in pick:
 			n += (g["peers"] as Array).size()
-		if n < cap and waited < fill_wait:
+		if n < cap and waited < _fill_wait_for(String(qk)):
 			continue
 		# 按排队先后把整组放进两队（3v3 每队 3 个座位，一组人一定在同一队）；放不下的组留着等下一局
 		var room: Array = [4, 0] if guard else [3, 3]
@@ -584,17 +590,22 @@ func _form_matches() -> void:
 			q.erase(g)
 		if (teams[0] as Array).is_empty() and (teams[1] as Array).is_empty():
 			continue
-		var g0: Dictionary = {"mode": "guard" if guard else String(qk), "diff": int(String(qk).get_slice(":", 1)) if guard else 1}
+		var g0: Dictionary = {"mode": "guard" if guard else String(qk).trim_prefix("r:"), "diff": int(String(qk).get_slice(":", 1)) if guard else 1}
 		for pid in teams[0] + teams[1]:
 			if peers.has(pid):
 				peers[pid].erase("queue")
-		_start_match(String(g0["mode"]), int(g0["diff"]), teams)
+		_start_match(String(g0["mode"]), int(g0["diff"]), teams, String(qk).begins_with("r:"))
 		changed = true
 	if changed:
 		_lobby_updates()
 
 
-func _start_match(mode: String, diff: int, teams: Array) -> void:
+# 排位队列多等一会儿真人（普通匹配的 2.5 倍），还不满才用人机补
+func _fill_wait_for(qk: String) -> float:
+	return fill_wait * (2.5 if qk.begins_with("r:") else 1.0)
+
+
+func _start_match(mode: String, diff: int, teams: Array, ranked: bool = false) -> void:
 	var cap: int = 4 if mode == "guard" else 6
 	var stage: int = rng.randi_range(1, int(L.STAGES[mode]))
 	var lay: Dictionary = L.cache[L.key(mode, stage, diff)]
@@ -641,6 +652,7 @@ func _start_match(mode: String, diff: int, teams: Array) -> void:
 	matches[mid] = mt
 	match_peers[mid] = seat_peer
 	_seat_ranks(mid, cap, seat_peer)
+	match_ranked[mid] = ranked
 	match_tokens[mid] = {}
 	for s in seat_peer:
 		var tok: int = absi((rng.randi() << 31) ^ rng.randi() ^ (mid << 8) ^ s) + 1
@@ -650,7 +662,7 @@ func _start_match(mode: String, diff: int, teams: Array) -> void:
 		peers[pid]["match"] = mid
 		peers[pid]["slot"] = s
 		_send_matched(pid, mt, s, tok)
-	_out("PVP_SERVER match %d start mode=%s diff=%d humans=%d names=%s ai=%s" % [mid, mode, diff, seat_peer.size(), str(seat_names), str(seat_ai)])
+	_out("PVP_SERVER match %d start ranked=%s mode=%s diff=%d humans=%d names=%s ai=%s" % [mid, str(ranked), mode, diff, seat_peer.size(), str(seat_names), str(seat_ai)])
 
 
 func _send_matched(pid: int, mt: M, slot: int, tok: int) -> void:
@@ -683,6 +695,7 @@ func _send_matched(pid: int, mt: M, slot: int, tok: int) -> void:
 		o.put_u8(RW.badge_id(String(r["badge"])))
 		o.put_u16(clampi(int(r["pts"]), 0, 65535))
 		W.put_str(o, String(r["cc"]))
+	o.put_u8(1 if bool(match_ranked.get(mt.id, false)) else 0)   # 这局是不是排位赛（队员的手机靠它显示“排位赛”）
 	wire.send(pid, o.data_array, true)
 
 
@@ -738,7 +751,9 @@ func _rank_report(mid: int, mt: M) -> void:
 	for i in mt.size:
 		seats.append({"team": 0 if mt.mode == "guard" else (0 if i < 3 else 1), "ai": bool(mt.is_ai[i]) or not tick.has(i), "ticket": String(tick.get(i, "")), "picks": int(picks.get(i, 0))})
 	var rid: String = boot_id + "-" + str(mid)
-	rank_outbox.append([rid, RW.pack({"t": "report", "rid": rid, "mode": mt.mode, "winner": int(mt.winner), "seats": seats})])
+	# left = 打完时还掉线没回来的座位（排位里按逃跑算：输 + 额外扣分）
+	rank_outbox.append([rid, RW.pack({"t": "report", "rid": rid, "mode": mt.mode, "winner": int(mt.winner), "seats": seats,
+		"ranked": bool(match_ranked.get(mid, false)), "left": mt.away.keys()})])
 	rank_sent_t = 0.0
 
 

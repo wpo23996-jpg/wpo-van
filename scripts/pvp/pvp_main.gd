@@ -24,9 +24,11 @@ func _ready() -> void:
 	for a2 in OS.get_cmdline_user_args():
 		if a2.begins_with("--rank-server=") and role == "client":
 			var rk: Node = load("res://scripts/pvp/pvp_rank_client.gd").find(get_tree())
+			var fresh: Array = [false]   # 等排位中心回话（存档里可能有上一轮的旧券）
+			rk.connect("me_changed", func() -> void: fresh[0] = true)
 			for k in 100:
 				await get_tree().create_timer(0.1).timeout
-				if String(rk.call("ticket_now")) != "":
+				if fresh[0] and String(rk.call("ticket_now")) != "":
 					break
 			print("PVP_CLIENT rank ticket=", String(rk.call("ticket_now")) != "", " me=", JSON.stringify(rk.get("me")))
 	var n: Node

@@ -170,6 +170,7 @@ var buy_pill: Control
 var board_btn: Control
 var pass_xp: int = 1740
 var team_info: Control
+var ranked: bool = false       # 当前选的是排位赛（只有奶酪争霸/足球有排位；用户 2026-12-11）
 var rank_ui: Node = null        # 排行榜 / 玩家主页 / 段位牌（scripts/zt_rank_ui.gd）
 var home_plate: Array = []
 var settings_info: Control
@@ -903,6 +904,7 @@ func _ready() -> void:
 	if not ARENA_NAMES.has(arena_mode):
 		arena_mode = "guard"
 	arena_stage = clampi(int(cfg.get_value("ui", "arena_stage", 1)), 1, ARENA_NAMES[arena_mode].size())
+	ranked = bool(cfg.get_value("ui", "ranked", false)) and arena_mode != "guard"
 	if arena_mode == "guard":
 		# 上次记下的关卡不能超过已解锁的关卡（旧版 boss / endless 卡会留下第 6 / 第 5 关）
 		arena_stage = mini(arena_stage, clampi(int(cfg.get_value("arena", "guard_open", 1)), 1, ARENA_NAMES["guard"].size()))
@@ -1918,7 +1920,7 @@ func _refresh_home() -> void:
 	home_lv_fill.size.x = maxf(6.0, 194.0 * float(got) / float(most))
 	home_mode_name.text = String(ARENA_TITLE[arena_mode])
 	if home_mode_sub != null:
-		home_mode_sub.text = ("4人合作 · " + _diff_name(clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 14))) if arena_mode == "guard" else "3v3 对战"
+		home_mode_sub.text = ("4人合作 · " + _diff_name(clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 14))) if arena_mode == "guard" else ("3v3 排位赛" if ranked else "3v3 对战")
 	_fill_diff_strip()
 
 
@@ -2008,6 +2010,10 @@ func _matchmaking() -> void:
 	# 照荒野乱斗：按「开始对战」后大厅不走，顶部落下当前模式牌，底部升起大号匹配条（转圈 + 已找到 x/6 + 计时 + 红色退出）。
 	# 满员后切到 VS 亮相：上蓝下红两排队伍卡，中间 VS 砸下来，再进加载。
 	# 现在还没有联机服务器：其余位置由电脑（AI）补上并标出 AI；服务器接好后把 _match_tick 换成真实人数即可。
+	# 排位赛只能和真人服务器打（没连上就不开，免得以为打了排位却不算分）
+	if ranked and (net_ui == null or not net_ui.use_online()):
+		_say("排位赛要连上联机服务器，先打普通匹配吧")
+		return
 	match_total = 4 if arena_mode == "guard" else 6
 	match_found = 1
 	match_t = 0.0
@@ -2031,7 +2037,7 @@ func _matchmaking() -> void:
 	ct.size = Vector2(480, 60)
 	ct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(ct)
-	var cs := _vl("4人合作" if match_total == 4 else "3v3 对战", 20, Color(1, 1, 1), 6)
+	var cs := _vl("4人合作" if match_total == 4 else ("3v3 排位赛" if ranked else "3v3 对战"), 20, Color(1, 1, 1), 6)
 	cs.position = Vector2(0, 56)
 	cs.size = Vector2(480, 30)
 	cs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2520,6 +2526,7 @@ func _commit_match() -> void:
 	cfg.save(SAVE)
 	Engine.set_meta("zt_arena_mode", arena_mode)
 	Engine.set_meta("zt_arena_stage", arena_stage)
+	Engine.set_meta("zt_ranked", ranked)
 	Engine.set_meta("zt_guard_diff", clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 4))
 	# 战斗场景的名单格式（和 pvp_client.arena_names 一致）：[我, 队友1, 队友2, 空, 对手1, 对手2, 对手3]，
 	# 和 VS 卡片顺序（0 我、1-2 队友、3-5 对手）对上；之前直接传会让联机局对手名字越界报错
@@ -2872,6 +2879,7 @@ func _start_loading(keep_stage: bool = false) -> void:
 	cfg.save(SAVE)
 	Engine.set_meta("zt_arena_mode", arena_mode)
 	Engine.set_meta("zt_arena_stage", arena_stage)
+	Engine.set_meta("zt_ranked", ranked)
 	Engine.set_meta("zt_guard_diff", clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 4))
 	loading = Control.new()
 	loading.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -3181,7 +3189,7 @@ func _fill_diff_strip() -> void:
 	var g: bool = arena_mode == "guard"
 	var open: int = clampi(int(cfg.get_value("arena", "guard_diff_open", 1)), 1, 14)
 	var cur: int = clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, open)
-	home_go_diff.text = ("难度：" + _diff_name(cur)) if g else "3v3 对战"
+	home_go_diff.text = ("难度：" + _diff_name(cur)) if g else ("3v3 排位" if ranked else "3v3 对战")
 	home_diff_name.text = _diff_name(cur)
 	# 大厅入场动画会把整组的透明度拉回 1，所以淡入淡出做在组里的每一块上
 	var want: float = 1.0 if g else 0.0
@@ -3229,7 +3237,9 @@ func _on_mode_card_click(mid: String) -> void:
 	if mid == "guard" or mid == "cheese" or mid == "soccer":
 		# 荒野乱斗的做法：选好模式就回大厅，大厅右下显示这个模式，点「开始对战」去匹配；不选关卡
 		arena_mode = mid
+		ranked = false   # 普通卡 = 普通匹配（不改排位分）；排位赛在排位卡里选
 		cfg.set_value("ui", "arena_mode", arena_mode)
+		cfg.set_value("ui", "ranked", false)
 		cfg.save(SAVE)
 		_refresh_home()
 		_show_page("home", false)
@@ -3338,6 +3348,8 @@ func _fill_select() -> void:
 		sel_cards.append(card)
 	sel_info.text = "塔防主线 · 第 %d 关 %s  |  5波鼠潮 · 辣椒/蜂蜜炮塔" % [arena_stage, String(names[arena_stage - 1])]
 	_refresh_home()
+	if rank_ui != null:
+		rank_ui.refresh_ranked_card()
 
 
 func _pick_stage(n: int) -> void:

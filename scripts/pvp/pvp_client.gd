@@ -50,6 +50,7 @@ var input_source: Callable          # 画面层提供的读操作函数：func(m
 var state: String = "idle"          # idle / connecting / queued / matched / playing / ended / reconnecting
 var want_mode: String = ""
 var want_diff: int = 1
+var want_ranked: bool = false   # 排位赛队列
 var party_info: Dictionary = {}
 var pending_ops: Array = []         # 连上服务器之前点的组队操作，连上后补发
 var token: int = 0
@@ -139,6 +140,8 @@ func _ready() -> void:
 			auto_mode = a.substr(8)
 		elif a.begins_with("--diff="):
 			auto_diff = int(a.substr(7))
+		elif a == "--ranked":
+			want_ranked = true   # 测试：排排位队列
 		elif a.begins_with("--party-file="):
 			party_file = a.substr(13)
 		elif a.begins_with("--party-size="):
@@ -176,7 +179,7 @@ func _ready() -> void:
 		else:
 			party_create()
 	elif auto_mode != "":
-		queue(auto_mode, auto_diff)
+		queue(auto_mode, auto_diff, want_ranked)
 
 
 func _test_party(pi: Dictionary) -> void:
@@ -188,7 +191,7 @@ func _test_party(pi: Dictionary) -> void:
 		f.store_string(String(pi["code"]))
 		f.close()
 	if party_leader() and (pi["members"] as Array).size() >= party_size and state != "queued" and auto_mode != "":
-		queue(auto_mode, auto_diff)
+		queue(auto_mode, auto_diff, want_ranked)
 
 
 func _out(s: String) -> void:
@@ -248,9 +251,10 @@ func is_online() -> bool:
 		and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
 
-func queue(mode: String, diff: int = 1) -> void:
+func queue(mode: String, diff: int = 1, ranked: bool = false) -> void:
 	want_mode = mode
 	want_diff = diff
+	want_ranked = ranked and mode != "guard"
 	if is_online():
 		_send_queue()
 	else:
@@ -367,7 +371,12 @@ func _begin_reconnect(after: float) -> void:
 # 排位入场券（排位中心签名）：对战服用它在 VS 卡片上显示牌子/排位分/国旗，打完把结果报回排位中心。旧服务器会忽略
 func send_ticket() -> void:
 	var rk: Node = get_tree().root.get_node_or_null("ZtRank") if is_inside_tree() else null
-	if rk == null or wire == null:
+	if rk == null:
+		return
+	# 排位中心发了新券（开机先用的是存档里的旧券）就马上补交一次
+	if not rk.is_connected("me_changed", _on_rank_me):
+		rk.connect("me_changed", _on_rank_me)
+	if wire == null:
 		return
 	var tk: String = String(rk.call("ticket_now"))
 	if tk == "":
@@ -376,6 +385,11 @@ func send_ticket() -> void:
 	o.put_u8(30)   # pvp_server.T_TICKET
 	W.put_str(o, tk)
 	wire.send(1, o.data_array, true)
+
+
+func _on_rank_me() -> void:
+	if is_online():
+		send_ticket()
 
 
 func _send_queue(tok: int = 0) -> void:
@@ -387,6 +401,7 @@ func _send_queue(tok: int = 0) -> void:
 	o.put_u64(tok)
 	o.put_u8(want_diff)
 	o.put_u8(int(round(ZT_SKILL.value() * 200.0)))   # 玩家水平 0~200：服务器按它配人、定补位人机强弱（旧服务器会忽略这个字节）
+	o.put_u8(1 if want_ranked else 0)   # 排位赛（只有排位改排位分）
 	wire.send(1, o.data_array, true)
 	if state != "reconnecting":
 		state = "queued"
@@ -435,7 +450,8 @@ func _on_matched(b: StreamPeerBuffer) -> void:
 			var bid: int = b.get_u8()
 			var pts: int = b.get_u16()
 			ranks.append({"badge": ["", "D", "C", "B", "A", "S"][clampi(bid, 0, 5)], "pts": pts, "cc": W.get_str(b)})
-	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed, "diff": mdiff, "ranks": ranks}
+	var m_ranked: bool = (b.get_u8() == 1) if b.get_available_bytes() > 0 else false
+	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed, "diff": mdiff, "ranks": ranks, "ranked": m_ranked}
 	_save_token()
 	clock_off = float(st) - W.now() * float(R.TICK_RATE)
 	render_off = clock_off
