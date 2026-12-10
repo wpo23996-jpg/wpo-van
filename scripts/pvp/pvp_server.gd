@@ -715,6 +715,7 @@ func _start_match(mode: String, diff: int, teams: Array, ranked: bool = false) -
 		var own: Array = tsk[t2]
 		if not foes.is_empty():
 			mt.ai_k[t2] = SK.foe_k(_avg(foes))
+			mt.foe_team[t2] = own.is_empty() and mode != "guard"
 		elif not own.is_empty():
 			mt.ai_k[t2] = SK.ally_k(_avg(own))
 	# 局外英雄等级：真人用自己报的；补位人机取这局真人的平均（幽灵补位，看不出差别）

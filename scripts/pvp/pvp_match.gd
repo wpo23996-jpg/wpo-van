@@ -71,6 +71,12 @@ var names: Array = []
 var is_ai: Array = []          # 这个座位是不是 AI（开局时定下：匹配时没人来就是 AI）
 var away: Dictionary = {}      # slot -> true：真人掉线中，AI 临时代打
 var ai_k: Array = [1.0, 1.0]   # 每队补位人机的强度倍数（服务器按真人水平定，见 pvp_server._start_match）
+var foe_team: Array = [false, false]   # 这队全是人机、对面有真人 = 真人的“对手人机”（出手慢些、伤害低些，对齐单机；队友人机不变）
+# 对手人机（战斗线程 168cf0d 对比单机：单机对手出手间隔 1.3/k 秒、伤害低；服务器原来弹药一回来就打、k 高时几乎不偏）
+const FOE_GAP: float = 1.15        # 两次出手至少隔 FOE_GAP / k 秒（最少 0.9 秒）
+const FOE_RATE: float = 2.2        # 冷却好了以后平均每秒出手的倾向 × k（按每秒算，不随 30Hz 变）
+const FOE_DMG: float = 0.6         # 伤害 × FOE_DMG × k（k=1 时 0.6）
+const FOE_AIM: float = 0.14        # 瞄准至少偏 ±0.14 弧度（约 8°）
 var tick: int = 0
 var phase: int = PH_WAIT
 var phase_t: float = 12.0
@@ -579,6 +585,8 @@ func _damage_player(att: Dictionary, v: Dictionary, dmg: float, knock: float = R
 	# 奶酪争霸：身上奶酪越多越强（和单机 03c714b 一致）——出手乘攻击者的倍数，挨打除以自己的倍数
 	if not att.is_empty():
 		dmg *= _carry_k(att) * _power_k(att)
+		if _foe_bot(int(att["slot"])):
+			dmg *= FOE_DMG * float(ai_k[int(att["team"])])
 	dmg /= _carry_k(v) * _power_k(v)   # 局外英雄等级：每级攻击、血量 +8%（和单机 _power_k 一致）
 	v["hp"] = float(v["hp"]) - dmg
 	v["calm"] = 0.0
@@ -648,6 +656,13 @@ func _carry_k(p: Dictionary) -> float:
 	if mode != "cheese":
 		return 1.0
 	return 1.0 + 0.06 * float(mini(int(p.get("carry", 0)), 10))
+
+
+# 真人的对手人机（掉线代打的真人座位不算）
+func _foe_bot(slot: int) -> bool:
+	if mode == "guard" or slot < 0 or slot >= players.size() or not is_ai[slot]:
+		return false
+	return bool(foe_team[int(players[slot]["team"])])
 
 
 # 局外英雄等级（存档 [power]，1~11）：1 + 0.08 × (等级 - 1)
@@ -1321,9 +1336,16 @@ func _bot_input(slot: int) -> Dictionary:
 	# 强度倍数 k：越强出手越勤、瞄得越准、走得越快；掉线代打的真人座位用 1.0
 	var k: float = 1.0 if away.has(slot) else float(ai_k[int(me["team"]) if mode != "guard" else 0])
 	if aim_at != Vector3.INF:
-		aim = atan2(aim_at.x - pos.x, aim_at.z - pos.z) + rng.randf_range(-1.0, 1.0) * maxf(0.0, 1.2 - k) * 0.45
+		var foe: bool = _foe_bot(slot)
+		aim = atan2(aim_at.x - pos.x, aim_at.z - pos.z) + rng.randf_range(-1.0, 1.0) * maxf(FOE_AIM if foe else 0.0, maxf(0.0, 1.2 - k) * 0.45)
 		if mode != "soccer" or fight:
-			atk = rng.randf() < clampf(0.35 * k, 0.12, 0.5)
+			if foe:
+				if float(bs.get("cd", 0.0)) <= 0.0 and rng.randf() < 1.0 - exp(-FOE_RATE * k * R.DT):
+					atk = true
+					bs["cd"] = maxf(0.9, FOE_GAP / maxf(0.3, k))
+			else:
+				atk = rng.randf() < clampf(0.35 * k, 0.12, 0.5)
+	bs["cd"] = float(bs.get("cd", 0.0)) - R.DT
 	var mv: Vector3 = target - pos
 	mv.y = 0.0
 	# 卡住就往侧面绕一下
