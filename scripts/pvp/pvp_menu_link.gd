@@ -203,6 +203,22 @@ func _ping_all() -> void:
 		if region_card != null and region_card.get_parent().visible:
 			_fill_region()
 	ping_busy = false
+	# 玩家没手动选过地区：自动用延迟最低的那台（连不上的不算）
+	if not bool(cfg.get_value("net", "region_manual", false)):
+		var best_id: String = region
+		var best_ms: float = INF
+		for s2 in servers:
+			var ms2: float = float(pings.get(String(s2["id"]), -1.0))
+			if ms2 >= 0.0 and ms2 < best_ms:
+				best_ms = ms2
+				best_id = String(s2["id"])
+		if best_id != region:
+			region = best_id
+			var sv2: Dictionary = _server()
+			client.host = String(sv2["host"])
+			client.port = int(sv2.get("port", 24680))
+			if region_card != null and region_card.get_parent().visible:
+				_fill_region()
 	online_ok = float(pings.get(region, -1.0)) >= 0.0
 	_refresh_chip()
 
@@ -315,6 +331,7 @@ func _fill_region() -> void:
 func _pick_region(id: String) -> void:
 	region = id
 	cfg.set_value("net", "region", id)
+	cfg.set_value("net", "region_manual", true)   # 手动选过就不再自动换
 	cfg.save(CLIENT.CFG)
 	var sv: Dictionary = _server()
 	client.host = String(sv["host"])

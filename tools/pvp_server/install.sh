@@ -42,8 +42,20 @@ systemctl enable -q zt-pvp
 systemctl restart zt-pvp
 if command -v ufw >/dev/null; then ufw allow 22/tcp >/dev/null; ufw allow 24680/udp >/dev/null; fi
 sleep 6
+# 自动识别机房位置（Vultr 机器内部的元数据接口，只在服务器本机能访问）
+RC=$(curl -s --max-time 3 http://169.254.169.254/v1.json | grep -o '"regioncode":"[A-Za-z]*"' | cut -d'"' -f4 | tr 'A-Z' 'a-z')
+case "$RC" in
+  syd) CN=悉尼;; mel) CN=墨尔本;; sgp) CN=新加坡;; nrt) CN=东京;; itm) CN=大阪;; icn) CN=首尔;;
+  bom) CN=孟买;; del) CN=德里;; blr) CN=班加罗尔;; lax) CN=洛杉矶;; sjc) CN=硅谷;; sea) CN=西雅图;;
+  dfw) CN=达拉斯;; ord) CN=芝加哥;; atl) CN=亚特兰大;; mia) CN=迈阿密;; ewr) CN=新泽西;; yto) CN=多伦多;;
+  hnl) CN=檀香山;; lhr) CN=伦敦;; par) CN=巴黎;; fra) CN=法兰克福;; ams) CN=阿姆斯特丹;; mad) CN=马德里;;
+  waw) CN=华沙;; sto) CN=斯德哥尔摩;; jnb) CN=约翰内斯堡;; sao) CN=圣保罗;; mex) CN=墨西哥城;; scl) CN=圣地亚哥;; tlv) CN=特拉维夫;;
+  *) CN="未知($RC)";;
+esac
+IP=$(curl -s --max-time 3 http://169.254.169.254/v1/interfaces/0/ipv4/address 2>/dev/null)
 if journalctl -u zt-pvp --no-pager -n 50 | grep -q "PVP_SERVER ready"; then
   echo "=========== 装好了：联机服务器在运行（UDP 24680）==========="
+  echo "=========== 这台服务器：$CN  $RC  $IP ==========="
 else
   echo "!!! 没看到启动成功，把下面几行截图发回来"; journalctl -u zt-pvp --no-pager -n 20
 fi
