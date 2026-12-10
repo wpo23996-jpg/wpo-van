@@ -833,3 +833,62 @@
 832|Rimpuile
 833|Napauta nopeasti päästäksesi irti! {0}%
 834|{0} pataan putkeen
+835|Reseptit
+836|Maailman ensimmäinen pelaaja, joka kokkaa tämän ruoan verkossa, saa nimensä reseptikirjaan ikuisesti
+837|Rankattu palvelin ei ole vielä auki, maailman ensimmäisiä ei näy
+838|Rankattuun palvelimeen ei saada yhteyttä, maailman ensimmäiset eivät ole saatavilla
+839|Ei vielä kokattu
+840|Kokkaa se padassa nähdäksesi vaikutuksen
+841|Maailman ensimmäinen
+842|Ei vielä kukaan
+843|Sääntöpata
+844|Heitä aineksia pataan · Jokainen ruoka muuttaa sääntöjä · Ensin 5 voittaa
+845|Heitä aineksia pataan ja kokkaa. Ensimmäisenä 5 ruokaa tehnyt voittaa!
+846|Heitä ruokaa, muuta sääntöjä!
+847|Pisteet {0} · Ruoat {1}
+848|Tasapeli! Jatkoaika: seuraava ruoka ratkaisee
+849|Chili
+850|Jää
+851|Hunaja
+852|Juusto
+853|Sieni
+854|Porkkana
+855|Salaatti
+856|Valkosipuli
+857|Tuli- ja jääkenttä
+858|Venyvä juusto
+859|Lattia liekeissä
+860|Jättisienikeitto
+861|Kutistava jäähile
+862|Pupun pyrähdys
+863|Makea parannus
+864|Karamellipoltto
+865|Kevyt salaatti
+866|Valkosipulipaisti
+867|Hunajajäätelö
+868|Valkosipulin voima
+869|Jäävuorihile
+870|Tuplajuusto
+871|Hunajaporkkanat
+872|Valkosipulisalaatti
+873|Valkosipulijuusto
+874|Valkosipulisienet
+875|Jääporkkanat
+876|Tulinen salaatti
+877|Koko lattia jäätyy, vaikea pysähtyä
+878|Tahmea lattia, kaikki hidastuvat
+879|Lattialla leimahtaa tulta, siinä seisominen sattuu
+880|Kokkaava joukkue muuttuu jättiläiseksi: lyö kovempaa, kestää enemmän
+881|Toinen joukkue kutistuu: heikot lyönnit
+882|Kaikki juoksevat todella nopeasti
+883|Kaikki parantuvat jatkuvasti
+884|Kokkaavan joukkueen jokainen osuma on kriittinen
+885|Kaikki osumat tekevät puolet vahingosta
+886|Jokainen osuma lennättää
+887|Kokkaava joukkue ottaa vähemmän vahinkoa
+888|Kaikkien vahinko kasvaa, yksi kosketus kaataa
+889|Mysteerimössö
+890|Mysteerimössö! Noista kahdesta ei tule ruokaa
+891|Maailman ensimmäinen!
+892|Maailman ensimmäisenä kokannut
+893|Säännöt palasivat ennalleen

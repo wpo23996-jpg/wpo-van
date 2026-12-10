@@ -833,3 +833,62 @@
 832|Debater
 833|Toque rápido para se soltar! {0}%
 834|{0} na panela seguidos
+835|Receitas
+836|O primeiro jogador do mundo a cozinhar este prato online fica no livro de receitas para sempre
+837|O servidor ranqueado ainda não abriu, os recordes mundiais não aparecem
+838|Sem conexão com o servidor ranqueado, recordes mundiais indisponíveis
+839|Ainda não cozinhado
+840|Cozinhe na panela para ver o efeito
+841|Primeiro do mundo
+842|Ninguém ainda
+843|Caldeirão de regras
+844|Jogue ingredientes no caldeirão · Cada prato muda as regras · Quem fizer 5 vence
+845|Jogue ingredientes no caldeirão para cozinhar. Quem fizer 5 pratos primeiro vence!
+846|Jogue comida, mude as regras!
+847|Pontos {0} · Pratos {1}
+848|Empate! Prorrogação: o próximo prato vence
+849|Pimenta
+850|Gelo
+851|Mel
+852|Queijo
+853|Cogumelo
+854|Cenoura
+855|Alface
+856|Alho
+857|Pista de fogo e gelo
+858|Queijo puxa-puxa
+859|Chão em chamas
+860|Sopa de cogumelo gigante
+861|Raspadinha encolhedora
+862|Corrida do coelho
+863|Cura doce
+864|Caramelo maçaricado
+865|Salada leve
+866|Refogado de alho
+867|Sorvete de mel
+868|Poder do alho
+869|Raspadinha iceberg
+870|Queijo duplo
+871|Cenouras com mel
+872|Alface com alho
+873|Queijo com alho
+874|Cogumelos com alho
+875|Cenouras geladas
+876|Salada apimentada
+877|O chão todo vira gelo, difícil parar
+878|Chão grudento, todos ficam lentos
+879|O chão pega fogo em pontos, pisar machuca
+880|O time que cozinhou vira gigante: bate mais forte e aguenta mais
+881|O outro time encolhe: golpes fracos
+882|Todos correm muito rápido
+883|Todos se curam sem parar
+884|Todo golpe do time que cozinhou é crítico
+885|Todos os golpes causam metade do dano
+886|Cada golpe arremessa longe
+887|O time que cozinhou recebe menos dano
+888|Mais dano para todos, um toque e cai
+889|Gororoba misteriosa
+890|Gororoba misteriosa! Esses dois não formam um prato
+891|Primeiro do mundo!
+892|Primeiro do mundo a cozinhar
+893|Regras de volta ao normal

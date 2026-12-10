@@ -833,3 +833,62 @@
 832|Zappeln
 833|Schnell tippen zum Befreien! {0}%
 834|{0}× in den Topf
+835|Rezepte
+836|Wer online als Erster auf der Welt dieses Gericht kocht, steht für immer im Rezeptbuch
+837|Der Ranglisten-Server ist noch nicht offen, Weltpremieren sind nicht sichtbar
+838|Ranglisten-Server nicht erreichbar, Weltpremieren nicht verfügbar
+839|Noch nicht gekocht
+840|Koche es im Topf, um die Wirkung zu sehen
+841|Weltpremiere
+842|Noch niemand
+843|Topf-Regeln
+844|Zutaten in den Topf werfen · Jedes Gericht ändert die Regeln · Wer zuerst 5 hat, gewinnt
+845|Wirf Zutaten in den Topf und koche Gerichte. Wer zuerst 5 hat, gewinnt!
+846|Zutaten werfen, Regeln ändern!
+847|Punkte {0} · Gerichte {1}
+848|Gleichstand! Verlängerung: nächstes Gericht entscheidet
+849|Chili
+850|Eis
+851|Honig
+852|Käse
+853|Pilz
+854|Karotte
+855|Salat
+856|Knoblauch
+857|Feuer-und-Eis-Bahn
+858|Käsefäden
+859|Boden in Flammen
+860|Riesenpilzsuppe
+861|Schrumpf-Slush
+862|Hasensprint
+863|Süße Heilung
+864|Karamell-Flamme
+865|Leichter Salat
+866|Knoblauch-Pfanne
+867|Honigeis
+868|Knoblauchkraft
+869|Eisberg-Schnee
+870|Doppelkäse
+871|Honigkarotten
+872|Knoblauchsalat
+873|Knoblauchkäse
+874|Knoblauchpilze
+875|Eiskarotten
+876|Scharfer Salat
+877|Der ganze Boden wird zu Eis, kaum zu bremsen
+878|Klebriger Boden, alle werden langsamer
+879|Überall brennt der Boden, darauf stehen tut weh
+880|Das kochende Team wird riesig: schlägt härter, hält mehr aus
+881|Das andere Team schrumpft: schwache Schläge
+882|Alle rennen superschnell
+883|Alle heilen ständig
+884|Jeder Treffer des kochenden Teams ist kritisch
+885|Alle Treffer machen halben Schaden
+886|Jeder Treffer schleudert weg
+887|Das kochende Team nimmt weniger Schaden
+888|Mehr Schaden für alle, ein Treffer haut dich um
+889|Mystery-Matsch
+890|Mystery-Matsch! Die beiden ergeben kein Gericht
+891|Weltpremiere!
+892|Als Erster der Welt gekocht
+893|Regeln wieder normal

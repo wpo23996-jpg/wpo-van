@@ -833,3 +833,62 @@
 832|Spartel
 833|Tik snel om los te komen! {0}%
 834|{0} op rij in de pan
+835|Recepten
+836|De eerste speler ter wereld die dit gerecht online kookt, staat voor altijd in het receptenboek
+837|De ranglijstserver is nog niet open, wereldprimeurs zijn niet zichtbaar
+838|Kan de ranglijstserver niet bereiken, wereldprimeurs niet beschikbaar
+839|Nog niet gekookt
+840|Kook het in de pot om het effect te zien
+841|Wereldprimeur
+842|Nog niemand
+843|Pot vol regels
+844|Gooi ingrediënten in de pot · Elk gerecht verandert de regels · Eerst 5 wint
+845|Gooi ingrediënten in de pot om te koken. Wie eerst 5 gerechten maakt, wint!
+846|Gooi eten, verander de regels!
+847|Score {0} · Gerechten {1}
+848|Gelijkspel! Verlenging: volgend gerecht wint
+849|Peper
+850|IJs
+851|Honing
+852|Kaas
+853|Paddenstoel
+854|Wortel
+855|Sla
+856|Knoflook
+857|Vuur-en-ijsbaan
+858|Draderige kaas
+859|Vloer in brand
+860|Reuzenpaddenstoelsoep
+861|Krimpslush
+862|Konijnensprint
+863|Zoete genezing
+864|Karamel-vlam
+865|Lichte salade
+866|Knoflookroerbak
+867|Honingijs
+868|Knoflookkracht
+869|IJsberg-schaafijs
+870|Dubbele kaas
+871|Honingwortels
+872|Knoflooksla
+873|Knoflookkaas
+874|Knoflookpaddenstoelen
+875|IJswortels
+876|Pittige salade
+877|De hele vloer wordt ijs, moeilijk te stoppen
+878|Plakkerige vloer, iedereen gaat trager
+879|Overal vuur op de vloer, erop staan doet pijn
+880|Het kookteam wordt reusachtig: slaat harder, kan meer hebben
+881|Het andere team krimpt: zwakke klappen
+882|Iedereen rent supersnel
+883|Iedereen geneest steeds
+884|Elke klap van het kookteam is kritiek
+885|Alle klappen doen half zoveel schade
+886|Elke klap laat mensen vliegen
+887|Het kookteam krijgt minder schade
+888|Meer schade voor iedereen, één tik en je ligt
+889|Mysterieprut
+890|Mysterieprut! Die twee maken geen gerecht
+891|Wereldprimeur!
+892|Als eerste ter wereld gekookt
+893|Regels weer normaal

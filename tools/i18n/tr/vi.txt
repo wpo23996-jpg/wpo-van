@@ -833,3 +833,62 @@
 832|Vùng vẫy
 833|Chạm liên tục để thoát! {0}%
 834|Liên tiếp {0} người vào nồi
+835|Công thức
+836|Người chơi đầu tiên trên thế giới nấu được món này khi chơi trực tuyến sẽ có tên mãi mãi trong sổ công thức
+837|Máy chủ xếp hạng chưa mở, chưa xem được kỷ lục thế giới
+838|Không kết nối được máy chủ xếp hạng, chưa xem được kỷ lục thế giới
+839|Chưa nấu
+840|Nấu thử trong nồi để xem hiệu ứng
+841|Đầu tiên thế giới
+842|Chưa ai nấu
+843|Nồi Đổi Luật
+844|Ném nguyên liệu vào nồi · Mỗi món đổi luật cả sân · Ai nấu đủ 5 món trước thắng
+845|Ném nguyên liệu vào nồi để nấu món. Ai nấu đủ 5 món trước thắng!
+846|Ném đồ ăn, đổi luật chơi!
+847|Điểm {0} · Món {1}
+848|Hòa! Hiệp phụ: món tiếp theo quyết định
+849|Ớt
+850|Đá
+851|Mật ong
+852|Phô mai
+853|Nấm
+854|Cà rốt
+855|Xà lách
+856|Tỏi
+857|Sân trượt lửa băng
+858|Phô mai kéo sợi
+859|Sàn bốc cháy
+860|Súp nấm khổng lồ
+861|Đá bào thu nhỏ
+862|Thỏ chạy nhanh
+863|Hồi phục ngọt ngào
+864|Caramel khò lửa
+865|Salad thanh đạm
+866|Xào tỏi
+867|Kem mật ong
+868|Sức mạnh tỏi
+869|Đá bào băng sơn
+870|Phô mai gấp đôi
+871|Cà rốt mật ong
+872|Xà lách tỏi
+873|Phô mai tỏi
+874|Nấm xào tỏi
+875|Cà rốt ướp lạnh
+876|Salad cay
+877|Cả sàn hóa băng, chạy là không dừng được
+878|Sàn dính, mọi người đi chậm lại
+879|Sàn bốc cháy ngẫu nhiên, đứng lên là mất máu
+880|Đội nấu hóa khổng lồ: đánh đau hơn, chịu đòn tốt hơn
+881|Đội kia bị thu nhỏ: đánh yếu
+882|Cả sân chạy cực nhanh
+883|Cả sân liên tục hồi máu
+884|Mọi đòn của đội nấu đều chí mạng
+885|Mọi đòn chỉ gây nửa sát thương
+886|Trúng đòn là bay xa
+887|Đội nấu giảm sát thương nhận vào
+888|Sát thương cả sân tăng, chạm nhẹ là gục
+889|Món bí ẩn
+890|Món bí ẩn! Hai thứ đó không thành món
+891|Đầu tiên thế giới!
+892|Đầu tiên trên thế giới nấu được
+893|Luật trở lại bình thường

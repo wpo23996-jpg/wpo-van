@@ -833,3 +833,62 @@
 832|Sprell
 833|Trykk fort for å slite deg løs! {0}%
 834|{0} i gryta på rad
+835|Oppskrifter
+836|Den første spilleren i verden som lager denne retten på nett, får navnet sitt i oppskriftsboka for alltid
+837|Rangeringsserveren er ikke åpen ennå, verdensførste vises ikke
+838|Får ikke kontakt med rangeringsserveren, verdensførste er utilgjengelig
+839|Ikke laget ennå
+840|Lag den i gryta for å se effekten
+841|Verdens første
+842|Ingen ennå
+843|Regelgryta
+844|Kast ingredienser i gryta · Hver rett endrer reglene · Først til 5 vinner
+845|Kast ingredienser i gryta for å lage retter. Først til 5 retter vinner!
+846|Kast mat, endre reglene!
+847|Poeng {0} · Retter {1}
+848|Uavgjort! Ekstratid: neste rett avgjør
+849|Chili
+850|Is
+851|Honning
+852|Ost
+853|Sopp
+854|Gulrot
+855|Salat
+856|Hvitløk
+857|Ild- og isbane
+858|Seig ost
+859|Gulv i brann
+860|Kjempesoppsuppe
+861|Krympeslush
+862|Kaninsprint
+863|Søt helbredelse
+864|Karamellbrenning
+865|Lett salat
+866|Hvitløkswok
+867|Honningis
+868|Hvitløkskraft
+869|Isfjell-knust is
+870|Dobbel ost
+871|Honninggulrøtter
+872|Hvitløkssalat
+873|Hvitløksost
+874|Hvitløkssopp
+875|Isgulrøtter
+876|Sterk salat
+877|Hele gulvet blir is, vanskelig å stoppe
+878|Klissete gulv, alle går saktere
+879|Det tar fyr i gulvet her og der, å stå der gjør vondt
+880|Laget som lager mat blir gigantisk: slår hardere, tåler mer
+881|Det andre laget krymper: svake slag
+882|Alle løper superfort
+883|Alle helbredes hele tiden
+884|Hvert slag fra laget som lager mat er kritisk
+885|Alle slag gjør halv skade
+886|Hvert slag sender folk flyvende
+887|Laget som lager mat tar mindre skade
+888|Mer skade for alle, én berøring og du går i bakken
+889|Mysteriegørr
+890|Mysteriegørr! De to blir ikke en rett
+891|Verdens første!
+892|Først i verden til å lage
+893|Reglene er normale igjen

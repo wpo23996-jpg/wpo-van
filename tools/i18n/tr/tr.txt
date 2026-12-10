@@ -833,3 +833,62 @@
 832|Çırpın
 833|Kurtulmak için hızlı dokun! {0}%
 834|Art arda {0} kazana
+835|Tarifler
+836|Bu yemeği çevrim içi olarak dünyada ilk pişiren oyuncunun adı tarif kitabında sonsuza dek kalır
+837|Dereceli sunucu henüz açılmadı, dünya ilkleri görünmüyor
+838|Dereceli sunucuya bağlanılamıyor, dünya ilkleri kullanılamıyor
+839|Henüz pişirilmedi
+840|Etkisini görmek için kazanda pişir
+841|Dünya ilki
+842|Henüz kimse
+843|Kazan Kuralları
+844|Kazana malzeme at · Her yemek kuralları değiştirir · İlk 5 yemeği yapan kazanır
+845|Kazana malzeme atıp yemek pişir. İlk 5 yemeği yapan kazanır!
+846|Yemek at, kuralları değiştir!
+847|Puan {0} · Yemek {1}
+848|Berabere! Uzatma: sıradaki yemek kazanır
+849|Biber
+850|Buz
+851|Bal
+852|Peynir
+853|Mantar
+854|Havuç
+855|Marul
+856|Sarımsak
+857|Ateş ve Buz Pisti
+858|Uzayan Peynir
+859|Yanan Zemin
+860|Dev Mantar Çorbası
+861|Küçülten Buzlu İçecek
+862|Tavşan Koşusu
+863|Tatlı Şifa
+864|Karamel Alevi
+865|Hafif Salata
+866|Sarımsaklı Kavurma
+867|Ballı Dondurma
+868|Sarımsak Gücü
+869|Buzdağı Kar Buzu
+870|Çifte Peynir
+871|Ballı Havuç
+872|Sarımsaklı Marul
+873|Sarımsaklı Peynir
+874|Sarımsaklı Mantar
+875|Buzlu Havuç
+876|Acılı Salata
+877|Bütün zemin buz olur, durmak zor
+878|Yapışkan zemin, herkes yavaşlar
+879|Zeminde yer yer ateş çıkar, üstünde durmak can yakar
+880|Pişiren takım dev olur: daha sert vurur, daha dayanıklı
+881|Diğer takım küçülür: zayıf vuruşlar
+882|Herkes çok hızlı koşar
+883|Herkes sürekli iyileşir
+884|Pişiren takımın her vuruşu kritik
+885|Tüm vuruşlar yarı hasar verir
+886|Her vuruş uçurur
+887|Pişiren takım daha az hasar alır
+888|Herkesin hasarı artar, tek dokunuşta düşersin
+889|Gizemli Lapa
+890|Gizemli Lapa! Bu ikisi yemek olmaz
+891|Dünya ilki!
+892|Dünyada ilk pişiren
+893|Kurallar normale döndü

@@ -833,3 +833,62 @@
 832|Divincolati
 833|Tocca veloce per liberarti! {0}%
 834|{0} in pentola di fila
+835|Ricette
+836|Il primo giocatore al mondo a cucinare questo piatto online resta per sempre nel ricettario
+837|Il server classificato non è ancora aperto, i primati mondiali non sono visibili
+838|Server classificato irraggiungibile, primati mondiali non disponibili
+839|Non ancora cucinato
+840|Cucinalo nel pentolone per scoprire l'effetto
+841|Primato mondiale
+842|Ancora nessuno
+843|Pentolone delle regole
+844|Lancia ingredienti nel pentolone · Ogni piatto cambia le regole · Vince chi ne fa 5
+845|Lancia ingredienti nel pentolone per cucinare. Vince chi fa 5 piatti per primo!
+846|Lancia cibo, cambia le regole!
+847|Punti {0} · Piatti {1}
+848|Pareggio! Supplementari: vince il prossimo piatto
+849|Peperoncino
+850|Ghiaccio
+851|Miele
+852|Formaggio
+853|Fungo
+854|Carota
+855|Lattuga
+856|Aglio
+857|Pista di fuoco e ghiaccio
+858|Formaggio filante
+859|Pavimento in fiamme
+860|Zuppa di fungo gigante
+861|Granita rimpicciolente
+862|Scatto del coniglio
+863|Dolce cura
+864|Caramello alla fiamma
+865|Insalata leggera
+866|Saltato all'aglio
+867|Gelato al miele
+868|Forza dell'aglio
+869|Granita iceberg
+870|Doppio formaggio
+871|Carote al miele
+872|Lattuga all'aglio
+873|Formaggio all'aglio
+874|Funghi all'aglio
+875|Carote ghiacciate
+876|Insalata piccante
+877|Tutto il pavimento ghiaccia, difficile fermarsi
+878|Pavimento appiccicoso, tutti più lenti
+879|Il pavimento prende fuoco qua e là, starci sopra fa male
+880|La squadra che cucina diventa gigante: colpisce più forte, resiste di più
+881|L'altra squadra si rimpicciolisce: colpi deboli
+882|Tutti corrono velocissimi
+883|Tutti si curano di continuo
+884|Ogni colpo della squadra che cucina è critico
+885|Tutti i colpi fanno metà danno
+886|Ogni colpo fa volare via
+887|La squadra che cucina subisce meno danni
+888|Più danni per tutti, un tocco e vai giù
+889|Pappa misteriosa
+890|Pappa misteriosa! Quei due non fanno un piatto
+891|Primato mondiale!
+892|Primo al mondo a cucinare
+893|Regole tornate normali

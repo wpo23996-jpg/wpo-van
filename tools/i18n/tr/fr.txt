@@ -833,3 +833,62 @@
 832|Débats-toi
 833|Tape vite pour te libérer ! {0}%
 834|{0} à la marmite d'affilée
+835|Recettes
+836|Le premier joueur au monde à cuisiner ce plat en ligne a son nom dans le livre de recettes pour toujours
+837|Le serveur classé n'est pas encore ouvert, les premières mondiales sont invisibles
+838|Serveur classé injoignable, premières mondiales indisponibles
+839|Pas encore cuisiné
+840|Cuisine-le dans la marmite pour voir son effet
+841|Première mondiale
+842|Personne pour l'instant
+843|Marmite à règles
+844|Jette des aliments dans la marmite · Chaque plat change les règles · 5 plats pour gagner
+845|Jette des aliments dans la marmite pour cuisiner. Le premier à 5 plats gagne !
+846|Jette, cuisine, change les règles !
+847|Score {0} · Plats {1}
+848|Égalité ! Prolongation : le prochain plat gagne
+849|Piment
+850|Glace
+851|Miel
+852|Fromage
+853|Champignon
+854|Carotte
+855|Laitue
+856|Ail
+857|Patinoire feu et glace
+858|Fromage filant
+859|Sol en feu
+860|Soupe de champignon géant
+861|Granité rétrécissant
+862|Sprint du lapin
+863|Douceur soignante
+864|Caramel grillé
+865|Salade légère
+866|Sauté à l'ail
+867|Glace au miel
+868|Force de l'ail
+869|Glace pilée iceberg
+870|Double fromage
+871|Carottes au miel
+872|Laitue à l'ail
+873|Fromage à l'ail
+874|Champignons à l'ail
+875|Carottes glacées
+876|Salade épicée
+877|Tout le sol gèle, impossible de freiner
+878|Sol collant, tout le monde ralentit
+879|Le sol prend feu par endroits, ça brûle
+880|L'équipe qui cuisine devient géante : frappe plus fort, encaisse mieux
+881|L'autre équipe rétrécit : coups faibles
+882|Tout le monde court très vite
+883|Tout le monde se soigne en continu
+884|Chaque coup de l'équipe qui cuisine est critique
+885|Tous les coups font moitié moins de dégâts
+886|Chaque coup envoie valser
+887|L'équipe qui cuisine subit moins de dégâts
+888|Dégâts augmentés, un coup et c'est fini
+889|Tambouille mystère
+890|Tambouille mystère ! Ces deux-là ne font pas un plat
+891|Première mondiale !
+892|Premier au monde à cuisiner
+893|Règles revenues à la normale

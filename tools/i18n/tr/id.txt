@@ -833,3 +833,62 @@
 832|Meronta
 833|Ketuk cepat untuk lepas! {0}%
 834|{0} masuk panci beruntun
+835|Resep
+836|Pemain pertama di dunia yang memasak hidangan ini secara online namanya tercatat selamanya di buku resep
+837|Server peringkat belum dibuka, rekor dunia belum bisa dilihat
+838|Tidak bisa terhubung ke server peringkat, rekor dunia tidak tersedia
+839|Belum dimasak
+840|Masak di panci untuk melihat efeknya
+841|Pertama di dunia
+842|Belum ada
+843|Kuali Aturan
+844|Lempar bahan ke kuali · Tiap hidangan mengubah aturan · Pertama buat 5 menang
+845|Lempar bahan ke kuali untuk memasak. Yang pertama membuat 5 hidangan menang!
+846|Lempar makanan, ubah aturan!
+847|Skor {0} · Hidangan {1}
+848|Seri! Perpanjangan: hidangan berikutnya menentukan
+849|Cabai
+850|Es
+851|Madu
+852|Keju
+853|Jamur
+854|Wortel
+855|Selada
+856|Bawang putih
+857|Arena es dan api
+858|Keju molor
+859|Lantai terbakar
+860|Sup jamur raksasa
+861|Es serut pengecil
+862|Lari kelinci
+863|Pemulihan manis
+864|Karamel bakar
+865|Salad ringan
+866|Tumis bawang putih
+867|Es krim madu
+868|Kekuatan bawang putih
+869|Es serut gunung es
+870|Keju ganda
+871|Wortel madu
+872|Selada bawang putih
+873|Keju bawang putih
+874|Jamur bawang putih
+875|Wortel dingin
+876|Salad pedas
+877|Seluruh lantai jadi es, susah berhenti
+878|Lantai lengket, semua jadi lambat
+879|Lantai terbakar di sana-sini, menginjaknya melukai
+880|Tim yang memasak jadi raksasa: pukulan lebih kuat, lebih tahan
+881|Tim lawan mengecil: pukulan lemah
+882|Semua berlari sangat cepat
+883|Semua terus pulih
+884|Setiap pukulan tim yang memasak jadi kritis
+885|Semua pukulan hanya setengah kerusakan
+886|Setiap pukulan membuat terlempar
+887|Tim yang memasak menerima lebih sedikit kerusakan
+888|Kerusakan semua naik, sekali sentuh langsung jatuh
+889|Masakan misterius
+890|Masakan misterius! Dua bahan itu tidak jadi hidangan
+891|Pertama di dunia!
+892|Pertama di dunia yang memasak
+893|Aturan kembali normal

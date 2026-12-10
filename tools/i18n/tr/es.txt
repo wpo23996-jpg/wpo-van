@@ -833,3 +833,62 @@
 832|Forcejeo
 833|¡Toca rápido para soltarte! {0}%
 834|{0} a la olla seguidos
+835|Recetas
+836|El primer jugador del mundo en cocinar este plato en línea queda en el recetario para siempre
+837|El servidor clasificatorio aún no está abierto, no se ven los primeros mundiales
+838|No se puede conectar al servidor clasificatorio, primeros mundiales no disponibles
+839|Aún no cocinado
+840|Cocínalo en la olla para ver su efecto
+841|Primero mundial
+842|Nadie todavía
+843|Olla de reglas
+844|Echa ingredientes a la olla · Cada plato cambia las reglas · Gana quien haga 5
+845|Echa ingredientes a la olla para cocinar. ¡Gana quien haga 5 platos primero!
+846|¡Echa comida, cambia las reglas!
+847|Puntos {0} · Platos {1}
+848|¡Empate! Prórroga: el próximo plato gana
+849|Chile
+850|Hielo
+851|Miel
+852|Queso
+853|Champiñón
+854|Zanahoria
+855|Lechuga
+856|Ajo
+857|Pista de fuego y hielo
+858|Queso fundido
+859|Suelo en llamas
+860|Sopa de champiñón gigante
+861|Granizado encogedor
+862|Carrera de conejo
+863|Curación dulce
+864|Caramelo a la llama
+865|Ensalada ligera
+866|Salteado al ajo
+867|Helado de miel
+868|Poder del ajo
+869|Raspado iceberg
+870|Doble queso
+871|Zanahorias con miel
+872|Lechuga al ajo
+873|Queso al ajo
+874|Champiñones al ajo
+875|Zanahorias heladas
+876|Ensalada picante
+877|Todo el suelo se congela, cuesta frenar
+878|Suelo pegajoso, todos van más lentos
+879|Aparece fuego en el suelo, pisarlo hace daño
+880|El equipo que cocina se vuelve gigante: pega más fuerte y aguanta más
+881|El otro equipo encoge: golpes débiles
+882|Todos corren rapidísimo
+883|Todos se curan sin parar
+884|Cada golpe del equipo que cocina es crítico
+885|Todos los golpes hacen la mitad de daño
+886|Cada golpe manda a volar
+887|El equipo que cocina recibe menos daño
+888|Más daño para todos, un toque y caes
+889|Mejunje misterioso
+890|¡Mejunje misterioso! Esos dos no forman un plato
+891|¡Primero mundial!
+892|Primero del mundo en cocinar
+893|Reglas de vuelta a la normalidad

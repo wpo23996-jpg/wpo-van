@@ -833,3 +833,62 @@
 832|Struggle
 833|Tap fast to break free! {0}%
 834|Stewed {0} in a row
+835|Recipes
+836|The first player in the world to cook this dish online gets their name on the recipe book forever
+837|The ranked server isn't open yet, so world firsts can't be shown
+838|Can't reach the ranked server, world firsts unavailable
+839|Not cooked yet
+840|Cook it in the pot to see what it does
+841|World First
+842|Nobody yet
+843|Pot Rules
+844|Toss food in the pot · Each dish changes the rules · First to 5 dishes wins
+845|Toss food into the pot to cook dishes. First to 5 dishes wins!
+846|Toss food, change the rules!
+847|Score {0} · Dishes {1}
+848|Tie! Overtime: next dish wins
+849|Chili
+850|Ice
+851|Honey
+852|Cheese
+853|Mushroom
+854|Carrot
+855|Lettuce
+856|Garlic
+857|Fire & Ice Rink
+858|Cheese Pull
+859|Floor on Fire
+860|Giant Mushroom Soup
+861|Shrink Slush
+862|Bunny Dash
+863|Sweet Healing
+864|Caramel Sear
+865|Light Salad
+866|Garlic Stir-fry
+867|Honey Ice Cream
+868|Garlic Power
+869|Iceberg Shaved Ice
+870|Double Cheese
+871|Honey Carrots
+872|Garlic Lettuce
+873|Garlic Cheese
+874|Garlic Mushrooms
+875|Iced Carrots
+876|Spicy Salad
+877|The whole floor turns to ice, hard to stop
+878|Sticky floor, everyone moves slower
+879|Fires pop up on the floor, standing in them hurts
+880|The cooking team turns giant: hits harder, takes more
+881|The other team shrinks: weak hits
+882|Everyone runs super fast
+883|Everyone keeps healing
+884|Every hit from the cooking team is a crit
+885|All hits deal half damage
+886|Every hit sends people flying
+887|The cooking team takes less damage
+888|All damage goes up, one touch knocks you out
+889|Mystery Mush
+890|Mystery Mush! Those two don't make a dish
+891|World First!
+892|First in the world to cook
+893|Rules back to normal

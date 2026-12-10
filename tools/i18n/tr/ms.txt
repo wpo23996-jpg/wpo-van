@@ -833,3 +833,62 @@
 832|Meronta
 833|Ketik laju untuk lepas! {0}%
 834|{0} masuk periuk berturut-turut
+835|Resipi
+836|Pemain pertama di dunia yang memasak hidangan ini secara dalam talian, namanya kekal dalam buku resipi
+837|Pelayan kedudukan belum dibuka, rekod dunia belum boleh dilihat
+838|Tidak dapat menyambung ke pelayan kedudukan, rekod dunia tiada
+839|Belum dimasak
+840|Masak dalam periuk untuk lihat kesannya
+841|Pertama di dunia
+842|Belum ada
+843|Kawah Peraturan
+844|Baling bahan ke dalam kawah · Setiap hidangan tukar peraturan · Siapa dulu 5 menang
+845|Baling bahan ke dalam kawah untuk memasak. Siapa dulu buat 5 hidangan menang!
+846|Baling makanan, tukar peraturan!
+847|Skor {0} · Hidangan {1}
+848|Seri! Masa tambahan: hidangan seterusnya menentukan
+849|Cili
+850|Ais
+851|Madu
+852|Keju
+853|Cendawan
+854|Lobak merah
+855|Salad
+856|Bawang putih
+857|Gelanggang api dan ais
+858|Keju meleleh
+859|Lantai terbakar
+860|Sup cendawan gergasi
+861|Ais pengecil
+862|Larian arnab
+863|Penyembuhan manis
+864|Karamel bakar
+865|Salad ringan
+866|Goreng bawang putih
+867|Aiskrim madu
+868|Kuasa bawang putih
+869|Ais kisar gunung ais
+870|Keju berganda
+871|Lobak madu
+872|Salad bawang putih
+873|Keju bawang putih
+874|Cendawan bawang putih
+875|Lobak sejuk
+876|Salad pedas
+877|Seluruh lantai jadi ais, susah berhenti
+878|Lantai melekit, semua jadi perlahan
+879|Lantai terbakar di sana sini, berdiri di situ sakit
+880|Pasukan yang memasak jadi gergasi: pukul lebih kuat, lebih tahan
+881|Pasukan lawan mengecil: pukulan lemah
+882|Semua berlari sangat laju
+883|Semua terus pulih
+884|Setiap pukulan pasukan yang memasak ialah kritikal
+885|Semua pukulan hanya separuh kerosakan
+886|Setiap pukulan buat orang terpelanting
+887|Pasukan yang memasak terima kurang kerosakan
+888|Kerosakan semua naik, sekali sentuh terus jatuh
+889|Masakan misteri
+890|Masakan misteri! Dua bahan itu bukan hidangan
+891|Pertama di dunia!
+892|Pertama di dunia memasak
+893|Peraturan kembali normal
