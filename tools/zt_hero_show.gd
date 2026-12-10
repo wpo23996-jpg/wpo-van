@@ -101,8 +101,13 @@ func _contact(bone_pref: String) -> Vector3:
 	var bt := sk.find_bone("toes" + bone_pref)
 	if bt < 0: bt = sk.find_bone("mixamorig_" + side + "ToeBase")
 	if bf < 0 or bt < 0: return Vector3.ZERO
-	var p1: Vector3 = sk.get_bone_global_pose(bf).origin
-	var p2: Vector3 = sk.get_bone_global_pose(bt).origin
+	var xf := Transform3D.IDENTITY
+	var nd: Node = sk
+	while nd != null and nd != inst:
+		if nd is Node3D: xf = (nd as Node3D).transform * xf
+		nd = nd.get_parent()
+	var p1: Vector3 = xf * sk.get_bone_global_pose(bf).origin
+	var p2: Vector3 = xf * sk.get_bone_global_pose(bt).origin
 	return p1 if p1.y < p2.y else p2
 
 
@@ -122,12 +127,7 @@ func _measure(nm: String) -> float:
 		var d1: float = pts[i][1].z - pts[i + 1][1].z
 		back += maxf(0.0, maxf(d0, d1))
 	an.stop()
-	var k := 1.0
-	var nd: Node = sk
-	while nd != null and nd != inst:
-		if nd is Node3D: k *= (nd as Node3D).transform.basis.get_scale().x
-		nd = nd.get_parent()
-	return back / a.length * inst.scale.x * k
+	return back / a.length * inst.scale.x
 
 
 func _play(nm: String, blend := 0.12) -> void:
@@ -238,14 +238,15 @@ var prev_w: Array = []
 func _slide_sample(nm: String) -> void:
 	# 打滑：每帧向后蹬得最快的那只脚（着地脚）在世界里的水平移动速度，理想为 0
 	var c := [_contact(".l"), _contact(".r")]
-	var w := [sk.global_transform * c[0], sk.global_transform * c[1]]
+	var w := [inst.global_transform * c[0], inst.global_transform * c[1]]
 	if prev_c.size() == 2 and foot_prev.get("nm", "") == nm:
 		var d0: float = prev_c[0].z - c[0].z
 		var d1: float = prev_c[1].z - c[1].z
 		var k: int = 0 if d0 >= d1 else 1
 		var hv := Vector2(w[k].x - prev_w[k].x, w[k].z - prev_w[k].z).length() / dt
-		slide[nm + "_sum"] = float(slide.get(nm + "_sum", 0.0)) + hv
-		slide[nm + "_n"] = int(slide.get(nm + "_n", 0)) + 1
+		if hv < 20.0:   # 走出画面后整体传送回左边的那一帧不算
+			slide[nm + "_sum"] = float(slide.get(nm + "_sum", 0.0)) + hv
+			slide[nm + "_n"] = int(slide.get(nm + "_n", 0)) + 1
 	prev_c = c; prev_w = w; foot_prev["nm"] = nm
 
 
