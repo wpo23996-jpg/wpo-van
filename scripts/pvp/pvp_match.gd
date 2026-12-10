@@ -599,6 +599,7 @@ func _cheese_rules() -> void:
 		for p in players:
 			if float(p["down"]) <= 0.0 and (p["pos"] as Vector3).distance_to(ch["pos"]) < 1.1:
 				p["carry"] = int(p["carry"]) + 1
+				p["picks"] = int(p.get("picks", 0)) + 1   # 奶酪榜：这局自己捡到几块
 				_xp(p, 4.0)
 				cheeses.erase(ch)
 				stats["picks"] = int(stats["picks"]) + 1
@@ -1248,7 +1249,7 @@ func _finish(win: int) -> void:
 func board() -> Dictionary:
 	var arr: Array = []
 	for p in players:
-		arr.append({"slot": p["slot"], "kos": p["kos"], "deaths": p["deaths"], "carry": p["carry"]})
+		arr.append({"slot": p["slot"], "kos": p["kos"], "deaths": p["deaths"], "carry": p["carry"], "picks": int(p.get("picks", 0))})
 	return {"winner": winner, "score": score.duplicate(), "lives": lives, "wave": wave, "players": arr}
 
 

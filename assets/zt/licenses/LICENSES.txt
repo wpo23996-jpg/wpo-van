@@ -14,6 +14,10 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+【昵称屏蔽词库 Nickname filter word lists】（只用于检查昵称，不在游戏里显示）
+- Sensitive-lexicon, Copyright (c) 2024 Konsheng. MIT License (same text as above).
+- profanity-list by censor-text — released into the public domain (The Unlicense).
+
 【游戏引擎 Engine】Godot Engine — Copyright (c) 2014-present Godot Engine contributors; Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur. MIT License (same text as above).
 
 【CC0 公共领域素材（无需署名，致谢）】KayKit (Kay Lousberg)、Kenney、Quaternius、Komiku 音乐。

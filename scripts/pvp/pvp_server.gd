@@ -10,6 +10,8 @@ const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const M = preload("res://scripts/pvp/pvp_match.gd")
+const RW = preload("res://scripts/pvp/pvp_rank_wire.gd")
+const NF = preload("res://scripts/pvp/pvp_name_filter.gd")
 const SK = preload("res://scripts/pvp/zt_skill.gd")
 const AI_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
 const MODES: Array = ["cheese", "soccer", "guard"]
@@ -42,6 +44,20 @@ const RATE_INPUT: int = 120       # 每秒最多收这么多条操作包（正�
 const RATE_LOBBY: int = 6         # 每秒最多这么多次排队/组队操作
 const RATE_BAD_KICK: int = 3      # 连续 3 秒超限就断开
 const NAME_MAX: int = 16
+# 排位：手机连上后发 T_TICKET 交入场券（排位中心签名），开局时卡片上的牌子/排位分/国旗取自它，打完把结果报给排位中心
+const T_TICKET: int = 30
+var rank_host: String = ""        # --rank=地址:端口（安装脚本填悉尼那台）
+var rank_port: int = RW.PORT
+var rank_conn: ENetConnection
+var rank_peer: ENetPacketPeer
+var rank_ok: bool = false
+var rank_retry: float = 0.0
+var rank_outbox: Array = []       # [rid, 包]，收到 ack 才删
+var rank_sent_t: float = 0.0
+var rank_wait: float = 0.0
+var boot_id: String = ""
+var seat_rank: Dictionary = {}    # 对局 -> [{badge, pts, cc}]（每个座位，人机是跟着真人编的）
+var seat_ticket: Dictionary = {}  # 对局 -> {座位: 入场券}
 
 
 func _ready() -> void:
@@ -56,6 +72,11 @@ func _ready() -> void:
 			log_path = a.substr(6)
 		elif a.begins_with("--rtt-extra="):
 			rtt_extra_ms = float(a.substr(12))
+		elif a.begins_with("--rank="):
+			var hp: PackedStringArray = a.substr(7).split(":")
+			rank_host = hp[0]
+			rank_port = int(hp[1]) if hp.size() > 1 else RW.PORT
+	boot_id = str(int(Time.get_unix_time_from_system()))
 	rng.randomize()
 	Engine.max_fps = 240
 	var peer := ENetMultiplayerPeer.new()
@@ -130,6 +151,7 @@ func _process(_dt: float) -> void:
 			max_tick_ms = maxf(max_tick_ms, float(Time.get_ticks_usec() - t0) / 1000.0)
 	if acc > R.DT * 5.0:
 		acc = 0.0
+	_rank_pump(_dt)
 
 
 func _peer(id: int, nm: String = "") -> Dictionary:
@@ -151,6 +173,9 @@ static func _clean_name(nm: String) -> String:
 		if out.length() >= NAME_MAX:
 			break
 	out = out.strip_edges()
+	# 屏蔽词（政治敏感、色情、辱骂等，见 pvp_name_filter.gd）：不让别人在 VS 和结算上看到，换成默认名
+	if out != "" and NF.check(out) == "bad":
+		return "厨神%04d" % (absi(hash(out)) % 10000)
 	return out if out != "" else "玩家"
 
 
@@ -249,6 +274,11 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 		W.T_CANCEL:
 			_unqueue(from)
 			_lobby_updates()
+		T_TICKET:
+			if _rate_ok(from, "lobby", RATE_LOBBY):
+				var tk: String = W.get_str(b)
+				if not RW.ticket_fields(tk).is_empty():
+					_peer(from)["ticket"] = tk
 		W.T_PARTY:
 			var op: int = b.get_u8()
 			match op:
@@ -476,6 +506,7 @@ func _tick() -> void:
 				st["starved"] = mt.starved.duplicate()
 				st["skipped"] = mt.skipped.duplicate()
 				st["max_tick_ms"] = snappedf(max_tick_ms, 0.01)
+				_rank_report(mid, mt)
 				_out("PVP_MATCH_FINAL " + JSON.stringify({"id": mid, "mode": mt.mode, "diff": mt.diff, "names": mt.names, "ai": mt.is_ai, "away": mt.away.keys(), "board": mt.board(), "stats": st}))
 			ended_at[mid] = float(ended_at[mid]) + R.DT
 			if float(ended_at[mid]) > 0.5:
@@ -499,6 +530,8 @@ func _close_match(mid: int) -> void:
 	match_peers.erase(mid)
 	match_tokens.erase(mid)
 	ended_at.erase(mid)
+	seat_rank.erase(mid)
+	seat_ticket.erase(mid)
 
 
 static func _avg(a: Array) -> float:
@@ -607,6 +640,7 @@ func _start_match(mode: String, diff: int, teams: Array) -> void:
 	_out("PVP_SERVER match %d ai_k=%s" % [mid, str(mt.ai_k)])
 	matches[mid] = mt
 	match_peers[mid] = seat_peer
+	_seat_ranks(mid, cap, seat_peer)
 	match_tokens[mid] = {}
 	for s in seat_peer:
 		var tok: int = absi((rng.randi() << 31) ^ rng.randi() ^ (mid << 8) ^ s) + 1
@@ -642,6 +676,13 @@ func _send_matched(pid: int, mt: M, slot: int, tok: int) -> void:
 		o.put_u8(c.x)
 		o.put_u8(c.y)
 	o.put_u8(mt.diff)
+	# 每个座位的段位牌（0 无，1~5 = D~S）、排位分、国家；旧手机读不到这段也没关系
+	var sr: Array = seat_rank.get(mt.id, [])
+	o.put_u8(sr.size())
+	for r in sr:
+		o.put_u8(RW.badge_id(String(r["badge"])))
+		o.put_u16(clampi(int(r["pts"]), 0, 65535))
+		W.put_str(o, String(r["cc"]))
 	wire.send(pid, o.data_array, true)
 
 
@@ -658,3 +699,100 @@ func _send_snaps(mid: int, mt: M) -> void:
 		o.put_u8(mini(255, (mt.inq[s] as Dictionary).size()))
 		o.put_data(tail)
 		wire.send(int(mp[s]), o.data_array, false)
+
+
+# ---------------- 排位 ----------------
+
+func _seat_ranks(mid: int, cap: int, seat_peer: Dictionary) -> void:
+	var humans: Array = []
+	var tick: Dictionary = {}
+	var out: Array = []
+	for i in cap:
+		out.append({})
+	for s in seat_peer:
+		var pid: int = seat_peer[s]
+		var tk: String = String(peers[pid].get("ticket", "")) if peers.has(pid) else ""
+		var f: Dictionary = RW.ticket_fields(tk)
+		if f.is_empty():
+			out[s] = {"badge": "", "pts": RW.START_POINTS, "cc": ""}
+		else:
+			tick[s] = tk
+			out[s] = {"badge": String(f["badge"]), "pts": int(f["pts"]), "cc": String(f["cc"])}
+			humans.append(out[s])
+	for i in cap:
+		if (out[i] as Dictionary).is_empty():
+			out[i] = RW.ghost_rank(humans, rng)
+	seat_rank[mid] = out
+	seat_ticket[mid] = tick
+
+
+func _rank_report(mid: int, mt: M) -> void:
+	if rank_host == "":
+		return
+	var seats: Array = []
+	var bd: Dictionary = mt.board()
+	var picks: Dictionary = {}
+	for pl in bd["players"]:
+		picks[int(pl["slot"])] = int(pl.get("picks", 0))
+	var tick: Dictionary = seat_ticket.get(mid, {})
+	for i in mt.size:
+		seats.append({"team": 0 if mt.mode == "guard" else (0 if i < 3 else 1), "ai": bool(mt.is_ai[i]) or not tick.has(i), "ticket": String(tick.get(i, "")), "picks": int(picks.get(i, 0))})
+	var rid: String = boot_id + "-" + str(mid)
+	rank_outbox.append([rid, RW.pack({"t": "report", "rid": rid, "mode": mt.mode, "winner": int(mt.winner), "seats": seats})])
+	rank_sent_t = 0.0
+
+
+func _rank_pump(dt: float) -> void:
+	if rank_host == "":
+		return
+	if rank_conn == null:
+		if rank_outbox.is_empty():
+			return
+		rank_retry -= dt
+		if rank_retry > 0.0:
+			return
+		rank_conn = ENetConnection.new()
+		if rank_conn.create_host(1, 2) != OK:
+			rank_conn = null
+			rank_retry = 10.0
+			return
+		rank_peer = rank_conn.connect_to_host(rank_host, rank_port, 2)
+		rank_ok = false
+		rank_sent_t = 0.0
+		rank_wait = 0.0
+		return
+	for guard in 32:
+		var ev: Array = rank_conn.service(0)
+		var typ: int = int(ev[0])
+		if typ == ENetConnection.EVENT_NONE or typ == ENetConnection.EVENT_ERROR:
+			break
+		if typ == ENetConnection.EVENT_CONNECT:
+			rank_ok = true
+			rank_sent_t = 0.0
+		elif typ == ENetConnection.EVENT_DISCONNECT:
+			rank_conn = null
+			rank_peer = null
+			rank_ok = false
+			rank_retry = 10.0
+			return
+		elif typ == ENetConnection.EVENT_RECEIVE:
+			var m: Dictionary = RW.unpack((ev[1] as ENetPacketPeer).get_packet())
+			if String(m.get("t", "")) == "ack":
+				for r in rank_outbox.duplicate():
+					if String(r[0]) == String(m.get("rid", "")):
+						rank_outbox.erase(r)
+				_out("PVP_SERVER rank ack %s ok=%s" % [String(m.get("rid", "")), str(m.get("ok", false))])
+	if not rank_ok:
+		rank_wait += dt
+		if rank_wait > 8.0:   # 连不上：断开稍后重试
+			rank_conn.destroy()
+			rank_conn = null
+			rank_retry = 20.0
+		return
+	rank_sent_t -= dt
+	if rank_sent_t <= 0.0 and not rank_outbox.is_empty():
+		rank_sent_t = 15.0   # 没收到 ack 的每 15 秒重发一次（排位中心按编号去重）
+		for r in rank_outbox:
+			rank_peer.send(0, r[1], ENetPacketPeer.FLAG_RELIABLE)
+	if rank_outbox.size() > 500:
+		rank_outbox = rank_outbox.slice(-500)

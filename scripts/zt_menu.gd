@@ -170,6 +170,8 @@ var buy_pill: Control
 var board_btn: Control
 var pass_xp: int = 1740
 var team_info: Control
+var rank_ui: Node = null        # 排行榜 / 玩家主页 / 段位牌（scripts/zt_rank_ui.gd）
+var home_plate: Array = []
 var settings_info: Control
 
 
@@ -916,6 +918,12 @@ func _ready() -> void:
 		scr.connect("changed", _apply_safe)
 	_apply_safe.call_deferred()
 	_home_enter_start.call_deferred()
+	# 全球排行榜、玩家主页、段位牌：数据在我们自己的排位服务器（悉尼），见 scripts/pvp/pvp_rank_wire.gd
+	rank_ui = load("res://scripts/zt_rank_ui.gd").new()
+	add_child(rank_ui)
+	rank_ui.attach(self)
+	if not home_plate.is_empty():
+		rank_ui.decorate_home(home_plate[0], home_plate[1], home_plate[2])
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo":
 			# 录像演示：引导手指会真的按下去，照影片的顺序走一遍
@@ -1399,13 +1407,14 @@ func _build_home() -> void:
 	var av := _pic(LOBBY + "avatar.png", Vector2(3, 3), Vector2(76, 74))
 	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	face.add_child(av)
-	_vs(tl, "rank_badge")
-	_vlab(tl, "实习厨神", 25, Rect2(176, 8, 160, 34), HORIZONTAL_ALIGNMENT_LEFT)
+	var plate_deco: TextureRect = _vs(tl, "rank_badge")
+	var plate_name: Label = _vlab(tl, "实习厨神", 25, Rect2(176, 8, 160, 34), HORIZONTAL_ALIGNMENT_LEFT)
 	_vs(tl, "trophy_small")
 	home_trophy_lab = _vlab(tl, VTXT["trophy_note"], 12, Rect2(194, 42, 60, 18), HORIZONTAL_ALIGNMENT_LEFT, Color(1.0, 0.8, 0.25), 3)
 	var track := _vpanel(tl, Rect2(112, 63, 194, 21), Color(0.14, 0.18, 0.27), 2)
 	home_lv_fill = _vpanel(track, Rect2(0, 0, 73, 21), Color(0.92, 0.64, 0.26), 2)
 	home_star_lab = _vlab(track, "28/52", 16, Rect2(70, 0, 80, 21), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 4)
+	home_plate = [tl, plate_deco, plate_name]   # 点名牌开玩家主页、名牌徽章换成段位牌（rank_ui 建好后接上）
 	var coins := _vgroup(tl, Rect2(316, 38, 58, 50))
 	_vpanel(coins, Rect2(316, 38, 58, 50), Color(0.12, 0.13, 0.18), 4)
 	_vs(coins, "coin_stack")
@@ -1424,7 +1433,7 @@ func _build_home() -> void:
 	_vs(rank, "trophy")
 	_vlab(rank, VTXT["rank"], 18, Rect2(1180, 200, 84, 26))
 	_vs(rank, "red_dot")
-	_vtap(rank, _say.bind("排行榜即将开放"))
+	_vtap(rank, _open_ranking)
 	# 照荒野乱斗大厅右侧：好友、战队、聊天三块（和左边的块同样式），点进去是 _build_social 的三个弹窗
 	var rtiles: Array = [["friends", "好友", LC + "person.png"], ["club", "战队", LC + "row_badge.png"], ["chat", "聊天", ""]]
 	var ry: float = 262.0
@@ -1605,6 +1614,11 @@ const VBOX: Dictionary = {"rank_badge": [100, 0], "trophy_small": [166, 36], "co
 # 影片里的几处字（错字按用户决定处理，集中放在这里）
 const VTXT: Dictionary = {"chef": "厨师", "rank": "排行", "pick": "选择", "invite_tag": "推荐好友", "done": "已完成", "trophy_note": "卡组"}
 const V_INK := Color(0.12, 0.13, 0.2)
+
+
+func _open_ranking() -> void:
+	if rank_ui != null:
+		rank_ui.open_board()
 
 
 func _icon_path(name_: String, fallback: String = "") -> String:
@@ -2330,6 +2344,8 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 	hn.position = Vector2(8, 28)
 	hn.size = Vector2(120, 22)
 	plate.add_child(hn)
+	if rank_ui != null:
+		rank_ui.vs_decorate(hold, plate, nm, me, idx)   # 段位牌 + 国旗（scripts/zt_rank_ui.gd）
 	var my_t: int = int(home_trophy_lab.text) if home_trophy_lab != null else 0
 	var tro := _vl(str(my_t if me else maxi(0, my_t + randi_range(-40, 40))), 16, YELLOW, 4)   # 对手奖杯和自己差不多
 	tro.position = Vector2(110, 28)
@@ -4129,6 +4145,8 @@ func _open(name_: String) -> void:
 		_fill_club()
 	elif name_ == "chat":
 		_fill_chat()
+	elif rank_ui != null and rank_ui.owns(name_):
+		rank_ui.fill(name_)
 	var veil: ColorRect = popups[name_]
 	veil.visible = true
 	veil.modulate.a = 0.0

@@ -1,0 +1,55 @@
+# 自己补充的屏蔽词（一行一个，# 开头是注释）。改完跑 build_name_filter.py 重新生成 scripts/pvp/name_block.dat，
+# 再让用户在四台服务器控制台重贴安装命令，服务器就用上新词库（不用发新包）。
+# 冒充官方
+admin
+administrator
+moderator
+official
+supercell
+官方
+管理员
+客服
+系统消息
+运营团队
+# 国际上普遍屏蔽的极端/仇恨
+hitler
+nazi
+heilhitler
+siegheil
+isis
+kkk
+whitepower
+osamabinladen
+taliban
+# 印尼语
+anjing
+bangsat
+kontol
+memek
+ngentot
+bajingan
+goblok
+jancok
+pelacur
+tolol
+asu
+# 马来语
+pukimak
+lancau
+butoh
+babi
+sundal
+# 越南语
+địt
+đụ
+lồn
+cặc
+đéo
+đĩ
+vãilồn
+# 希伯来语
+זונה
+שרמוטה
+מניאק
+בןזונה
+כוסאמק

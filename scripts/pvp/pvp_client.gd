@@ -310,6 +310,7 @@ func cancel() -> void:
 
 
 func _on_connected() -> void:
+	send_ticket()
 	connection.emit(true)
 	if state == "connecting_party":
 		state = "idle"
@@ -352,7 +353,22 @@ func _begin_reconnect(after: float) -> void:
 		multiplayer.multiplayer_peer.close()
 
 
+# 排位入场券（排位中心签名）：对战服用它在 VS 卡片上显示牌子/排位分/国旗，打完把结果报回排位中心。旧服务器会忽略
+func send_ticket() -> void:
+	var rk: Node = get_tree().root.get_node_or_null("ZtRank") if is_inside_tree() else null
+	if rk == null or wire == null:
+		return
+	var tk: String = String(rk.call("ticket_now"))
+	if tk == "":
+		return
+	var o := W.buf()
+	o.put_u8(30)   # pvp_server.T_TICKET
+	W.put_str(o, tk)
+	wire.send(1, o.data_array, true)
+
+
 func _send_queue(tok: int = 0) -> void:
+	send_ticket()
 	var o := W.buf()
 	o.put_u8(W.T_QUEUE)
 	W.put_str(o, want_mode)
@@ -398,7 +414,17 @@ func _on_matched(b: StreamPeerBuffer) -> void:
 		var y: int = b.get_u8()
 		gone_c.append(Vector2i(x, y))
 	var mdiff: int = b.get_u8() if b.get_available_bytes() > 0 else 1
-	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed, "diff": mdiff}
+	# 每个座位的段位牌/排位分/国家（新服务器才有）
+	var ranks: Array = []
+	if b.get_available_bytes() > 0:
+		var rn: int = b.get_u8()
+		for i in rn:
+			if b.get_available_bytes() < 4:
+				break
+			var bid: int = b.get_u8()
+			var pts: int = b.get_u16()
+			ranks.append({"badge": ["", "D", "C", "B", "A", "S"][clampi(bid, 0, 5)], "pts": pts, "cc": W.get_str(b)})
+	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed, "diff": mdiff, "ranks": ranks}
 	_save_token()
 	clock_off = float(st) - W.now() * float(R.TICK_RATE)
 	render_off = clock_off

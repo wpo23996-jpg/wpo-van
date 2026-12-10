@@ -65,6 +65,7 @@ func _process(dt: float) -> void:
 		menu.call("_match_count")
 		menu.call("_sfx", "join")
 var match_ai: Array = []
+var match_ranks: Array = []
 var cfg := ConfigFile.new()
 var player_name: String = ""
 var ping_busy: bool = false
@@ -808,14 +809,20 @@ func _on_matched(info: Dictionary) -> void:
 	var foes: Array = []
 	var ai_m: Array = []
 	var ai_f: Array = []
+	var rk: Array = info.get("ranks", [])
+	var rk_m: Array = []
+	var rk_f: Array = []
 	for s in names.size():
 		if s == slot:
 			continue
 		var same: bool = mode == "guard" or (s < 3) == (slot < 3)
 		(mine if same else foes).append(String(names[s]))
 		(ai_m if same else ai_f).append(bool(info["ai"][s]))
+		(rk_m if same else rk_f).append(rk[s] if s < rk.size() else {})
 	var vs_names: Array = [String(names[slot])] + mine + foes
 	match_ai = [false] + ai_m + ai_f
+	# VS 卡片上的段位牌/排位分/国旗（同样按“我、我方、对方”的顺序；旧服务器没发就是空的）
+	match_ranks = ([rk[slot] if slot < rk.size() else {}] + rk_m + rk_f) if not rk.is_empty() else []
 	menu.set("match_names", vs_names)
 	menu.set("arena_mode", mode)
 	menu.set("match_found", int(menu.get("match_total")))
@@ -824,6 +831,13 @@ func _on_matched(info: Dictionary) -> void:
 	Engine.set_meta("zt_net_match", true)
 	matching = false
 	menu.call("_match_done")
+
+
+# VS 卡片：这个座位的段位牌/排位分/国家（联机局服务器给的；离线人机局返回空，由菜单自己按玩家水平编）
+func vs_rank(idx: int) -> Dictionary:
+	if not Engine.has_meta("zt_net_match") or idx < 0 or idx >= match_ranks.size():
+		return {}
+	return match_ranks[idx]
 
 
 # VS 卡片：这个座位是不是 AI（离线人机匹配时全部是 AI）

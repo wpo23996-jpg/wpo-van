@@ -16,7 +16,7 @@ if [ ! -x /usr/local/bin/godot ]; then
 fi
 echo "== 3/4 服务器脚本"
 mkdir -p $DIR/scripts/pvp
-for f in pvp_main.gd pvp_server.gd pvp_match.gd pvp_rules.gd pvp_wire.gd pvp_layout.gd pvp_client.gd zt_skill.gd pvp_layouts.txt; do
+for f in pvp_main.gd pvp_server.gd pvp_match.gd pvp_rules.gd pvp_wire.gd pvp_layout.gd pvp_client.gd zt_skill.gd pvp_rank_wire.gd pvp_rank_server.gd pvp_name_filter.gd name_block.dat pvp_layouts.txt; do
   curl -fsSL -o $DIR/scripts/pvp/$f "$RAW/scripts/pvp/$f?$(date +%s)"
 done
 curl -fsSL -o $DIR/zt_pvp.tscn "$RAW/zt_pvp.tscn?$(date +%s)"
@@ -24,6 +24,9 @@ printf 'config_version=5\n\n[application]\n\nconfig/name="zt-pvp-server"\nrun/ma
 id ztpvp >/dev/null 2>&1 || useradd -r -m -d /var/lib/ztpvp -s /usr/sbin/nologin ztpvp
 chown -R ztpvp $DIR
 echo "== 4/4 开机自启 + 防火墙"
+# 排位中心（全球排行榜、每周段位牌）只在悉尼这台跑；四台对战服打完一局都把结果报给它
+RANK_HOST=207.148.83.66
+RC=$(curl -s --max-time 3 http://169.254.169.254/v1.json | grep -o '"regioncode":"[A-Za-z]*"' | cut -d'"' -f4 | tr 'A-Z' 'a-z')
 cat > /etc/systemd/system/zt-pvp.service <<UNIT
 [Unit]
 Description=Zaotai PvP server
@@ -31,7 +34,7 @@ After=network-online.target
 [Service]
 User=ztpvp
 WorkingDirectory=$DIR
-ExecStart=/usr/local/bin/godot --headless --path $DIR res://zt_pvp.tscn -- --pvp=server --port=24680
+ExecStart=/usr/local/bin/godot --headless --path $DIR res://zt_pvp.tscn -- --pvp=server --port=24680 --rank=$RANK_HOST:24690
 Restart=always
 RestartSec=3
 [Install]
@@ -41,9 +44,32 @@ systemctl daemon-reload
 systemctl enable -q zt-pvp
 systemctl restart zt-pvp
 if command -v ufw >/dev/null; then ufw allow 22/tcp >/dev/null; ufw allow 24680/udp >/dev/null; fi
+if [ "$RC" = "syd" ]; then
+  echo "== 这台是悉尼：装排位中心（UDP 24690）"
+  mkdir -p /var/lib/ztrank
+  # 国家 IP 表（sapics/ip-location-db 的 user-country，PDDL 公共领域，免署名），用来给排行榜配国旗
+  curl -fsSL -o /var/lib/ztrank/geo.csv.new https://raw.githubusercontent.com/sapics/ip-location-db/main/user-country/user-country-ipv4.csv && mv /var/lib/ztrank/geo.csv.new /var/lib/ztrank/geo.csv || echo "!!! 国家 IP 表下载失败（排行榜会改用手机系统地区）"
+  chown -R ztpvp /var/lib/ztrank
+  cat > /etc/systemd/system/zt-rank.service <<UNIT
+[Unit]
+Description=Zaotai rank center
+After=network-online.target
+[Service]
+User=ztpvp
+WorkingDirectory=$DIR
+ExecStart=/usr/local/bin/godot --headless --path $DIR res://zt_pvp.tscn -- --pvp=rank --rank-port=24690 --rank-dir=/var/lib/ztrank --geo=/var/lib/ztrank/geo.csv
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable -q zt-rank
+  systemctl restart zt-rank
+  if command -v ufw >/dev/null; then ufw allow 24690/udp >/dev/null; fi
+fi
 sleep 6
-# 自动识别机房位置（Vultr 机器内部的元数据接口，只在服务器本机能访问）
-RC=$(curl -s --max-time 3 http://169.254.169.254/v1.json | grep -o '"regioncode":"[A-Za-z]*"' | cut -d'"' -f4 | tr 'A-Z' 'a-z')
+# 机房位置（上面从 Vultr 机器内部的元数据接口读到的 RC）翻成中文城市
 case "$RC" in
   syd) CN=悉尼;; mel) CN=墨尔本;; sgp) CN=新加坡;; nrt) CN=东京;; itm) CN=大阪;; icn) CN=首尔;;
   bom) CN=孟买;; del) CN=德里;; blr) CN=班加罗尔;; lax) CN=洛杉矶;; sjc) CN=硅谷;; sea) CN=西雅图;;
@@ -53,6 +79,13 @@ case "$RC" in
   *) CN="未知($RC)";;
 esac
 IP=$(curl -s --max-time 3 http://169.254.169.254/v1/interfaces/0/ipv4/address 2>/dev/null)
+if [ "$RC" = "syd" ]; then
+  if journalctl -u zt-rank --no-pager -n 30 | grep -q "RANK_SERVER ready"; then
+    echo "=========== 排位中心也在运行（UDP 24690）：$(journalctl -u zt-rank --no-pager -n 30 | grep -o 'players=[0-9]* geo=[0-9]*' | tail -1) ==========="
+  else
+    echo "!!! 排位中心没看到启动成功，把下面几行截图发回来"; journalctl -u zt-rank --no-pager -n 15
+  fi
+fi
 if journalctl -u zt-pvp --no-pager -n 50 | grep -q "PVP_SERVER ready"; then
   echo "=========== 装好了：联机服务器在运行（UDP 24680）==========="
   echo "=========== 这台服务器：$CN  $RC  $IP ==========="
