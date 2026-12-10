@@ -220,7 +220,16 @@ var c3_missing: Dictionary = {} # 奶酪争霸 3D：还没有正式模型的台�
 const CHEF_STRIDE: float = 0.5
 const RAT_STRIDE: float = 1.021
 const ATTACK_TIME: float = 0.42
-const TURRET_YAW: Dictionary = {"turret_chili.glb": 0.0, "turret_honey.glb": 0.0, "chili_a.glb": 0.0, "honey_a.glb": 0.0}
+const TURRET_YAW: Dictionary = {"turret_chili.glb": 0.0, "turret_honey.glb": 0.0, "chili_a.glb": 0.0, "honey_a.glb": 0.0, "meat_a.glb": 0.0}
+# 守卫战三种炮塔各有专属攻击方式（用户 2026-12-10：攻击太单一，要按物品类型设计）：
+#   辣椒塔 = 近距离扇形喷火，扇形里的老鼠全被烧，并且着火持续掉血
+#   蜂蜜罐 = 抛出一团蜂蜜，落地砸一下，地上留一滩蜂蜜几秒，踩进去的老鼠都变慢、慢慢掉血
+#   肉丸投石机 = 远距离高抛大肉丸，落地范围爆炸，伤害高、把老鼠震退，但出手慢
+# cost 造价；reach 射程（米）；cd 出手间隔（秒）；其余是各自的参数。等级加成：伤害 ×(1+0.6×(级-1))，间隔 ×0.85^(级-1)，射程 +0.6/级
+const TOWER_KINDS: Dictionary = {
+	"chili": {"cost": 60, "reach": 4.8, "cd": 0.5, "vis": 1.25, "dmg": 7.0, "cone": 0.55, "burn": 2.0, "burn_dps": 5.0},
+	"honey": {"cost": 50, "reach": 5.8, "cd": 1.7, "vis": 1.40, "dmg": 6.0, "pool_r": 1.7, "pool_t": 3.5, "pool_dps": 2.5},
+	"meat": {"cost": 70, "reach": 7.4, "cd": 2.3, "vis": 1.30, "dmg": 34.0, "blast_r": 2.0, "push": 6.0}}
 var limit: float = 0.0
 var skin: String = "classic"
 var hero_id: String = "hero_mech_chef"
@@ -278,6 +287,7 @@ var flow_t: float = 0.0
 var chef: Dictionary = {}
 var rats: Array = []
 var shots: Array = []
+var pools: Array = []   # 蜂蜜罐落地留下的蜂蜜滩
 var cheeses: Array = []
 var clock: float = 0.0
 var over: bool = false
@@ -3259,7 +3269,7 @@ func _swing_lands(ult: bool) -> void:
 			print("ZTEVENT hit frame=", Engine.get_process_frames())
 
 
-func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
+func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool, quiet: bool = false) -> void:
 	dmg *= _atk_k(by_chef)
 	_xp_hit(by_chef, dmg)
 	r["hp"] -= dmg
@@ -3272,7 +3282,7 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 		_pop_dmg(r["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg * (HP_SHOW if not bots.is_empty() else 1.0))))
 		_hit_star(r["pos"] + Vector3(0.0, 0.8, 0.0) - push.normalized() * 0.3, 1.7 if dmg < 60.0 else 2.2)
 		_fx_parts("spark", r["pos"] + Vector3(0.0, 0.8, 0.0), 7, 9.0, 0.9, 0.22, 0.0, 180.0, 0.0)
-	else:
+	elif not quiet:   # 着火、踩蜂蜜这类持续掉血不再每跳都冒数字，免得满屏小字
 		_pop(r["pos"] + Vector3(0, 1.6, 0), str(int(dmg)), Color(1.0, 0.85, 0.3) if by_chef else Color(1, 1, 1), by_chef)
 	if by_chef:
 		_burst(r["pos"] + Vector3(0, 0.5, 0), Color(1.0, 0.9, 0.5), 12, 5.0)
@@ -3755,7 +3765,9 @@ func _turret_model(kind: String) -> Node3D:
 	# 阶段 A：加载正式炮塔模型。文件不存在、或选了 --turrets=toy / --art=legacy 时，退回原来的代码模型
 	var file: String = ""
 	if not art_legacy and turret_set != "toy":
-		if turret_set == "steam":
+		if kind == "meat":
+			file = "meat_a.glb"   # 肉丸投石机只有这一个模型（两套炮塔共用）
+		elif turret_set == "steam":
 			file = "chili_a.glb" if kind == "chili" else "honey_a.glb"
 		else:
 			file = "turret_chili.glb" if kind == "chili" else "turret_honey.glb"
@@ -3795,7 +3807,7 @@ func _tree_box(n: Node3D, xf: Transform3D, acc: Array) -> void:
 func _build(kind: String) -> void:
 	if build_pad < 0 or build_pad >= pads.size():
 		return
-	var cost: int = 60 if kind == "chili" else 50
+	var cost: int = int((TOWER_KINDS[kind] as Dictionary)["cost"])
 	if gold < cost:
 		_say("奶酪币不够，打老鼠和木箱能赚")
 		return
@@ -3821,8 +3833,8 @@ func _build(kind: String) -> void:
 	inst.scale = full * 0.2
 	var tw := inst.create_tween()
 	tw.tween_property(inst, "scale", full, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var reach: float = 5.4 if kind == "chili" else 4.6
-	var vis_r: float = 1.25 if kind == "chili" else 1.40
+	var reach: float = float((TOWER_KINDS[kind] as Dictionary)["reach"])
+	var vis_r: float = float((TOWER_KINDS[kind] as Dictionary)["vis"])
 	node.add_child(_disc(Color(1, 1, 1, 0.24), vis_r))
 	node.add_child(_ring(Color(1, 1, 1, 0.85), vis_r, 0.08))
 	p["tower"] = {"kind": kind, "cd": 0.3, "reach": reach, "inst": inst}
@@ -3832,50 +3844,318 @@ func _build(kind: String) -> void:
 		print("ZTEVENT build ", kind, " frame=", Engine.get_process_frames())
 
 
+func _tower_k(t: Dictionary) -> float:
+	return 1.0 + 0.6 * float(int(t.get("lv", 1)) - 1)
+
+
 func _towers(dt: float) -> void:
 	for p in pads:
 		if p["tower"] == null:
 			continue
 		var t: Dictionary = p["tower"]
+		var kind: String = String(t["kind"])
+		var info: Dictionary = TOWER_KINDS.get(kind, TOWER_KINDS["chili"])
 		t["cd"] = float(t["cd"]) - dt
 		if float(t["cd"]) > 0.0:
 			continue
 		var target: Dictionary = {}
 		var best: float = float(t["reach"])
 		for r in rats:
-			if not r["dead"] and r["pos"].distance_to(p["pos"]) < best and (t["kind"] == "chili" or float(r["slow"]) <= 0.2):
-				best = r["pos"].distance_to(p["pos"])
+			if r["dead"]:
+				continue
+			var d: float = (r["pos"] as Vector3).distance_to(p["pos"])
+			# 蜂蜜罐优先挑还没被粘住的老鼠；肉丸投石机优先砸跑得最远（离奶酪台最近）的那只，这里用"离塔最远但在射程内"近似
+			if kind == "honey" and float(r["slow"]) > 0.2:
+				d += 3.0
+			if kind == "meat":
+				d = float(t["reach"]) - d
+			if d < best and (r["pos"] as Vector3).distance_to(p["pos"]) < float(t["reach"]):
+				best = d
 				target = r
 		if target.is_empty():
 			continue
-		t["cd"] = (0.55 if t["kind"] == "chili" else 1.2) * pow(0.85, float(int(t.get("lv", 1)) - 1))
-		var s := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.2
-		sm.height = 0.4
-		s.mesh = sm
-		var col: Color = Color(1.0, 0.4, 0.1) if t["kind"] == "chili" else Color(1.0, 0.8, 0.15)
-		s.material_override = _fx_mat(col, false)
-		var glow := MeshInstance3D.new()
-		var qm := QuadMesh.new()
-		qm.size = Vector2(1.2, 1.2)
-		glow.mesh = qm
-		var gm: StandardMaterial3D = _fx_mat(Color(col.r, col.g, col.b, 0.8), true)
-		gm.albedo_texture = _glow()
-		gm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		glow.material_override = gm
-		s.add_child(glow)
-		add_child(s)
-		s.position = p["pos"] + Vector3(0, 1.5, 0)
-		shots.append({"node": s, "rat": target, "kind": t["kind"], "col": col, "mult": 1.0 + 0.6 * float(int(t.get("lv", 1)) - 1)})
+		t["cd"] = float(info["cd"]) * pow(0.85, float(int(t.get("lv", 1)) - 1))
 		var inst: Node3D = t["inst"]
 		inst.look_at(Vector3(target["pos"].x, inst.global_position.y, target["pos"].z), Vector3.UP, true)
+		if kind == "chili":
+			_tower_flame(p, t, info, target)
+		elif kind == "honey":
+			_tower_lob(p, t, info, target, "honey")
+		else:
+			_tower_lob(p, t, info, target, "meat")
+		# 出手时塔身一缩一弹（投石机往后仰再甩回来）
+		var base_s: Vector3 = t.get("base_s", inst.scale)
+		t["base_s"] = base_s
+		var tw := inst.create_tween()
+		if kind == "meat":
+			tw.tween_property(inst, "scale", Vector3(base_s.x * 1.06, base_s.y * 0.86, base_s.z * 1.06), 0.10)
+			tw.tween_property(inst, "scale", Vector3(base_s.x * 0.96, base_s.y * 1.10, base_s.z * 0.96), 0.08)
+			tw.tween_property(inst, "scale", base_s, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		else:
+			tw.tween_property(inst, "scale", Vector3(base_s.x * 1.04, base_s.y * 0.92, base_s.z * 1.04), 0.05)
+			tw.tween_property(inst, "scale", base_s, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _tower_flame(p: Dictionary, t: Dictionary, info: Dictionary, target: Dictionary) -> void:
+	# 辣椒塔：朝目标方向喷一道扇形火焰，扇形里的老鼠都挨烧并着火（着火期间每 0.5 秒掉一次血，身上冒火苗）
+	var from: Vector3 = (p["pos"] as Vector3) + Vector3(0, 0.8, 0)
+	var dir: Vector3 = (target["pos"] as Vector3) - (p["pos"] as Vector3)
+	dir.y = 0.0
+	dir = dir.normalized() if dir.length() > 0.01 else Vector3(1, 0, 0)
+	var reach: float = float(t["reach"])
+	var k: float = _tower_k(t)
+	var hit: int = 0
+	for r in rats:
+		if r["dead"]:
+			continue
+		var v: Vector3 = (r["pos"] as Vector3) - (p["pos"] as Vector3)
+		v.y = 0.0
+		if v.length() < reach + 0.4 and (v.length() < 0.8 or v.normalized().dot(dir) > cos(float(info["cone"]))):
+			r["burn"] = float(info["burn"])
+			r["burn_dps"] = maxf(float(r.get("burn_dps", 0.0)), float(info["burn_dps"]) * k)
+			_hurt(r, float(info["dmg"]) * k, dir * 1.2, false)
+			hit += 1
+	_fx_jet("flame", from + dir * 0.5, dir, reach, 0.95, float(info["cone"]) * 0.7)
+	# 地上同时闪一下橙色扇形，和主厨普攻的范围提示同一种表现，让人看清喷火覆盖哪里
+	_ground_fx(p["pos"], atan2(dir.x, dir.z), reach, float(info["cone"]), Color(1.0, 0.45, 0.10, 0.30), 0.30)
+	_sfx("swing")
+	if demo and hit > 0:
+		print("ZTTOWER chili hit=", hit, " t=", snappedf(clock, 0.1))
+
+
+func _fx_jet(n: String, at: Vector3, dir: Vector3, length: float, size: float, half_ang: float) -> void:
+	# 朝一个方向喷出的贴图粒子（喷火用）：和 _fx_parts 同一套贴图和淡出，只是方向是水平的
+	var ps := CPUParticles3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(size, size)
+	var m: StandardMaterial3D = _fx_mat(Color(1, 1, 1, 1), false)
+	m.albedo_texture = _fx_tex(n)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	m.vertex_color_use_as_albedo = true
+	qm.material = m
+	ps.mesh = qm
+	ps.amount = 34
+	ps.lifetime = 0.42
+	ps.one_shot = true
+	ps.explosiveness = 0.55
+	ps.direction = dir
+	ps.spread = rad_to_deg(half_ang)
+	ps.gravity = Vector3(0, 1.5, 0)
+	ps.initial_velocity_min = length / 0.42 * 0.75
+	ps.initial_velocity_max = length / 0.42
+	ps.damping_min = 2.0
+	ps.damping_max = 4.0
+	ps.angle_min = -40.0
+	ps.angle_max = 40.0
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.6, Color(1, 1, 1, 0.9))
+	ps.color_ramp = g
+	var cv := Curve.new()
+	cv.add_point(Vector2(0.0, 0.35))
+	cv.add_point(Vector2(0.4, 1.0))
+	cv.add_point(Vector2(1.0, 1.6))
+	ps.scale_amount_curve = cv
+	add_child(ps)
+	ps.position = at
+	ps.emitting = true
+	var tw := create_tween()
+	tw.tween_interval(0.9)
+	tw.tween_callback(ps.queue_free)
+
+
+func _tower_lob(p: Dictionary, t: Dictionary, info: Dictionary, target: Dictionary, kind: String) -> void:
+	# 蜂蜜罐、肉丸投石机：高抛弹，落点按目标当前位置往前提前一点（老鼠在走）
+	var to: Vector3 = target["pos"]
+	var flight: float = 0.75 if kind == "honey" else 0.95
+	var lead: Vector3 = Vector3.ZERO
+	if target.has("last_pos"):
+		lead = ((target["pos"] as Vector3) - (target["last_pos"] as Vector3)) * 30.0 * flight * 0.6
+	to += Vector3(lead.x, 0.0, lead.z)
+	to.y = 0.0
+	var node := Node3D.new()
+	add_child(node)
+	var file: String = "res://assets/zt/fx/meatball.glb" if kind == "meat" else "res://assets/zt/fx/honey_glob.glb"
+	if ResourceLoader.exists(file):
+		var m: Node3D = load(file).instantiate()
+		node.add_child(m)
+		_fit(m, 0.6 if kind == "meat" else 0.5)
+	else:
+		# 没有正式模型时的临时弹体（缺图清单里有 meatball.glb / honey_glob.glb）
+		var s := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.32 if kind == "meat" else 0.26
+		sm.height = sm.radius * 2.0
+		s.mesh = sm
+		s.material_override = _mat(Color(0.55, 0.27, 0.16) if kind == "meat" else Color(1.0, 0.72, 0.12), 0.25)
+		node.add_child(s)
+	var col: Color = Color(1.0, 0.75, 0.15) if kind == "honey" else Color(0.85, 0.45, 0.25)
+	var from: Vector3 = (p["pos"] as Vector3) + Vector3(0, 1.6, 0)
+	node.position = from
+	shots.append({"node": node, "lob": true, "kind": kind, "from": from, "to": to, "t": 0.0, "dur": flight,
+		"apex": 3.2 if kind == "honey" else 4.6, "col": col, "mult": _tower_k(t), "info": info})
+	if kind == "meat":
+		_sfx_k("impactWood_heavy", -12.0)
+	else:
+		_sfx_k("impactSoft_medium", -14.0)
+
+
+func _lob_land(s: Dictionary) -> void:
+	var at: Vector3 = s["to"]
+	var info: Dictionary = s["info"]
+	var k: float = float(s["mult"])
+	if s["kind"] == "honey":
+		# 蜂蜜团落地：砸一下，然后留下一滩蜂蜜
+		var pr: float = float(info["pool_r"])
+		for r in rats:
+			if not r["dead"] and (r["pos"] as Vector3).distance_to(at) < pr:
+				r["slow"] = maxf(float(r["slow"]), 0.6)
+				_hurt(r, float(info["dmg"]) * k, Vector3.ZERO, false)
+		_honey_pool(at, pr, float(info["pool_t"]), float(info["pool_dps"]) * k)
+		_sfx_k("impactSoft_heavy", -10.0)
+	else:
+		# 肉丸落地：范围爆炸，中心伤害最高、边缘一半，把老鼠往外震开
+		var br: float = float(info["blast_r"])
+		var hit: int = 0
+		for r in rats:
+			if r["dead"]:
+				continue
+			var v: Vector3 = (r["pos"] as Vector3) - at
+			v.y = 0.0
+			if v.length() < br:
+				var f: float = lerpf(1.0, 0.5, v.length() / br)
+				var away: Vector3 = v.normalized() if v.length() > 0.05 else Vector3(1, 0, 0)
+				_hurt(r, float(info["dmg"]) * k * f, away * float(info["push"]), false)
+				hit += 1
+		_fx_parts("smoke", at + Vector3(0, 0.4, 0), 14, 4.5, 2.2, 0.9, 1.2, 85.0, br * 0.5)
+		_fx_parts("crumb", at + Vector3(0, 0.5, 0), 16, 8.0, 0.55, 0.8, -14.0, 70.0, 0.3)
+		_fx_parts("spark", at + Vector3(0, 0.6, 0), 12, 9.0, 0.6, 0.35, -4.0, 80.0, 0.2)
+		_hit_star(at + Vector3(0, 0.6, 0), 3.2)
+		_kglow("light_03", at + Vector3(0, 0.08, 0), br * 2.0, Color(1.0, 0.62, 0.25, 0.9), 0.45, true, 1.5)
+		var sc: MeshInstance3D = _kglow("scorch_01", at + Vector3(0, 0.05, 0), br * 1.8, Color(1, 1, 1, 1), 0.0, true)
+		if sc != null:
+			# 地上留一块焦痕：普通混合（不是发光）染成深褐色，1.6 秒淡掉
+			var scm: StandardMaterial3D = sc.material_override
+			scm.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+			scm.albedo_color = Color(0.22, 0.11, 0.05, 0.8)
+			var stw := sc.create_tween()
+			stw.tween_interval(0.9)
+			stw.tween_property(scm, "albedo_color:a", 0.0, 0.7)
+			stw.tween_callback(sc.queue_free)
+		_wave_ring(at, Color(1.0, 0.62, 0.30), br)
+		shake = maxf(shake, 0.10)
+		_sfx("boom")
+		if demo:
+			print("ZTTOWER meat hit=", hit, " t=", snappedf(clock, 0.1))
+
+
+func _honey_pool(at: Vector3, radius: float, life: float, dps: float) -> void:
+	# 地上的一滩蜂蜜：有正式贴图 assets/zt/fx/fx_honey_pool.png 就用它，没有暂时用 Kenney 的烟团贴图染成蜂蜜色
+	var mi: MeshInstance3D
+	var own: String = "res://assets/zt/fx/fx_honey_pool.png"
+	if ResourceLoader.exists(own):
+		mi = MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(radius * 2.3, radius * 2.3)
+		qm.orientation = PlaneMesh.FACE_Y
+		mi.mesh = qm
+		var m: StandardMaterial3D = _fx_mat(Color(1, 1, 1, 1), false)
+		m.albedo_texture = load(own)
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		mi.position = at + Vector3(0, 0.04, 0)
+	else:
+		# 临时：Kenney 烟团贴图按普通混合（不是发光叠加）染成深蜂蜜色，看起来像一滩不规则的糖浆；外圈加一道琥珀色亮边
+		var tex_p: String = "res://assets/zt/fx/kp/smoke_07.png"
+		if not ResourceLoader.exists(tex_p):
+			return
+		mi = MeshInstance3D.new()
+		var qm2 := QuadMesh.new()
+		qm2.size = Vector2(radius * 2.5, radius * 2.5)
+		qm2.orientation = PlaneMesh.FACE_Y
+		mi.mesh = qm2
+		var m2: StandardMaterial3D = _fx_mat(Color(0.95, 0.58, 0.04, 1.0), false)
+		m2.albedo_texture = load(tex_p)
+		mi.material_override = m2
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		mi.position = at + Vector3(0, 0.04, 0)
+		var rim: MeshInstance3D = _kglow("circle_03", Vector3(0, 0.02, 0), radius * 2.2, Color(1.0, 0.80, 0.25, 0.55), 0.0, true)
+		if rim != null:
+			rim.get_parent().remove_child(rim)
+			mi.add_child(rim)
+	if mi == null:
+		return
+	mi.rotation.y = randf() * TAU
+	mi.scale = Vector3.ONE * 0.3
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pools.append({"node": mi, "pos": at, "r": radius, "t": life, "dps": dps, "tick": 0.0})
+
+
+func _pools(dt: float) -> void:
+	for pl in pools.duplicate():
+		pl["t"] = float(pl["t"]) - dt
+		var node: MeshInstance3D = pl["node"]
+		if float(pl["t"]) <= 0.0:
+			pools.erase(pl)
+			if is_instance_valid(node):
+				var tw := node.create_tween()
+				tw.tween_property(node, "scale", Vector3.ONE * 0.2, 0.3)
+				tw.tween_callback(node.queue_free)
+			continue
+		pl["tick"] = float(pl["tick"]) - dt
+		var tick: bool = float(pl["tick"]) <= 0.0
+		if tick:
+			pl["tick"] = 0.5
+		for r in rats:
+			if not r["dead"] and (r["pos"] as Vector3).distance_to(pl["pos"]) < float(pl["r"]):
+				r["slow"] = maxf(float(r["slow"]), 0.3)
+				if tick:
+					_hurt(r, float(pl["dps"]) * 0.5, Vector3.ZERO, false, true)
+
+
+func _burns(dt: float) -> void:
+	# 着火的老鼠：每 0.5 秒掉一次血，身上冒火苗
+	for r in rats:
+		if r["dead"]:
+			continue
+		r["last_pos"] = r["pos"]
+		if float(r.get("burn", 0.0)) <= 0.0:
+			continue
+		r["burn"] = float(r["burn"]) - dt
+		r["burn_tick"] = float(r.get("burn_tick", 0.0)) - dt
+		if float(r["burn_tick"]) <= 0.0:
+			r["burn_tick"] = 0.5
+			_fx_parts("flame", (r["pos"] as Vector3) + Vector3(0, 0.7, 0), 3, 1.2, 0.55, 0.45, 2.5, 30.0, 0.25)
+			_hurt(r, float(r.get("burn_dps", 0.0)) * 0.5, Vector3.ZERO, false, true)
+		if float(r["burn"]) <= 0.0:
+			r["burn_dps"] = 0.0
 
 
 func _shots(dt: float) -> void:
+	_burns(dt)
+	_pools(dt)
 	for s in shots.duplicate():
-		var r: Dictionary = s["rat"]
 		var node: Node3D = s["node"]
+		if bool(s.get("lob", false)):
+			s["t"] = float(s["t"]) + dt
+			var u: float = clampf(float(s["t"]) / float(s["dur"]), 0.0, 1.0)
+			var a: Vector3 = s["from"]
+			var b: Vector3 = (s["to"] as Vector3) + Vector3(0, 0.3, 0)
+			if is_instance_valid(node):
+				node.position = a.lerp(b, u) + Vector3(0, 4.0 * float(s["apex"]) * u * (1.0 - u) * 0.5, 0)
+				node.rotation.x += dt * 9.0
+			if u >= 1.0:
+				_lob_land(s)
+				if is_instance_valid(node):
+					node.queue_free()
+				shots.erase(s)
+			continue
+		var r: Dictionary = s["rat"]
 		if r["dead"] or not is_instance_valid(r["node"]):
 			node.queue_free()
 			shots.erase(s)
@@ -4793,8 +5073,8 @@ func _build_hud() -> void:
 	build_row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	build_row.visible = false
 	ui.add_child(build_row)
-	var x: float = -190.0
-	for it in [["chili", "辣椒塔  60", Color(0.95, 0.38, 0.25), "opt_chili.png"], ["honey", "蜂蜜塔  50", Color(0.98, 0.72, 0.15), "opt_honey.png"]]:
+	var x: float = -290.0
+	for it in [["chili", "喷火辣椒  60", Color(0.95, 0.38, 0.25), "opt_chili.png"], ["honey", "蜂蜜罐  50", Color(0.98, 0.72, 0.15), "opt_honey.png"], ["meat", "肉丸投石  70", Color(0.72, 0.42, 0.28), "opt_meat.png"]]:
 		var b := Button.new()
 		b.text = "      " + String(it[1])
 		b.focus_mode = Control.FOCUS_NONE
@@ -5299,7 +5579,7 @@ func _demo(_dt: float) -> void:
 			stop = 1.9
 			if best < 2.25:
 				build_pad = want_pad
-				_build("chili" if want_pad % 2 == 0 else "honey")
+				_build(["chili", "honey", "meat"][want_pad % 3])
 		elif want_pad == -1 and big_map and (fight.is_empty() or fight["pos"].distance_to(here) > 4.0):
 			# 炮塔位都建满了：钱够就去升级最近的一座
 			var up_i: int = -1
