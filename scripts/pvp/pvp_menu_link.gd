@@ -23,6 +23,7 @@ var region: String = ""
 var online_ok: bool = false        # 选中的服务器能连上
 var chip: Control = null
 var chip_dot: Control = null
+var chip_flag: TextureRect = null
 var chip_lab: Label = null
 var team_card: Control = null
 var team_body: Control = null
@@ -139,6 +140,13 @@ func _build_chip() -> void:
 	chip_dot.size = Vector2(24, 24)
 	chip_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chip.add_child(chip_dot)
+	chip_flag = TextureRect.new()
+	chip_flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	chip_flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	chip_flag.position = Vector2(34, 2)
+	chip_flag.size = Vector2(38, 30)
+	chip_flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_child(chip_flag)
 	chip_lab = menu.call("_label", "", 17, Color(1, 1, 1), 5)
 	chip_lab.position = Vector2(38, 3)
 	chip_lab.size = Vector2(172, 28)
@@ -177,6 +185,9 @@ func _refresh_chip() -> void:
 	if chip_lab == null:
 		return
 	var sv: Dictionary = _server()
+	chip_flag.texture = art("flag_" + String(sv.get("flag", ""))) if not sv.is_empty() else null
+	chip_lab.position.x = 76.0 if chip_flag.texture != null else 38.0
+	chip_lab.size.x = 210.0 - chip_lab.position.x
 	if servers.is_empty():
 		chip_lab.text = "离线 · 人机对战"
 		_set_dot("signal_0", Color(0.62, 0.66, 0.74))
@@ -188,7 +199,7 @@ func _refresh_chip() -> void:
 		chip_lab.text = "%s %dms" % [String(sv.get("name", "")), int(ms)]
 		_set_dot(_signal_icon(ms), Color(0.35, 0.9, 0.35) if ms < 90.0 else (Color(1.0, 0.8, 0.2) if ms < 160.0 else Color(1.0, 0.4, 0.3)))
 	else:
-		chip_lab.text = "%s 连不上 · 人机" % String(sv.get("name", "服务器"))
+		chip_lab.text = "连不上 · 人机" if chip_flag.texture != null else "%s 连不上 · 人机" % String(sv.get("name", "服务器"))
 		_set_dot("signal_0", Color(1.0, 0.4, 0.3))
 
 
@@ -252,7 +263,7 @@ func _ping_one(host: String, port: int) -> float:
 # ---------------- 选服务器地区 ----------------
 
 func _build_region_popup() -> void:
-	region_card = menu.call("_popup_root", "net_region", "服务器地区", Vector2(720, 520))
+	region_card = menu.call("_popup_root", "net_region", "服务器地区", Vector2(760, 560))
 	_card_art(region_card, "panel_region")
 	region_body = Control.new()
 	region_card.add_child(region_body)
@@ -290,40 +301,122 @@ func _fill_region() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		region_body.add_child(l)
 		return
-	var y: float = 86.0
+	# 用户 2026-12-10：加国旗、做漂亮。每行 = 国旗徽章 + 城市/国家 + 延迟胶囊（信号格）+ 选择；整行可点；超过 4 台可上下滑
+	var sub: Label = menu.call("_label", "默认自动连延迟最低的服务器，也可以手动选", 18, Color(0.72, 0.82, 1.0), 5)
+	sub.position = Vector2(34, 60)
+	region_body.add_child(sub)
+	var best_id: String = ""
+	var best_ms: float = 99999.0
+	for s in servers:
+		var bm: float = float(pings.get(String(s["id"]), -1.0))
+		if bm >= 0.0 and bm < best_ms:
+			best_ms = bm
+			best_id = String(s["id"])
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(24, 96)
+	scroll.size = Vector2(712, 362)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	region_body.add_child(scroll)
+	var list := Control.new()
+	list.custom_minimum_size = Vector2(700, servers.size() * 88.0 + 6.0)
+	scroll.add_child(list)
+	var y: float = 4.0
 	for s in servers:
 		var id: String = String(s["id"])
 		var ms: float = float(pings.get(id, -2.0))
-		var row := Panel.new()
 		var sel: bool = id == region
-		row.add_theme_stylebox_override("panel", menu.call("_box", Color(0.16, 0.3, 0.66) if sel else Color(0.12, 0.17, 0.36), 14, Color(1.0, 0.78, 0.16) if sel else Color(0.03, 0.04, 0.1), 4, 4))
-		row.position = Vector2(36, y)
-		row.size = Vector2(648, 74)
-		region_body.add_child(row)
-		var nm: Label = menu.call("_label", String(s.get("name", id)), 28, Color(1, 1, 1), 7)
-		nm.position = Vector2(22, 14)
+		var row := Panel.new()
+		row.add_theme_stylebox_override("panel", menu.call("_box", Color(0.2, 0.42, 0.95) if sel else Color(0.13, 0.2, 0.44), 16, Color(1.0, 0.8, 0.12) if sel else Color(0.03, 0.04, 0.1), 5 if sel else 4, 6))
+		row.position = Vector2(8, y)
+		row.size = Vector2(684, 78)
+		row.mouse_filter = Control.MOUSE_FILTER_STOP
+		list.add_child(row)
+		var pat: Texture2D = load("res://assets/zt/ui/lobby_c/pattern_kitchen.png") if ResourceLoader.exists("res://assets/zt/ui/lobby_c/pattern_kitchen.png") else null
+		if pat != null:   # 卡片上一层淡淡的厨房暗纹，和大厅背景同一套
+			var pt := TextureRect.new()
+			pt.texture = pat
+			pt.stretch_mode = TextureRect.STRETCH_TILE
+			pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pt.position = Vector2(6, 6)
+			pt.size = row.size - Vector2(12, 18)
+			pt.modulate = Color(1, 1, 1, 0.07)
+			pt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(pt)
+		var fl: Texture2D = art("flag_" + String(s.get("flag", "")))
+		var tx: float = 22.0
+		if fl != null:
+			var ft := TextureRect.new()
+			ft.texture = fl
+			ft.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ft.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ft.position = Vector2(10, 5)
+			ft.size = Vector2(76, 61)
+			ft.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(ft)
+			tx = 98.0
+		var nm: Label = menu.call("_label", String(s.get("name", id)), 30, Color(1, 1, 1), 7)
+		nm.position = Vector2(tx, 2)
 		row.add_child(nm)
-		var st: String = "测速中…" if ms == -2.0 else ("连不上" if ms < 0.0 else "%d ms" % int(ms))
-		var pl: Label = menu.call("_label", st, 24, Color(0.5, 1.0, 0.5) if ms >= 0.0 and ms < 90.0 else (Color(1.0, 0.85, 0.3) if ms >= 90.0 and ms < 160.0 else Color(1.0, 0.5, 0.4)), 6)
-		pl.position = Vector2(300, 18)
-		pl.size = Vector2(150, 40)
-		row.add_child(pl)
+		if String(s.get("sub", "")) != "":
+			var sl: Label = menu.call("_label", String(s["sub"]), 17, Color(0.72, 0.84, 1.0), 4)
+			sl.position = Vector2(tx + 2, 42)
+			row.add_child(sl)
+		if id == best_id and servers.size() > 1:
+			var tg: Label = menu.call("_label", "最快", 16, Color(0.1, 0.08, 0.02), 0)
+			tg.add_theme_stylebox_override("normal", menu.call("_box", Color(0.45, 0.95, 0.4), 9, Color(0.03, 0.04, 0.1), 3))
+			tg.position = Vector2(tx + 4 + nm.get_minimum_size().x, 9)
+			row.add_child(tg)
+		# 延迟胶囊：绿 <90、黄 <160、红 更慢/连不上
+		var good: bool = ms >= 0.0 and ms < 90.0
+		var mid: bool = ms >= 90.0 and ms < 160.0
+		var pc: Color = Color(0.5, 0.56, 0.7) if ms == -2.0 else (Color(0.3, 0.82, 0.36) if good else (Color(1.0, 0.74, 0.2) if mid else Color(0.95, 0.36, 0.3)))
+		var pill := Panel.new()
+		pill.add_theme_stylebox_override("panel", menu.call("_box", Color(0.04, 0.06, 0.16, 0.85), 14, pc, 3))
+		pill.position = Vector2(338, 17)
+		pill.size = Vector2(150, 44)
+		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(pill)
 		var t: Texture2D = art(_signal_icon(ms))
+		var lx: float = 10.0
 		if t != null:
 			var tr := TextureRect.new()
 			tr.texture = t
 			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.position = Vector2(250, 17)
-			tr.size = Vector2(40, 40)
-			row.add_child(tr)
-		var b: Button = menu.call("_btn", "已选择" if sel else "选择", Vector2(150, 54), Color(1.0, 0.78, 0.16) if not sel else Color(0.3, 0.75, 0.35), 22, 0.0, 5)
-		b.position = Vector2(484, 10)
-		b.disabled = sel
-		b.pressed.connect(_pick_region.bind(id))
-		row.add_child(b)
-		y += 86.0
-	var retest: Button = menu.call("_btn", "重新测速", Vector2(200, 58), Color(0.3, 0.7, 1.0), 22, 0.0, 6)
-	retest.position = Vector2(260, 440)
+			tr.position = Vector2(8, 5)
+			tr.size = Vector2(34, 34)
+			pill.add_child(tr)
+			lx = 44.0
+		var st: String = "测速中…" if ms == -2.0 else ("连不上" if ms < 0.0 else "%d ms" % int(ms))
+		var pl: Label = menu.call("_label", st, 22, pc.lightened(0.25), 5)
+		pl.position = Vector2(lx, 2)
+		pl.size = Vector2(150 - lx - 6, 40)
+		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		pill.add_child(pl)
+		if sel:
+			var ck: Texture2D = load("res://assets/zt/ui/lobby_c/check.png") if ResourceLoader.exists("res://assets/zt/ui/lobby_c/check.png") else null
+			var done: Label = menu.call("_label", "已选择", 24, Color(1.0, 0.86, 0.2), 6)
+			done.position = Vector2(548, 18)
+			row.add_child(done)
+			if ck != null:
+				var ct := TextureRect.new()
+				ct.texture = ck
+				ct.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				ct.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				ct.position = Vector2(506, 17)
+				ct.size = Vector2(40, 40)
+				row.add_child(ct)
+		else:
+			var b: Button = menu.call("_btn", "选择", Vector2(150, 56), Color(1.0, 0.78, 0.16), 24, 0.0, 6)
+			b.position = Vector2(516, 8)
+			b.pressed.connect(_pick_region.bind(id))
+			row.add_child(b)
+			row.gui_input.connect(func(ev):
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT or ev is InputEventScreenTouch and ev.pressed:
+					_pick_region(id))
+		y += 88.0
+	var retest: Button = menu.call("_btn", "重新测速", Vector2(210, 60), Color(0.3, 0.7, 1.0), 24, 0.0, 6)
+	retest.position = Vector2(275, 470)
 	retest.pressed.connect(_ping_all)
 	region_body.add_child(retest)
 
