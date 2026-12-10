@@ -810,3 +810,20 @@
 809|Destaques encerrados
 810|Assistir de novo
 811|Replay completo
+812|Pra Panela
+813|Vire um bolinho · leve pra sua panela, quem fizer 5 primeiro vence
+814|Transforme os rivais em bolinhos e leve pra sua panela! 5 na panela vence
+815|Vira bolinho, pra panela!
+816|Virou bolinho!
+817|Você virou bolinho! Se te carregarem, vai pra panela — toque sem parar pra se soltar
+818|Se soltou!
+819|Caiu!
+820|Carregado!
+821|Estão te carregando! Toque sem parar pra se soltar
+822|Se debate!
+823|Voltou!
+824|Empate! Prorrogação: o próximo time a botar alguém na panela vence
+825|Na panela! +1
+826|{0} botou {1} na panela!
+827|{0} na panela
+828|Prorrogação

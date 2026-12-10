@@ -810,3 +810,20 @@
 809|Destacados terminados
 810|Ver de nuevo
 811|Repetición completa
+812|Al Caldero
+813|Conviértelo en bola de masa · llévalo a tu caldero, gana quien llegue a 5
+814|¡Convierte a los rivales en bolas de masa y llévalos a tu caldero! 5 en el caldero ganan
+815|¡Hazlo bola y al caldero!
+816|¡Bola de masa!
+817|¡Eres una bola de masa! Si te cargan, te cocinan: toca sin parar para soltarte
+818|¡Se soltó!
+819|¡Se cayó!
+820|¡Cargado!
+821|¡Te están llevando! Toca sin parar para soltarte
+822|¡Forcejea!
+823|¡De vuelta!
+824|¡Empate! Prórroga: gana el próximo equipo que meta a alguien al caldero
+825|¡Al caldero! +1
+826|¡{0} metió a {1} al caldero!
+827|{0} al caldero
+828|Prórroga

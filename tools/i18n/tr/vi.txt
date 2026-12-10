@@ -810,3 +810,20 @@
 809|Điểm nhấn kết thúc
 810|Xem lại
 811|Phát lại toàn bộ
+812|Ném Vào Nồi
+813|Đánh thành bánh trôi · vác về nồi nhà, ai đủ 5 trước thắng
+814|Đánh đối thủ thành bánh trôi rồi vác về nồi nhà! Đủ 5 người vào nồi là thắng
+815|Thành bánh trôi, vác vào nồi!
+816|Thành bánh trôi!
+817|Bạn thành bánh trôi! Bị vác đi là vào nồi, chạm liên tục để thoát
+818|Thoát rồi!
+819|Rơi rồi!
+820|Vác lên rồi!
+821|Bạn đang bị vác đi! Chạm liên tục để thoát
+822|Giãy!
+823|Hồi sinh!
+824|Hòa! Hiệp phụ: đội nào cho người vào nồi tiếp theo sẽ thắng
+825|Vào nồi! +1
+826|{0} đã ném {1} vào nồi!
+827|{0} vào nồi
+828|Hiệp phụ

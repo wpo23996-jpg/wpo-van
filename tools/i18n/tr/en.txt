@@ -810,3 +810,20 @@
 809|Highlights finished
 810|Watch Again
 811|Full Replay
+812|Into the Pot
+813|KO into a dumpling · carry it to your pot, first to 5 wins
+814|Turn foes into dumplings and carry them to your pot! 5 in the pot wins
+815|Dumpling them, pot them!
+816|Dumplinged!
+817|You're a dumpling! If they carry you off, they'll cook you — tap like crazy to break free
+818|Broke free!
+819|Dropped!
+820|Picked up!
+821|You're being carried off! Tap like crazy to break free
+822|Wriggle!
+823|Back up!
+824|Tied! Overtime: next team to pot someone wins
+825|In the pot! +1
+826|{0} put {1} in the pot!
+827|{0} potted
+828|Overtime

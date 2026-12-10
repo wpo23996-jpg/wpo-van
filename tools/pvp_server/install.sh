@@ -16,7 +16,7 @@ if [ ! -x /usr/local/bin/godot ]; then
 fi
 echo "== 3/4 服务器脚本"
 mkdir -p $DIR/scripts/pvp
-for f in pvp_main.gd pvp_server.gd pvp_match.gd pvp_rules.gd pvp_wire.gd pvp_layout.gd pvp_client.gd zt_skill.gd zt_fat.gd pvp_rank_wire.gd pvp_rank_server.gd pvp_name_filter.gd name_block.dat pvp_layouts.txt; do
+for f in pvp_main.gd pvp_server.gd pvp_match.gd pvp_rules.gd pvp_wire.gd pvp_layout.gd pvp_client.gd zt_skill.gd zt_fat.gd zt_stew_k.gd pvp_stew.gd pvp_rank_wire.gd pvp_rank_server.gd pvp_name_filter.gd name_block.dat pvp_layouts.txt; do
   curl -fsSL -o $DIR/scripts/pvp/$f "$RAW/scripts/pvp/$f?$(date +%s)"
 done
 curl -fsSL -o $DIR/zt_pvp.tscn "$RAW/zt_pvp.tscn?$(date +%s)"

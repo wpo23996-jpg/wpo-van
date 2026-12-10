@@ -7,6 +7,9 @@ extends Node3D
 
 const SAD_POSE = preload("res://scripts/zt_sad_pose.gd")
 const Outfit = preload("res://scripts/zt_skin.gd")
+const STEW = preload("res://scripts/zt_stew.gd")   # 新玩法「把对手下锅」（rule == "stew"）
+var rule: String = ""   # 3v3 规则变体：""=原玩法，"stew"=把对手下锅（mode 仍是 cheese）
+var stew = null
 const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」的数字（单机、服务器、手机预测共用）
 var fat_doors: Dictionary = {}   # 越吃越胖：窄门格（胖子会卡住）
 var fat_show: float = -1.0   # 测试录屏用（--show=fat）：主厨直接带 8 块奶酪，走去挤窄门、再去撞人
@@ -684,6 +687,7 @@ func _ready() -> void:
 	stage = int(Engine.get_meta("zt_arena_stage", 1))
 	if Engine.has_meta("zt_auto_demo") and bool(Engine.get_meta("zt_auto_demo")):
 		demo = true
+	rule = String(Engine.get_meta("zt_arena_rule", ""))
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo":
 			demo = true
@@ -718,8 +722,10 @@ func _ready() -> void:
 			power_lv = clampi(int(a.substr(8)), 1, POWER_MAX)
 		elif a == "--chef=idle":
 			demo_idle = true
-		elif a == "--show=fat":
-			fat_show = 0.0
+		elif a.begins_with("--rule="):
+			rule = a.substr(7)
+		elif a == "--show=fat" or a == "--show=stew":
+			fat_show = 0.0   # 录屏演示（越吃越胖 / 下锅共用这个开关）
 		elif a.begins_with("--endat="):
 			end_at = float(a.substr(8))
 		elif a.begins_with("--diff="):
@@ -815,6 +821,11 @@ func _ready() -> void:
 			soccer_t = 210.0
 	if mode == "soccer":
 		_setup_soccer()
+	if rule == "stew" and mode == "cheese" and not bots.is_empty():
+		stew = STEW.new(self)
+		stew.setup()
+		fog_mat.set_shader_parameter("safe", 999.0)   # 下锅模式没有毒雾（地图外角也不画紫雾）
+		safe_r = 999.0
 	_build_hud()
 	_flow()
 	if mode == "guard":
@@ -848,7 +859,7 @@ func _ready() -> void:
 		pass
 	else:
 		var pot_p: Vector3 = _cell_pos(pot_cell)
-		var n0: int = 6 if bots.is_empty() else 2   # 3v3：开场只有左右各一块，两队离金锅一样远，公平开抢
+		var n0: int = 0 if stew != null else (6 if bots.is_empty() else 2)   # 3v3：开场只有左右各一块，两队离金锅一样远，公平开抢；下锅模式没有奶酪
 		for ci in n0:
 			var ang: float = TAU * float(ci) / float(n0)
 			_drop_cheese(pot_p, pot_p + Vector3(cos(ang) * 2.1, 0.0, sin(ang) * 1.9))
@@ -2623,8 +2634,9 @@ func _build_map() -> void:
 				start_cell = cell
 			elif ch == "O":
 				pot_cell = cell
-				blocks[cell] = _block("pot", cell)
-				solid[cell] = "pot"
+				if rule != "stew":   # 把对手下锅：中间没有金锅，两队各有一口锅（zt_stew.gd 摆）
+					blocks[cell] = _block("pot", cell)
+					solid[cell] = "pot"
 	if mode == "guard" and big_map:
 		for g in goals:
 			# 奶酪台：现有模型（altar.glb），靠右墙放
@@ -3001,7 +3013,7 @@ func _process(dt: float) -> void:
 	report_t -= dt
 	if demo and report_t <= 0.0:
 		report_t = 5.0
-		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1), " fat=", fat_stat)
+		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1), " fat=", fat_stat, (" stew=" + str(stew.stat)) if stew != null else "")
 	if limit > 0.0 and clock >= limit:
 		print("ZTARENA limit reached")
 		get_tree().quit()
@@ -3111,11 +3123,13 @@ func _chef(dt: float) -> void:
 				anim.speed_scale = 1.0
 				anim.play("idle")
 		return
+	if stew != null and stew.chef_frame(dt):
+		return
 	chef["safe"] = maxf(0.0, float(chef["safe"]) - dt)
 	_regen(chef, 100.0, dt)
 	chef["ammo"] = minf(3.0, float(chef["ammo"]) + dt / 1.1)
 	var mv := Vector3(joy.x, 0.0, joy.y)
-	var desired: Vector3 = mv * 6.2 * _fat_mv(chef)
+	var desired: Vector3 = mv * 6.2 * _fat_mv(chef) * (stew.mv(chef) if stew != null else 1.0)
 	chef["vel"] = chef["vel"].lerp(desired, 1.0 - exp(-dt * (11.0 if mv.length() > 0.05 else 14.0)))
 	var c_push: Vector3 = chef.get("push", Vector3.ZERO)
 	chef["push"] = c_push.lerp(Vector3.ZERO, 1.0 - exp(-dt * 9.0))
@@ -3154,6 +3168,8 @@ func _chef(dt: float) -> void:
 			else:
 				_swing_lands(true)
 	var carrying: bool = mode == "soccer" and is_same(ball_holder, chef)
+	if stew != null and stew.chef_lift(dt, atk_buf > 0.0 or aim_id != -1):
+		atk_buf = 0.0   # 把对手下锅：旁边有敌方汤圆时按住攻击键是“扛”，扛着人不能出手
 	if atk_buf > 0.0 and chef["state"] != "attack" and (float(chef["ammo"]) >= 1.0 or carrying):
 		atk_buf = 0.0
 		if not carrying:
@@ -3501,6 +3517,17 @@ func _cheese_k(u: Dictionary) -> float:
 
 
 # ---------- 新玩法 ③ 越吃越胖（只在 3v3 奶酪争霸；数字在 scripts/pvp/zt_fat.gd）
+
+func _score_icon() -> Texture2D:
+	# 顶部计分胶囊的图标：奶酪争霸是奶酪；下锅模式用 ui/art/icon_stew.png（缺图时不画，不拿奶酪图冒充）
+	if stew == null:
+		return cheese_icon
+	return load(A + "ui/art/icon_stew.png") if ResourceLoader.exists(A + "ui/art/icon_stew.png") else null
+
+
+func _goal_n() -> int:
+	return STEW.WIN if stew != null else 10
+
 
 func _fat_on() -> bool:
 	return mode == "cheese" and not bots.is_empty()
@@ -4087,6 +4114,8 @@ func _ensure_idle(anim: AnimationPlayer) -> void:
 
 
 func _chef_hurt(dmg: float) -> void:
+	if stew != null and stew.is_dump(chef):
+		return
 	if _c3() and not atk_src.is_empty():
 		dmg *= float(LV_DMG[clampi(int(atk_src.get("lv", 1)), 1, LV_MAX)]) * _cheese_k(atk_src)
 	dmg /= _cheese_k(chef) * _power_k()   # 奶酪多、英雄等级高，血量也高：同样一下扣得少
@@ -4102,6 +4131,11 @@ func _chef_hurt(dmg: float) -> void:
 			chef["hit_t"] = minf(0.32, h_an.get_animation("hit").length)
 	shake = maxf(shake, 0.18)
 	_pop(chef["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg)), Color(1.0, 0.4, 0.35), false)
+	if stew != null:
+		stew.hurt(chef, dmg)
+		if float(chef["hp"]) <= 0.0:
+			stew.zero(chef)
+			return
 	if float(chef["hp"]) > 0.0 and dmg >= 1.0:
 		var sp_dir: Vector3 = (chef["pos"] as Vector3) - (atk_src["pos"] as Vector3) if not atk_src.is_empty() else Vector3.ZERO
 		_fat_spit(chef, sp_dir)
@@ -4706,6 +4740,9 @@ func _cheese_landed(ch: Dictionary) -> void:
 
 
 func _cheese_rules(dt: float) -> void:
+	if stew != null:
+		stew.rules(dt)
+		return
 	match_t -= dt
 	pot_t -= dt
 	if pot_t <= 0.0 and cheeses.size() < 9:
@@ -5409,6 +5446,8 @@ func _ult_home() -> Vector2:
 func _input(ev: InputEvent) -> void:
 	if over or demo:
 		return
+	if stew != null and ((ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed) or (ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo)):
+		stew.tap()   # 被扛着时狂点屏幕挣脱
 	var vs: Vector2 = get_viewport().get_visible_rect().size
 	if ev is InputEventScreenTouch:
 		var t: InputEventScreenTouch = ev
@@ -5657,9 +5696,11 @@ func _hud_text() -> void:
 		var sleft: int = int(ceil(maxf(soccer_t, 0.0)))
 		sub_lab.text = "%d:%02d" % [sleft / 60, sleft % 60]
 	else:
-		top_lab.text = "      %d / 10" % held
+		top_lab.text = "      %d / %d" % [held, _goal_n()]
 		var left: int = int(ceil(maxf(match_t, 0.0)))
 		sub_lab.text = ("撑住 %d 秒！" % int(ceil(count_t))) if count_t >= 0.0 else ("%d:%02d" % [left / 60, left % 60])
+		if stew != null and bool(stew.overtime):
+			sub_lab.text = "加时"
 		if count_e >= 0.0:
 			sub_lab.text += "   对手还差 %d 秒" % int(ceil(count_e))
 
@@ -5709,6 +5750,15 @@ func _hp_num(bp: Vector2, v: int, k: float) -> void:
 	hud.draw_string(font, p, str(v), HORIZONTAL_ALIGNMENT_CENTER, 120.0 * k, fs, Color(1, 1, 1))
 
 
+# 把对手下锅：汤圆（含被扛着的）头顶不画名字血条（人物已藏起来换成汤圆壳，0 血的条叠在扛人的人头上很乱）
+func _stew_hide_bar(b: Dictionary) -> bool:
+	if stew == null:
+		return false
+	if net != null:
+		return not bool(b["node"].visible)
+	return stew.is_dump(b)
+
+
 func _draw_hud() -> void:
 	if cam == null or chef.is_empty():
 		return
@@ -5725,7 +5775,7 @@ func _draw_hud() -> void:
 	var kb0: float = get_viewport().get_visible_rect().size.y / 720.0
 	var used: Array = [cam.unproject_position(chef["pos"] + Vector3(0, _hero_h() + 1.1 + _fat_up(chef), 0))]
 	for b in bots:
-		if float(b["down"]) <= 0.0 and not (int(b["team"]) == 1 and _hid(b)):
+		if float(b["down"]) <= 0.0 and not (int(b["team"]) == 1 and _hid(b)) and not _stew_hide_bar(b):
 			var foe_b: bool = int(b["team"]) == 1
 			var lift: float = 0.0
 			for try in 3:
@@ -5754,8 +5804,8 @@ func _draw_hud() -> void:
 		var pr := Rect2(vsz.x * 0.5 + 138.0 * kt, (22.0 + ins4.y) * kt if false else 22.0 * kt + ins4.y, 118.0 * kt, 46.0 * kt)
 		hud.draw_style_box(_flat(Color(0.86, 0.22, 0.18, 0.96), int(14.0 * kt), Color(0.06, 0.05, 0.12), int(3.0 * kt)), pr)
 		var pt := Vector2(pr.position.x, pr.position.y + 33.0 * kt)
-		hud.draw_string_outline(font, pt, "%d / 10" % held_e, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), int(6.0 * kt), Color(0.10, 0.05, 0.08))
-		hud.draw_string(font, pt, "%d / 10" % held_e, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), Color(1, 1, 1))
+		hud.draw_string_outline(font, pt, "%d / %d" % [held_e, _goal_n()], HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), int(6.0 * kt), Color(0.10, 0.05, 0.08))
+		hud.draw_string(font, pt, "%d / %d" % [held_e, _goal_n()], HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), Color(1, 1, 1))
 	if chef["down"] <= 0.0:
 		var p: Vector2 = _bar(chef["pos"] + Vector3(0, ((_hero_h() + 1.1) if _c3() else 2.8) + _fat_up(chef), 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
 		if _c3():
@@ -5779,14 +5829,16 @@ func _draw_hud() -> void:
 	var vs0: Vector2 = get_viewport().get_visible_rect().size
 	if mode == "cheese":
 		# Soft-feathered glowing bubbly purple poison fog PNG frame matching Target #2!
-		if fog_overlay_tex != null:
+		if fog_overlay_tex != null and stew == null:   # 把对手下锅没有毒雾，四角不画紫雾框
 			var pulse_s: float = 1.0 + sin(clock * 2.2) * 0.018
 			# 奶酪争霸 3D：毒雾边框放大一些，只压住四个角（和目标图一样），不盖住岛台和木箱
 			var f_sz: Vector2 = vs0 * pulse_s * (1.26 if _c3() else 1.0)
 			hud.draw_texture_rect(fog_overlay_tex, Rect2((vs0 - f_sz) * 0.5, f_sz), false)
 		var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0 + ins4.y, 260.0, 62.0)
 		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 18, Color(0.08, 0.1, 0.16), 3), pill)
-		hud.draw_texture_rect(cheese_icon, Rect2(pill.position + Vector2(22, 6), Vector2(54, 50)), false)
+		var s_ic: Texture2D = _score_icon()
+		if s_ic != null:
+			hud.draw_texture_rect(s_ic, Rect2(pill.position + Vector2(22, 6), Vector2(54, 50)), false)
 	elif mode == "soccer":
 		# Dark rounded score & timer pill matching Target #1!
 		var sp1 := Rect2(vs0.x * 0.5 - 128.0, 10.0 + ins4.y, 256.0, 58.0)
@@ -6002,7 +6054,7 @@ func _finish(win: bool) -> void:
 		tw.tween_property(star, "modulate:a", 1.0, 0.05).set_delay(0.12)
 		tw.parallel().tween_property(star, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var info := _text(28, Color(1, 1, 1), 8)
-	info.text = ("守住了 %d/%d · 击退 %d 只" % [maxi(lives, 0), lives_max, kills]) if mode == "guard" else ("奶酪 %d 块 · 击退 %d 只" % [held, kills])
+	info.text = ("守住了 %d/%d · 击退 %d 只" % [maxi(lives, 0), lives_max, kills]) if mode == "guard" else (("下锅 %d 个" % held) if stew != null else ("奶酪 %d 块 · 击退 %d 只" % [held, kills]))
 	info.position = Vector2(0, 214)
 	info.size = Vector2(580, 40)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -6061,6 +6113,9 @@ func _go(scene: String) -> void:
 # ---------- self-play, for the recorded runs
 
 func _demo(_dt: float) -> void:
+	if stew != null:
+		stew.demo(_dt)
+		return
 	if fat_show >= 0.0 and mode == "cheese" and not fat_doors.is_empty():
 		_fat_show_demo(_dt)
 		return
@@ -6738,6 +6793,8 @@ func _bots(dt: float) -> void:
 				b["node"].scale = Vector3.ONE
 				_bot_anim(b, "idle", 0.0)
 			continue
+		if stew != null and stew.bot_frame(b, dt):
+			continue
 		b["cd"] = maxf(0.0, float(b["cd"]) - dt)
 		b["safe"] = maxf(0.0, float(b["safe"]) - dt)
 		_regen(b, BOT_HP, dt)
@@ -6749,11 +6806,11 @@ func _bots(dt: float) -> void:
 		var plan: Dictionary = {}
 		if mode == "cheese":
 			# 奶酪争霸看局势出手（用户 2026-12-10：像荒野乱斗宝石争霸那样灵活，不要一味硬刚）
-			plan = _cheese_plan(b)
+			plan = stew.bot_plan(b, dt) if stew != null else _cheese_plan(b)
 			goal = plan["goal"]
 			stop_r = float(plan.get("stop", 0.5))
 			hunt_b = bool(plan.get("hunt", false))
-		var b_carry: bool = mode == "soccer" and is_same(ball_holder, b)
+		var b_carry: bool = (mode == "soccer" and is_same(ball_holder, b)) or (stew != null and stew.carrying(b))
 		var foe: Dictionary = _soccer_foe(b) if mode == "soccer" and not b_carry else _bot_foe(b, 5.0 if mode == "guard" else (2.6 if mode == "soccer" else float(plan.get("engage", 3.2))))
 		if foe.is_empty() and (goal - pos).length() < 3.0 and not hunt_b and not (mode == "soccer" and goal.distance_to(ball_pos) < 1.6):
 			# 没事做的时候不呆站：在站位附近小范围来回走动
@@ -6828,7 +6885,7 @@ func _bots(dt: float) -> void:
 				b["side_t"] = float(b["side_t"]) - dt
 				dir = (dir * 0.4 + b["side"]).normalized()
 			# 起步有加速，不是一下子满速；出手时不急停，只是慢下来边走边打
-			var v_want: float = BOT_SPEED * (0.4 if float(b["atk_t"]) > 0.0 else 1.0) * lerpf(0.88, 1.06, clampf((float(bot_k[int(b["team"])]) - 0.5) / 0.75, 0.0, 1.0)) * _fat_mv(b)
+			var v_want: float = BOT_SPEED * (0.4 if float(b["atk_t"]) > 0.0 else 1.0) * lerpf(0.88, 1.06, clampf((float(bot_k[int(b["team"])]) - 0.5) / 0.75, 0.0, 1.0)) * _fat_mv(b) * (stew.mv(b) if stew != null else 1.0)
 			# 越吃越胖：胖子前面 1.6 米是窄门就绕开（会卡两秒），除非要去的地方就在门里
 			if int(b.get("carry", 0)) >= FAT.DOOR_N and not fat_doors.is_empty() and float(b["side_t"]) <= 0.0:
 				var ahead: Vector2i = _pos_cell(pos + dir * 1.6)
@@ -6954,6 +7011,8 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	b["hp"] = float(b["hp"]) - dmg
 	b["calm"] = 0.0
 	b["push"] = push
+	if stew != null:
+		stew.hurt(b, dmg)
 	var pos: Vector3 = b["pos"]
 	if by_chef:
 		me_dmg += dmg
@@ -6982,6 +7041,9 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 			an.speed_scale = 1.0
 			an.play("hit", 0.05)
 			b["atk_t"] = minf(0.3, an.get_animation("hit").length)
+		return
+	if stew != null:
+		stew.zero(b)   # 把对手下锅：血打空变汤圆，不倒地
 		return
 	# 被放倒：倒地、掉出身上的奶酪，4 秒后在自家出生点回场
 	bot_ko_n[int(b["team"])] += 1

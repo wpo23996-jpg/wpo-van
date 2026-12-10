@@ -14,7 +14,7 @@ const RW = preload("res://scripts/pvp/pvp_rank_wire.gd")
 const NF = preload("res://scripts/pvp/pvp_name_filter.gd")
 const SK = preload("res://scripts/pvp/zt_skill.gd")
 const AI_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
-const MODES: Array = ["cheese", "soccer", "guard"]
+const MODES: Array = ["cheese", "soccer", "guard", "stew"]   # stew = 新玩法「把对手下锅」（3v3，规则在 pvp_match）
 const CODE_CHARS: String = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # 去掉容易看错的 0/O、1/I
 
 var port: int = 24680

@@ -1,0 +1,466 @@
+extends RefCounted
+# 新玩法 ①「把对手下锅」（2026-12-11 用户选定，规则以图解页 https://claude.ai/artifact/9vB1Bh3pX9RoWvfLert23U 为准）：
+#   3v3。对手血打空后不立刻倒下，变成躺在地上的“汤圆”，5 秒内没人管就原地复活；
+#   敌人走到汤圆旁边按住攻击键把他扛起来（扛着走得慢、不能出手），往自家大锅跑；
+#   被扛的人狂点屏幕可以挣脱，他的队友也能打扛人的人，打够了就把人掉下；扔进锅里得 1 分，锅冒泡。
+#   先到 5 分赢；时间到分高的赢，平分就加时，下一个下锅的赢。
+# 战斗场景 zt_arena 里 mode 仍是 "cheese"（共用 3v3 的人机、出生点、HUD、结算），rule == "stew" 时由这里接管规则。
+# 具体数字在 scripts/pvp/zt_stew_k.gd（和联机服务器共用），是我定的（图解页没写数字），交付时已告诉用户。
+
+const K = preload("res://scripts/pvp/zt_stew_k.gd")   # 数字和联机服务器共用
+const WIN: int = K.WIN
+const TIME: float = K.TIME
+const DUMP_T: float = K.DUMP_T
+const REVIVE_HP: float = K.REVIVE_HP
+const LIFT_T: float = K.LIFT_T
+const LIFT_R: float = K.LIFT_R
+const CARRY_SPD: float = K.CARRY_SPD
+const ESC_TAPS: int = K.ESC_TAPS
+const BOT_TAP_RATE: float = K.BOT_TAP_RATE
+const DROP_DMG: float = K.DROP_DMG
+const DROP_DUMP_T: float = K.DROP_DUMP_T
+const COOK_R: float = K.COOK_R
+const COOK_DOWN: float = K.COOK_DOWN
+const POT_CELLS: Array = K.POT_CELLS
+const POT_FILE: String = "kk/stew_pot.gltf"            # 先用 KayKit（CC0）的炖菜锅；用户出了正式锅模型放 assets/zt/stew_pot.glb 自动替换
+const POT_GLB: String = "stew_pot.glb"
+const DUMP_FILE: String = "kk/food_ingredient_bun.gltf" # 先用 KayKit 的面包团顶替汤圆壳；正式模型放 assets/zt/stew_dumpling.glb 自动替换
+const DUMP_GLB: String = "stew_dumpling.glb"
+
+var a: Node = null
+var pots: Array = []          # [{pos, node, team}]
+var stat: Dictionary = {"dump": 0, "lift": 0, "cook": 0, "esc": 0, "drop": 0, "revive": 0}
+var overtime: bool = false
+var win_wait: float = 0.0
+
+
+func _init(arena: Node) -> void:
+	a = arena
+
+
+# 地图搭好以后：放两口锅（占格挡路），金锅那格空出来
+func setup() -> void:
+	for t in 2:
+		var c: Vector2i = POT_CELLS[t]
+		var p: Vector3 = a._cell_pos(c)
+		a.solid[c] = "pot"
+		var node: Node3D = null
+		if ResourceLoader.exists(a.A + POT_GLB):
+			node = a._prop3(POT_GLB, p, 1.5, 0.0, 1.6)
+		else:
+			node = a._prop3(POT_FILE, p, 1.35, 0.0, 1.6)
+		# 锅下面一圈队伍色（蓝 / 红），一眼看出是谁家的锅
+		var ring: MeshInstance3D = a._ring(Color(0.30, 0.62, 1.0, 0.9) if t == 0 else Color(1.0, 0.30, 0.28, 0.9), 1.9, 0.16)
+		ring.position = p + Vector3(0, 0.05, 0)
+		a.add_child(ring)
+		pots.append({"pos": p, "node": node, "team": t, "ring": ring})
+	a.match_t = TIME
+
+
+# 联机里自己在服务器的红队（右边）：自家锅（右边那口）也要显示成蓝色
+func recolor(my_team: int) -> void:
+	for t in pots.size():
+		var blue: bool = (t == my_team)
+		(pots[t]["ring"] as MeshInstance3D).material_override = a._fx_mat(Color(0.30, 0.62, 1.0, 0.9) if blue else Color(1.0, 0.30, 0.28, 0.9), false)
+
+
+func units() -> Array:
+	var out: Array = [a.chef]
+	out.append_array(a.bots)
+	return out
+
+
+func team_of(u: Dictionary) -> int:
+	return a._fat_team(u)
+
+
+func is_dump(u: Dictionary) -> bool:
+	return float(u.get("dump", 0.0)) > 0.0 or not (u.get("carried_by", {}) as Dictionary).is_empty()
+
+
+func carrying(u: Dictionary) -> bool:
+	return not (u.get("carry_v", {}) as Dictionary).is_empty()
+
+
+func mv(u: Dictionary) -> float:
+	return CARRY_SPD if carrying(u) else 1.0
+
+
+# 血打空：变成汤圆（返回 true 表示已经接管，不走原来的倒地流程）
+func zero(u: Dictionary) -> bool:
+	if is_dump(u):
+		return true
+	u["hp"] = 0.0
+	u["dump"] = DUMP_T
+	u["safe"] = 99.0          # 汤圆不会再被打、也不会被当成目标
+	u["esc"] = 0.0
+	_drop_carry(u)            # 自己正扛着人：先把人掉下
+	stat["dump"] += 1
+	var node: Node3D = u["node"]
+	node.visible = false
+	var shell: Node3D = _shell(u["pos"])
+	u["shell"] = shell
+	a._fx_parts("smoke", (u["pos"] as Vector3) + Vector3(0, 0.6, 0), 6, 3.0, 1.1, 0.45, 1.0, 180.0, 0.3)
+	a._pop((u["pos"] as Vector3) + Vector3(0, 2.0, 0), "变成汤圆了！", Color(1.0, 0.95, 0.85), true)
+	a._sfx("boom")
+	if team_of(u) == 0 and is_same(u, a.chef):
+		a._say("你被打成汤圆了！5 秒内被扛走就会被下锅，狂点屏幕挣脱")
+	return true
+
+
+func _shell(at: Vector3) -> Node3D:
+	var n: Node3D = null
+	if ResourceLoader.exists(a.A + DUMP_GLB):
+		n = a._prop3(DUMP_GLB, at, 1.2, randf() * 360.0, 1.0)
+	else:
+		n = a._prop3(DUMP_FILE, at, 0.75, randf() * 360.0, 1.0)
+	if n != null:
+		var tw: Tween = n.create_tween()
+		n.scale = Vector3(0.3, 1.5, 0.3)
+		tw.tween_property(n, "scale", Vector3.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return n
+
+
+func _revive(u: Dictionary, hp_k: float) -> void:
+	var sh: Variant = u.get("shell")
+	if sh is Node3D and is_instance_valid(sh):
+		(sh as Node3D).queue_free()
+	u["shell"] = null
+	u["dump"] = 0.0
+	u["carried_by"] = {}
+	u["safe"] = 1.0
+	u["hp"] = (100.0 if is_same(u, a.chef) else a.BOT_HP) * hp_k
+	u["pos"] = a._push_out(u["pos"], 0.6)
+	(u["node"] as Node3D).visible = true
+	(u["node"] as Node3D).position = u["pos"]
+	stat["revive"] += 1
+
+
+# 扛着的人被放下（挣脱、扛的人被打或被放倒）
+func _drop_carry(carrier: Dictionary, escaped: bool = false) -> void:
+	var v: Dictionary = carrier.get("carry_v", {})
+	if v.is_empty():
+		return
+	carrier["carry_v"] = {}
+	v["carried_by"] = {}
+	var land: Vector3 = a._push_out((carrier["pos"] as Vector3) + Vector3(randf_range(-1.0, 1.0), 0, randf_range(-1.0, 1.0)), 0.6)
+	v["pos"] = land
+	if escaped:
+		stat["esc"] += 1
+		_revive(v, REVIVE_HP)
+		a._pop(land + Vector3(0, 2.2, 0), "挣脱了！", Color(0.6, 1.0, 0.6), true)
+		carrier["push"] = ((carrier["pos"] as Vector3) - land).normalized() * 6.0
+	else:
+		stat["drop"] += 1
+		v["dump"] = DROP_DUMP_T
+		var sh: Variant = v.get("shell")
+		if sh is Node3D and is_instance_valid(sh):
+			var tw: Tween = (sh as Node3D).create_tween()
+			tw.tween_property(sh, "position", land, 0.25).set_ease(Tween.EASE_IN)
+		a._pop(land + Vector3(0, 2.0, 0), "掉下来了！", Color(1.0, 0.86, 0.3), true)
+
+
+func _lift(carrier: Dictionary, v: Dictionary) -> void:
+	carrier["carry_v"] = v
+	carrier["lift_t"] = 0.0
+	v["carried_by"] = carrier
+	v["esc"] = 0.0
+	carrier["carry_hurt"] = 0.0
+	stat["lift"] += 1
+	stat["lift%d" % team_of(carrier)] = int(stat.get("lift%d" % team_of(carrier), 0)) + 1
+	a._pop((carrier["pos"] as Vector3) + Vector3(0, 2.6, 0), "扛起来了！", Color(1.0, 0.9, 0.4), true)
+	if is_same(v, a.chef):
+		a._say("你被扛走了！狂点屏幕挣脱")
+
+
+# 离 u 最近、能扛的敌方汤圆
+func near_dump(u: Dictionary, reach: float) -> Dictionary:
+	var best: Dictionary = {}
+	var bd: float = reach
+	for o in units():
+		if team_of(o) == team_of(u) or float(o.get("dump", 0.0)) <= 0.0 or not (o.get("carried_by", {}) as Dictionary).is_empty():
+			continue
+		var d: float = (o["pos"] as Vector3).distance_to(u["pos"])
+		if d < bd:
+			bd = d
+			best = o
+	return best
+
+
+# 玩家按攻击键：旁边有敌方汤圆就开始扛（按住 0.5 秒），返回 true 表示这一下不挥锅
+func chef_lift(dt: float, pressed: bool) -> bool:
+	var c: Dictionary = a.chef
+	if carrying(c) or is_dump(c):
+		return true
+	var v: Dictionary = near_dump(c, LIFT_R)
+	if v.is_empty() or not pressed:
+		c["lift_t"] = 0.0
+		return false
+	c["lift_t"] = float(c.get("lift_t", 0.0)) + dt
+	if float(c["lift_t"]) >= LIFT_T:
+		_lift(c, v)
+	return true
+
+
+# 被扛的人点屏幕
+var taps: int = 0             # 联机：点屏幕次数，pvp_arena_link 读走发给服务器
+
+
+func tap() -> void:
+	taps += 1
+	var c: Dictionary = a.chef
+	if (c.get("carried_by", {}) as Dictionary).is_empty():
+		return
+	c["esc"] = float(c.get("esc", 0.0)) + 1.0
+	a._pop((c["pos"] as Vector3) + Vector3(randf_range(-0.6, 0.6), 2.8, 0), "挣！", Color(1, 1, 1), false)
+
+
+# 有人挨打（_chef_hurt / _bot_hurt 里调）：扛人的人被打够了就把人掉下
+func hurt(u: Dictionary, dmg: float) -> void:
+	if not carrying(u):
+		return
+	u["carry_hurt"] = float(u.get("carry_hurt", 0.0)) + dmg
+	var full: float = 100.0 if is_same(u, a.chef) else a.BOT_HP
+	if float(u["carry_hurt"]) >= full * DROP_DMG:
+		_drop_carry(u)
+
+
+# 每帧：汤圆计时、被扛着跟着走、挣脱、下锅、计分、时间
+func rules(dt: float) -> void:
+	a.match_t -= dt
+	for u in units():
+		var v: Dictionary = u.get("carry_v", {})
+		if not v.is_empty():
+			# 扛着的人：在头顶上，跟着走
+			v["pos"] = u["pos"]
+			var sh: Variant = v.get("shell")
+			if sh is Node3D and is_instance_valid(sh):
+				(sh as Node3D).position = (u["pos"] as Vector3) + Vector3(0, a._hero_h() * 0.72 + sin(a.clock * 18.0) * 0.06, 0)
+				(sh as Node3D).rotation.z = sin(a.clock * 21.0) * 0.18
+			# 被扛的人挣扎
+			if not is_same(v, a.chef):
+				if randf() < BOT_TAP_RATE * dt:
+					v["esc"] = float(v.get("esc", 0.0)) + 1.0
+			if float(v.get("esc", 0.0)) >= float(ESC_TAPS):
+				_drop_carry(u, true)
+				continue
+			# 到自家锅边：下锅
+			var pot: Dictionary = pots[team_of(u)]
+			if (u["pos"] as Vector3).distance_to(pot["pos"]) < COOK_R:
+				_cook(u, v, pot)
+			continue
+		if float(u.get("dump", 0.0)) > 0.0 and (u.get("carried_by", {}) as Dictionary).is_empty():
+			u["dump"] = float(u["dump"]) - dt
+			var sh2: Variant = u.get("shell")
+			if sh2 is Node3D and is_instance_valid(sh2):
+				(sh2 as Node3D).rotation.z = sin(a.clock * 9.0) * 0.08
+			if float(u["dump"]) <= 0.0:
+				_revive(u, REVIVE_HP)
+				a._pop((u["pos"] as Vector3) + Vector3(0, 2.2, 0), "复活了！", Color(0.6, 1.0, 0.6), true)
+	var s0: int = a.held
+	var s1: int = a.held_e
+	if s0 >= WIN or s1 >= WIN or (a.match_t <= 0.0 and s0 != s1):
+		# 等 0.8 秒让最后一个汤圆落进锅、锅冒完泡再结算（否则结算画面会定格在汤圆还举在头顶上）
+		win_wait += dt
+		if win_wait >= 0.8:
+			end_clean()
+			a._finish(s0 > s1)
+		return
+	if a.match_t <= 0.0:
+		if not overtime:
+			overtime = true
+			a._say("平分！加时：下一个下锅的队赢")
+
+
+# 结算前：还举在头顶上的汤圆收掉（结算镜头拉近主厨，头上顶个汤圆很怪）
+func end_clean() -> void:
+	for u in units():
+		var v: Dictionary = u.get("carry_v", {})
+		if v.is_empty():
+			continue
+		var sh: Variant = v.get("shell")
+		if sh is Node3D and is_instance_valid(sh):
+			(sh as Node3D).queue_free()
+		v["shell"] = null
+
+
+func _cook(carrier: Dictionary, v: Dictionary, pot: Dictionary) -> void:
+	carrier["carry_v"] = {}
+	v["carried_by"] = {}
+	v["dump"] = 0.0
+	stat["cook"] += 1
+	var sh: Variant = v.get("shell")
+	var pp: Vector3 = pot["pos"]
+	cook_fx(sh, pot)
+	v["shell"] = null
+	_cook_score(carrier, v, team_of(carrier), pp)
+
+
+# 下锅的画面：汤圆抛进锅、锅身一弹、冒白汽水花（联机 pvp_arena_link 也用）
+func cook_fx(sh: Variant, pot: Dictionary) -> void:
+	var pp: Vector3 = pot["pos"]
+	if sh is Node3D and is_instance_valid(sh):
+		var tw: Tween = (sh as Node3D).create_tween()
+		tw.tween_property(sh, "position", pp + Vector3(0, 2.6, 0), 0.18).set_ease(Tween.EASE_OUT)
+		tw.tween_property(sh, "position", pp + Vector3(0, 0.6, 0), 0.22).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(sh, "scale", Vector3.ONE * 0.3, 0.22)
+		tw.tween_callback((sh as Node3D).queue_free)
+	# 锅冒泡：锅身一弹、冒白汽和水花
+	var pn: Variant = pot["node"]
+	if pn is Node3D and is_instance_valid(pn):
+		var t2: Tween = (pn as Node3D).create_tween()
+		t2.tween_interval(0.4)
+		t2.tween_property(pn, "scale", Vector3(1.18, 0.86, 1.18), 0.08)
+		t2.tween_property(pn, "scale", Vector3.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var fx_t: Tween = a.create_tween()
+	fx_t.tween_interval(0.4)
+	fx_t.tween_callback(a._fx_parts.bind("smoke", pp + Vector3(0, 1.3, 0), 10, 3.6, 1.4, 0.9, -1.5, 40.0, 0.5))
+	fx_t.tween_callback(a._burst.bind(pp + Vector3(0, 1.2, 0), Color(1.0, 0.85, 0.5), 18, 6.0))
+	fx_t.tween_callback(a._sfx.bind("boom"))
+
+
+func _cook_score(carrier: Dictionary, v: Dictionary, team: int, pp: Vector3) -> void:
+	stat["cook%d" % team] = int(stat.get("cook%d" % team, 0)) + 1
+	if team == 0:
+		a.held += 1
+	else:
+		a.held_e += 1
+	a._pop(pp + Vector3(0, 3.0, 0), "下锅！+1", Color(1.0, 0.86, 0.3) if team == 0 else Color(1.0, 0.5, 0.45), true)
+	a._say(("%s 把 %s 下锅了！" % [_name(carrier), _name(v)]))
+	if not carrier.has("cooks"):
+		carrier["cooks"] = 0
+	carrier["cooks"] = int(carrier["cooks"]) + 1
+	# 被煮的人：4 秒后在自家出生点回场（走原来的倒地流程）
+	v["hp"] = 0.0
+	v["safe"] = 0.0
+	(v["node"] as Node3D).visible = false
+	if is_same(v, a.chef):
+		a.chef["down"] = COOK_DOWN
+		a.chef["pos"] = a._cell_pos(a.start_cell)
+		a.me_d += 1
+	else:
+		v["down"] = COOK_DOWN
+		v["d"] = int(v.get("d", 0)) + 1
+		v["pos"] = v["home"]
+	if is_same(carrier, a.chef):
+		a.me_k += 1
+		a.kills += 1
+		a._ko_badge(pp)
+	else:
+		carrier["k"] = int(carrier.get("k", 0)) + 1
+
+
+func _name(u: Dictionary) -> String:
+	return "你" if is_same(u, a.chef) else String(u.get("name", "?"))
+
+
+# 主厨这一帧是不是在当汤圆（是的话 _chef 直接返回，不走移动和出手）
+func chef_frame(_dt: float) -> bool:
+	var c: Dictionary = a.chef
+	if not is_dump(c):
+		return false
+	a.joy = Vector2.ZERO
+	(c["node"] as Node3D).position = c["pos"]
+	return true
+
+
+func bot_frame(b: Dictionary, _dt: float) -> bool:
+	if not is_dump(b):
+		return false
+	(b["node"] as Node3D).position = b["pos"]
+	return true
+
+
+# 人机的打法：{goal, stop, engage, chase}
+func bot_plan(b: Dictionary, dt: float, allow_lift: bool = true) -> Dictionary:
+	var team: int = team_of(b)
+	var pos: Vector3 = b["pos"]
+	if carrying(b):
+		# 扛着人：直奔自家锅，不打架
+		return {"goal": pots[team]["pos"], "stop": 0.3, "engage": 0.0, "chase": false}
+	# 队友被扛走：追上去打扛人的人
+	for o in units():
+		if team_of(o) == team:
+			var cb: Dictionary = o.get("carried_by", {})
+			if not cb.is_empty() and pos.distance_to(cb["pos"]) < 18.0:
+				return {"goal": cb["pos"], "stop": 1.4, "engage": 7.0, "chase": true}
+	# 附近有敌方汤圆：去扛（最近的那个人机去，别全队都去）
+	var v: Dictionary = near_dump(b, 16.0)
+	if not v.is_empty():
+		var nearest: bool = true
+		for o in a.bots:
+			if not is_same(o, b) and int(o["team"]) == team and not is_dump(o) and not carrying(o) and (o["pos"] as Vector3).distance_to(v["pos"]) < pos.distance_to(v["pos"]) - 0.5:
+				nearest = false
+				break
+		if a.demo and team == 0 and not is_same(b, a.chef) and not carrying(a.chef) and not is_dump(a.chef) and (a.chef["pos"] as Vector3).distance_to(v["pos"]) < pos.distance_to(v["pos"]):
+			nearest = false   # 演示录屏：主厨更近就让主厨去扛
+		if nearest:
+			if allow_lift and pos.distance_to(v["pos"]) < LIFT_R:
+				b["lift_t"] = float(b.get("lift_t", 0.0)) + dt
+				if float(b["lift_t"]) >= LIFT_T:
+					_lift(b, v)
+			return {"goal": v["pos"], "stop": 0.6, "engage": 1.5, "chase": false, "lift": true}
+	b["lift_t"] = 0.0
+	# 平时：集火——挑 14 米内血最少、离得近的敌人打（打成汤圆才有分）
+	var prey: Dictionary = {}
+	var score: float = 1e9
+	for o in units():
+		if team_of(o) == team or is_dump(o) or float(o.get("down", 0.0)) > 0.0 or a._hid(o):
+			continue
+		var d: float = pos.distance_to(o["pos"])
+		if d > 14.0:
+			continue
+		var full: float = 100.0 if is_same(o, a.chef) else a.BOT_HP
+		var sc: float = float(o["hp"]) / full * 10.0 + d
+		if sc < score:
+			score = sc
+			prey = o
+	if not prey.is_empty():
+		return {"goal": prey["pos"], "stop": 1.6, "engage": 7.0, "chase": true}
+	var idx: int = int(b["idx"])
+	var foe_x: float = 6.0 if team == 0 else -6.0
+	var goal: Vector3 = Vector3(foe_x * (0.2 if idx == 2 else 0.6), 0.0, (float(idx) - 1.0) * 4.0)
+	return {"goal": goal, "stop": 1.0, "engage": 6.0, "chase": true}
+
+
+# 演示（--demo）里替玩家开：和人机同一套打法
+var show_forced: bool = false
+
+
+func demo(dt: float) -> void:
+	var c: Dictionary = a.chef
+	# 录屏演示（--show=stew）：主厨自己下锅一个人之后，故意让主厨被打成汤圆，拍对面把他扛走的样子
+	if a.fat_show >= 0.0 and not show_forced and int(stat.get("cook0", 0)) >= 1 and not carrying(c) and not is_dump(c):
+		var close: bool = false
+		for b in a.bots:
+			if int(b["team"]) == 1 and not is_dump(b) and float(b["down"]) <= 0.0 and (b["pos"] as Vector3).distance_to(c["pos"]) < 5.0:
+				close = true
+		if close:
+			show_forced = true
+			zero(c)
+	if is_dump(c):
+		if randf() < (2.0 if a.fat_show >= 0.0 else 4.0) * dt:
+			tap()
+		return
+	var plan: Dictionary = bot_plan({"team": 0, "pos": c["pos"], "idx": 1, "carry_v": c.get("carry_v", {})}, dt, false)
+	var goal: Vector3 = plan["goal"]
+	var v: Dictionary = near_dump(c, LIFT_R)
+	var pressed: bool = not v.is_empty() and not carrying(c)
+	if pressed:
+		a.atk_buf = 0.12   # 和真人一样：按住攻击键（_chef 里的 chef_lift 计时）
+	if not carrying(c) and not pressed and not bool(plan.get("lift", false)):
+		var foe: Dictionary = {}
+		var fd: float = 7.0
+		for b in a.bots:
+			if int(b["team"]) == 1 and float(b["down"]) <= 0.0 and not is_dump(b):
+				var d: float = (b["pos"] as Vector3).distance_to(c["pos"])
+				if d < fd:
+					fd = d
+					foe = b
+		if not foe.is_empty():
+			goal = foe["pos"]
+			if fd < 3.2:
+				a.atk_buf = 0.12
+	var to: Vector3 = goal - (c["pos"] as Vector3)
+	to.y = 0.0
+	a.joy = Vector2(to.x, to.z).normalized() if to.length() > 0.5 else Vector2.ZERO

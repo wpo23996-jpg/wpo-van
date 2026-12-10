@@ -5,7 +5,9 @@ extends RefCounted
 const R = preload("res://scripts/pvp/pvp_rules.gd")
 # 3v3 和守卫战现在都是单张大地图（zt_arena big_map），关卡号只影响老鼠血量这类数值，联机统一用 1。
 # 守卫战的鼠洞个数跟难度走（难度 ≥ 洞的编号才开），所以按难度 1–4 各读一张（疯狂档和大师一样 4 个洞）。
-const STAGES: Dictionary = {"cheese": 1, "soccer": 1, "guard": 1}
+const STAGES: Dictionary = {"cheese": 1, "soccer": 1, "guard": 1, "stew": 1}
+# 新玩法模式 = 基础模式的地图 + 玩法规则（和 zt_menu.ARENA_BASE 一致）：stew 把对手下锅 = 奶酪争霸大地图，中间没金锅、两队各一口锅
+const BASE: Dictionary = {"stew": "cheese"}
 
 static var cache: Dictionary = {}
 # 精简服务器包（只有 scripts/pvp，没有战斗场景和美术）用这份事先烤好的地图；完整工程里永远现读 zt_arena，不用它。
@@ -33,7 +35,9 @@ static func extract(tree: SceneTree, mode: String, stage: int, diff: int = 1) ->
 	var old_mode: Variant = Engine.get_meta("zt_arena_mode") if Engine.has_meta("zt_arena_mode") else null
 	var old_stage: Variant = Engine.get_meta("zt_arena_stage") if Engine.has_meta("zt_arena_stage") else null
 	var old_diff: Variant = Engine.get_meta("zt_guard_diff") if Engine.has_meta("zt_guard_diff") else null
-	Engine.set_meta("zt_arena_mode", mode)
+	var old_rule: Variant = Engine.get_meta("zt_arena_rule") if Engine.has_meta("zt_arena_rule") else null
+	Engine.set_meta("zt_arena_mode", String(BASE.get(mode, mode)))
+	Engine.set_meta("zt_arena_rule", mode if BASE.has(mode) else "")
 	Engine.set_meta("zt_arena_stage", stage)
 	Engine.set_meta("zt_guard_diff", clampi(diff, 1, 4))
 	var arena: Node = (load("res://zt_arena.tscn") as PackedScene).instantiate()
@@ -62,6 +66,10 @@ static func extract(tree: SceneTree, mode: String, stage: int, diff: int = 1) ->
 		Engine.set_meta("zt_guard_diff", old_diff)
 	else:
 		Engine.remove_meta("zt_guard_diff")
+	if old_rule != null:
+		Engine.set_meta("zt_arena_rule", old_rule)
+	else:
+		Engine.remove_meta("zt_arena_rule")
 	if had_net:
 		Engine.set_meta("zt_net_match", net_v)
 	cache[k] = lay

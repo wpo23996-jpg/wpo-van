@@ -7,9 +7,12 @@ const LOBBY: String = "res://assets/zt/ui/lobby/"
 const ARENA_NAMES: Dictionary = {
 	"guard": ["前厅备餐台", "烧烤后巷", "冷库通道", "面点工坊", "海鲜档口", "深夜总厨房"],
 	"cheese": ["金汤大厅", "香料市集", "奶酪地窖"],
-	"soccer": ["绿茵厨房", "炙热烤箱场"]}
-const ARENA_TITLE: Dictionary = {"guard": "灶台守卫战", "cheese": "奶酪争霸", "soccer": "奶酪足球"}
-const ARENA_ABOUT: Dictionary = {"guard": "动作塔防 · 建塔守住 5 波鼠潮", "cheese": "抢奶酪乱斗 · 毒雾缩圈，攒够 10 块", "soccer": "厨房球场 · 挥锅把大奶酪球拍进烤箱球门"}
+	"soccer": ["绿茵厨房", "炙热烤箱场"],
+	"stew": ["金汤大厅"]}
+const ARENA_TITLE: Dictionary = {"guard": "灶台守卫战", "cheese": "奶酪争霸", "soccer": "奶酪足球", "stew": "把对手下锅"}
+const ARENA_ABOUT: Dictionary = {"guard": "动作塔防 · 建塔守住 5 波鼠潮", "cheese": "抢奶酪乱斗 · 毒雾缩圈，攒够 10 块", "soccer": "厨房球场 · 挥锅把大奶酪球拍进烤箱球门", "stew": "打成汤圆 · 扛回自家锅里，先下锅 5 个赢"}
+# 新玩法模式卡（用户 2026-12-11 选：做成独立模式卡）在战斗场景里借用一个基础模式的地图和规则，再挂一个玩法规则
+const ARENA_BASE: Dictionary = {"stew": "cheese"}
 const CARD_HUES: Array = [Color(0.2, 0.78, 0.95), Color(1.0, 0.6, 0.2), Color(0.45, 0.85, 0.4), Color(0.95, 0.45, 0.6), Color(0.65, 0.5, 0.98), Color(1.0, 0.8, 0.2)]
 const BG_CODE: String = """
 shader_type canvas_item;
@@ -2552,7 +2555,7 @@ func _commit_match() -> void:
 	cfg.set_value("ui", "arena_mode", arena_mode)
 	cfg.set_value("ui", "arena_stage", arena_stage)
 	cfg.save(SAVE)
-	Engine.set_meta("zt_arena_mode", arena_mode)
+	arena_meta(arena_mode)
 	Engine.set_meta("zt_arena_stage", arena_stage)
 	Engine.set_meta("zt_ranked", ranked)
 	Engine.set_meta("zt_guard_diff", clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 4))
@@ -2834,7 +2837,13 @@ void fragment() {
 }
 """
 
-const MODE_RULE: Dictionary = {"guard": "4 人合作，守住灶台，击退鼠潮！", "cheese": "抢到 10 块奶酪并守住就获胜！", "soccer": "把奶酪球踢进对方球门！"}
+const MODE_RULE: Dictionary = {"guard": "4 人合作，守住灶台，击退鼠潮！", "cheese": "抢到 10 块奶酪并守住就获胜！", "soccer": "把奶酪球踢进对方球门！", "stew": "打成汤圆扛回锅，下锅 5 个就赢！"}
+
+
+static func arena_meta(m: String) -> void:
+	# 交给战斗场景：新玩法卡 = 基础模式 + 玩法规则（zt_arena.gd 读 zt_arena_rule）
+	Engine.set_meta("zt_arena_mode", String(ARENA_BASE.get(m, m)))
+	Engine.set_meta("zt_arena_rule", m if ARENA_BASE.has(m) else "")
 
 
 func _vs_intro(box: Control) -> Dictionary:
@@ -2905,7 +2914,7 @@ func _start_loading(keep_stage: bool = false) -> void:
 	cfg.set_value("ui", "arena_mode", arena_mode)
 	cfg.set_value("ui", "arena_stage", arena_stage)
 	cfg.save(SAVE)
-	Engine.set_meta("zt_arena_mode", arena_mode)
+	arena_meta(arena_mode)
 	Engine.set_meta("zt_arena_stage", arena_stage)
 	Engine.set_meta("zt_ranked", ranked)
 	Engine.set_meta("zt_guard_diff", clampi(int(cfg.get_value("arena", "guard_diff", 1)), 1, 4))
@@ -2994,6 +3003,11 @@ func _chef_swing() -> void:
 
 # ---------- modes: two wide cards over three narrow ones
 
+# 新玩法卡：标题用 ARENA_TITLE，卡面图 banner_<id>.jpg / hex_<id>.png（没有就先借基础模式的）
+const NEW_MODE_CARDS: Array = [
+	{"id": "stew", "col": Color(0.96, 0.38, 0.16), "sub": "打成汤圆扛回锅！"},
+]
+
 var td_popup: Control = null
 var guard_star_lab: Label = null
 
@@ -3032,13 +3046,30 @@ func _build_modes() -> void:
 	]
 	# 目前没有独立玩法的两个入口先不显示（代码、资源、点击逻辑都保留，从这个数组里去掉就恢复）
 	var hidden_modes: Array = ["boss", "endless"]
-	var shown_pos: Dictionary = {"guard": Vector2(351, 108), "cheese": Vector2(248, 412), "soccer": Vector2(656, 412)}
+	# 上排三张老模式，下排新玩法卡（每张 280 宽，居中排开）
+	var shown_pos: Dictionary = {"guard": Vector2(46, 108), "cheese": Vector2(452, 108), "soccer": Vector2(858, 108)}
+	var new_modes: Array = []
+	for nm in NEW_MODE_CARDS:
+		var nid: String = String(nm["id"])
+		var ban: String = UI_DIR + "banner_%s.jpg" % nid
+		var hx: String = UI_DIR + "hex_%s.png" % nid
+		# 还没有自己的卡面图：先借用基础模式的图（临时，等用户出图后放进同名文件自动换上）
+		var base: String = String(ARENA_BASE[nid])
+		specs.append({"id": nid, "pos": Vector2.ZERO, "sz": Vector2(280, 278), "hdr_col": nm["col"], "title": ARENA_TITLE[nid], "sub": nm["sub"],
+			"banner": ban if ResourceLoader.exists(ban) else UI_DIR + "banner_%s.jpg" % base,
+			"hex": hx if ResourceLoader.exists(hx) else UI_DIR + "hex_%s.png" % base, "stars": false})
+		new_modes.append(nid)
+	var row_w: float = 280.0 * new_modes.size() + 26.0 * maxf(0.0, new_modes.size() - 1.0)
+	for i in new_modes.size():
+		shown_pos[new_modes[i]] = Vector2(640.0 - row_w * 0.5 + 306.0 * i, 412)
 	for sp in specs:
 		var mid: String = String(sp["id"])
 		if hidden_modes.has(mid):
 			continue
 		if not hidden_modes.is_empty() and shown_pos.has(mid):
 			sp["pos"] = shown_pos[mid]
+			if mid == "guard":
+				sp["sz"] = Vector2(376, 276)
 		var sz: Vector2 = sp["sz"]
 		var card := Button.new()
 		card.focus_mode = Control.FOCUS_NONE
@@ -3098,6 +3129,10 @@ func _build_modes() -> void:
 			sub.add_theme_constant_override("outline_size", 6)
 		sub.position = Vector2(108 if sz.x > 450.0 else 94, 52 if sz.x > 450.0 else 48)
 		inner.add_child(sub)
+		if sz.x < 300.0:
+			# 窄的新玩法卡：外语标题 / 副标题太长就缩字（ZtLang 读这个宽度）
+			title.set_meta("zl_maxw", sz.x - 104.0)
+			sub.set_meta("zl_maxw", sz.x - 106.0)
 		# 左上跨边框六边形主题徽章（突破卡片边缘，立体感拉满！）
 		var hex := TextureRect.new()
 		hex.texture = load(String(sp["hex"]))
@@ -3119,8 +3154,8 @@ func _build_modes() -> void:
 			card.add_child(guard_star_lab)
 		# 角标只写真实状态：这一版全部是单人；boss / endless 实际进入的是守卫战第 6 / 第 5 关
 		# 和荒野乱斗一样：模式都是联机匹配，没有第几关（守卫战 4 人合作，奶酪争霸 / 足球 3v3）
-		var net_txt: Dictionary = {"guard": "4人合作", "boss": "单人 · 守卫战第6关", "cheese": "3v3 对战", "soccer": "3v3 对战", "endless": "单人 · 守卫战第5关"}
-		var net_w: Dictionary = {"guard": 100.0, "boss": 176.0, "cheese": 110.0, "soccer": 110.0, "endless": 176.0}
+		var net_txt: Dictionary = {"guard": "4人合作", "boss": "单人 · 守卫战第6关", "cheese": "3v3 对战", "soccer": "3v3 对战", "endless": "单人 · 守卫战第5关", "stew": "3v3 对战"}
+		var net_w: Dictionary = {"guard": 100.0, "boss": 176.0, "cheese": 110.0, "soccer": 110.0, "endless": 176.0, "stew": 110.0}
 		var npill := Panel.new()
 		npill.add_theme_stylebox_override("panel", _box(Color(0.10, 0.38, 0.88), 10, INK, 3, 3, 0.10))
 		npill.position = Vector2(sz.x - (float(net_w[mid]) + 14.0), sz.y - 54.0)
@@ -3262,7 +3297,7 @@ func _on_mode_card_click(mid: String) -> void:
 		_bounce_ctrl(tb)
 		_tap_ripple(tb.global_position + tb.size * 0.5)
 	_sfx("click")
-	if mid == "guard" or mid == "cheese" or mid == "soccer":
+	if mid == "guard" or mid == "cheese" or mid == "soccer" or ARENA_BASE.has(mid):
 		# 荒野乱斗的做法：选好模式就回大厅，大厅右下显示这个模式，点「开始对战」去匹配；不选关卡
 		arena_mode = mid
 		ranked = false   # 普通卡 = 普通匹配（不改排位分）；排位赛在大厅单独的排位入口里选

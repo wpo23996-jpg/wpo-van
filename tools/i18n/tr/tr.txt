@@ -810,3 +810,20 @@
 809|Öne çıkanlar bitti
 810|Yeniden izle
 811|Tam Tekrar
+812|Tencereye At
+813|Hamur topu yap · kendi tencerene taşı, 5'e ilk ulaşan kazanır
+814|Rakipleri hamur topu yap, kendi tencerene taşı! Tencerede 5 olan kazanır
+815|Hamur yap, tencereye at!
+816|Hamur topu oldu!
+817|Hamur topu oldun! Taşınırsan pişersin — kurtulmak için ekrana çılgınca dokun
+818|Kurtuldu!
+819|Düştü!
+820|Sırtlandı!
+821|Taşınıyorsun! Kurtulmak için ekrana çılgınca dokun
+822|Çırpın!
+823|Ayağa kalktı!
+824|Berabere! Uzatma: tencereye sıradaki birini atan takım kazanır
+825|Tencerede! +1
+826|{0} → {1}: tencereye atıldı!
+827|{0} tencerede
+828|Uzatma

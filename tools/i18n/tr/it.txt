@@ -810,3 +810,20 @@
 809|Momenti salienti finiti
 810|Rivedi
 811|Replay completo
+812|Nella Pentola
+813|Trasformalo in gnocco · portalo nella tua pentola, vince chi arriva a 5
+814|Trasforma gli avversari in gnocchi e portali nella tua pentola! 5 nella pentola per vincere
+815|Fallo gnocco, in pentola!
+816|È uno gnocco!
+817|Sei uno gnocco! Se ti portano via finisci in pentola: tocca a raffica per liberarti
+818|Liberato!
+819|Caduto!
+820|Caricato!
+821|Ti stanno portando via! Tocca a raffica per liberarti
+822|Divincolati!
+823|Di nuovo in piedi!
+824|Pareggio! Supplementari: vince la prossima squadra che mette qualcuno in pentola
+825|In pentola! +1
+826|{0} ha messo {1} in pentola!
+827|{0} in pentola
+828|Supplementari

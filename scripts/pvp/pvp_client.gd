@@ -23,6 +23,7 @@ const INTERP_TICKS: float = 3.0
 const SEND_REDUNDANT: int = 6
 const CFG: String = "user://zt_net.cfg"
 const ZT_SKILL = preload("res://scripts/pvp/zt_skill.gd")
+const STEW_K = preload("res://scripts/pvp/zt_stew_k.gd")
 
 var host: String = "127.0.0.1"
 var host_locked: bool = false
@@ -524,7 +525,8 @@ func arena_names() -> Array:
 
 
 func goto_arena() -> void:
-	Engine.set_meta("zt_arena_mode", info["mode"])
+	# 新玩法模式（如 stew 把对手下锅）= 基础模式地图 + 玩法规则，和单机 zt_menu.arena_meta 同一套
+	load("res://scripts/zt_menu.gd").arena_meta(String(info["mode"]))
 	Engine.set_meta("zt_arena_stage", info["stage"])
 	Engine.set_meta("zt_guard_diff", clampi(int(info.get("diff", 1)), 1, 14))
 	Engine.set_meta("zt_match_names", arena_names())
@@ -611,9 +613,38 @@ func _make_input() -> Dictionary:
 		inp = input_source.call(me)
 	else:
 		inp = {"mx": 0.0, "mz": 0.0, "aim": 0.0, "atk": false}
+	if String(info.get("mode", "")) == "stew":
+		inp = _stew_input(inp)
 	return {"mx": R.quant_axis(float(inp.get("mx", 0.0))), "mz": R.quant_axis(float(inp.get("mz", 0.0))), "aim": R.quant_yaw(float(inp.get("aim", 0.0))),
 		"atk": bool(inp.get("atk", false)), "ult": bool(inp.get("ult", false)), "build": bool(inp.get("build", false)),
-		"build_h": bool(inp.get("build_h", false)), "build_m": bool(inp.get("build_m", false)), "upg": bool(inp.get("upg", false))}
+		"build_h": bool(inp.get("build_h", false)), "build_m": bool(inp.get("build_m", false)), "upg": bool(inp.get("upg", false)),
+		"tap": bool(inp.get("tap", false))}
+
+
+# 把对手下锅（和服务器 pvp_stew.filter_input 一致，预测才不会被拉回）：汤圆 / 被扛着不能动，点攻击 = 挣扎；
+# 扛着人不能出手；旁边 1.7 米有敌方汤圆时点攻击 = 扛（不挥锅）
+func _stew_input(inp: Dictionary) -> Dictionary:
+	var o: Dictionary = inp.duplicate()
+	if bool(me.get("dump_on", false)) or bool(me.get("carried", false)):
+		o["tap"] = bool(o.get("tap", false)) or bool(o.get("atk", false))
+		o["mx"] = 0.0
+		o["mz"] = 0.0
+		o["atk"] = false
+		o["ult"] = false
+		return o
+	if bool(me.get("carrying", false)):
+		o["atk"] = false
+		o["ult"] = false
+		return o
+	if bool(o.get("atk", false)):
+		for s in render:
+			var rs: Dictionary = render[s]
+			if int(s) != slot and int(rs["team"]) != int(me["team"]) and bool(rs.get("dump_on", false)) and not bool(rs.get("carried", false)) \
+					and (rs["pos"] as Vector3).distance_to(me["pos"]) < STEW_K.LIFT_R:
+				o["atk"] = false
+				o["tap"] = true
+				break
+	return o
 
 
 func _local_tick() -> void:
@@ -867,6 +898,8 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 		var e: float = (pred_hist[ack] as Vector3).distance_to(srv["pos"])
 		if e > 3.0:
 			pass   # 复活、进球后回到出生点这类整体搬位，不算预测偏差
+		elif bool(srv.get("carried", false)):
+			pass   # 把对手下锅：被扛着时位置跟着扛人的人走（服务器定），手机端不预测，不算偏差
 		elif knock_seqs.has(ack) or (srv["kv"] as Vector3).length() > 0.01:
 			m_knock_err.append(e)
 		else:
@@ -980,6 +1013,8 @@ func _on_event(b: StreamPeerBuffer) -> void:
 			d = {"id": b.get_u16(), "cheese": b.get_u16()}
 		W.EV_AWAY:
 			d = {"slot": b.get_u8(), "away": b.get_u8() == 1}
+		W.EV_STEW:
+			d = {"k": b.get_u8(), "a": b.get_u8(), "b": b.get_u8(), "pos": W.get_pos(b)}
 	m_events[kind] = int(m_events.get(kind, 0)) + 1
 	_trace_ev(["ev", kind, var_to_str(d)])
 	net_event.emit(kind, d)
@@ -1020,7 +1055,8 @@ func _render(dt: float, alpha: float) -> void:
 	vis_off = vis_off * exp(-dt * 14.0)
 	var my_pos: Vector3 = prev_pos.lerp(me["pos"], alpha) + vis_off
 	render[slot] = {"slot": slot, "team": me["team"], "pos": my_pos, "yaw": me["yaw"], "hp": me["hp"], "down": float(me["down"]) > 0.0,
-		"moving": me["moving"], "atk_n": me["atk_n"], "ammo": me["ammo"], "ult": me["ult"], "ult_n": me["ult_n"], "carry": me["carry"], "ai": false}
+		"moving": me["moving"], "atk_n": me["atk_n"], "ammo": me["ammo"], "ult": me["ult"], "ult_n": me["ult_n"], "carry": me["carry"], "ai": false,
+		"dump_on": bool(me.get("dump_on", false)), "carried": bool(me.get("carried", false)), "carrying": bool(me.get("carrying", false))}
 	if snaps.is_empty():
 		return
 	if absf(clock_off - render_off) > 3.0:

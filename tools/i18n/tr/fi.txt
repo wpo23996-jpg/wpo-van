@@ -810,3 +810,20 @@
 809|Kohokohdat päättyivät
 810|Katso uudelleen
 811|Koko uusinta
+812|Pataan!
+813|Lyö nyytiksi · kanna omaan pataan, ensimmäinen 5:een voittaa
+814|Lyö vastustajat nyyteiksi ja kanna omaan pataan! 5 padassa voittaa
+815|Nyytiksi ja pataan!
+816|Nyytiksi!
+817|Olet nyytti! Jos sinut kannetaan pois, joudut pataan — napauta kuin hullu päästäksesi irti
+818|Pääsi irti!
+819|Putosi!
+820|Nostettu!
+821|Sinua kannetaan! Napauta kuin hullu päästäksesi irti
+822|Rimpuile!
+823|Takaisin jaloilleen!
+824|Tasapeli! Jatkoaika: seuraavaksi pataan saava joukkue voittaa
+825|Pataan! +1
+826|{0} pani {1} pataan!
+827|{0} pataan
+828|Jatkoaika

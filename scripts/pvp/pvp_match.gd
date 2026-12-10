@@ -6,6 +6,7 @@ extends RefCounted
 #          一队手上合计 ≥10 块且领先，开始 15 秒倒计时，守住就赢；3 分 30 秒到时奶酪多的一方赢，平局加时 30 秒；
 #          场边不断钻出老鼠：咬人、偷地上的奶酪（最多叼 2 块），打死掉出来。
 #   soccer 奶酪足球 3v3：碰到球带球，挥锅射门、大招大力射门；先进 2 球或 3 分 30 秒到时进球多的一方赢，平局加时金球。
+#   stew   把对手下锅 3v3（新玩法 ①）：血打空变汤圆，扛回自家锅里得分，先到 5 分；规则在 pvp_stew.gd。
 #   guard  灶台守卫战 4 人合作：难度（普通…疯狂 X）决定开几个鼠洞、几波、老鼠血量速度、奶酪台血量；老鼠按格子寻路冲向奶酪台，
 #          每只到达扣 1 点；打老鼠得奶酪币，站在炮塔位旁造辣椒炮（60）或蜂蜜炮（50，减速），站在炮塔旁可升级（最多 3 级）。
 # 空位和掉线玩家由服务器 AI 代打。
@@ -14,6 +15,7 @@ const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」（和单机 zt_arena、手机预测共用数字）
+const STEW = preload("res://scripts/pvp/pvp_stew.gd")   # 新玩法「把对手下锅」（mode == "stew"）
 
 const PH_WAIT: int = 0     # 等手机加载完（最多 12 秒）
 const PH_COUNT: int = 1    # 开局倒数 3 秒
@@ -174,6 +176,8 @@ func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Ar
 		order.sort_custom(func(a, b): return (lay["pads"][a] as Vector3).distance_to(sp0) < (lay["pads"][b] as Vector3).distance_to(sp0))
 		for k in mini(2, order.size()):
 			turrets.append({"pad": int(order[k]), "cd": 0.3, "kind": k, "lv": 1})
+	elif mode == "stew":
+		STEW.setup(self)
 	elif mode == "cheese":
 		# 开场金锅左右各一块，两队离得一样远
 		var pp: Vector3 = R.cell_pos(lay, lay["pot"])
@@ -235,6 +239,7 @@ func _next_input(slot: int) -> Dictionary:
 	rep["build_h"] = false
 	rep["build_m"] = false
 	rep["upg"] = false
+	rep["tap"] = false
 	return rep
 
 
@@ -282,6 +287,8 @@ func step() -> void:
 	for p in players:
 		var s: int = int(p["slot"])
 		var inp: Dictionary = _next_input(s)
+		if mode == "stew":
+			inp = STEW.filter_input(self, p, inp)
 		var was_down: bool = float(p["down"]) > 0.0
 		p["hold"] = mode == "soccer" and ball_holder == s
 		var kind: int = R.step_player(lay, p, inp)
@@ -314,6 +321,8 @@ func step() -> void:
 			_soccer_rules()
 		"guard":
 			_guard_rules()
+		"stew":
+			STEW.rules(self)
 	_rats_step()
 	_grass_tick()
 
@@ -410,7 +419,7 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 	var any_hit: bool = false
 	if mode != "guard" and not kicking:
 		for v in players:
-			if int(v["team"]) == int(att["team"]) or float(v["down"]) > 0.0:
+			if int(v["team"]) == int(att["team"]) or float(v["down"]) > 0.0 or STEW.is_dump(v):
 				continue
 			var vs: int = int(v["slot"])
 			var then_pos: Vector3 = v["pos"]
@@ -500,11 +509,11 @@ func _xp(p: Dictionary, amt: float) -> void:
 func _bodies() -> void:
 	for i in players.size():
 		var a: Dictionary = players[i]
-		if float(a["down"]) > 0.0:
+		if float(a["down"]) > 0.0 or STEW.is_dump(a):
 			continue
 		for j in range(i + 1, players.size()):
 			var b: Dictionary = players[j]
-			if float(b["down"]) > 0.0:
+			if float(b["down"]) > 0.0 or STEW.is_dump(b):
 				continue
 			var gap: Vector3 = (a["pos"] as Vector3) - (b["pos"] as Vector3)
 			gap.y = 0.0
@@ -583,8 +592,13 @@ func _damage_player(att: Dictionary, v: Dictionary, dmg: float, knock: float = R
 		_xp(att, dmg * 0.08)
 	stats["hits"] = int(stats["hits"]) + 1
 	_ev_all(_ev(W.EV_HIT, [["u8", int(att["slot"]) if not att.is_empty() else 255], ["u8", 0], ["u16", int(v["slot"])], ["f", dmg], ["f", maxf(0.0, float(v["hp"]))], ["pos", v["pos"]]]))
+	if mode == "stew":
+		STEW.hurt(self, v, dmg)
 	if float(v["hp"]) <= 0.0:
-		_ko(v, int(att["slot"]) if not att.is_empty() else -1)
+		if mode == "stew":
+			STEW.zero(self, v, int(att["slot"]) if not att.is_empty() else -1)   # 把对手下锅：不倒地，变汤圆
+		else:
+			_ko(v, int(att["slot"]) if not att.is_empty() else -1)
 	elif dmg >= 1.0:
 		_fat_spit(v, dir)
 
@@ -1203,6 +1217,7 @@ func _bot_input(slot: int) -> Dictionary:
 	var rat: Dictionary = _nearest_rat(pos)
 	var fight: bool = false   # 足球：这一步要打人（不是射门）
 	var engage: float = -1.0  # 奶酪争霸：敌人进了这个距离才出手（<0 = 用默认 7.5）
+	var stew_tap: bool = false # 把对手下锅：去扛旁边的汤圆
 	match mode:
 		"cheese":
 			# 看局势出手（和单机 _cheese_plan 一致，战斗线程 f949106）
@@ -1215,6 +1230,16 @@ func _bot_input(slot: int) -> Dictionary:
 				enemy = plan["prey"]
 			if not rat.is_empty() and pos.distance_to(rat["pos"]) < R.REACH + 0.3:
 				aim_at = rat["pos"]
+		"stew":
+			var sp: Dictionary = STEW.bot_plan(self, me)
+			target = sp["goal"]
+			engage = float(sp["engage"])
+			if sp.has("prey"):
+				enemy = sp["prey"]
+			if bool(sp.get("tap", false)):
+				stew_tap = true
+			if bool(me["carrying"]):
+				enemy = {}
 		"soccer":
 			var goal_x: float = R.half_w(lay) if int(me["team"]) == 0 else -R.half_w(lay)
 			var goal: Vector3 = Vector3(goal_x, 0, 0)
@@ -1287,6 +1312,9 @@ func _bot_input(slot: int) -> Dictionary:
 	var shoot_r: float = R.REACH + 0.3 if mode == "soccer" else (engage if engage > 0.0 else 7.5)
 	if aim_at == Vector3.INF and not enemy.is_empty() and pos.distance_to(enemy["pos"]) < shoot_r:
 		aim_at = enemy["pos"]
+	if mode == "stew" and (bool(me["carrying"]) or stew_tap):
+		aim_at = Vector3.INF
+		enemy = {}
 	if aim_at == Vector3.INF and mode != "soccer" and not rat.is_empty() and pos.distance_to(rat["pos"]) < shoot_r:
 		aim_at = rat["pos"]
 	var aim: float = float(me["yaw"])
@@ -1324,7 +1352,7 @@ func _bot_input(slot: int) -> Dictionary:
 		mv = mv.normalized()
 	mv *= lerpf(0.86, 1.0, clampf((k - 0.5) / 0.6, 0.0, 1.0))
 	var ult_ok: bool = aim_at != Vector3.INF and pos.distance_to(aim_at) < R.ULT_RADIUS
-	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "view": float(tick)}
+	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "tap": stew_tap, "view": float(tick)}
 
 
 # 奶酪争霸人机的打法（照单机 zt_arena._cheese_plan）：返回 {goal, engage(敌人多近才打), chase(要不要追过去), prey(要盯的人，可选)}
@@ -1412,7 +1440,7 @@ func _nearest_enemy(me: Dictionary) -> Dictionary:
 	if mode == "guard":
 		return best
 	for p in players:
-		if int(p["team"]) == int(me["team"]) or float(p["down"]) > 0.0 or _hid(p):
+		if int(p["team"]) == int(me["team"]) or float(p["down"]) > 0.0 or _hid(p) or STEW.is_dump(p):
 			continue
 		var d: float = (me["pos"] as Vector3).distance_to(p["pos"])
 		if d < bd:

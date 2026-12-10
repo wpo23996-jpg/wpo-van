@@ -810,3 +810,20 @@
 809|Highlights beendet
 810|Nochmal ansehen
 811|Ganze Wiederholung
+812|Ab in den Topf
+813|Zum Knödel hauen · in den eigenen Topf tragen, wer zuerst 5 hat, gewinnt
+814|Hau Gegner zu Knödeln und trag sie in deinen Topf! 5 im Topf gewinnen
+815|Knödel machen, ab in den Topf!
+816|Zum Knödel!
+817|Du bist ein Knödel! Tragen sie dich weg, landest du im Topf — tipp wie wild, um dich zu befreien
+818|Befreit!
+819|Fallen gelassen!
+820|Geschultert!
+821|Du wirst weggetragen! Tipp wie wild, um dich zu befreien
+822|Zappel!
+823|Wieder da!
+824|Gleichstand! Verlängerung: Wer als Nächstes jemanden in den Topf bringt, gewinnt
+825|Im Topf! +1
+826|{0} hat {1} in den Topf gesteckt!
+827|{0} im Topf
+828|Verlängerung

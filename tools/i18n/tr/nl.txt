@@ -810,3 +810,20 @@
 809|Hoogtepunten afgelopen
 810|Opnieuw kijken
 811|Volledige herhaling
+812|In de Pan
+813|Sla tot knoedel · draag naar je eigen pan, eerst bij 5 wint
+814|Sla tegenstanders tot knoedels en draag ze naar je pan! 5 in de pan wint
+815|Knoedel ze, in de pan!
+816|Knoedel!
+817|Je bent een knoedel! Dragen ze je weg, dan word je gekookt — tik als een gek om los te komen
+818|Losgebroken!
+819|Laten vallen!
+820|Opgetild!
+821|Je wordt weggedragen! Tik als een gek om los te komen
+822|Wriemel!
+823|Weer overeind!
+824|Gelijkspel! Verlenging: het volgende team dat iemand in de pan stopt wint
+825|In de pan! +1
+826|{0} stopte {1} in de pan!
+827|{0} in de pan
+828|Verlenging

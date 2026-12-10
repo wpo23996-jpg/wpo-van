@@ -810,3 +810,20 @@
 809|Sorotan tamat
 810|Tonton lagi
 811|Main Semula Penuh
+812|Masuk Periuk
+813|Jadikan ladu · pikul ke periuk sendiri, pertama capai 5 menang
+814|Jadikan lawan ladu dan pikul ke periuk sendiri! 5 dalam periuk menang
+815|Jadikan ladu, masuk periuk!
+816|Jadi ladu!
+817|Kamu jadi ladu! Kalau dipikul, kamu dimasak — ketik laju-laju untuk lepas
+818|Terlepas!
+819|Terjatuh!
+820|Dipikul!
+821|Kamu dipikul! Ketik laju-laju untuk lepas
+822|Meronta!
+823|Bangkit semula!
+824|Seri! Masa tambahan: pasukan seterusnya yang masukkan lawan ke periuk menang
+825|Masuk periuk! +1
+826|{0} memasukkan {1} ke periuk!
+827|{0} masuk periuk
+828|Masa tambahan

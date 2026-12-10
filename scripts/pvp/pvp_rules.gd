@@ -40,6 +40,7 @@ const LV_DMG: Array = [0.0, 0.58, 0.64, 0.70, 0.76, 0.82, 0.88, 0.94, 1.00, 1.06
 
 
 const FAT = preload("res://scripts/pvp/zt_fat.gd")
+const STEW_K = preload("res://scripts/pvp/zt_stew_k.gd")   # 把对手下锅：扛着人走得慢（预测和服务器一致）
 
 
 # 越吃越胖：p["fat"] 为真（奶酪争霸）时按身上奶酪变慢、胖子挤窄门更慢。窄门表按碰撞图算一次存在 lay 里
@@ -159,7 +160,7 @@ static func step_player(lay: Dictionary, p: Dictionary, input: Dictionary) -> in
 		mv = mv.normalized()
 	# 和单机 _chef 同一个手感：速度朝目标速度指数逼近（起步 11、松手 14）
 	var vel: Vector3 = p.get("vel", Vector3.ZERO)
-	vel = vel.lerp(mv * SPEED * fat_k(lay, p), 1.0 - exp(-DT * (ACCEL if mv.length() > 0.05 else DECEL)))
+	vel = vel.lerp(mv * SPEED * fat_k(lay, p) * (STEW_K.CARRY_SPD if bool(p.get("carrying", false)) else 1.0), 1.0 - exp(-DT * (ACCEL if mv.length() > 0.05 else DECEL)))
 	if vel.length() < 0.01:
 		vel = Vector3.ZERO
 	p["vel"] = vel

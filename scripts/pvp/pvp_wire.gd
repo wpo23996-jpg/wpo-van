@@ -44,6 +44,7 @@ const EV_BOLTEND: int = 21  # 刀光结束（打中或飞到头）
 const EV_LEVEL: int = 22    # 某人升级
 const EV_TURRETUP: int = 23 # 炮塔升级
 const EV_RATBITE: int = 25   # 守卫战老鼠咬了一口（编号、0=咬人 1=啃奶酪台、剩余奶酪血）
+const EV_STEW: int = 26      # 把对手下锅：kind(0 变汤圆 1 扛起 2 挣脱 3 掉下 4 下锅 5 复活)、座位 a、座位 b(255=无)、位置
 const EV_LOB: int = 24       # 蜂蜜罐/肉丸投石机抛出一发（炮塔位、种类、落点、飞行时间）；落地效果由服务器结算
 
 var mp: SceneMultiplayer
@@ -166,7 +167,8 @@ static func put_input(b: StreamPeerBuffer, inp: Dictionary) -> void:
 	b.put_8(roundi(float(inp["mz"]) * 100.0))
 	b.put_u16(posmod(roundi(float(inp["aim"]) / TAU * 4096.0), 4096))
 	b.put_u8((1 if bool(inp.get("atk", false)) else 0) | (2 if bool(inp.get("ult", false)) else 0) | (4 if bool(inp.get("build", false)) else 0)
-		| (8 if bool(inp.get("build_h", false)) else 0) | (16 if bool(inp.get("upg", false)) else 0) | (32 if bool(inp.get("build_m", false)) else 0))
+		| (8 if bool(inp.get("build_h", false)) else 0) | (16 if bool(inp.get("upg", false)) else 0) | (32 if bool(inp.get("build_m", false)) else 0)
+		| (64 if bool(inp.get("tap", false)) else 0))
 	b.put_float(float(inp["view"]))
 
 
@@ -177,7 +179,7 @@ static func get_input(b: StreamPeerBuffer) -> Dictionary:
 	var aim: float = float(b.get_u16()) / 4096.0 * TAU
 	var fl: int = b.get_u8()
 	var view: float = b.get_float()
-	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": (fl & 1) != 0, "ult": (fl & 2) != 0, "build": (fl & 4) != 0, "build_h": (fl & 8) != 0, "upg": (fl & 16) != 0, "build_m": (fl & 32) != 0, "view": view}
+	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": (fl & 1) != 0, "ult": (fl & 2) != 0, "build": (fl & 4) != 0, "build_h": (fl & 8) != 0, "upg": (fl & 16) != 0, "build_m": (fl & 32) != 0, "tap": (fl & 64) != 0, "view": view}
 
 
 static func put_pos(b: StreamPeerBuffer, p: Vector3) -> void:
@@ -224,7 +226,9 @@ static func put_player(b: StreamPeerBuffer, p: Dictionary) -> void:
 	b.put_u8(int(p["kos"]))
 	b.put_u8(int(p["deaths"]))
 	# 第 0 位 = 在走动；第 1 位 = 在草丛里隐身（58b655f 起；旧手机只看是不是 1，隐身时会当成没在走，不影响别的）
-	b.put_u8((1 if bool(p["moving"]) else 0) | (2 if bool(p.get("hid", false)) else 0))
+	# 第 2/3/4 位：把对手下锅模式的汤圆 / 被扛着 / 正扛着人（其他模式都是 0）
+	b.put_u8((1 if bool(p["moving"]) else 0) | (2 if bool(p.get("hid", false)) else 0)
+		| (4 if float(p.get("dump", 0.0)) > 0.0 else 0) | (8 if int(p.get("cb", -1)) >= 0 else 0) | (16 if bool(p.get("carrying", false)) else 0))
 	b.put_float(float(p["ult"]))
 	b.put_u16(int(p["ult_n"]) & 0xffff)
 	b.put_u8(mini(255, int(p["carry"])))
@@ -255,6 +259,9 @@ static func get_player(b: StreamPeerBuffer) -> Dictionary:
 	var mv: int = b.get_u8()
 	var moving: bool = (mv & 1) == 1
 	var hid: bool = (mv & 2) == 2
+	var dump: bool = (mv & 4) == 4
+	var carried: bool = (mv & 8) == 8
+	var carrying: bool = (mv & 16) == 16
 	var ult: float = b.get_float()
 	var ult_n: int = b.get_u16()
 	var carry: int = b.get_u8()
@@ -264,4 +271,5 @@ static func get_player(b: StreamPeerBuffer) -> Dictionary:
 	var xp: float = float(b.get_u8())
 	return {"slot": slot, "team": team, "pos": Vector3(x, 0, z), "home": Vector3(hx, 0, hz), "kv": Vector3(kx, 0, kz), "yaw": yaw,
 		"hp": hp, "ammo": ammo, "cd": cd, "down": down, "atk_n": atk_n, "kos": kos, "deaths": deaths, "moving": moving,
-		"ult": ult, "ult_n": ult_n, "carry": carry, "vel": Vector3(vx, 0, vz), "lv": lv, "xp": xp, "hid": hid}
+		"ult": ult, "ult_n": ult_n, "carry": carry, "vel": Vector3(vx, 0, vz), "lv": lv, "xp": xp, "hid": hid,
+		"dump_on": dump, "carried": carried, "carrying": carrying}

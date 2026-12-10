@@ -810,3 +810,20 @@
 809|Temps forts terminés
 810|Revoir
 811|Rediffusion complète
+812|À la Marmite
+813|Transforme-le en boulette · porte-le à ta marmite, le premier à 5 gagne
+814|Transforme les adversaires en boulettes et porte-les à ta marmite ! 5 dans la marmite pour gagner
+815|En boulette, à la marmite !
+816|En boulette !
+817|Tu es une boulette ! S'ils t'emportent, tu finis à la marmite — tapote vite pour te libérer
+818|Libéré !
+819|Lâché !
+820|Soulevé !
+821|On t'emporte ! Tapote vite pour te libérer
+822|Gigote !
+823|Debout !
+824|Égalité ! Prolongation : la prochaine équipe qui met quelqu'un à la marmite gagne
+825|À la marmite ! +1
+826|{0} a mis {1} à la marmite !
+827|{0} à la marmite
+828|Prolongation

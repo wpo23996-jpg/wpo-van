@@ -46,6 +46,8 @@ var snap_seen: int = -1
 var snap_quiet: float = 0.0
 var overtime: bool = false        # 加时了：下一球直接结束，不播停顿
 var replay: bool = false          # 回放模式：客户端换成 scripts/zt_replay_client.gd（按录像出数据），不收操作、不连网
+var stew_shells: Dictionary = {}   # 把对手下锅：座位 -> 画面上的汤圆壳（服务器快照说他是汤圆 / 被扛着时显示）
+var stew_taps: int = 0             # 把对手下锅：已经发给服务器的点屏幕次数
 
 
 func attach(a: Node) -> void:
@@ -136,6 +138,8 @@ func attach(a: Node) -> void:
 				(c as Button).visible = false
 				(c as Button).disabled = true
 	my_prev = arena.get("chef")["pos"]
+	if mode == "stew" and arena.get("stew") != null:
+		arena.get("stew").recolor(my_team)
 
 
 func _exit_tree() -> void:
@@ -195,6 +199,14 @@ func _input_for(me: Dictionary) -> Dictionary:
 	if want_upg:
 		out["upg"] = true
 		want_upg = false
+	var stew: Variant = arena.get("stew")
+	if mode == "stew" and stew != null and int(stew.taps) != stew_taps:
+		# 被扛着狂点屏幕：发 tap（服务器数满 20 下挣脱）；旁边有敌方汤圆时 pvp_client 把攻击也换成 tap（扛）
+		stew_taps = int(stew.taps)
+		out["tap"] = true
+		var rs: Dictionary = client.render.get(my_slot, {})
+		if bool(rs.get("carried", false)):
+			arena.call("_pop", (me["pos"] as Vector3) + Vector3(randf_range(-0.6, 0.6), 2.8, 0), "挣！", Color(1, 1, 1), false)
 	return out
 
 
@@ -471,6 +483,9 @@ func _me(dt: float) -> void:
 	var holder: Node3D = chef["node"]
 	var anim: AnimationPlayer = chef["anim"]
 	var down: bool = bool(rs["down"])
+	if mode == "stew" and _stew_vis(my_slot, rs, holder, pos):
+		arena.set("joy", Vector2.ZERO)
+		return
 	if down != bool(was_down.get(my_slot, false)):
 		was_down[my_slot] = down
 		if down:
@@ -579,6 +594,8 @@ func _others(dt: float) -> void:
 		b["k"] = int(rs["kos"])
 		b["d"] = int(rs["deaths"])
 		var down: bool = bool(rs["down"])
+		if mode == "stew" and _stew_vis(s, rs, node, pos):
+			continue
 		if down != bool(was_down.get(s, false)):
 			was_down[s] = down
 			if down:
@@ -929,6 +946,15 @@ func _hud_values(w: Dictionary) -> void:
 			var fm: ShaderMaterial = arena.get("fog_mat")
 			if fm != null:
 				fm.set_shader_parameter("safe", float(w["safe_r"]))
+		"stew":
+			arena.set("held", int(score[my_team]))
+			arena.set("held_e", int(score[1 - my_team]))
+			arena.set("count_t", -1.0)
+			arena.set("count_e", -1.0)
+			arena.set("match_t", float(w["time"]))
+			var st: Variant = arena.get("stew")
+			if st != null:
+				st.overtime = bool(w.get("overtime", false))
 		"soccer":
 			arena.set("score_p", int(score[my_team]))
 			arena.set("score_e", int(score[1 - my_team]))
@@ -1110,12 +1136,91 @@ func _on_event(kind: int, d: Dictionary) -> void:
 		W.EV_AWAY:
 			var nm: String = String((info.get("names", []) as Array)[int(d["slot"])]) if int(d["slot"]) < (info.get("names", []) as Array).size() else "队友"
 			arena.call("_say", ("%s 掉线了，AI 先替他打" % nm) if bool(d["away"]) else ("%s 回来了" % nm))
+		W.EV_STEW:
+			_stew_event(d)
 		W.EV_END:
 			if not replay:
 				_end(d)
 		101:
 			# 回放：英雄的投掷物（单机局才有；只画飞行和落地，伤害已经在录像的血量里）
 			_lob_from(d)
+
+
+# ---------------- 把对手下锅（服务器 pvp_stew.gd 算规则，这里只画） ----------------
+
+# 这个座位是汤圆 / 被扛着：藏起人物，显示汤圆壳（被扛着就举在扛人的人头顶上）。返回 true 表示这一帧不用再摆人物
+func _stew_vis(s: int, rs: Dictionary, holder: Node3D, pos: Vector3) -> bool:
+	var on: bool = bool(rs.get("dump_on", false)) or bool(rs.get("carried", false))
+	var sh: Node3D = stew_shells.get(s) as Node3D if stew_shells.has(s) else null
+	if sh != null and not is_instance_valid(sh):
+		sh = null
+		stew_shells.erase(s)
+	if not on:
+		if sh != null:
+			sh.queue_free()
+			stew_shells.erase(s)
+		return false
+	var stew: Variant = arena.get("stew")
+	if sh == null and stew != null:
+		sh = stew._shell(pos)
+		stew_shells[s] = sh
+	holder.visible = false
+	holder.position = pos
+	var clock: float = float(arena.get("clock"))
+	if sh != null:
+		if bool(rs.get("carried", false)):
+			sh.position = pos + Vector3(0, float(arena.call("_hero_h")) * 0.72 + sin(clock * 18.0) * 0.06, 0)
+			sh.rotation.z = sin(clock * 21.0) * 0.18
+		else:
+			sh.position = sh.position.lerp(pos, 0.35)
+			sh.rotation.z = sin(clock * 9.0) * 0.08
+	return true
+
+
+func _slot_name(s: int) -> String:
+	if s == my_slot:
+		return "你"
+	var nl: Array = info.get("names", [])
+	return String(nl[s]) if s >= 0 and s < nl.size() else "?"
+
+
+func _stew_event(d: Dictionary) -> void:
+	var k: int = int(d["k"])
+	var a: int = int(d["a"])
+	var b: int = int(d["b"]) if int(d["b"]) != 255 else -1
+	var at: Vector3 = d["pos"]
+	match k:
+		0:
+			arena.call("_fx_parts", "smoke", at + Vector3(0, 0.6, 0), 6, 3.0, 1.1, 0.45, 1.0, 180.0, 0.3)
+			arena.call("_pop", at + Vector3(0, 2.0, 0), "变成汤圆了！", Color(1.0, 0.95, 0.85), true)
+			arena.call("_sfx", "boom")
+			if a == my_slot:
+				arena.call("_say", "你被打成汤圆了！5 秒内被扛走就会被下锅，狂点屏幕挣脱")
+		1:
+			arena.call("_pop", at + Vector3(0, 2.6, 0), "扛起来了！", Color(1.0, 0.9, 0.4), true)
+			if b == my_slot:
+				arena.call("_say", "你被扛走了！狂点屏幕挣脱")
+		2:
+			arena.call("_pop", at + Vector3(0, 2.2, 0), "挣脱了！", Color(0.6, 1.0, 0.6), true)
+		3:
+			arena.call("_pop", at + Vector3(0, 2.0, 0), "掉下来了！", Color(1.0, 0.86, 0.3), true)
+		4:
+			var stew: Variant = arena.get("stew")
+			var team: int = _local_team(a)
+			if stew != null and b >= 0:
+				var sh: Variant = stew_shells.get(b)
+				stew_shells.erase(b)
+				stew.cook_fx(sh, (stew.pots as Array)[_team_of(a)] if (stew.pots as Array).size() > _team_of(a) else {"pos": at, "node": null})
+			arena.call("_pop", at + Vector3(0, 3.0, 0), "下锅！+1", Color(1.0, 0.86, 0.3) if team == 0 else Color(1.0, 0.5, 0.45), true)
+			arena.call("_say", "%s 把 %s 下锅了！" % [_slot_name(a), _slot_name(b)])
+			if a == my_slot:
+				arena.set("me_k", int(arena.get("me_k")) + 1)
+				arena.set("kills", int(arena.get("kills")) + 1)
+				arena.call("_ko_badge", at)
+			elif b == my_slot:
+				arena.set("me_d", int(arena.get("me_d")) + 1)
+		5:
+			arena.call("_pop", at + Vector3(0, 2.2, 0), "复活了！", Color(0.6, 1.0, 0.6), true)
 
 
 func _break_crate(c: Vector2i, fx: bool) -> void:
@@ -1160,6 +1265,11 @@ func _end(d: Dictionary) -> void:
 	if ended:
 		return
 	ended = true
+	# 把对手下锅：还举在头顶上的汤圆收掉（结算镜头拉近时不顶着汤圆）
+	for s in stew_shells.keys():
+		if client.render.has(s) and bool(client.render[s].get("carried", false)) and is_instance_valid(stew_shells[s]):
+			(stew_shells[s] as Node3D).queue_free()
+			stew_shells.erase(s)
 	var win: int = int(d["winner"])
 	var me_won: bool = win == my_team if mode != "guard" else win == 0
 	for p in d.get("players", []):

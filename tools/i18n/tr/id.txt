@@ -810,3 +810,20 @@
 809|Sorotan selesai
 810|Tonton lagi
 811|Tayangan Penuh
+812|Masuk Panci
+813|Jadikan bakpao · panggul ke panci timmu, pertama ke 5 menang
+814|Jadikan lawan bakpao dan panggul ke panci timmu! 5 masuk panci menang
+815|Bakpao-kan, masukkan panci!
+816|Jadi bakpao!
+817|Kamu jadi bakpao! Kalau dipanggul, kamu dimasak — ketuk layar sekencang-kencangnya untuk lepas
+818|Lepas!
+819|Terjatuh!
+820|Dipanggul!
+821|Kamu dipanggul! Ketuk layar sekencang-kencangnya untuk lepas
+822|Meronta!
+823|Bangkit lagi!
+824|Seri! Perpanjangan: tim berikutnya yang memasukkan lawan ke panci menang
+825|Masuk panci! +1
+826|{0} memasukkan {1} ke panci!
+827|{0} masuk panci
+828|Perpanjangan

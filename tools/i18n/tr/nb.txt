@@ -810,3 +810,20 @@
 809|Høydepunktene er ferdige
 810|Se igjen
 811|Hele reprisen
+812|I gryta
+813|Slå til en dumpling · bær den til gryta di, først til 5 vinner
+814|Slå motstanderne til dumplinger og bær dem til gryta di! 5 i gryta vinner
+815|Lag dumpling, i gryta!
+816|Ble dumpling!
+817|Du er en dumpling! Blir du båret bort, havner du i gryta — trykk som besatt for å komme løs
+818|Kom løs!
+819|Mistet!
+820|Løftet opp!
+821|Du blir båret bort! Trykk som besatt for å komme løs
+822|Vri deg!
+823|Tilbake!
+824|Uavgjort! Ekstraomgang: neste lag som får noen i gryta vinner
+825|I gryta! +1
+826|{0} puttet {1} i gryta!
+827|{0} i gryta
+828|Ekstraomgang
