@@ -4005,6 +4005,9 @@ func _tower_lob(p: Dictionary, t: Dictionary, info: Dictionary, target: Dictiona
 
 
 func _lob_land(s: Dictionary) -> void:
+	if String(s.get("kind", "")) == "hero":
+		_hero_lob_land(s)
+		return
 	var at: Vector3 = s["to"]
 	var info: Dictionary = s["info"]
 	var k: float = float(s["mult"])
@@ -6419,6 +6422,9 @@ func _hero_shot(b: Dictionary, by_chef: bool) -> void:
 		return
 	var h: Dictionary = b["hero"]
 	var pj: Dictionary = h["projectile"]
+	if bool(pj.get("lob", false)):
+		_hero_lob(b, by_chef, pj)
+		return
 	var node: Node3D = (load(String(pj["model"])) as PackedScene).instantiate()
 	add_child(node)
 	ZtHero.apply_toon(node, {})
@@ -6433,8 +6439,70 @@ func _hero_shot(b: Dictionary, by_chef: bool) -> void:
 	_kglow("smoke_07", from, 1.6, Color(1.0, 0.92, 0.6, 0.9), 0.22, false, 1.5)
 	_kglow("flare_01", from, 2.2, Color(1.0, 0.95, 0.80, 0.9), 0.12, false, 1.5)
 	_sfx("swing")
-	bolts.append({"node": node, "pos": Vector3(from.x, 0.0, from.z), "dir": Vector3(sin(yaw), 0.0, cos(yaw)), "left": float(pj.get("range", 7.0)), "team": int(b["team"]), "dmg": 26.0 if by_chef else 16.0, "src": {} if by_chef else b, "chef": by_chef, "t": 0.0,
+	bolts.append({"node": node, "pos": Vector3(from.x, 0.0, from.z), "dir": Vector3(sin(yaw), 0.0, cos(yaw)), "left": float(pj.get("range", 7.0)), "team": int(b["team"]), "dmg": float(pj.get("dmg", 26.0)) * (1.0 if by_chef else 0.62), "src": {} if by_chef else b, "chef": by_chef, "t": 0.0,
 		"model": true, "y0": from.y, "range": float(pj.get("range", 7.0)), "speed": float(pj.get("speed", 13.0)), "arc": float(pj.get("arc_h", 0.5)), "spin": float(pj.get("spin_deg", 900.0)), "yaw": yaw})
+
+
+func _hero_lob(b: Dictionary, by_chef: bool, pj: Dictionary) -> void:
+	# 投掷类英雄（hero.json 的 projectile.lob = true）：高抛到前方，落地范围伤害；落点优先对准射程内、朝向前方的最近敌人
+	var from: Vector3 = ZtHero.muzzle(b["inst"], b["hero"])
+	var yaw: float = float(b["yaw"])
+	var fw := Vector3(sin(yaw), 0.0, cos(yaw))
+	var rng: float = float(pj.get("range", 7.0))
+	var base: Vector3 = Vector3((b["pos"] as Vector3).x, 0.0, (b["pos"] as Vector3).z)
+	var to: Vector3 = base + fw * rng
+	var best: float = rng + 0.01
+	var cands: Array = []
+	for r in rats:
+		if not r["dead"]:
+			cands.append(r["pos"])
+	for ob in bots:
+		if int(ob["team"]) != int(b["team"]) and float(ob["down"]) <= 0.0:
+			cands.append(ob["pos"])
+	for cp in cands:
+		var v: Vector3 = (cp as Vector3) - base
+		v.y = 0.0
+		if v.length() < best and v.length() > 0.5 and fw.dot(v.normalized()) > 0.8:
+			best = v.length()
+			to = Vector3((cp as Vector3).x, 0.0, (cp as Vector3).z)
+	var node := Node3D.new()
+	add_child(node)
+	var m: Node3D = (load(String(pj["model"])) as PackedScene).instantiate()
+	node.add_child(m)
+	ZtHero.apply_toon(m, {})
+	_fit(m, float(pj.get("size_m", 0.5)))
+	node.position = from
+	_sfx("swing")
+	if demo:
+		print("ZTHERO lob f=", Engine.get_process_frames(), " to=", to.snapped(Vector3(0.1, 0.1, 0.1)))
+	shots.append({"node": node, "lob": true, "kind": "hero", "from": from, "to": to, "t": 0.0, "dur": float(pj.get("flight", 0.8)),
+		"apex": float(pj.get("apex", 3.6)), "col": Color(1.0, 0.7, 0.3), "mult": 1.0, "info": {},
+		"blast": float(pj.get("blast", 1.8)), "dmg": float(pj.get("dmg", 30.0)) * (1.0 if by_chef else 0.62), "team": int(b["team"]), "chef": by_chef})
+
+
+func _hero_lob_land(s: Dictionary) -> void:
+	var at: Vector3 = s["to"]
+	var br: float = float(s["blast"])
+	var by_chef: bool = bool(s["chef"])
+	for r in rats:
+		if r["dead"]:
+			continue
+		var v: Vector3 = (r["pos"] as Vector3) - at
+		v.y = 0.0
+		if v.length() < br:
+			_hurt(r, float(s["dmg"]) * lerpf(1.0, 0.6, v.length() / br), (v.normalized() if v.length() > 0.05 else Vector3(1, 0, 0)) * 3.0, by_chef)
+	for ob in bots:
+		if int(ob["team"]) == int(s["team"]) or float(ob["down"]) > 0.0:
+			continue
+		var v: Vector3 = (ob["pos"] as Vector3) - at
+		v.y = 0.0
+		if v.length() < br:
+			_bot_hurt(ob, float(s["dmg"]) * lerpf(1.0, 0.6, v.length() / br), (v.normalized() if v.length() > 0.05 else Vector3(1, 0, 0)) * 4.0, by_chef)
+	_fx_parts("smoke", at + Vector3(0, 0.4, 0), 12, 4.0, 2.0, 0.8, 1.2, 85.0, br * 0.5)
+	_fx_parts("spark", at + Vector3(0, 0.6, 0), 12, 9.0, 0.6, 0.35, -4.0, 80.0, 0.2)
+	_hit_star(at + Vector3(0, 0.6, 0), 2.6)
+	_kglow("light_03", at + Vector3(0, 0.08, 0), br * 2.0, Color(1.0, 0.7, 0.3, 0.9), 0.4, true, 1.5)
+	_sfx_k("impactWood_heavy", -12.0)
 
 
 func _bolts(dt: float) -> void:

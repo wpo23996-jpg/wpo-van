@@ -74,7 +74,30 @@ const WEAPONS: Array = [
 	["space_rifle", "激光枪", "SpaceRanger_Rifle", "atk_shoot2h", "ranged", 0.12, true],
 	["rifle", "狙击枪", "Marksman_Rifle", "atk_shoot2h", "ranged", 0.12, true],
 	["toy_rifle", "玩具枪", "ToySoldier_Rifle", "atk_shoot2h", "ranged", 0.12, true],
+	# 投掷类：手里拿着的东西就是扔出去的东西（高抛落地范围伤害，盘子是平飞）
+	["honey_jar", "果酱罐", "kitchen_honey_jar", "atk_throw", "throw", 0.72, false],
+	["pot_throw", "飞汤锅", "kitchen_pot_throw", "atk_throw", "throw", 0.72, false],
+	["plate", "飞盘子", "kitchen_plate", "atk_throw", "throw", 0.72, false],
+	["potion_red", "辣椒药水", "potion_red", "atk_throw", "throw", 0.72, false],
+	["potion_green", "酸黄瓜药水", "potion_green", "atk_throw", "throw", 0.72, false],
+	["clown_bomb", "小丑炸弹", "clown_bomb", "atk_throw", "throw", 0.72, false],
+	["smokebomb", "烟雾弹", "smokebomb", "atk_throw", "throw", 0.72, false],
 ]
+# 每种远程武器的手感不一样：射程（米）、弹速、伤害、弹体大小；lob = 高抛，blast = 落地爆炸半径
+const SHOTS: Dictionary = {
+	"staff": {"range": 7.5, "speed": 12.0, "dmg": 28.0}, "lore_staff": {"range": 8.0, "speed": 11.0, "dmg": 30.0},
+	"wand": {"range": 7.0, "speed": 14.0, "dmg": 24.0}, "girl_wand": {"range": 7.0, "speed": 14.0, "dmg": 24.0},
+	"crossbow": {"range": 9.0, "speed": 19.0, "dmg": 26.0}, "pistol": {"range": 7.5, "speed": 18.0, "dmg": 22.0},
+	"shotgun": {"range": 5.0, "speed": 17.0, "dmg": 36.0}, "space_rifle": {"range": 8.5, "speed": 22.0, "dmg": 24.0},
+	"rifle": {"range": 10.5, "speed": 26.0, "dmg": 32.0}, "toy_rifle": {"range": 8.0, "speed": 18.0, "dmg": 22.0},
+	"honey_jar": {"lob": true, "range": 7.5, "dmg": 30.0, "blast": 1.7, "flight": 0.75, "apex": 3.4, "size_m": 0.45},
+	"pot_throw": {"lob": true, "range": 6.5, "dmg": 38.0, "blast": 2.1, "flight": 0.85, "apex": 3.8, "size_m": 0.55},
+	"plate": {"range": 8.5, "speed": 16.0, "dmg": 22.0, "size_m": 0.6, "spin": 1080.0},
+	"potion_red": {"lob": true, "range": 8.0, "dmg": 30.0, "blast": 1.6, "flight": 0.75, "apex": 3.6, "size_m": 0.42},
+	"potion_green": {"lob": true, "range": 7.5, "dmg": 26.0, "blast": 2.0, "flight": 0.8, "apex": 3.6, "size_m": 0.42},
+	"clown_bomb": {"lob": true, "range": 7.0, "dmg": 42.0, "blast": 2.3, "flight": 0.95, "apex": 4.4, "size_m": 0.5},
+	"smokebomb": {"lob": true, "range": 7.0, "dmg": 28.0, "blast": 2.0, "flight": 0.8, "apex": 3.6, "size_m": 0.4},
+}
 const OFFHANDS: Array = [
 	["none", "不拿", ""],
 	["shield_round", "圆盾", "shield_round"],
@@ -101,12 +124,14 @@ const PRESETS: Array = [
 	["铁甲骑士", {"head": "Knight", "body": "Knight", "legs": "Knight", "hat": "Knight_Helmet", "face": "none", "back": "Knight_Cape", "weapon": "sword", "offhand": "shield_round", "outfit": 0, "hair": 0, "skin": 0}],
 	["魔法少女", {"head": "MagicalGirl", "body": "MagicalGirl", "legs": "MagicalGirl", "hat": "none", "face": "none", "back": "none", "weapon": "girl_wand", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["墨镜司机", {"head": "Driver", "body": "Driver", "legs": "Driver", "hat": "none", "face": "Driver_Sunglasses", "back": "none", "weapon": "pistol", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["小丑", {"head": "Clown", "body": "Clown", "legs": "Clown", "hat": "Clown_Hat", "face": "none", "back": "none", "weapon": "clown_hammer", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["炸弹小丑", {"head": "Clown", "body": "Clown", "legs": "Clown", "hat": "Clown_Hat", "face": "none", "back": "none", "weapon": "clown_bomb", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["恐龙仔", {"head": "MonsterCostume", "body": "MonsterCostume", "legs": "MonsterCostume", "hat": "none", "face": "none", "back": "none", "weapon": "knife", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["忍者", {"head": "Ninja", "body": "Ninja", "legs": "Ninja", "hat": "none", "face": "Ninja_Mask", "back": "none", "weapon": "katana", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["太空员", {"head": "SpaceRanger", "body": "SpaceRanger", "legs": "SpaceRanger", "hat": "none", "face": "none", "back": "SpaceRanger_Jetpack", "weapon": "space_rifle", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["精灵小子", {"head": "Helper_A", "body": "Helper_A", "legs": "Helper_A", "hat": "Helper_A_Hat", "face": "none", "back": "none", "weapon": "candycane", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["熊帽猛男", {"head": "Barbarian", "body": "Barbarian", "legs": "Barbarian", "hat": "Barbarian_BearHat", "face": "none", "back": "none", "weapon": "axe2", "offhand": "none", "outfit": 0, "hair": 0, "skin": 3}],
+	["药水女巫", {"head": "Witch", "body": "Witch", "legs": "Witch", "hat": "Witch_Hat", "face": "none", "back": "none", "weapon": "potion_red", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["飞盘厨娘", {"head": "Protagonist_A", "body": "Farmer", "legs": "Farmer", "hat": "none", "face": "none", "back": "none", "weapon": "plate", "offhand": "none", "outfit": 2, "hair": 4, "skin": 0}],
 ]
 
 static var _meta: Dictionary = {}
@@ -198,7 +223,7 @@ static func offhand_ok(cfg: Dictionary) -> bool:
 # 由选择生成一份 hero.json 的内容（ZtHero.spawn / 战斗 / 大厅都认）
 static func make_def(cfg: Dictionary, cname: String = "我的角色") -> Dictionary:
 	var w: Array = weapon_row(cfg)
-	var ranged: bool = String(w[4]) == "ranged"
+	var ranged: bool = String(w[4]) == "ranged" or String(w[4]) == "throw"
 	var d: Dictionary = {
 		"id": "cc_player",
 		"name": cname,
@@ -223,6 +248,16 @@ static func make_def(cfg: Dictionary, cname: String = "我的角色") -> Diction
 		var arrow: bool = String(w[0]) == "crossbow"
 		d["projectile"] = {"model": "res://assets/zt/cc/proj_" + ("orb" if magic else ("arrow" if arrow else "pellet")) + ".glb",
 			"size_m": 0.55, "speed": 15.0, "range": 7.0, "arc_h": 0.35 if magic else 0.12, "spin_deg": 0.0 if arrow else 540.0}
+		var st: Dictionary = SHOTS.get(String(w[0]), {})
+		if String(w[4]) == "throw":
+			# 扔出去的就是手里那件东西
+			d["projectile"]["model"] = WEAPON_DIR + String(w[2]) + ".glb"
+			d["projectile"]["arc_h"] = 0.2
+			d["projectile"]["spin_deg"] = float(st.get("spin", 720.0))
+			d["style"] = "throw"
+		for k in ["range", "speed", "dmg", "size_m", "lob", "blast", "flight", "apex"]:
+			if st.has(k):
+				d["projectile"][k] = st[k]
 	return d
 
 
@@ -310,6 +345,9 @@ static func dress(inst: Node3D, def: Dictionary) -> void:
 			lib.add_animation("lobby_idle", la)
 
 
+const HOLD_SCALE: Dictionary = {"kitchen_pan_A": 0.75, "kitchen_knife": 0.75, "kitchen_honey_jar": 0.6, "kitchen_plate": 0.5, "kitchen_pot_throw": 0.42}
+
+
 static func _hold(sk: Skeleton3D, bone: String, file: String, sh: Shader) -> void:
 	if file == "" or sk.find_bone(bone) < 0 or not ResourceLoader.exists(WEAPON_DIR + file + ".glb"):
 		return
@@ -332,9 +370,9 @@ static func _hold(sk: Skeleton3D, bone: String, file: String, sh: Shader) -> voi
 		mi.owner = null
 		mi.get_parent().remove_child(mi)
 		mi.transform = xf
-		if file.begins_with("kitchen_"):
-			# 厨房道具比 KayKit 武器做得大，按握把为中心缩小一点，和角色比例对上
-			mi.transform = Transform3D(Basis().scaled(Vector3.ONE * 0.75), Vector3.ZERO) * xf
+		if HOLD_SCALE.has(file):
+			# 厨房道具比 KayKit 武器做得大，按握把为中心缩小，和角色比例对上
+			mi.transform = Transform3D(Basis().scaled(Vector3.ONE * float(HOLD_SCALE[file])), Vector3.ZERO) * xf
 		mi.name = "Weapon_" + file
 		ba.add_child(mi)
 		_toon(mi, sh, String(mi.name), {}, null, null, null)
