@@ -1,0 +1,591 @@
+0|Hall-arena
+1|Flammegrill-arena
+2|Forberedelsesverksted
+3|Kjølerom-arena
+4|Sentralkjøkken-arena
+5|Vinkjellerlabyrint
+6|Karamelldessertovn
+7|Mekanisk kjøkken
+8|Den store keiserhallen
+9|Bossutfordring: Rottekongens arena
+10|Osteran + raid
+11|Fri kokk (kokken slår tilbake)
+12|Uendelig rottesverm + verdensrangering
+13|Inngangsdisken
+14|Grillbakgården
+15|Kjøleromsgangen
+16|Bakeriverksted
+17|Sjømatbod
+18|Midnattskjøkken
+19|Gullsuppehallen
+20|Krydderbasar
+21|Ostekjeller
+22|Grønt kjøkken
+23|Varmovnsbanen
+24|Komfyrforsvar
+25|Ostekamp
+26|Ostefotball
+27|Action-tårnforsvar · Hold ut 5 bølger
+28|Osteslagsmål · Krympende tåke, samle 10
+29|Kjøkkenbane · Slå osteballen med pannen i ovnsmålet
+30|Kampanje
+31|Ni kjøkken helt til keiserhallen
+32|Bossutfordring
+33|Rottekongens arena, tre bølger avgjør
+34|Osteran
+35|Ta osten i midten, se opp for raid
+36|Kokken slår tilbake
+37|Ingen tårn, bare kokken og en panne
+38|Uendelig sverm
+39|Ingen slutt. Hvor mange bølger klarer du?
+40|Chilikanon
+41|Kjøttbollekatapult
+42|Honningkrukke
+43|Klassisk hvit kokk
+44|Hvit kokkejakke · Sølvsvart wok
+45|Gullkokk
+46|Gullwok og skjerf · Stjerneaura
+47|Flammekokk
+48|Karmosinrød drakt · Brennende wok
+49|Mecha-kokk
+50|Nærkamp-tilbakeslag · Fotonpanne
+51|Chilijenta
+52|Brann på avstand · Sterk ildkule
+53|Honning-pansseronkel
+54|Bremsende tank · Gullvokskake
+55|Frostsmoothiemester
+56|Lagheling · Frostshake
+57|Sushininja
+58|Smidig snikmorder · Stormkutt
+59|Sjelden
+60|Episk
+61|Legendarisk
+62|Honningbremsing pluss chiliild gir karamell-kritisk!
+63|Kjøttboller på brennende rotter = «wokeksplosjon» med større område
+64|Kjøttboller på honningbremsede rotter etterlater en klissfelle
+65|Knus kasser for ost. Oljetønner eksploderer
+66|Tårn kan oppgraderes to ganger og endrer utseende på maks
+67|Lydløs
+68|Lyd
+69|Ny helt
+70|Min figur
+71|Egen figur
+72|300 edelsteiner
+73|Velg kamp
+74|Kokkepass
+75|Tårnverksted
+76|Kokkebutikk
+77|Lærlingkokk
+78|Rangliste kommer snart
+79|Venner
+80|Klubb
+81|Chat
+82|Nivå
+83|Butikk
+84|Verksted
+85|Inviter
+86|Tid igjen: 14 dager
+87|4 spillere på nett
+88|Spill
+89|Kokker
+90|Rangering
+91|Velg
+92|Forslag
+93|Fullført
+94|Kortstokk
+95|3v3-kamp
+96|Tomatkokk
+97|Stekespade-proff
+98|Chilisaus
+99|Ostejeger
+100|Honningkrukke
+101|Speilegg-mann
+102|Dumplingkonge
+103|Pepper
+104|Sushirull
+105|Kyllinglår
+106|Osteball
+107|Suppedumpling
+108|Samarbeid 4 spillere
+109|Leter etter spillere
+110|Forlat
+111|Kamp funnet!
+112|Tigerkattkokk
+113|Forklekokk
+114|Pansret rottekonge
+115|Bomberotte
+116|Skjoldrotte
+117|Meg
+118|Kjør!
+119|Samarbeid for 4: forsvar komfyren og slå rottene tilbake!
+120|Samle 10 oster og hold ut for å vinne!
+121|Spark osteballen i motstanderens mål!
+122|Kamp!
+123|Kart · {0}
+124|Varmer pannene… 0%
+125|Samarbeid for 4: forsvar komfyren, slå rottene tilbake!
+126|Spesialbrett
+127|Stopp rottene fra å stjele osten!
+128|Slå og scor, knus den røde ovnen!
+129|Ekstrembrett
+130|Solo · Forsvar brett 6
+131|Solo · Forsvar brett 5
+132|Tårnforsvar · Kjøkkenkampanje (6 brett)
+133|Forsvar!
+134|Normal
+135|Vanskelig
+136|Ekspert
+137|Mester
+138|{0} rottehull · {1} bølger
+139|4 rottehull · Sterkere rotter
+140|Vinn «{0}» for å låse opp «{1}»
+141|Fullfør forsvarsbrett {0} først for å komme til brett {1}
+142|Brett {0}
+143|Fullfør forrige brett for å låse opp
+144|Tårnforsvar · Brett {0} {1}  |  5 bølger · Chili-/honningtårn
+145|2 kister (300 ost)
+146|50 edelsteiner
+147|Overraskelsesboks
+148|100 ost
+149|150 ost
+150|10 edelsteiner
+151|Kokkelue (pass-XP +100)
+152|Hentet
+153|Trykk for å hente
+154|Låst
+155|Tilbake til lobbyen
+156|Gratis\nbelønninger
+157|Deluxe-\npass
+158|Sluttbelønning
+159|Sluttbelønning +45
+160|Nv.30 låser opp: Mecha-kokk
+161|Dagens oppdrag
+162|Beseir 15 rotter i Komfyrforsvar
+163|Samle totalt 50 oster
+164|Plasser 4 forsvarstårn
+165|Aktiver Deluxe
+166|Deluxe aktiv, tid igjen: 14 dager
+167|Deluxe-pass aktivert!
+168|Aktiver Deluxe for å hente
+169|Overraskelsesboks: 400 ost
+170|Overraskelsesboks: 30 edelsteiner
+171|Overraskelsesboks: pass-XP +150
+172|Fikk: {0}
+173|Pass-XP +60
+174|Lag
+175|KI-kokk {0}
+176|Ledig
+177|Leder
+178|KI-lagkamerat
+179|Nettspill under utvikling
+180|Legg til KI-lagkamerat
+181|KI-lagkamerater fulle
+182|Tøm laget
+183|Flerspiller er under utvikling, denne versjonen er bare solo
+184|Merk: flerspiller under utvikling. Her lagres bare antall KI-lagkamerater.
+185|Innstillinger
+186|På
+187|Av
+188|Slik spiller du
+189|Stove Brawl V1 beta
+190|Låst
+191|Fullfør brett {0} først
+192|Spillguide
+193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten stjeler ost; mister du alle 20, taper du\n· Knus kasser for ost; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med kjøttboller: klissfelle\n· 1–3 stjerner etter gjenværende ost; flere stjerner, flere belønninger\n· Bruk ost i verkstedet for å oppgradere tårn for godt
+194|Kokkedrakter
+195|Lag
+196|Sett sammen selv\nfrisyre, klær, hatt\nvåpen, farger
+197|Trykk på modellen for å snu
+198|I kamp
+199|Velg
+200|{0} edelsteiner
+201|Ost +100
+202|For få edelsteiner
+203|Helt byttet
+204|Ny drakt på
+205|Valgt
+206|Angrep
+207|Skuddtakt
+208|Rekkevidde
+209|Honning + kjøttbolle =
+210|Honning + chili =
+211|Klissfelle
+212|Karamell-kritisk
+213|Verksted nv {0}/5 · Per nivå: angrep +8% rekkevidde +3%
+214|Maks nivå
+215|Oppgrader med poeng ×{0}
+216|Oppgrader ({0}      )
+217|For lite ost. Spill et brett eller sjekk butikken
+218|Oppgradert! Gjelder fra neste kamp
+219|Dagens tilbud
+220|300 edelsteiner + 500 ost
+221|Kjøpt i dag
+222|¥12  -70 %
+223|Gratis ost i dag
+224|Kom tilbake i morgen
+225|Hent gratis
+226|60 edelsteiner
+227|980 edelsteiner
+228|1000 ost
+229|3000 ost
+230|Edelsteiner · Test
+231|Ost og bokser
+232|Legendariske drakter · Ost · Poeng
+233|For få edelsteiner. Fyll på ovenfor
+234|Ost +{0}
+235|Testbetaling
+236|Beta-testbetaling: ingen ekte penger trekkes, alt kommer med en gang.\nByttes ut med App Store-kjøp før lansering.
+237|Avbryt
+238|Betal
+239|Deluxe-pass låst opp
+240|Edelsteiner +{0} mottatt
+241|Legendarisk kokkedrakt
+242|Tårnoppgraderingspoeng
+243|En haug med ost
+244|{0} · Lagt til i kokkedrakter
+245|×{0} · Gratis oppgradering i tårnverkstedet
+246|+{0} ost
+247|Ta imot
+248|Varmer pannene… {0}%
+249|Wokalliansen
+250|Osteriddere
+251|Sterk tropp
+252|Honningverkstedet
+253|Nattkantina
+254|En runde!
+255|Vokt osten!
+256|Jeg lager lag
+257|Takk!
+258|Bra spilt!
+259|En til
+260|Kommer straks!
+261|Angrep!
+262|Ble nettopp ferdig, vent litt
+263|Hvilken Galskap kom du til i Forsvar i dag?
+264|Overlat osten til meg
+265|Jeg åpner et rom
+266|Mine venner {0}
+267|Pokaler {0}  ·  På nett (KI)
+268|Melding
+269|Ingen venner ennå. Søk til høyre for å legge til
+270|Finn spillere
+271|Skriv et navn, f.eks. Sushi
+272|Nettspill er ikke åpent ennå: venner er KI-kokker, inviter = legg til KI-lagkamerat
+273|Pokaler {0}
+274|Legg til
+275|Ingen treff for «{0}»
+276|Dere er allerede venner
+277|Venn «{0}» lagt til
+278|Laget er fullt
+279|«{0}» ble med på laget (KI)
+280|Lag klubb
+281|Klubbnavn
+282|Lag
+283|Mitt kjøkken
+284|Foreslåtte klubber
+285|Medlemmer {0}/30  ·  Krever {1} pokaler
+286|Bli med
+287|For få pokaler
+288|Trenger {0} pokaler til
+289|Medlemmer {0}/30  ·  Klubbpokaler {1}
+290|Klubbchat
+291|Forlat klubben
+292|Meg (lærlingkokk)
+293|Pokaler {0}  ·  Leder
+294|Pokaler {0}  ·  Medlem (KI)
+295|Nettspill er ikke åpent ennå: medlemmene er KI-kokker lagret på denne enheten
+296|Ble med i klubben «{0}»
+297|Forlot klubben
+298|Legg til venner eller en klubb først
+299|Si noe…
+300|Send
+301|Nettspill er ikke åpent ennå: dette er en KI som svarer selv
+302|Honning pluss chili gir karamell-kritisk!
+303|Ostekamp: samle 10 oster og hold ut for å vinne.
+304|Blir du slått ut, mister du osten din. Vær forsiktig.
+305|Spar superen til den er full, og snu kampen.
+306|Stove Brawl
+307|Start!
+308|Vanskelighet: {0} · {1} rottehull · {2} bølger
+309|Stor flammesving
+310|Slått ut! Mistet {0} ost, tilbake om 3 s
+311|Bølge {0} kommer!
+312|For få ostemynter. Beseir rotter for å tjene mer
+313|Tårn nv{0}
+314|For få ostemynter. Beseir rotter og knus kasser
+315|10 oster! Hold ut {0} s
+316|Motstanderne har 10 oster! Slå dem ut
+317|Chiliflamme  60
+318|Honningkrukke  50
+319|Kjøttboller  70
+320|Bølge {0}/{1}
+321|Neste bølge: 0:{0}
+322|Rotter igjen: {0}
+323|Ostemynter {0}
+324|Hold ut {0} s!
+325|   Motstander: {0} s
+326|SUPER
+327|Seier!
+328|Tap
+329|«{0}» fullført!
+330|«{0}» mislyktes
+331|Holdt {0}/{1} · {2} slått tilbake
+332|Ost {0} · {1} slått tilbake
+333|Spill igjen
+334|{0} slo ut {1}
+335|Du
+336|Lagkamerat
+337|SEIER
+338|TAP
+339|Slått ned {0}
+340|Skade {0}
+341|Mest skade
+342|Flest utslag
+343|Spill igjen
+344|Fortsett
+345|Mål! {0} - {1}
+346|Motstanderen scoret! {0} - {1}
+347|Rottene scoret! {0} - {1}
+348|Ballen er din!
+349|Tøffing med rødt hodetørkle
+350|Fuglesverdkjemper
+351|Skallet gråskjegg
+352|Villmann
+353|Prest
+354|Klovn
+355|Sjåfør
+356|Gevirhette
+357|Rødskjegget onkel
+358|Bonde
+359|Bondegutt
+360|Snekkerbukse
+361|Blond alv
+362|Rødhåret alv
+363|Fotturist
+364|Ridder
+365|Hvitskjegget bestefar
+366|Magiker
+367|Magisk jente
+368|Snikskytter med hette
+369|Barn i dinodrakt
+370|Dinosaur
+371|Ninja
+372|Paladin
+373|Bladkriger
+374|Jente med caps
+375|Gutt med caps bak frem
+376|Vandrer
+377|Robot A
+378|Robot B
+379|Grønn hette
+380|Brunhåret heltinne
+381|Astronaut
+382|Superhelt
+383|Veteran
+384|Smådjevel
+385|Tinnsoldat
+386|Vampyr
+387|Rødhåret jente
+388|Rødt hodetørkle
+389|Bjørnelue
+390|Klovnehatt
+391|Solbriller
+392|Beskyttelsesbriller
+393|Stråhatt
+394|Stråhatt (bred)
+395|Alvelue
+396|Alvelue (blomst)
+397|Caps
+398|Riddehjelm
+399|Runde briller
+400|Trollmannshatt
+401|Nattbriller
+402|Ninjapannebånd
+403|Ninjamaske
+404|Paladinhjelm
+405|Store briller
+406|Ansiktsskjerf
+407|Romhjelm
+408|Høy uniformslue
+409|Små runde briller
+410|Spisshatt
+411|Fjærkappe
+412|Fuglehale
+413|Urtepose
+414|Verktøysekk
+415|Tursekk
+416|Rød kappe
+417|Lilla kappe
+418|Paladinkappe
+419|Bladkappe
+420|Skolesekk
+421|Sportssekk
+422|Blå kappe
+423|Pilkogger
+424|Grønn kåpe
+425|Grønn kappe
+426|Jetpack
+427|Heltekappe
+428|Djevelhale
+429|Opptrekksnøkkel
+430|Flaggermusvinger
+431|Tomme hender
+432|Stekepanne
+433|Kjøkkenkniv
+434|Sverd
+435|Øks
+436|Dolk
+437|Stor skiftenøkkel
+438|Stort krus
+439|Lekehammer
+440|Stridshammer
+441|Treklubbe
+442|Katana
+443|Lyssverd
+444|Krumsabel
+445|Kårde
+446|Fjærsverd
+447|Polkagris
+448|Morgenstjerne
+449|Morterstøter
+450|Tohåndssverd
+451|Tohåndsøks
+452|Spyd
+453|Høygaffel
+454|Kost
+455|Stav
+456|Eldstestav
+457|Tryllestav
+458|Stjernestav
+459|Håndarmbrøst
+460|Pistol
+461|Hagle
+462|Laserpistol
+463|Snikskytterrifle
+464|Lekepistol
+465|Syltetøyglass
+466|Flygende gryte
+467|Flygende tallerken
+468|Chilidrikk
+469|Sylteagurkdrikk
+470|Klovnebombe
+471|Røykbombe
+472|Ingenting
+473|Rundt skjold
+474|Våpenskjold
+475|Firkantet skjold
+476|Piggskjold
+477|Paladinskjold
+478|Korsskjold
+479|Bladskjold
+480|Svartjernskjold
+481|Opprørsskjold
+482|Stekespadejente
+483|Skiftenøkkelonkel
+484|Lilla magiker
+485|Jernridder
+486|Sjåfør med solbriller
+487|Bombeklovn
+488|Dinounge
+489|Alveunge
+490|Bjørnelue-kraftkar
+491|Trylledrikkheks
+492|Frisbeekokk
+493|Ingen
+494|Ingen
+495|Egen figur (beta)
+496|Forslag
+497|Ansikt og hår
+498|Overdel
+499|Bukse og sko
+500|Hatt
+501|Briller og masker
+502|Rygg
+503|Våpen
+504|Skjold
+505|Farger
+506|Stå
+507|Gå
+508|Løpe
+509|Angrep
+510|Jubel
+511|Treff
+512|Dra for å snu
+513|Våpen: {0} · {1}
+514|Avstand
+515|Nærkamp
+516|Test
+517|Tilfeldig
+518|Lagre og bruk
+519|Dette passer ikke på dette hodet
+520|Tohånds
+521|Denne kombinasjonen passer ikke. Prøv noe annet
+522|Klesfarge
+523|Hår / skjegg
+524|Hud
+525|Original
+526|Blå {0}   {1}:{2}   {3} Rød
+527|Ping {0} ms{1}
+528|  Svakt nett
+529|Spiller
+530|Fant ikke lagkoden
+531|Laget er fullt
+532|Nettkamp: fant ikke /root/ZtNet, spiller uten nett
+533|Ustabilt nett, kobler til igjen…
+534|Slått ut! Tilbake om 3 s
+535|Ekstraomganger!
+536|Ekstraomganger: neste mål vinner!
+537|{0} koblet fra, KI tar over
+538|{0} er tilbake
+539|Kokk{0}
+540|Testserver
+541|Uten nett · mot KI
+542|Kobler til…
+543|Uten nett · mot KI
+544|{0} utilgjengelig · mot KI
+545|Server
+546|Auto (raskest)
+547|Ping
+548|Ingen nettserver ennå, alt spilles mot KI
+549|Utilgjengelig
+550|Auto (raskest): kobler deg til serveren med lavest ping.\nManuelt: bare serveren du velger; det kan ta lenger tid å finne spillere.
+551|Medlemmer
+552|Lederen trykker «Spill», og hele laget søker {0}; KI fyller tomme plasser
+553|(Samme lag)
+554|Lag et lag og send koden til venner, eller skriv inn koden til en venn
+555|Lag et lag
+556|Lagkode
+557|Kopier kode
+558|Lagkode {0} kopiert. Send den til venner
+559|Forlat laget
+560|Bli med en venn
+561|Skriv inn 6-sifret lagkode
+562|Lagkoden har 6 sifre
+563|Venter på lederen
+564|Serveren svarer ikke, denne gangen mot KI
+565|Får ikke kontakt med serveren, denne gangen mot KI
+566|For få spillere, KI fyller
+567|Lederen avbrøt søket
+568|Haukehette-gutt (arbeidsnavn)
+569|Haukehette og fjærstøvler. Slåss med bare hender og spretter rundt.
+570|Fjærslag
+571|Tønnekanonér (arbeidsnavn)
+572|Kaster flasker på avstand med en tønnekanon.
+573|Flaskeskudd
+574|Språk
+575|{0}  {1}
+576|{0}/{1} fullført
+577|{0}   Motstander: {1} s
+578|Samarbeid 4 · {0}
+579|{0} KI
+580|Tips: {0}
+581|Neste: {0}
+582|Vanskelighet: {0}
+583|Forsvar · Brett {0} {1}
+584|Galskap {0}
+585|Valgt: {0}
+586|Klubb: {0}
+587|Ammo {0}
+588|VI
+589|DEM
+590|Mot KI

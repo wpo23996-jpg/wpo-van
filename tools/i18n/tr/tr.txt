@@ -1,0 +1,591 @@
+0|Giriş Salonu Arenası
+1|Alevli Izgara Arenası
+2|Hazırlık Atölyesi
+3|Soğuk Hava Deposu Arenası
+4|Merkez Mutfak Arenası
+5|Şarap Mahzeni Labirenti
+6|Karamel Tatlı Fırını
+7|Mekanik Mutfak
+8|Büyük İmparatorluk Salonu
+9|Boss Mücadelesi: Fare Kral Arenası
+10|Peynir Kapmaca + Baskınlar
+11|Serbest Şef (Şefin Karşı Saldırısı)
+12|Sonsuz Fare Akını + Dünya Sıralaması
+13|Giriş Tezgâhı
+14|Izgara Arka Sokağı
+15|Soğuk Depo Koridoru
+16|Fırın Atölyesi
+17|Deniz Ürünleri Tezgâhı
+18|Gece Yarısı Mutfağı
+19|Altın Çorba Salonu
+20|Baharat Pazarı
+21|Peynir Mahzeni
+22|Yeşil Mutfak
+23|Sıcak Fırın Sahası
+24|Ocak Savunması
+25|Peynir Kapışması
+26|Peynir Futbolu
+27|Aksiyon Kule Savunması · 5 dalgaya dayan
+28|Peynir Kavgası · Daralan sis, 10 tane topla
+29|Mutfak Sahası · Peynir topunu tavayla fırın kalesine vur
+30|Ana Sefer
+31|Dokuz mutfak, imparatorluk salonuna kadar
+32|Boss Mücadelesi
+33|Fare Kral Arenası, üç dalga karar verir
+34|Peynir Kapmaca
+35|Ortadaki peyniri kap, baskınlara dikkat
+36|Şefin Karşı Saldırısı
+37|Kule yok, sadece şef ve tavası
+38|Sonsuz Akın
+39|Sonu yok. Kaç dalga dayanabilirsin?
+40|Biber Topu
+41|Köfte Mancınığı
+42|Bal Kavanozu
+43|Klasik Beyaz Şef
+44|Beyaz şef ceketi · Gümüş-siyah wok
+45|Altın Şef
+46|Altın wok ve atkı · Yıldız aurası
+47|Alevli Şef
+48|Kızıl cüppe · Yanan wok
+49|Mekanik Şef
+50|Yakın dövüş itme · Foton tava
+51|Biber Kız
+52|Uzaktan yakma · Acı ateş topu
+53|Bal Zırhlı Amca
+54|Yavaşlatan tank · Altın petek
+55|Buzlu Smoothie Ustası
+56|Takım iyileştirme · Buzlu shake
+57|Suşi Ninja
+58|Çevik suikastçı · Fırtına kesişi
+59|Nadir
+60|Destansı
+61|Efsanevi
+62|Bal yavaşlatması ve biber ateşi karamel kritik vuruşu tetikler!
+63|Yanan farelere köfte = daha geniş alanlı "sac patlaması"
+64|Balla yavaşlamış farelere köfte yapışkan tuzak bırakır
+65|Sandıkları kırınca peynir çıkar. Yağ varilleri patlar
+66|Kuleler iki kez yükseltilir, en üst seviyede görünümleri değişir
+67|Sessiz
+68|Ses
+69|Yeni Kahraman
+70|Karakterim
+71|Kendi Karakterin
+72|300 Mücevher
+73|Savaş Seç
+74|Şef Pasosu
+75|Kule Atölyesi
+76|Şef Dükkânı
+77|Çırak Şef
+78|Sıralama yakında
+79|Arkadaşlar
+80|Kulüp
+81|Sohbet
+82|Seviye
+83|Dükkân
+84|Atölye
+85|Davet Et
+86|Kalan süre: 14 gün
+87|4 Oyunculu Çevrimiçi
+88|Oyna
+89|Şefler
+90|Sıralama
+91|Seç
+92|Öneriler
+93|Tamamlandı
+94|Deste
+95|3v3 Savaş
+96|Domates Şef
+97|Spatula Ustası
+98|Acı Sos
+99|Peynir Avcısı
+100|Bal Kavanozu
+101|Sahanda Yumurta
+102|Mantı Kralı
+103|Karabiber
+104|Suşi Rulo
+105|Tavuk But
+106|Peynir Topu
+107|Çorbalı Mantı
+108|4 Kişilik Ortak
+109|Oyuncu aranıyor
+110|Çık
+111|Eşleşme bulundu!
+112|Tekir Kedi Şef
+113|Önlüklü Şef
+114|Zırhlı Fare Kral
+115|Bombacı Fare
+116|Kalkanlı Fare
+117|Ben
+118|Hadi!
+119|4 kişilik ortak: ocağı koru, fareleri püskürt!
+120|10 peynir topla ve dayan, kazan!
+121|Peynir topunu rakip kaleye at!
+122|Savaş!
+123|Harita · {0}
+124|Tavalar ısınıyor… %0
+125|4 kişilik ortak: ocağı koru, fareleri püskürt!
+126|Özel Bölüm
+127|Farelerin peyniri çalmasını engelle!
+128|Vur, gol at, kırmızı fırını parçala!
+129|Ekstrem Bölüm
+130|Tek · Savunma bölüm 6
+131|Tek · Savunma bölüm 5
+132|Kule Savunması · Mutfak seferi (6 bölüm)
+133|Savunmaya!
+134|Normal
+135|Zor
+136|Uzman
+137|Usta
+138|{0} fare deliği · {1} dalga
+139|4 fare deliği · Daha güçlü fareler
+140|"{1}" kilidini açmak için "{0}" kazan
+141|Bölüm {1} için önce savunma bölümü {0}'i bitir
+142|Bölüm {0}
+143|Önceki bölümü bitirince açılır
+144|Kule Savunması · Bölüm {0} {1}  |  5 dalga · Biber/bal kuleleri
+145|2 sandık (300 peynir)
+146|50 Mücevher
+147|Sürpriz Kutu
+148|100 Peynir
+149|150 Peynir
+150|10 Mücevher
+151|Şef şapkası (paso XP +100)
+152|Alındı
+153|Almak için dokun
+154|Kilitli
+155|Lobiye Dön
+156|Ücretsiz\nÖdüller
+157|Lüks\nPaso
+158|Büyük Ödül
+159|Büyük Ödül +45
+160|Sv.30 açar: Mekanik Şef
+161|Günlük Görevler
+162|Ocak Savunması'nda 15 fare yen
+163|Toplam 50 peynir topla
+164|4 savunma kulesi yerleştir
+165|Lüksü Etkinleştir
+166|Lüks etkin, kalan süre: 14 gün
+167|Lüks Paso etkinleşti!
+168|Almak için Lüksü etkinleştir
+169|Sürpriz Kutu: 400 peynir
+170|Sürpriz Kutu: 30 mücevher
+171|Sürpriz Kutu: paso XP +150
+172|Kazanılan: {0}
+173|Paso XP +60
+174|Takım
+175|YZ Şef {0}
+176|Boş
+177|Lider
+178|YZ Takım Arkadaşı
+179|Çevrimiçi geliştiriliyor
+180|YZ takım arkadaşı ekle
+181|YZ takım arkadaşları dolu
+182|Takımı boşalt
+183|Çok oyunculu mod geliştiriliyor, bu sürüm yalnızca tek kişilik
+184|Not: çok oyunculu mod geliştiriliyor. Burada yalnızca YZ takım arkadaşı sayısı kaydedilir.
+185|Ayarlar
+186|Açık
+187|Kapalı
+188|Nasıl Oynanır
+189|Stove Brawl V1 Beta
+190|Kilitli
+191|Önce bölüm {0}'i bitir
+192|Oyun Rehberi
+193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Altın kapıya ulaşan fareler peynir çalar; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca peynir çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, köfteyle vur: yapışkan tuzak\n· Kalan peynire göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede peynirle kuleleri kalıcı olarak yükselt
+194|Şef Görünümleri
+195|Oluştur
+196|Kendin birleştir\nsaç, kıyafet, şapka\nsilah, renkler
+197|Döndürmek için modele dokun
+198|Savaşta
+199|Seç
+200|{0} Mücevher
+201|Peynir +100
+202|Mücevher yetersiz
+203|Kahraman değişti
+204|Yeni görünüm giyildi
+205|Seçildi
+206|Saldırı
+207|Atış Hızı
+208|Menzil
+209|Bal + köfte =
+210|Bal + biber =
+211|Yapışkan Tuzak
+212|Karamel Kritik
+213|Atölye sv {0}/5 · Her seviye: saldırı +%8 menzil +%3
+214|Maks. Seviye
+215|Puanla yükselt ×{0}
+216|Yükselt ({0}      )
+217|Peynir yetersiz. Bir bölüm oyna ya da dükkâna bak
+218|Yükseltildi! Sonraki savaşta geçerli
+219|Günün Fırsat Kutusu
+220|300 Mücevher + 500 Peynir
+221|Bugün alındı
+222|¥12  %70 İNDİRİM
+223|Günlük Bedava Peynir
+224|Yarın gel
+225|Bedava al
+226|60 Mücevher
+227|980 Mücevher
+228|1000 Peynir
+229|3000 Peynir
+230|Mücevher Yükle · Test
+231|Peynir ve Kutular
+232|Efsanevi görünümler · Peynir · Puanlar
+233|Mücevher yetersiz. Yukarıdan yükle
+234|Peynir +{0}
+235|Test Ödemesi
+236|Beta test ödemesi: gerçek para çekilmez, her şey hemen gelir.\nÇıkıştan önce App Store satın alımlarıyla değiştirilecek.
+237|İptal
+238|Öde
+239|Lüks Paso açıldı
+240|Mücevher +{0} alındı
+241|Efsanevi Şef Görünümü
+242|Kule Yükseltme Puanı
+243|Bir yığın peynir
+244|{0} · Şef görünümlerine eklendi
+245|×{0} · Kule Atölyesinde bedava yükseltme
+246|+{0} Peynir
+247|Al
+248|Tavalar ısınıyor… %{0}
+249|Wok İttifakı
+250|Peynir Şövalyeleri
+251|Acı Tim
+252|Bal Atölyesi
+253|Gece Lokantası
+254|Bir el atalım!
+255|Peyniri koruyun!
+256|Grubu ben kurarım
+257|Teşekkürler!
+258|İyi oyundu!
+259|Bir tane daha
+260|Hemen geliyorum!
+261|Saldırın!
+262|Bir maç bitirdim, biraz bekle
+263|Bugün Savunma'da kaçıncı Çılgın'a geldin?
+264|Peynir bende
+265|Bir oda açıyorum
+266|Arkadaşlarım {0}
+267|Kupa {0}  ·  Çevrimiçi (YZ)
+268|Mesaj
+269|Henüz arkadaş yok. Sağdan arayıp ekle
+270|Oyuncu Bul
+271|Bir isim yaz, ör. Suşi
+272|Çevrimiçi henüz açık değil: arkadaşlar YZ şefler, davet = YZ takım arkadaşı ekle
+273|Kupa {0}
+274|Ekle
+275|"{0}" bulunamadı
+276|Zaten herkesle arkadaşsın
+277|"{0}" arkadaş eklendi
+278|Takım dolu
+279|"{0}" takıma katıldı (YZ)
+280|Kulüp Kur
+281|Kulüp adı
+282|Kur
+283|Mutfağım
+284|Önerilen Kulüpler
+285|Üyeler {0}/30  ·  Gerekli {1} kupa
+286|Katıl
+287|Kupa yetersiz
+288|{0} kupa daha gerekli
+289|Üyeler {0}/30  ·  Kulüp kupası {1}
+290|Kulüp Sohbeti
+291|Kulüpten Ayrıl
+292|Ben (Çırak Şef)
+293|Kupa {0}  ·  Lider
+294|Kupa {0}  ·  Üye (YZ)
+295|Çevrimiçi henüz açık değil: kulüp üyeleri bu cihazda saklanan YZ şefler
+296|"{0}" kulübüne katıldın
+297|Kulüpten ayrıldın
+298|Önce arkadaş ya da kulüp ekle
+299|Bir şey yaz…
+300|Gönder
+301|Çevrimiçi henüz açık değil: karşındaki YZ, otomatik cevap verir
+302|Bal ve biber karamel kritik vuruşu tetikler!
+303|Peynir Kapışması: 10 peynir topla ve dayan, kazan.
+304|Nakavt olursan peynirini düşürürsün. Dikkat et.
+305|Süper dolana kadar bekle, oyunu çevir.
+306|Stove Brawl
+307|Başla!
+308|Zorluk: {0} · {1} fare deliği · {2} dalga
+309|Büyük Alev Savuruşu
+310|Nakavt! {0} peynir düşürdün, 3 sn sonra dönüş
+311|{0}. dalga geliyor!
+312|Peynir parası yetersiz. Fare yenerek kazan
+313|Kule Sv{0}
+314|Peynir parası yetersiz. Fare yen, sandık kır
+315|10 peynir! {0} sn dayan
+316|Rakipte 10 peynir var! Nakavt et
+317|Biber Alevi  60
+318|Bal Kavanozu  50
+319|Köfte Atışı  70
+320|Dalga {0}/{1}
+321|Sonraki dalga: 0:{0}
+322|Kalan fare: {0}
+323|Peynir parası {0}
+324|{0} sn dayan!
+325|   Rakip: {0} sn
+326|SÜPER
+327|Zafer!
+328|Yenilgi
+329|"{0}" tamamlandı!
+330|"{0}" başarısız
+331|Korunan {0}/{1} · Püskürtülen {2}
+332|Peynir {0} · Püskürtülen {1}
+333|Tekrar Oyna
+334|{0}, {1} oyuncusunu nakavt etti
+335|Sen
+336|Takım arkadaşı
+337|ZAFER
+338|YENİLGİ
+339|Düşüş {0}
+340|Hasar {0}
+341|En çok hasar
+342|En çok nakavt
+343|Tekrar Oyna
+344|Devam
+345|Gol! {0} - {1}
+346|Rakip gol attı! {0} - {1}
+347|Fareler gol attı! {0} - {1}
+348|Top sende!
+349|Kırmızı Bandanalı Sert Adam
+350|Kuş Kılıççı
+351|Kel Kır Sakallı
+352|Vahşi Adam
+353|Rahip
+354|Palyaço
+355|Şoför
+356|Boynuzlu Kapüşon
+357|Kızıl Sakallı Amca
+358|Çiftçi Amca
+359|Çiftçi Genç
+360|Tulum
+361|Sarışın Elf
+362|Turuncu Saçlı Elf
+363|Dağcı
+364|Şövalye
+365|Ak Sakallı Dede
+366|Büyücü
+367|Büyülü Kız
+368|Kapüşonlu Keskin Nişancı
+369|Dinozor Kostümlü Çocuk
+370|Dinozor
+371|Ninja
+372|Paladin
+373|Yaprak Savaşçı
+374|Şapkalı Kız
+375|Ters Şapkalı Çocuk
+376|Korucu
+377|Robot A
+378|Robot B
+379|Yeşil Kapüşon
+380|Kahverengi Saçlı Kahraman
+381|Astronot
+382|Süper Kahraman
+383|Kıdemli Asker
+384|Küçük Şeytan
+385|Oyuncak Asker
+386|Vampir
+387|Kızıl Saçlı Kız
+388|Kırmızı Bandana
+389|Ayı Bere
+390|Palyaço Şapkası
+391|Güneş Gözlüğü
+392|Koruyucu Gözlük
+393|Hasır Şapka
+394|Hasır Şapka (geniş)
+395|Elf Şapkası
+396|Elf Şapkası (çiçekli)
+397|Beyzbol Şapkası
+398|Şövalye Miğferi
+399|Yuvarlak Gözlük
+400|Büyücü Şapkası
+401|Gece Görüş Gözlüğü
+402|Ninja Bandı
+403|Ninja Maskesi
+404|Paladin Miğferi
+405|Büyük Gözlük
+406|Yüz Bandanası
+407|Uzay Kaskı
+408|Uzun Asker Şapkası
+409|Küçük Yuvarlak Gözlük
+410|Sivri Şapka
+411|Tüylü Pelerin
+412|Kuş Kuyruğu
+413|Ot Kesesi
+414|Alet Çantası
+415|Dağcı Çantası
+416|Kırmızı Pelerin
+417|Mor Pelerin
+418|Paladin Pelerini
+419|Yaprak Pelerin
+420|Okul Çantası
+421|Spor Çanta
+422|Mavi Pelerin
+423|Sadak
+424|Yeşil Cübbe
+425|Yeşil Pelerin
+426|Jet Çanta
+427|Kahraman Pelerini
+428|Şeytan Kuyruğu
+429|Kurma Anahtarı
+430|Yarasa Kanatları
+431|Çıplak El
+432|Tava
+433|Mutfak Bıçağı
+434|Kılıç
+435|Balta
+436|Hançer
+437|Büyük İngiliz Anahtarı
+438|Büyük Kupa
+439|Oyuncak Çekiç
+440|Savaş Çekici
+441|Tahta Tokmak
+442|Katana
+443|Işın Kılıcı
+444|Pala
+445|Meç
+446|Tüy Kılıç
+447|Baston Şeker
+448|Çivili Topuz
+449|Havan Eli
+450|İki Elli Kılıç
+451|İki Elli Balta
+452|Mızrak
+453|Yaba
+454|Süpürge
+455|Asa
+456|Bilge Asası
+457|Sihirli Değnek
+458|Yıldız Değnek
+459|El Arbaleti
+460|Tabanca
+461|Pompalı Tüfek
+462|Lazer Tabanca
+463|Keskin Nişancı Tüfeği
+464|Oyuncak Tabanca
+465|Reçel Kavanozu
+466|Uçan Tencere
+467|Uçan Tabak
+468|Biber İksiri
+469|Turşu İksiri
+470|Palyaço Bombası
+471|Sis Bombası
+472|Yok
+473|Yuvarlak Kalkan
+474|Armalı Kalkan
+475|Kare Kalkan
+476|Dikenli Kalkan
+477|Paladin Kalkanı
+478|Haçlı Kalkan
+479|Yaprak Kalkan
+480|Kara Demir Kalkan
+481|Çevik Kuvvet Kalkanı
+482|Spatula Kız
+483|Anahtar Amca
+484|Mor Cüppeli Büyücü
+485|Demir Şövalye
+486|Gözlüklü Şoför
+487|Bombacı Palyaço
+488|Dino Çocuk
+489|Elf Çocuk
+490|Ayı Bereli Güçlü
+491|İksir Cadısı
+492|Frizbi Aşçı
+493|Yok
+494|Yok
+495|Kendi Karakterin (beta)
+496|Öneriler
+497|Yüz ve Saç
+498|Üst
+499|Pantolon ve Ayakkabı
+500|Şapka
+501|Gözlük ve Maske
+502|Sırt
+503|Silah
+504|Kalkan
+505|Renkler
+506|Bekleme
+507|Yürü
+508|Koş
+509|Saldırı
+510|Sevinç
+511|Darbe
+512|Döndürmek için sürükle
+513|Silah: {0} · {1}
+514|Uzak
+515|Yakın
+516|Deneme
+517|Rastgele
+518|Kaydet ve Kullan
+519|Bu kafaya olmaz
+520|İki Elli
+521|Bu kombinasyon olmuyor. Başka dene
+522|Kıyafet Rengi
+523|Saç / Sakal
+524|Ten
+525|Orijinal
+526|Mavi {0}   {1}:{2}   {3} Kırmızı
+527|Ping {0} ms{1}
+528|  Zayıf ağ
+529|Oyuncu
+530|Takım kodu bulunamadı
+531|Takım dolu
+532|Çevrimiçi maç: /root/ZtNet bulunamadı, çevrimdışı oynanıyor
+533|Ağ dengesiz, yeniden bağlanıyor…
+534|Nakavt! 3 sn sonra dönüş
+535|Uzatma!
+536|Uzatma: sıradaki gol kazanır!
+537|{0} bağlantısı koptu, YZ yerine oynuyor
+538|{0} geri döndü
+539|Şef{0}
+540|Test Sunucusu
+541|Çevrimdışı · YZ'ye karşı
+542|Bağlanıyor…
+543|Çevrimdışı · YZ'ye karşı
+544|{0} ulaşılamıyor · YZ'ye karşı
+545|Sunucu
+546|Otomatik (en hızlı)
+547|Ping
+548|Henüz çevrimiçi sunucu yok, her şey YZ'ye karşı
+549|Ulaşılamıyor
+550|Otomatik (en hızlı): seni en düşük pingli sunucuya bağlar.\nElle: yalnızca seçtiğin sunucu; oyuncu bulmak uzun sürebilir.
+551|Üyeler
+552|Lider "Oyna"ya dokununca tüm takım {0} arar; boşlukları YZ doldurur
+553|(Aynı takım)
+554|Takım kur ve kodu arkadaşlarına gönder ya da bir arkadaşın kodunu gir
+555|Takım Kur
+556|Takım Kodu
+557|Kodu Kopyala
+558|Takım kodu {0} kopyalandı. Arkadaşlarına gönder
+559|Takımdan Ayrıl
+560|Arkadaşının Takımına Katıl
+561|6 haneli takım kodunu gir
+562|Takım kodu 6 hanelidir
+563|Liderin başlatması bekleniyor
+564|Sunucu yanıt vermiyor, bu sefer YZ'ye karşı
+565|Sunucuya ulaşılamıyor, bu sefer YZ'ye karşı
+566|Oyuncu yetersiz, YZ dolduruyor
+567|Lider eşleşmeyi iptal etti
+568|Şahin Kapüşonlu Çocuk (geçici)
+569|Şahin kapüşonu ve yaylı botlar. Çıplak elle dövüşür, sürekli zıplar.
+570|Yaylı Yumruklar
+571|Fıçı Topçusu (geçici)
+572|Fıçı topuyla uzaktan şişe fırlatır.
+573|Şişe Atışı
+574|Dil
+575|{0}  {1}
+576|{0}/{1} tamamlandı
+577|{0}   Rakip: {1} sn
+578|4 Kişilik Ortak · {0}
+579|{0} YZ
+580|İpucu: {0}
+581|Sıradaki: {0}
+582|Zorluk: {0}
+583|Savunma · Bölüm {0} {1}
+584|Çılgın {0}
+585|Seçildi: {0}
+586|Kulüp: {0}
+587|Cephane {0}
+588|BİZ
+589|ONLAR
+590|YZ'ye Karşı

@@ -1,0 +1,591 @@
+0|Aulan areena
+1|Liekkigrillin areena
+2|Esivalmistelupaja
+3|Kylmiön areena
+4|Keskuskeittiön areena
+5|Viinikellarin labyrintti
+6|Karamellijälkiruokauuni
+7|Mekaaninen keittiö
+8|Suuri keisarillinen sali
+9|Pomotaistelu: Rottakuninkaan areena
+10|Juustoryöstö + yllätyshyökkäykset
+11|Vapaa kokki (kokin vastaisku)
+12|Loputon rottalauma + maailmanlista
+13|Aulan tiski
+14|Grillikuja
+15|Kylmiön käytävä
+16|Leipomo
+17|Kalakoju
+18|Keskiyön keittiö
+19|Kultaisen keiton sali
+20|Maustetori
+21|Juustokellari
+22|Vihreä keittiö
+23|Kuuman uunin kenttä
+24|Lieden puolustus
+25|Juustokahakka
+26|Juustojalkapallo
+27|Toimintatornipuolustus · Kestä 5 aaltoa
+28|Juustorähinä · Kutistuva sumu, kerää 10
+29|Keittiökenttä · Lyö juustopallo pannulla uunimaaliin
+30|Kampanja
+31|Yhdeksän keittiötä keisarilliseen saliin asti
+32|Pomotaistelu
+33|Rottakuninkaan areena, kolme aaltoa ratkaisee
+34|Juustoryöstö
+35|Nappaa juusto keskeltä, varo yllätyksiä
+36|Kokin vastaisku
+37|Ei torneja, vain kokki ja pannu
+38|Loputon lauma
+39|Ei loppua. Montako aaltoa kestät?
+40|Chilitykki
+41|Lihapullalinko
+42|Hunajapurkki
+43|Klassinen valkoinen kokki
+44|Valkoinen kokintakki · Hopeamusta wokki
+45|Kultainen kokki
+46|Kultainen wokki ja huivi · Tähtiaura
+47|Liekkikokki
+48|Purppurainen asu · Palava wokki
+49|Mecha-kokki
+50|Lähitaistelun tönäisy · Fotonipannu
+51|Chilityttö
+52|Kaukopoltto · Tulinen tulipallo
+53|Hunaja-panssarisetä
+54|Hidastava tankki · Kultainen kenno
+55|Pakkassmoothiemestari
+56|Joukkueen parannus · Pakkaspirtelö
+57|Sushininja
+58|Ketterä salamurhaaja · Myrskyisku
+59|Harvinainen
+60|Eeppinen
+61|Legendaarinen
+62|Hunajan hidastus ja chilin tuli laukaisevat karamellikriittisen!
+63|Lihapulla palavaan rottaan = ”wokkiräjähdys”, isompi alue
+64|Lihapulla hunajan hidastamaan rottaan jättää tahmeansa
+65|Riko laatikoita saadaksesi juustoa. Öljytynnyrit räjähtävät
+66|Tornit voi päivittää kahdesti, ja maksimissa ulkonäkö muuttuu
+67|Mykistä
+68|Ääni
+69|Uusi sankari
+70|Oma hahmo
+71|Itse tehty hahmo
+72|300 jalokiveä
+73|Valitse taistelu
+74|Kokkipassi
+75|Tornipaja
+76|Kokkikauppa
+77|Harjoittelijakokki
+78|Tulostaulu tulossa pian
+79|Kaverit
+80|Klubi
+81|Chat
+82|Taso
+83|Kauppa
+84|Paja
+85|Kutsu
+86|Aikaa jäljellä: 14 pv
+87|4 pelaajaa verkossa
+88|Pelaa
+89|Kokit
+90|Sijoitukset
+91|Valitse
+92|Ehdotetut
+93|Valmis
+94|Pakka
+95|3v3-taistelu
+96|Tomaattikokki
+97|Lastamestari
+98|Chilikastike
+99|Juustometsästäjä
+100|Hunajapurkki
+101|Paistinmuna-mies
+102|Nyyttikuningas
+103|Pippuri
+104|Sushirulla
+105|Koipireisi
+106|Juustopallo
+107|Keittonyytti
+108|Yhteistyö 4 pelaajaa
+109|Etsitään pelaajia
+110|Poistu
+111|Ottelu löytyi!
+112|Tiikerikissakokki
+113|Esiliinakokki
+114|Panssaroitu Rottakuningas
+115|Pomminrotta
+116|Kilpirotta
+117|Minä
+118|Menoksi!
+119|4 pelaajan yhteistyö: puolusta liettä ja torju rotat!
+120|Kerää 10 juustoa ja pidä ne voittaaksesi!
+121|Potkaise juustopallo vastustajan maaliin!
+122|Taisteluun!
+123|Kartta · {0}
+124|Pannut lämpenevät… 0%
+125|4 pelaajan yhteistyö: puolusta liettä, torju rotat!
+126|Erikoistaso
+127|Estä rottia viemästä juustoa!
+128|Lyö ja tee maali, murskaa punainen uuni!
+129|Äärimmäinen taso
+130|Yksin · Puolustus taso 6
+131|Yksin · Puolustus taso 5
+132|Tornipuolustus · Keittiökampanja (6 tasoa)
+133|Puolusta!
+134|Normaali
+135|Vaikea
+136|Asiantuntija
+137|Mestari
+138|{0} rotanreikää · {1} aaltoa
+139|4 rotanreikää · Vahvemmat rotat
+140|Voita ”{0}” avataksesi ”{1}”
+141|Läpäise ensin puolustuksen taso {0} päästäksesi tasolle {1}
+142|Taso {0}
+143|Läpäise edellinen taso avataksesi
+144|Tornipuolustus · Taso {0} {1}  |  5 aaltoa · Chili-/hunajatornit
+145|2 arkkua (300 juustoa)
+146|50 jalokiveä
+147|Yllätyslaatikko
+148|100 juustoa
+149|150 juustoa
+150|10 jalokiveä
+151|Kokinhattu (passin XP +100)
+152|Lunastettu
+153|Lunasta napauttamalla
+154|Lukittu
+155|Takaisin aulaan
+156|Ilmaiset\npalkinnot
+157|Deluxe-\npassi
+158|Loppupalkinto
+159|Loppupalkinto +45
+160|Taso 30 avaa: Mecha-kokki
+161|Päivän tehtävät
+162|Voita 15 rottaa Lieden puolustuksessa
+163|Kerää yhteensä 50 juustoa
+164|Aseta 4 puolustustornia
+165|Aktivoi Deluxe
+166|Deluxe aktiivinen, aikaa jäljellä: 14 pv
+167|Deluxe-passi aktivoitu!
+168|Aktivoi Deluxe lunastaaksesi
+169|Yllätyslaatikko: 400 juustoa
+170|Yllätyslaatikko: 30 jalokiveä
+171|Yllätyslaatikko: passin XP +150
+172|Saatu: {0}
+173|Passin XP +60
+174|Joukkue
+175|Tekoälykokki {0}
+176|Vapaa
+177|Johtaja
+178|Tekoälytoveri
+179|Verkkopeli kehitteillä
+180|Lisää tekoälytoveri
+181|Tekoälytoverit täynnä
+182|Tyhjennä joukkue
+183|Moninpeli on kehitteillä, tämä versio on vain yksinpeli
+184|Huom: moninpeli kehitteillä. Tähän tallennetaan vain tekoälytovereiden määrä.
+185|Asetukset
+186|Päällä
+187|Pois
+188|Peliohjeet
+189|Stove Brawl V1 beta
+190|Lukittu
+191|Läpäise ensin taso {0}
+192|Peliopas
+193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat varastavat juustoa; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi juustoa; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan juuston mukaan; enemmän tähtiä, enemmän palkintoja\n· Juustolla päivität torneja pysyvästi pajassa
+194|Kokkiasut
+195|Luo
+196|Yhdistele itse\nkampaus, asu, hattu\nase, värit
+197|Kierrä napauttamalla mallia
+198|Taistelussa
+199|Valitse
+200|{0} jalokiveä
+201|Juusto +100
+202|Ei tarpeeksi jalokiviä
+203|Sankari vaihdettu
+204|Uusi asu päällä
+205|Valittu
+206|Hyökkäys
+207|Tulinopeus
+208|Kantama
+209|Hunaja + lihapulla =
+210|Hunaja + chili =
+211|Tahmea ansa
+212|Karamellikriittinen
+213|Paja taso {0}/5 · Per taso: hyökkäys +8% kantama +3%
+214|Maksimitaso
+215|Päivitä pisteillä ×{0}
+216|Päivitä ({0}      )
+217|Ei tarpeeksi juustoa. Pelaa taso tai katso kauppa
+218|Päivitetty! Voimassa seuraavasta taistelusta
+219|Päivän tarjous
+220|300 jalokiveä + 500 juustoa
+221|Ostettu tänään
+222|¥12  -70 %
+223|Päivän ilmainen juusto
+224|Tule huomenna
+225|Lunasta ilmaiseksi
+226|60 jalokiveä
+227|980 jalokiveä
+228|1000 juustoa
+229|3000 juustoa
+230|Jalokivet · Testi
+231|Juusto ja laatikot
+232|Legendaariset asut · Juusto · Pisteet
+233|Ei tarpeeksi jalokiviä. Lataa yllä
+234|Juusto +{0}
+235|Testimaksu
+236|Beetan testimaksu: oikeaa rahaa ei veloiteta, kaikki tulee heti.\nKorvataan App Store -ostoilla ennen julkaisua.
+237|Peruuta
+238|Maksa
+239|Deluxe-passi avattu
+240|Jalokivet +{0} saatu
+241|Legendaarinen kokkiasu
+242|Tornien päivityspisteet
+243|Kasa juustoa
+244|{0} · Lisätty kokkiasuihin
+245|×{0} · Ilmainen päivitys tornipajassa
+246|+{0} juustoa
+247|Ota
+248|Pannut lämpenevät… {0}%
+249|Wokkiliitto
+250|Juustoritarit
+251|Tulinen ryhmä
+252|Hunajapaja
+253|Keskiyön ruokala
+254|Pelataan!
+255|Suojelkaa juustoa!
+256|Teen ryhmän
+257|Kiitos!
+258|Hyvä peli!
+259|Vielä yksi
+260|Tulossa!
+261|Hyökkäykseen!
+262|Juuri päättyi peli, odota hetki
+263|Mihin Hulluuteen pääsit tänään Puolustuksessa?
+264|Juusto on minun vastuullani
+265|Avaan huoneen
+266|Kaverini {0}
+267|Pokaalit {0}  ·  Verkossa (tekoäly)
+268|Viesti
+269|Ei vielä kavereita. Hae oikealta ja lisää
+270|Etsi pelaajia
+271|Kirjoita nimi, esim. Sushi
+272|Verkkopeli ei ole vielä auki: kaverit ovat tekoälykokkeja, kutsu = lisää tekoälytoveri
+273|Pokaalit {0}
+274|Lisää
+275|Ei osumia haulle ”{0}”
+276|Olette jo kaikki kavereita
+277|Kaveri ”{0}” lisätty
+278|Joukkue täynnä
+279|”{0}” liittyi joukkueeseen (tekoäly)
+280|Luo klubi
+281|Klubin nimi
+282|Luo
+283|Oma keittiö
+284|Ehdotetut klubit
+285|Jäsenet {0}/30  ·  Vaatii {1} pokaalia
+286|Liity
+287|Ei tarpeeksi pokaaleja
+288|Tarvitset vielä {0} pokaalia
+289|Jäsenet {0}/30  ·  Klubin pokaalit {1}
+290|Klubichat
+291|Eroa klubista
+292|Minä (harjoittelijakokki)
+293|Pokaalit {0}  ·  Johtaja
+294|Pokaalit {0}  ·  Jäsen (tekoäly)
+295|Verkkopeli ei ole vielä auki: jäsenet ovat tekoälykokkeja, tallennettu vain tälle laitteelle
+296|Liityit klubiin ”{0}”
+297|Erosit klubista
+298|Lisää ensin kavereita tai klubi
+299|Sano jotain…
+300|Lähetä
+301|Verkkopeli ei ole vielä auki: tämä on tekoäly, joka vastaa itse
+302|Hunaja ja chili laukaisevat karamellikriittisen!
+303|Juustokahakka: kerää 10 juustoa ja pidä ne voittaaksesi.
+304|Tyrmättynä pudotat juustosi. Ole varovainen.
+305|Säästä superisi, kunnes se on täynnä, ja käännä peli.
+306|Stove Brawl
+307|Alku!
+308|Vaikeus: {0} · {1} rotanreikää · {2} aaltoa
+309|Suuri liekkiheitto
+310|Tyrmätty! Pudotit {0} juustoa, palaat 3 s päästä
+311|Aalto {0} tulee!
+312|Ei tarpeeksi juustokolikoita. Voita rottia ansaitaksesi
+313|Torni taso {0}
+314|Ei tarpeeksi juustokolikoita. Voita rottia ja riko laatikoita
+315|10 juustoa! Kestä {0} s
+316|Vastustajilla on 10 juustoa! Tyrmää heidät
+317|Chililiekki  60
+318|Hunajapurkki  50
+319|Lihapullat  70
+320|Aalto {0}/{1}
+321|Seuraava aalto: 0:{0}
+322|Rottia jäljellä: {0}
+323|Juustokolikot {0}
+324|Kestä {0} s!
+325|   Vastustaja: {0} s
+326|SUPER
+327|Voitto!
+328|Tappio
+329|”{0}” läpäisty!
+330|”{0}” epäonnistui
+331|Pidetty {0}/{1} · {2} torjuttu
+332|Juusto {0} · {1} torjuttu
+333|Pelaa uudelleen
+334|{0} tyrmäsi pelaajan {1}
+335|Sinä
+336|Toveri
+337|VOITTO
+338|TAPPIO
+339|Kaatumiset {0}
+340|Vahinko {0}
+341|Eniten vahinkoa
+342|Eniten tyrmäyksiä
+343|Pelaa uudelleen
+344|Jatka
+345|Maali! {0} - {1}
+346|Vastustajan maali! {0} - {1}
+347|Rotat tekivät maalin! {0} - {1}
+348|Pallo saatu!
+349|Punahuivinen kovis
+350|Lintumiekkailija
+351|Kalju harmaaparta
+352|Villi-ihminen
+353|Pappi
+354|Klovni
+355|Kuski
+356|Sarvihuppu
+357|Punapartainen setä
+358|Maanviljelijä
+359|Maatilan poika
+360|Haalarit
+361|Vaalea haltija
+362|Punatukkainen haltija
+363|Retkeilijä
+364|Ritari
+365|Valkopartainen pappa
+366|Velho
+367|Taikatyttö
+368|Huppupäinen tarkka-ampuja
+369|Dinoasuinen lapsi
+370|Dinosaurus
+371|Ninja
+372|Paladiini
+373|Lehtisoturi
+374|Lippistyttö
+375|Lippis väärinpäin -poika
+376|Samoaja
+377|Robotti A
+378|Robotti B
+379|Vihreä huppu
+380|Ruskeahiuksinen sankaritar
+381|Astronautti
+382|Supersankari
+383|Veteraani
+384|Pikkupiru
+385|Lelusotilas
+386|Vampyyri
+387|Punatukkainen tyttö
+388|Punainen huivi
+389|Karhupipo
+390|Klovnin hattu
+391|Aurinkolasit
+392|Suojalasit
+393|Olkihattu
+394|Olkihattu (leveä)
+395|Haltijan hattu
+396|Haltijan hattu (kukka)
+397|Lippalakki
+398|Ritarikypärä
+399|Pyöreät lasit
+400|Velhon hattu
+401|Pimeänäkölasit
+402|Ninjan otsanauha
+403|Ninjanaamio
+404|Paladiinin kypärä
+405|Isot lasit
+406|Kasvohuivi
+407|Avaruuskypärä
+408|Korkea sotilaslakki
+409|Pienet pyöreät lasit
+410|Suippohattu
+411|Höyhenviitta
+412|Linnun pyrstö
+413|Yrttipussi
+414|Työkalureppu
+415|Retkireppu
+416|Punainen viitta
+417|Violetti viitta
+418|Paladiinin viitta
+419|Lehtiviitta
+420|Koulureppu
+421|Urheilureppu
+422|Sininen viitta
+423|Viini
+424|Vihreä kaapu
+425|Vihreä viitta
+426|Rakettireppu
+427|Sankariviitta
+428|Pirun häntä
+429|Vetoavain
+430|Lepakonsiivet
+431|Paljaat kädet
+432|Paistinpannu
+433|Keittiöveitsi
+434|Miekka
+435|Kirves
+436|Tikari
+437|Iso jakoavain
+438|Iso tuoppi
+439|Leluvasara
+440|Sotavasara
+441|Puunuija
+442|Katana
+443|Valomiekka
+444|Sapeli
+445|Rapiiri
+446|Höyhenmiekka
+447|Karkkikeppi
+448|Piikkinuija
+449|Survin
+450|Kahden käden miekka
+451|Kahden käden kirves
+452|Keihäs
+453|Hanko
+454|Luuta
+455|Sauva
+456|Vanhimman sauva
+457|Taikasauva
+458|Tähtisauva
+459|Käsivarsijousi
+460|Pistooli
+461|Haulikko
+462|Laserase
+463|Tarkkuuskivääri
+464|Leluase
+465|Hillopurkki
+466|Lentävä kattila
+467|Lentävä lautanen
+468|Chilijuoma
+469|Suolakurkkujuoma
+470|Klovnipommi
+471|Savupommi
+472|Ei mitään
+473|Pyöreä kilpi
+474|Vaakunakilpi
+475|Nelikulmainen kilpi
+476|Piikkikilpi
+477|Paladiinin kilpi
+478|Ristikilpi
+479|Lehtikilpi
+480|Mustarautakilpi
+481|Mellakkakilpi
+482|Lastatyttö
+483|Jakoavainsetä
+484|Violettikaapuinen velho
+485|Rautaritari
+486|Aurinkolasikuski
+487|Pommiklovni
+488|Dinopoika
+489|Haltijapoika
+490|Karhupipo-voimamies
+491|Juomanoita
+492|Frisbeekokki
+493|Ei mitään
+494|Ei mitään
+495|Itse tehty hahmo (beta)
+496|Ehdotetut
+497|Kasvot ja kampaus
+498|Yläosa
+499|Housut ja kengät
+500|Hattu
+501|Lasit ja naamiot
+502|Selkä
+503|Ase
+504|Kilpi
+505|Värit
+506|Paikallaan
+507|Kävely
+508|Juoksu
+509|Hyökkäys
+510|Tuuletus
+511|Osuma
+512|Kierrä vetämällä
+513|Ase: {0} · {1}
+514|Kauko
+515|Lähi
+516|Testi
+517|Satunnainen
+518|Tallenna ja käytä
+519|Tämä ei sovi tähän päähän
+520|Kahden käden
+521|Tämä yhdistelmä ei sovi. Kokeile muuta
+522|Asun väri
+523|Hiukset / parta
+524|Iho
+525|Alkuperäinen
+526|Sininen {0}   {1}:{2}   {3} Punainen
+527|Viive {0} ms{1}
+528|  Heikko verkko
+529|Pelaaja
+530|Joukkuekoodia ei löytynyt
+531|Joukkue on täynnä
+532|Verkko-ottelu: /root/ZtNet ei löytynyt, pelataan ilman verkkoa
+533|Epävakaa verkko, yhdistetään uudelleen…
+534|Tyrmätty! Palaat 3 s päästä
+535|Jatkoaika!
+536|Jatkoaika: seuraava maali voittaa!
+537|{0} katkesi, tekoäly paikkaa
+538|{0} palasi
+539|Kokki{0}
+540|Testipalvelin
+541|Ilman verkkoa · tekoälyä vastaan
+542|Yhdistetään…
+543|Ilman verkkoa · tekoälyä vastaan
+544|{0} ei saatavilla · tekoälyä vastaan
+545|Palvelin
+546|Auto (nopein)
+547|Viive
+548|Verkkopalvelinta ei vielä ole, kaikki pelit tekoälyä vastaan
+549|Ei saatavilla
+550|Auto (nopein): yhdistää pienimmän viiveen palvelimeen.\nKäsin: vain valitsemasi palvelin; pelaajien löytyminen voi kestää.
+551|Jäsenet
+552|Johtaja napauttaa ”Pelaa” ja koko joukkue etsii pelin {0}; tekoäly täyttää paikat
+553|(Sama joukkue)
+554|Luo joukkue ja lähetä koodi kavereille, tai syötä kaverin koodi
+555|Luo joukkue
+556|Joukkuekoodi
+557|Kopioi koodi
+558|Koodi {0} kopioitu. Lähetä se kavereille
+559|Poistu joukkueesta
+560|Liity kaverin joukkueeseen
+561|Syötä 6-numeroinen koodi
+562|Koodissa on 6 numeroa
+563|Odotetaan johtajaa
+564|Palvelin ei vastaa, tällä kertaa tekoälyä vastaan
+565|Palvelimeen ei saada yhteyttä, tällä kertaa tekoälyä vastaan
+566|Liian vähän pelaajia, tekoäly täyttää
+567|Johtaja perui haun
+568|Haukkahuppupoika (työnimi)
+569|Haukkahuppu ja jousisaappaat. Taistelee paljain käsin ja pomppii.
+570|Jousilyönnit
+571|Tynnyritykkimies (työnimi)
+572|Heittää pulloja kaukaa tynnyritykillä.
+573|Pullolaukaus
+574|Kieli
+575|{0}  {1}
+576|{0}/{1} valmis
+577|{0}   Vastustaja: {1} s
+578|Yhteistyö 4 · {0}
+579|{0} tekoäly
+580|Vinkki: {0}
+581|Seuraavaksi: {0}
+582|Vaikeus: {0}
+583|Puolustus · Taso {0} {1}
+584|Hulluus {0}
+585|Valittu: {0}
+586|Klubi: {0}
+587|Ammukset {0}
+588|ME
+589|HE
+590|Tekoälyä vastaan

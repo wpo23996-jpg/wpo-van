@@ -1,0 +1,591 @@
+0|Đấu trường Sảnh trước
+1|Đấu trường Lò nướng rực lửa
+2|Xưởng sơ chế
+3|Đấu trường Kho lạnh
+4|Đấu trường Bếp trung tâm
+5|Mê cung Hầm rượu
+6|Lò tráng miệng Caramel
+7|Bếp cơ khí
+8|Đại điện Ngự thiện
+9|Thử thách Trùm: Đấu trường Vua Chuột
+10|Giành phô mai + Đột kích
+11|Đầu bếp tự do (Đầu bếp phản công)
+12|Bầy chuột vô tận + Xếp hạng toàn cầu
+13|Quầy chia món
+14|Hẻm nướng
+15|Hành lang kho lạnh
+16|Xưởng bánh
+17|Quầy hải sản
+18|Bếp nửa đêm
+19|Sảnh súp vàng
+20|Chợ gia vị
+21|Hầm phô mai
+22|Bếp xanh
+23|Sân lò nóng
+24|Thủ thành bếp lò
+25|Tranh phô mai
+26|Bóng đá phô mai
+27|Thủ thành hành động · Xây tháp, giữ 5 đợt chuột
+28|Hỗn chiến phô mai · Sương độc thu hẹp, gom đủ 10
+29|Sân bếp · Vung chảo đánh bóng phô mai vào khung lò
+30|Chiến dịch
+31|Chín gian bếp, đánh thẳng tới Đại điện
+32|Thử thách Trùm
+33|Đấu trường Vua Chuột, ba đợt phân thắng bại
+34|Cướp phô mai
+35|Giành phô mai ở giữa, cẩn thận đột kích
+36|Đầu bếp phản công
+37|Không xây tháp, chỉ dựa vào đầu bếp và cái chảo
+38|Bầy chuột vô tận
+39|Không có hồi kết, bạn trụ được mấy đợt?
+40|Súng ớt
+41|Máy bắn thịt viên
+42|Hũ mật ong
+43|Đầu bếp trắng cổ điển
+44|Áo bếp trắng · Chảo bạc đen
+45|Đầu bếp vàng
+46|Chảo và khăn vàng · Hào quang sao
+47|Đầu bếp lửa
+48|Chiến bào đỏ thẫm · Chảo bốc lửa
+49|Đầu bếp Mecha
+50|Cận chiến đánh bay · Chảo photon
+51|Cô nàng ớt cay
+52|Đốt tầm xa · Cầu lửa siêu cay
+53|Chú mật ong giáp nặng
+54|Đỡ đòn làm chậm · Tổ ong vàng
+55|Thợ sinh tố băng
+56|Hồi máu đồng đội · Sữa lắc băng
+57|Ninja sushi
+58|Sát thủ cơ động · Trảm gió
+59|Hiếm
+60|Sử thi
+61|Huyền thoại
+62|Mật ong làm chậm + lửa ớt = chí mạng caramel!
+63|Thịt viên trúng chuột đang cháy gây "xào nổ chảo gang", lan rộng hơn
+64|Thịt viên trúng chuột dính mật ong để lại bẫy kéo sợi
+65|Đập thùng gỗ lấy phô mai, thùng dầu đập là nổ
+66|Tháp nâng cấp được hai lần, tối đa sẽ đổi ngoại hình
+67|Tắt tiếng
+68|Âm thanh
+69|Anh hùng mới
+70|Nhân vật của tôi
+71|Nhân vật tự tạo
+72|300 Đá quý
+73|Chọn trận
+74|Thẻ Đầu bếp
+75|Xưởng tháp
+76|Cửa hàng
+77|Đầu bếp tập sự
+78|Bảng xếp hạng sắp ra mắt
+79|Bạn bè
+80|Hội
+81|Trò chuyện
+82|Cấp
+83|Cửa hàng
+84|Xưởng
+85|Mời
+86|Còn lại: 14 ngày
+87|4 người trực tuyến
+88|Bắt đầu
+89|Đầu bếp
+90|Xếp hạng
+91|Chọn
+92|Gợi ý
+93|Hoàn thành
+94|Bộ bài
+95|Đấu 3v3
+96|Bếp cà chua
+97|Cao thủ xẻng
+98|Tương ớt
+99|Thợ săn phô mai
+100|Hũ mật
+101|Trứng ốp la
+102|Vua sủi cảo
+103|Hạt tiêu
+104|Sushi cuộn
+105|Đùi gà rán
+106|Phô mai viên
+107|Tiểu long bao
+108|Hợp tác 4 người
+109|Đang tìm người chơi
+110|Thoát
+111|Ghép trận thành công!
+112|Đầu bếp mèo mướp
+113|Đầu bếp tạp dề
+114|Vua Chuột bọc giáp
+115|Chuột bom
+116|Chuột khiên
+117|Tôi
+118|Xuất phát!
+119|Hợp tác 4 người, giữ bếp lò, đẩy lùi bầy chuột!
+120|Giành 10 phô mai và giữ vững để thắng!
+121|Sút bóng phô mai vào khung thành đối phương!
+122|Khai chiến!
+123|Bản đồ · {0}
+124|Đang làm nóng chảo… 0%
+125|Hợp tác 4 người, giữ bếp lò, đẩy lùi chuột!
+126|Màn đặc biệt
+127|Ngăn chuột khuân phô mai đi!
+128|Vung chảo sút bóng, phá tan lò đỏ!
+129|Màn cực hạn
+130|Đơn · Thủ thành màn 6
+131|Đơn · Thủ thành màn 5
+132|Thủ thành · Chiến dịch bảo vệ bếp (6 màn)
+133|Bắt đầu phòng thủ!
+134|Thường
+135|Khó
+136|Chuyên gia
+137|Bậc thầy
+138|{0} hang chuột · {1} đợt
+139|4 hang chuột · Chuột mạnh hơn
+140|Thắng "{0}" để mở khóa "{1}"
+141|Phải qua màn thủ thành {0} mới vào được màn {1}
+142|Màn {0}
+143|Qua màn trước để mở khóa
+144|Thủ thành · Màn {0} {1}  |  5 đợt chuột · Tháp ớt/mật ong
+145|2 rương (300 phô mai)
+146|50 Đá quý
+147|Hộp bí ẩn
+148|100 Phô mai
+149|150 Phô mai
+150|10 Đá quý
+151|Mũ đầu bếp (KN thẻ +100)
+152|Đã nhận
+153|Chạm để nhận
+154|Chưa mở
+155|Về sảnh
+156|Thưởng\nmiễn phí
+157|Thẻ\nCao cấp
+158|Thưởng cuối
+159|Thưởng cuối +45
+160|Cấp 30 mở: Đầu bếp Mecha
+161|Nhiệm vụ ngày
+162|Hạ 15 con chuột trong Thủ thành bếp lò
+163|Tích lũy 50 phô mai
+164|Đặt 4 tháp phòng thủ
+165|Kích hoạt Cao cấp
+166|Đã kích hoạt Cao cấp, còn lại: 14 ngày
+167|Đã kích hoạt Thẻ Cao cấp!
+168|Kích hoạt Cao cấp mới nhận được
+169|Hộp bí ẩn: 400 phô mai
+170|Hộp bí ẩn: 30 đá quý
+171|Hộp bí ẩn: KN thẻ +150
+172|Nhận được: {0}
+173|KN thẻ +60
+174|Đội
+175|Đầu bếp AI {0}
+176|Trống
+177|Đội trưởng
+178|Đồng đội AI
+179|Trực tuyến đang phát triển
+180|Thêm đồng đội AI
+181|Đồng đội AI đã đủ
+182|Xóa đội
+183|Chơi mạng đang phát triển, bản này chỉ chơi đơn
+184|Lưu ý: chơi mạng đang phát triển. Ở đây chỉ lưu số đồng đội AI.
+185|Cài đặt
+186|Bật
+187|Tắt
+188|Cách chơi
+189|Stove Brawl V1 bản thử
+190|Chưa mở
+191|Qua màn {0} trước
+192|Hướng dẫn
+193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ trộm phô mai, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy phô mai; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo phô mai còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng phô mai ở xưởng để nâng tháp vĩnh viễn
+194|Trang phục đầu bếp
+195|Tạo nhân vật
+196|Tự phối\ntóc, áo, mũ\nvũ khí, màu
+197|Chạm mô hình để xoay
+198|Đang ra trận
+199|Chọn ra trận
+200|{0} Đá quý
+201|Phô mai +100
+202|Không đủ đá quý
+203|Đã đổi nhân vật ra trận
+204|Đã thay trang phục mới
+205|Đã chọn
+206|Tấn công
+207|Tốc bắn
+208|Tầm bắn
+209|Mật ong + thịt viên =
+210|Mật ong + ớt =
+211|Bẫy kéo sợi
+212|Chí mạng caramel
+213|Xưởng cấp {0}/5 · Mỗi cấp tấn công +8% tầm +3%
+214|Đã tối đa
+215|Nâng bằng điểm ×{0}
+216|Nâng cấp ({0}      )
+217|Không đủ phô mai, đánh một màn hoặc xem cửa hàng
+218|Nâng cấp thành công, áp dụng từ trận sau
+219|Hộp ưu đãi ngày
+220|300 Đá quý + 500 Phô mai
+221|Đã mua hôm nay
+222|¥12  Giảm 70%
+223|Phô mai miễn phí mỗi ngày
+224|Mai quay lại
+225|Nhận miễn phí
+226|60 Đá quý
+227|980 Đá quý
+228|1000 Phô mai
+229|3000 Phô mai
+230|Nạp đá quý · Thử
+231|Phô mai & hộp
+232|Trang phục huyền thoại · Phô mai · Điểm
+233|Không đủ đá quý, có thể nạp ở trên
+234|Phô mai +{0}
+235|Thanh toán thử
+236|Thanh toán thử: không trừ tiền thật, xác nhận là nhận ngay.\nTrước khi phát hành sẽ đổi sang mua hàng App Store.
+237|Hủy
+238|Thanh toán
+239|Đã mở Thẻ Cao cấp
+240|Đã nhận +{0} đá quý
+241|Trang phục huyền thoại
+242|Điểm nâng tháp
+243|Cả đống phô mai
+244|{0} · Đã thêm vào trang phục
+245|×{0} · Nâng miễn phí một cấp ở xưởng tháp
+246|+{0} Phô mai
+247|Nhận
+248|Đang làm nóng chảo… {0}%
+249|Liên minh Chảo gang
+250|Hiệp sĩ Phô mai
+251|Đội Cay
+252|Xưởng Mật ong
+253|Quán Nửa đêm
+254|Làm một ván nào!
+255|Giữ bàn phô mai!
+256|Mình lập đội
+257|Cảm ơn!
+258|Đánh hay lắm!
+259|Ván nữa
+260|Tới ngay!
+261|Xông lên!
+262|Mình vừa xong một ván, đợi chút
+263|Hôm nay thủ thành tới Điên mấy rồi?
+264|Bàn phô mai để mình lo
+265|Mình mở phòng
+266|Bạn bè {0}
+267|Cúp {0}  ·  Trực tuyến (AI)
+268|Nhắn riêng
+269|Chưa có bạn, tìm ở bên phải để thêm nhé
+270|Tìm người chơi
+271|Nhập tên, ví dụ: Sushi
+272|Chưa mở trực tuyến: bạn bè là đầu bếp AI, mời = thêm một đồng đội AI
+273|Cúp {0}
+274|Thêm
+275|Không tìm thấy "{0}"
+276|Đã là bạn hết rồi
+277|Đã thêm bạn "{0}"
+278|Đội đã đủ
+279|"{0}" đã vào đội (đồng đội AI)
+280|Tạo hội
+281|Tên hội
+282|Tạo
+283|Bếp của tôi
+284|Hội gợi ý
+285|Thành viên {0}/30  ·  Cần {1} cúp
+286|Gia nhập
+287|Không đủ cúp
+288|Còn thiếu {0} cúp
+289|Thành viên {0}/30  ·  Cúp hội {1}
+290|Trò chuyện hội
+291|Rời hội
+292|Tôi (Đầu bếp tập sự)
+293|Cúp {0}  ·  Đội trưởng
+294|Cúp {0}  ·  Thành viên (AI)
+295|Chưa mở trực tuyến: thành viên hội là đầu bếp AI, chỉ lưu trên máy này
+296|Đã vào hội "{0}"
+297|Đã rời hội
+298|Hãy thêm bạn hoặc vào hội trước
+299|Nói gì đó…
+300|Gửi
+301|Chưa mở trực tuyến: đối phương là AI, sẽ tự trả lời
+302|Mật ong + ớt, kích hoạt chí mạng caramel!
+303|Tranh phô mai: giành 10 phô mai và giữ vững để thắng.
+304|Bị hạ gục sẽ rơi phô mai đang cầm, cẩn thận nhé.
+305|Tích đầy tuyệt chiêu rồi tung, xoay chuyển cục diện.
+306|Stove Brawl
+307|Bắt đầu!
+308|Độ khó: {0} · {1} hang chuột · {2} đợt
+309|Đại xóc chảo lửa
+310|Bị hạ! Rơi {0} phô mai, 3 giây sau trở lại
+311|Đợt {0} đến rồi!
+312|Không đủ xu phô mai, hạ chuột để kiếm
+313|Tháp Cấp {0}
+314|Không đủ xu phô mai, hạ chuột và đập thùng để kiếm
+315|Đủ 10 miếng! Trụ {0} giây
+316|Đối thủ đủ 10 miếng! Mau hạ gục họ
+317|Ớt phun lửa  60
+318|Hũ mật ong  50
+319|Ném thịt viên  70
+320|Đợt {0}/{1}
+321|Đợt sau: 0:{0}
+322|Chuột còn lại: {0}
+323|Xu phô mai {0}
+324|Trụ {0} giây!
+325|   Đối thủ còn {0} giây
+326|Tuyệt chiêu
+327|Chiến thắng!
+328|Thất bại
+329|Hoàn thành "{0}"!
+330|"{0}" thất bại
+331|Giữ được {0}/{1} · Đẩy lùi {2} con
+332|Phô mai {0} miếng · Đẩy lùi {1} con
+333|Chơi lại
+334|{0} hạ gục {1}
+335|Bạn
+336|Đồng đội
+337|CHIẾN THẮNG
+338|THẤT BẠI
+339|Bị hạ {0}
+340|Sát thương {0}
+341|Sát thương cao nhất
+342|Hạ gục nhiều nhất
+343|Chơi lại
+344|Tiếp tục
+345|Bàn thắng đẹp! {0} - {1}
+346|Đối thủ ghi bàn! {0} - {1}
+347|Bị chuột ghi bàn! {0} - {1}
+348|Có bóng!
+349|Gã cứng khăn đỏ
+350|Kiếm sĩ chim
+351|Đầu trọc râu bạc
+352|Người rừng
+353|Mục sư
+354|Chú hề
+355|Tài xế
+356|Mũ trùm sừng hươu
+357|Chú râu đỏ
+358|Bác nông dân
+359|Anh nông dân
+360|Quần yếm
+361|Tiên tóc vàng
+362|Tiên tóc cam
+363|Dân leo núi
+364|Hiệp sĩ
+365|Ông râu trắng
+366|Pháp sư
+367|Thiếu nữ phép thuật
+368|Xạ thủ mũ trùm
+369|Bé mặc đồ khủng long
+370|Khủng long
+371|Ninja
+372|Thánh kỵ sĩ
+373|Chiến binh lá
+374|Cô gái mũ lưỡi trai
+375|Cậu bé đội mũ ngược
+376|Du hiệp
+377|Rô-bốt A
+378|Rô-bốt B
+379|Mũ trùm xanh lá
+380|Nữ hiệp tóc nâu
+381|Phi hành gia
+382|Siêu anh hùng
+383|Cựu binh
+384|Tiểu quỷ
+385|Lính đồ chơi
+386|Ma cà rồng
+387|Cô gái tóc đỏ
+388|Khăn đỏ
+389|Mũ gấu
+390|Mũ chú hề
+391|Kính râm
+392|Kính bảo hộ
+393|Mũ rơm
+394|Mũ rơm (rộng)
+395|Mũ tiên
+396|Mũ tiên (hoa)
+397|Mũ lưỡi trai
+398|Mũ giáp hiệp sĩ
+399|Kính tròn
+400|Mũ phù thủy
+401|Kính nhìn đêm
+402|Băng đầu ninja
+403|Mặt nạ ninja
+404|Mũ giáp thánh kỵ sĩ
+405|Kính gọng to
+406|Khăn che mặt
+407|Mũ phi hành gia
+408|Mũ quân đội cao
+409|Kính tròn nhỏ
+410|Mũ nhọn
+411|Áo choàng lông vũ
+412|Đuôi chim
+413|Túi thảo dược
+414|Ba lô đồ nghề
+415|Ba lô leo núi
+416|Áo choàng đỏ
+417|Áo choàng tím
+418|Áo choàng thánh kỵ sĩ
+419|Áo choàng lá
+420|Cặp sách
+421|Ba lô thể thao
+422|Áo choàng xanh
+423|Ống tên
+424|Áo khoác xanh lá
+425|Áo choàng xanh lá
+426|Ba lô phản lực
+427|Áo choàng anh hùng
+428|Đuôi quỷ
+429|Chìa lên dây cót
+430|Cánh dơi
+431|Tay không
+432|Chảo
+433|Dao bếp
+434|Kiếm một tay
+435|Rìu
+436|Dao găm
+437|Cờ lê lớn
+438|Cốc bia lớn
+439|Búa đồ chơi
+440|Búa chiến
+441|Búa gỗ
+442|Katana
+443|Kiếm ánh sáng
+444|Đao cong
+445|Kiếm liễu
+446|Kiếm lông vũ
+447|Kẹo gậy
+448|Chùy gai
+449|Chày giã thuốc
+450|Đại kiếm hai tay
+451|Đại rìu hai tay
+452|Giáo
+453|Chĩa ba
+454|Chổi
+455|Gậy phép
+456|Gậy trưởng lão
+457|Đũa phép
+458|Gậy ngôi sao
+459|Nỏ cầm tay
+460|Súng lục
+461|Súng săn
+462|Súng laser
+463|Súng bắn tỉa
+464|Súng đồ chơi
+465|Hũ mứt
+466|Nồi bay
+467|Đĩa bay
+468|Thuốc ớt
+469|Thuốc dưa chua
+470|Bom chú hề
+471|Bom khói
+472|Không cầm
+473|Khiên tròn
+474|Khiên huy hiệu
+475|Khiên vuông
+476|Khiên gai
+477|Khiên thánh kỵ sĩ
+478|Khiên chữ thập
+479|Khiên lá
+480|Khiên sắt đen
+481|Khiên chống bạo động
+482|Cô gái xẻng
+483|Chú cờ lê
+484|Pháp sư áo tím
+485|Hiệp sĩ giáp sắt
+486|Tài xế kính râm
+487|Chú hề bom
+488|Bé khủng long
+489|Tiểu tiên
+490|Lực sĩ mũ gấu
+491|Phù thủy thuốc
+492|Nữ đầu bếp đĩa bay
+493|Không đội
+494|Không đeo
+495|Nhân vật tự tạo (thử)
+496|Gợi ý
+497|Mặt và tóc
+498|Áo
+499|Quần và giày
+500|Mũ
+501|Kính và mặt nạ
+502|Đồ đeo lưng
+503|Vũ khí
+504|Khiên
+505|Màu
+506|Đứng
+507|Đi
+508|Chạy
+509|Tấn công
+510|Reo hò
+511|Trúng đòn
+512|Kéo để xoay
+513|Vũ khí: {0} · {1}
+514|Tầm xa
+515|Cận chiến
+516|Thử
+517|Ngẫu nhiên
+518|Lưu và ra trận
+519|Đầu này không đội được
+520|Vũ khí hai tay
+521|Bộ này không mặc được, thử cái khác nhé
+522|Màu áo chính
+523|Tóc / râu
+524|Da
+525|Màu gốc
+526|Xanh {0}   {1}:{2}   {3} Đỏ
+527|Độ trễ {0} ms{1}
+528|  Mạng yếu
+529|Người chơi
+530|Không có mã đội này
+531|Đội đã đủ người
+532|Trận trực tuyến không tìm thấy /root/ZtNet, chơi ngoại tuyến
+533|Mạng không ổn định, đang kết nối lại…
+534|Bị hạ! 3 giây sau trở lại
+535|Hiệp phụ!
+536|Hiệp phụ: bàn tiếp theo quyết định!
+537|{0} mất kết nối, AI tạm chơi thay
+538|{0} đã quay lại
+539|Đầu bếp{0}
+540|Máy chủ thử
+541|Ngoại tuyến · Đấu AI
+542|Đang kết nối…
+543|Không kết nối · Đấu AI
+544|{0} không kết nối · Đấu AI
+545|Máy chủ
+546|Tự động (nhanh nhất)
+547|Độ trễ
+548|Chưa có máy chủ trực tuyến, hiện tất cả là đấu AI
+549|Không kết nối
+550|Tự động (nhanh nhất): nối tới máy chủ có độ trễ thấp nhất.\nChọn tay: chỉ nối máy chủ bạn chọn, có thể khó ghép người hơn.
+551|Thành viên
+552|Đội trưởng bấm "Bắt đầu", cả đội cùng ghép {0}; thiếu người thì AI bù vào
+553|(Cùng đội)
+554|Lập đội rồi gửi mã đội cho bạn bè, hoặc nhập mã đội của bạn để vào
+555|Lập đội
+556|Mã đội
+557|Sao chép mã
+558|Đã chép mã đội {0}, gửi cho bạn bè là vào được
+559|Rời đội
+560|Vào đội của bạn
+561|Nhập mã đội 6 số
+562|Mã đội gồm 6 số
+563|Chờ đội trưởng bắt đầu
+564|Máy chủ không phản hồi, ván này đấu AI
+565|Không kết nối được máy chủ, ván này đấu AI
+566|Thiếu người, AI đang bù chỗ
+567|Đội trưởng đã hủy ghép trận
+568|Cậu bé mũ đầu ưng (tạm)
+569|Đội mũ trùm đầu ưng, đi giày lò xo; cận chiến tay không, bật nhảy linh hoạt.
+570|Liên quyền lò xo
+571|Pháo thủ thùng rượu (tạm)
+572|Pháo thủ vác pháo thùng rượu, ném chai rượu từ xa.
+573|Bắn chai rượu
+574|Ngôn ngữ
+575|{0}  {1}
+576|{0}/{1} hoàn thành
+577|{0}   Đối thủ còn {1} giây
+578|Hợp tác 4 · {0}
+579|{0} AI
+580|Mẹo: {0}
+581|Tiếp theo: {0}
+582|Độ khó: {0}
+583|Thủ thành · Màn {0} {1}
+584|Điên {0}
+585|Đã chọn: {0}
+586|Hội: {0}
+587|Đạn {0}
+588|TA
+589|ĐỊCH
+590|Đấu AI

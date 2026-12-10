@@ -1,0 +1,591 @@
+0|Arena Lobi Depan
+1|Arena Panggangan Membara
+2|Bengkel Persiapan
+3|Arena Ruang Pendingin
+4|Arena Dapur Pusat
+5|Labirin Gudang Anggur
+6|Tungku Hidangan Karamel
+7|Dapur Mekanik
+8|Aula Besar Kekaisaran
+9|Tantangan Bos: Arena Raja Tikus
+10|Rebut Keju + Serangan Mendadak
+11|Cef Bebas (Serangan Balik Cef)
+12|Gelombang Tikus Tanpa Akhir + Kedudukan Dunia
+13|Meja Saji Depan
+14|Gang Panggangan
+15|Lorong Pendingin
+16|Bengkel Roti
+17|Kios Makanan Laut
+18|Dapur Tengah Malam
+19|Aula Sup Emas
+20|Pasar Rempah
+21|Gudang Keju
+22|Dapur Hijau
+23|Lapangan Oven Panas
+24|Pertahanan Kompor
+25|Rebutan Keju
+26|Sepak Bola Keju
+27|Tower defense aksi · Tahan 5 gelombang
+28|Tawuran keju · Kabut menyempit, kumpulkan 10
+29|Lapangan dapur · Pukul bola keju ke gawang oven
+30|Kampanye
+31|Sembilan dapur sampai ke aula kekaisaran
+32|Tantangan Bos
+33|Arena Raja Tikus, tiga gelombang penentu
+34|Rebut Keju
+35|Rebut keju di tengah, waspadai serangan
+36|Serangan Balik Cef
+37|Tanpa menara, hanya cef dan kuali
+38|Gelombang Tanpa Akhir
+39|Tak ada akhir. Berapa gelombang anda bertahan?
+40|Penembak Cili
+41|Ketapel Bebola Daging
+42|Pot Madu
+43|Cef Putih Klasik
+44|Baju cef putih · Kuali perak-hitam
+45|Cef Emas
+46|Kuali dan syal emas · Aura bintang
+47|Cef Api
+48|Jubah merah tua · Kuali menyala
+49|Cef Mecha
+50|Pukul mundur jarak dekat · Kuali foton
+51|Gadis Cili
+52|Bakar jarak jauh · Bola api pedas
+53|Pak Cik Madu Lapis Baja
+54|Tank pelambat · Sarang emas
+55|Pakar Smoothie Es
+56|Penyembuhan pasukan · Shake es
+57|Ninja Sushi
+58|Pembunuh lincah · Tebasan angin
+59|Langka
+60|Epik
+61|Legendaris
+62|Madu memperlambat + api cili = kritikal karamel!
+63|Bebola Daging ke tikus terbakar = "tumis meledak" dengan area lebih luas
+64|Bebola Daging ke tikus bermadu meninggalkan jebakan lengket
+65|Pecahkan peti untuk keju. Tong minyak meledak
+66|Menara boleh ditingkatkan dua kali dan berubah rupa apabila maksimum
+67|Senyap
+68|Bunyi
+69|Wira Baru
+70|Karakterku
+71|Watak Buatan
+72|300 Permata
+73|Pilih Pertarungan
+74|Pass Cef
+75|Bengkel Menara
+76|Kedai Cef
+77|Cef Magang
+78|Kedudukan segera hadir
+79|Rakan
+80|Kelab
+81|Sembang
+82|Tahap
+83|Kedai
+84|Bengkel
+85|Undang
+86|Baki masa: 14 hari
+87|4 Pemain Dalam Talian
+88|Main
+89|Cef
+90|Kedudukan
+91|Pilih
+92|Cadangan
+93|Selesai
+94|Dek
+95|Tarung 3v3
+96|Cef Tomat
+97|Jago Sudip
+98|Saus Cili
+99|Pemburu Keju
+100|Pot Madu
+101|Lelaki Telur Ceplok
+102|Raja Ladu
+103|Merica
+104|Gulungan Sushi
+105|Peha Ayam
+106|Bola Keju
+107|Xiaolongbao
+108|Co-op 4 Pemain
+109|Mencari pemain
+110|Keluar
+111|Perlawanan dijumpai!
+112|Cef Kucing Belang
+113|Cef Celemek
+114|Raja Tikus Berzirah
+115|Tikus Bom
+116|Tikus Perisai
+117|Saya
+118|Ayo!
+119|Co-op 4 pemain: jaga kompor dan usir tikus!
+120|Kumpulkan 10 keju dan bertahan untuk menang!
+121|Tendang bola keju ke gawang lawan!
+122|Berlawan!
+123|Peta · {0}
+124|Memanaskan kuali… 0%
+125|Co-op 4 pemain: jaga kompor, usir tikus!
+126|Tahap Spesial
+127|Jangan biarkan tikus mencuri keju!
+128|Pukul dan cetak gol, hancurkan oven merah!
+129|Tahap Ekstrem
+130|Solo · Pertahanan tahap 6
+131|Solo · Pertahanan tahap 5
+132|Tower defense · Kampanye dapur (6 tahap)
+133|Bertahan!
+134|Normal
+135|Sukar
+136|Pakar
+137|Master
+138|{0} lubang tikus · {1} gelombang
+139|4 lubang tikus · Tikus lebih kuat
+140|Menangkan "{0}" untuk membuka "{1}"
+141|Tamatkan pertahanan tahap {0} dulu untuk masuk tahap {1}
+142|Tahap {0}
+143|Tamatkan tahap sebelumnya untuk membuka
+144|Tower defense · Tahap {0} {1}  |  5 gelombang · Menara cili/madu
+145|2 peti (300 keju)
+146|50 Permata
+147|Kotak Kejutan
+148|100 Keju
+149|150 Keju
+150|10 Permata
+151|Topi cef (XP pass +100)
+152|Sudah diklaim
+153|Ketik untuk klaim
+154|Terkunci
+155|Kembali ke Lobi
+156|Hadiah\nGratis
+157|Pass\nDeluxe
+158|Hadiah Akhir
+159|Hadiah Akhir +45
+160|Lv.30 membuka: Cef Mecha
+161|Misi Harian
+162|Kalahkan 15 tikus di Pertahanan Kompor
+163|Kumpulkan total 50 keju
+164|Pasang 4 menara pertahanan
+165|Aktifkan Deluxe
+166|Deluxe aktif, sisa waktu: 14 hari
+167|Pass Deluxe aktif!
+168|Aktifkan Deluxe untuk klaim
+169|Kotak Kejutan: 400 keju
+170|Kotak Kejutan: 30 permata
+171|Kotak Kejutan: XP pass +150
+172|Dapat: {0}
+173|XP pass +60
+174|Pasukan
+175|Cef AI {0}
+176|Kosong
+177|Ketua
+178|Rakan AI
+179|Dalam Talian sedang dibangunkan
+180|Tambah rakan AI
+181|Rakan AI penuh
+182|Kosongkan pasukan
+183|Berbilang pemain sedang dibangunkan, versi ini hanya solo
+184|Nota: berbilang pemain sedang dibangunkan. Di sini hanya jumlah rakan AI yang disimpan.
+185|Tetapan
+186|Hidup
+187|Mati
+188|Cara Bermain
+189|Stove Brawl V1 Beta
+190|Terkunci
+191|Tamatkan tahap {0} dulu
+192|Panduan Permainan
+193|· Geser kiri untuk bergerak, ketik kuali di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas mencuri keju; habis 20, anda kalah\n· Pecahkan peti untuk keju; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar bebola daging: jebakan lengket\n· 1–3 bintang sesuai sisa keju; makin banyak bintang, makin banyak hadiah\n· Pakai keju di bengkel untuk meningkatkan menara selamanya
+194|Kostum Cef
+195|Buat
+196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
+197|Ketik model untuk memutar
+198|Bertugas
+199|Pilih
+200|{0} Permata
+201|Keju +100
+202|Permata kurang
+203|Wira diganti
+204|Kostum baru dipakai
+205|Terpilih
+206|Serangan
+207|Laju Tembak
+208|Jangkauan
+209|Madu + bebola daging =
+210|Madu + cili =
+211|Jebakan Lengket
+212|Kritikal Karamel
+213|Bengkel Lv {0}/5 · Tiap level: serangan +8% jangkauan +3%
+214|Tahap Maks
+215|Tingkatkan dgn poin ×{0}
+216|Tingkatkan ({0}      )
+217|Keju kurang. Main satu tahap atau cek kedai
+218|Berjaya! Berlaku di pertarungan seterusnya
+219|Kotak Promo Harian
+220|300 Permata + 500 Keju
+221|Dibeli hari ini
+222|¥12  DISKAUN 70%
+223|Keju Percuma Harian
+224|Kembali besok
+225|Klaim percuma
+226|60 Permata
+227|980 Permata
+228|1000 Keju
+229|3000 Keju
+230|Isi Permata · Ujian
+231|Keju & Kotak
+232|Kostum legendaris · Keju · Poin
+233|Permata kurang. Isi semula di atas
+234|Keju +{0}
+235|Bayaran Ujian
+236|Bayaran uji beta: tiada wang asli yang ditarik, item langsung masuk.\nAkan diganti pembelian App Store sebelum rilis.
+237|Batal
+238|Bayar
+239|Pass Deluxe terbuka
+240|Permata +{0} diterima
+241|Kostum Cef Legendaris
+242|Poin Peningkatan Menara
+243|Setumpuk keju
+244|{0} · Ditambahkan ke kostum
+245|×{0} · Peningkatan percuma di Bengkel Menara
+246|+{0} Keju
+247|Ambil
+248|Memanaskan kuali… {0}%
+249|Aliansi Kuali
+250|Kesatria Keju
+251|Pasukan Pedas
+252|Bengkel Madu
+253|Kantin Tengah Malam
+254|Jom main!
+255|Jaga kejunya!
+256|Saya buat pasukan
+257|Terima kasih!
+258|Hebat!
+259|Sekali lagi
+260|Segera ke sana!
+261|Serang!
+262|Baru selesai main, tunggu sebentar
+263|Hari ini sampai Gila berapa di Pertahanan?
+264|Keju serahkan padaku
+265|Saya buka room
+266|Temanku {0}
+267|Trofi {0}  ·  Dalam Talian (AI)
+268|Mesej
+269|Belum ada rakan. Cari di kanan untuk menambah
+270|Cari Pemain
+271|Ketik nama, mis. Sushi
+272|Dalam Talian belum tersedia: rakan adalah cef AI, undang = tambah rakan AI
+273|Trofi {0}
+274|Tambah
+275|"{0}" tidak dijumpai
+276|Sudah berteman semua
+277|Rakan "{0}" ditambahkan
+278|Pasukan penuh
+279|"{0}" bergabung ke pasukan (AI)
+280|Buat Kelab
+281|Nama kelab
+282|Buat
+283|Dapurku
+284|Kelab Disarankan
+285|Anggota {0}/30  ·  Butuh {1} trofi
+286|Gabung
+287|Trofi kurang
+288|Kurang {0} trofi
+289|Anggota {0}/30  ·  Trofi kelab {1}
+290|Sembang Kelab
+291|Keluar Kelab
+292|Saya (Cef Magang)
+293|Trofi {0}  ·  Ketua
+294|Trofi {0}  ·  Anggota (AI)
+295|Dalam Talian belum tersedia: anggota kelab adalah cef AI yang disimpan di perangkat ini
+296|Bergabung ke kelab "{0}"
+297|Keluar dari kelab
+298|Tambah rakan atau kelab dulu
+299|Katakan sesuatu…
+300|Hantar
+301|Dalam Talian belum tersedia: lawan bicaramu AI dan membalas otomatis
+302|Madu + cili = kritikal karamel!
+303|Rebutan Keju: kumpulkan 10 keju dan bertahan untuk menang.
+304|Jika tumbang, kejumu jatuh. Berhati-hati.
+305|Simpan super sampai penuh lalu balikkan keadaan.
+306|Stove Brawl
+307|Mula!
+308|Kesukaran: {0} · {1} lubang tikus · {2} gelombang
+309|Tumis Api Besar
+310|Tumbang! Jatuh {0} keju, kembali dalam 3 saat
+311|Gelombang {0} datang!
+312|Koin keju kurang. Kalahkan tikus untuk mendapatkannya
+313|Menara Lv{0}
+314|Koin keju kurang. Kalahkan tikus dan pecahkan peti
+315|10 keju! Bertahan {0} saat
+316|Lawan punya 10 keju! Tumbangkan mereka
+317|Api Cili  60
+318|Pot Madu  50
+319|Lempar Bebola Daging  70
+320|Gelombang {0}/{1}
+321|Gelombang seterusnya: 0:{0}
+322|Sisa tikus: {0}
+323|Koin keju {0}
+324|Bertahan {0} saat!
+325|   Lawan: {0} saat
+326|SUPER
+327|Menang!
+328|Kalah
+329|"{0}" selesai!
+330|"{0}" gagal
+331|Bertahan {0}/{1} · Mengusir {2}
+332|Keju {0} · Mengusir {1}
+333|Main Lagi
+334|{0} menumbangkan {1}
+335|Anda
+336|Rakan
+337|MENANG
+338|KALAH
+339|Tumbang {0}
+340|Kerosakan {0}
+341|Kerosakan terbanyak
+342|Tumbangkan terbanyak
+343|Main Lagi
+344|Teruskan
+345|Gol cantik! {0} - {1}
+346|Lawan cetak gol! {0} - {1}
+347|Tikus cetak gol! {0} - {1}
+348|Dapat bola!
+349|Jagoan Bandana Merah
+350|Pendekar Burung
+351|Botak Berjenggot Abu
+352|Orang Liar
+353|Paderi
+354|Badut
+355|Pemandu
+356|Tudung Tanduk Rusa
+357|Pak Cik Jenggot Merah
+358|Pak Tani
+359|Pemuda Tani
+360|Baju Monyet
+361|Pari-pari Pirang
+362|Pari-pari Oranye
+363|Pendaki
+364|Kesatria
+365|Datuk Jenggot Putih
+366|Ahli Sihir
+367|Gadis Ajaib
+368|Penembak Jitu Bertudung
+369|Anak Kostum Dino
+370|Dinosaurus
+371|Ninja
+372|Paladin
+373|Pejuang Daun
+374|Gadis Bertopi
+375|Budak Lelaki Topi Terbalik
+376|Penjelajah
+377|Robot A
+378|Robot B
+379|Tudung Hijau
+380|Pendekar Rambut Cokelat
+381|Astronaut
+382|Superhero
+383|Veteran
+384|Setan Kecil
+385|Prajurit Mainan
+386|Vampir
+387|Gadis Rambut Merah
+388|Bandana Merah
+389|Topi Beruang
+390|Topi Badut
+391|Cermin Mata Hitam
+392|Cermin Mata Pelindung
+393|Topi Jerami
+394|Topi Jerami (lebar)
+395|Topi Pari-pari
+396|Topi Pari-pari (bunga)
+397|Topi Bisbol
+398|Helm Kesatria
+399|Cermin Mata Bulat
+400|Topi Ahli Sihir
+401|Cermin Mata Malam
+402|Ikat Kepala Ninja
+403|Topeng Ninja
+404|Helm Paladin
+405|Cermin Mata Besar
+406|Penutup Wajah
+407|Helm Luar Angkasa
+408|Topi Tentara Tinggi
+409|Cermin Mata Bulat Kecil
+410|Topi Runcing
+411|Jubah Bulu
+412|Ekor Burung
+413|Kantong Herbal
+414|Beg Galas Perkakas
+415|Beg Galas Gunung
+416|Jubah Merah
+417|Jubah Ungu
+418|Jubah Paladin
+419|Jubah Daun
+420|Beg Sekolah
+421|Beg Galas Olahraga
+422|Jubah Biru
+423|Wadah Panah
+424|Mantel Hijau
+425|Jubah Hijau
+426|Jetpack
+427|Jubah Wira
+428|Ekor Setan
+429|Kunci Putar
+430|Sayap Kelelawar
+431|Tangan Kosong
+432|Kuali
+433|Pisau Dapur
+434|Pedang
+435|Kapak
+436|Belati
+437|Sepana Besar
+438|Gelas Besar
+439|Palu Mainan
+440|Palu Perang
+441|Palu Kayu
+442|Katana
+443|Pedang Cahaya
+444|Pedang Lengkung
+445|Rapier
+446|Pedang Bulu
+447|Gula-gula Tongkat
+448|Gada Berduri
+449|Alu
+450|Pedang Dua Tangan
+451|Kapak Dua Tangan
+452|Tombak
+453|Serampang
+454|Sapu
+455|Tongkat
+456|Tongkat Tetua
+457|Tongkat Sihir
+458|Tongkat Bintang
+459|Busur Silang Tangan
+460|Pistol
+461|Senapang Patah
+462|Pistol Laser
+463|Senapang Runduk
+464|Pistol Mainan
+465|Balang Jem
+466|Periuk Terbang
+467|Piring Terbang
+468|Ramuan Cili
+469|Ramuan Jeruk
+470|Bom Badut
+471|Bom Asap
+472|Tiada
+473|Perisai Bulat
+474|Perisai Lambang
+475|Perisai Kotak
+476|Perisai Duri
+477|Perisai Paladin
+478|Perisai Salib
+479|Perisai Daun
+480|Perisai Besi Hitam
+481|Perisai Rusuhan
+482|Gadis Sudip
+483|Pak Cik Sepana
+484|Ahli Sihir Jubah Ungu
+485|Kesatria Besi
+486|Pemandu Cermin Mata
+487|Badut Bom
+488|Dino Kecil
+489|Pari-pari Kecil
+490|Sasa Topi Beruang
+491|Ahli Sihir Ramuan
+492|Cef Frisbee
+493|Tiada
+494|Tiada
+495|Watak Buatan (beta)
+496|Cadangan
+497|Wajah & Rambut
+498|Atasan
+499|Seluar & Kasut
+500|Topi
+501|Cermin Mata & Topeng
+502|Punggung
+503|Senjata
+504|Perisai
+505|Warna
+506|Diam
+507|Jalan
+508|Lari
+509|Serang
+510|Sorak
+511|Kena
+512|Geser untuk memutar
+513|Senjata: {0} · {1}
+514|Jarak jauh
+515|Jarak dekat
+516|Ujian
+517|Acak
+518|Simpan & Pakai
+519|Tidak muat di kepala ini
+520|Dua tangan
+521|Kombinasi ini tidak cocok. Cuba yang lain
+522|Warna Baju
+523|Rambut / Jenggot
+524|Kulit
+525|Asli
+526|Biru {0}   {1}:{2}   {3} Merah
+527|Ping {0} ms{1}
+528|  Rangkaian lemah
+529|Pemain
+530|Kod pasukan tidak dijumpai
+531|Pasukan penuh
+532|Perlawanan dalam talian: /root/ZtNet tidak dijumpai, main luar talian
+533|Rangkaian tidak stabil, menyambung semula…
+534|Tumbang! Kembali dalam 3 saat
+535|Masa Tambahan!
+536|Masa Tambahan: gol seterusnya menang!
+537|{0} terputus, AI menggantikan
+538|{0} kembali
+539|Cef{0}
+540|Pelayan Ujian
+541|Luar Talian · lawan AI
+542|Menyambung…
+543|Luar Talian · lawan AI
+544|{0} tidak dapat dihubungi · lawan AI
+545|Pelayan
+546|Otomatis (tercepat)
+547|Ping
+548|Belum ada pelayan dalam talian, semua lawan AI
+549|Tidak dapat dihubungi
+550|Otomatis (tercepat): menyambung ke pelayan dengan ping terendah.\nManual: hanya pelayan pilihanmu; mencari pemain boleh lebih lama.
+551|Anggota
+552|Ketua mengetuk "Main" dan seluruh pasukan mencari {0}; AI mengisi yang kosong
+553|(Pasukan sama)
+554|Buat pasukan lalu hantar kodenya ke rakan, atau masukkan kod rakan
+555|Buat Pasukan
+556|Kod Pasukan
+557|Salin Kod
+558|Kod pasukan {0} disalin. Hantar ke rakan untuk bergabung
+559|Keluar Pasukan
+560|Gabung Pasukan Rakan
+561|Masukkan kod pasukan 6 digit
+562|Kod pasukan harus 6 digit
+563|Menunggu ketua memulai
+564|Pelayan tidak merespons, kali ini lawan AI
+565|Tak boleh terhubung ke pelayan, kali ini lawan AI
+566|Pemain kurang, AI mengisi
+567|Ketua membatalkan pencarian
+568|Budak Tudung Elang (sementara)
+569|Tudung elang dan sepatu pegas. Berlawan tangan kosong dan lincah melompat.
+570|Pukulan Pegas
+571|Penembak Tong (sementara)
+572|Melempar botol dari jauh dengan meriam tong.
+573|Tembakan Botol
+574|Bahasa
+575|{0}  {1}
+576|{0}/{1} selesai
+577|{0}   Lawan: {1} saat
+578|Co-op 4 · {0}
+579|{0} AI
+580|Petua: {0}
+581|Seterusnya: {0}
+582|Kesukaran: {0}
+583|Pertahanan · Tahap {0} {1}
+584|Gila {0}
+585|Dipilih: {0}
+586|Kelab: {0}
+587|Peluru {0}
+588|KITA
+589|LAWAN
+590|Lawan AI
