@@ -60,13 +60,13 @@ static func ban_left() -> float:
 	return maxf(0.0, float(int(cfg.get_value("leave", "ban_until", 0))) - Time.get_unix_time_from_system())
 
 
-# 给玩家看的一句话
+# 给玩家看的一句话（整句模板，方便多语言按模板翻译）
 static func notice(lost: int, rec: Dictionary) -> String:
-	var s: String = "你上一局中途离开，按输算"
+	var ban_m: int = int(round(float(rec.get("ban", 0.0)) / 60.0))
+	if ban_m > 0:
+		if lost > 0:
+			return "你上一局中途离开，按输算，奖杯 -%d；24 小时内第 %d 次，%d 分钟内不能匹配" % [lost, int(rec["n"]), ban_m]
+		return "你上一局中途离开，按输算；24 小时内第 %d 次，%d 分钟内不能匹配" % [int(rec["n"]), ban_m]
 	if lost > 0:
-		s += "，奖杯 -%d" % lost
-	if float(rec.get("ban", 0.0)) > 0.0:
-		s += "；24 小时内第 %d 次，%d 分钟内不能匹配" % [int(rec["n"]), int(round(float(rec["ban"]) / 60.0))]
-	else:
-		s += "；再中途离开会暂时不能匹配"
-	return s
+		return "你上一局中途离开，按输算，奖杯 -%d；再中途离开会暂时不能匹配" % lost
+	return "你上一局中途离开，按输算；再中途离开会暂时不能匹配"

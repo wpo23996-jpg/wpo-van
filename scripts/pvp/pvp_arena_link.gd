@@ -44,6 +44,7 @@ var ping_t: float = 0.0
 var net_tip: Control = null         # 网络断开时屏幕中上方的“重新连接中”提示
 var snap_seen: int = -1
 var snap_quiet: float = 0.0
+var overtime: bool = false        # 加时了：下一球直接结束，不播停顿
 
 
 func attach(a: Node) -> void:
@@ -151,6 +152,8 @@ func _rewire_buttons() -> void:
 # pvp_client 每一步来要操作：读 zt_arena 的双摇杆（_input 已经把触摸、键盘写进 joy / atk_buf / atk_dir / want_ult）
 func _input_for(me: Dictionary) -> Dictionary:
 	var joy: Vector2 = arena.get("joy")
+	if mode == "soccer" and float(arena.get("goal_show_t")) > 0.0:
+		joy = Vector2.ZERO   # 进球演出时自己也站着（服务器这 2 秒也不结算出手）
 	var out: Dictionary = {"mx": joy.x, "mz": joy.y, "aim": float(me.get("yaw", 0.0)), "atk": false, "ult": false}
 	var atk_buf: float = arena.get("atk_buf")
 	# 0.12 秒输入缓冲：按下后 0.12 秒内只要能出手就出（和单机一样）
@@ -214,6 +217,8 @@ func _local_team(s: int) -> int:
 
 func frame(dt: float, real: float) -> void:
 	var w: Dictionary = client.world
+	if _goal_pause(dt, real):
+		return
 	if float(arena.get("start_t")) > 0.0:
 		arena.set("start_t", float(arena.get("start_t")) - real)
 	arena.set("clock", float(arena.get("clock")) + dt)
@@ -233,6 +238,26 @@ func frame(dt: float, real: float) -> void:
 	arena.call("_hud_text")
 	_net_tip(real)
 	_ping_show(real)
+
+
+# 进球演出的 1.9 秒：画面停在进球那一刻（人物播欢呼/低头），不按快照挪人；结束后由快照把大家放回开球位
+func _goal_pause(dt: float, real: float) -> bool:
+	if mode != "soccer":
+		return false
+	var gs: float = float(arena.get("goal_show_t"))
+	if gs <= 0.0:
+		return false
+	gs -= dt
+	arena.set("goal_show_t", maxf(gs, 0.0))
+	if gs <= 0.0:
+		arena.call("_goal_show_end")
+		my_prev = client.me.get("pos", my_prev) if client.me is Dictionary else my_prev
+		return false
+	arena.call("_camera", real)
+	arena.call("_hud_text")
+	_net_tip(real)
+	_ping_show(real)
+	return true
 
 
 # 延迟：每 0.5 秒刷新；绿 <80ms、黄 <150ms、红 ≥150ms；整体半透明
@@ -835,6 +860,11 @@ func _on_event(kind: int, d: Dictionary) -> void:
 			var by: int = int(d["by"])
 			var at: Vector3 = d["pos"]
 			var dmg: float = float(d["dmg"])
+			# 结算页“伤害”：联机时单机那套记账不跑，按服务器的命中事件累计（用户 iPhone 录屏里全是“伤害 0”）
+			if by == my_slot:
+				arena.set("me_dmg", float(arena.get("me_dmg")) + dmg)
+			elif slot_bot.has(by):
+				slot_bot[by]["dmg"] = float(slot_bot[by].get("dmg", 0.0)) + dmg
 			if bool(d["rat"]):
 				var rid: int = int(d["id"])
 				arena.call("_hit_star", at + Vector3(0, 0.8, 0), 1.3 if by == my_slot else 0.9)
@@ -909,13 +939,19 @@ func _on_event(kind: int, d: Dictionary) -> void:
 			arena.call("_burst", (arena.get("ball_pos") as Vector3) + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.2), 10, 5.0)
 			arena.call("_sfx", "hit")
 		W.EV_GOAL:
-			var mine: bool = int(d["team"]) == my_team
-			arena.call("_say", ("漂亮破门！ %d - %d" if mine else "对手进球了！ %d - %d") % [int(d["a"]) if my_team == 0 else int(d["b"]), int(d["b"]) if my_team == 0 else int(d["a"])])
-			if mine:
+			# 和单机一样的进球演出（战斗线程 1a7d9d9 的 _goal_show）：两边都有，进球方欢呼、丢球方低头，
+			# 镜头看球门停 1.9 秒（服务器同时停顿 2 秒、把所有人放回开球位），最后一球直接结算不停顿
+			var sc: int = int(d["team"])
+			var lim: float = R.half_w(client.lay) - 0.4
+			var bp: Vector3 = arena.get("ball_pos")
+			var gp := Vector3(lim if sc == 0 else -lim, 1.0, clampf(bp.z, -2.4, 2.4))
+			var fin: bool = overtime or maxi(int(d["a"]), int(d["b"])) >= 2
+			if arena.has_method("_goal_show"):
+				arena.call("_goal_show", 0 if sc == my_team else 1, gp, not fin)
+			else:
 				arena.call("_big_banner", "GOAL!!", Color(1.0, 0.78, 0.16), 104.0, 112)
-				arena.call("_confetti")
-				arena.call("_sfx", "win")
 		W.EV_OVERTIME:
+			overtime = true
 			arena.call("_say", "加时赛！" if mode == "cheese" else "加时赛：下一球定胜负！")
 		W.EV_WAVE:
 			if int(d["wave"]) > 1:
@@ -1023,4 +1059,8 @@ func _end(d: Dictionary) -> void:
 		if int(p["slot"]) == my_slot:
 			arena.set("me_k", int(p["kos"]))
 			arena.set("me_d", int(p["deaths"]))
+		elif slot_bot.has(int(p["slot"])):
+			# 结算页其他人的击倒/被击倒也用服务器的数
+			slot_bot[int(p["slot"])]["k"] = int(p["kos"])
+			slot_bot[int(p["slot"])]["d"] = int(p["deaths"])
 	arena.call("_finish", me_won)

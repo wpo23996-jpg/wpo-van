@@ -257,10 +257,16 @@ func step() -> void:
 		phase_t += R.DT
 		return
 	if reset_t > 0.0:
-		# 进球后的停顿：人照常能走（和手机端预测保持一致），但不结算攻击、球不动
+		# 进球后的停顿：人照常能走（和手机端预测保持一致），但不结算攻击、球不动。
+		# 手机端这时在播进球演出（进球方欢呼、丢球方低头），自己不给移动；人机也站着不动
 		reset_t -= R.DT
 		for p in players:
-			R.step_player(lay, p, _next_input(int(p["slot"])))
+			var rin: Dictionary = _next_input(int(p["slot"]))
+			if controlled_by_ai(int(p["slot"])):
+				rin = rin.duplicate()
+				rin["mx"] = 0.0
+				rin["mz"] = 0.0
+			R.step_player(lay, p, rin)
 		_record_history()
 		return
 	clock += R.DT
@@ -412,6 +418,9 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 			ball_vel = dir * (24.0 if ult else 16.5)
 			_xp(att, 4.0)
 			_ev_all(_ev(W.EV_KICK, [["u8", int(att["slot"])], ["u8", 1 if ult else 0]]))
+		elif not ult and controlled_by_ai(int(att["slot"])):
+			# 和单机一致（战斗线程 1a7d9d9）：足球里人机没带球时出手也飞远程刀光，能把持球人打倒抢球
+			_spawn_bolt(att)
 	elif not ult:
 		_spawn_bolt(att)
 	if not controlled_by_ai(int(att["slot"])):
@@ -1092,6 +1101,7 @@ func _bot_input(slot: int) -> Dictionary:
 	var upg: bool = false
 	var enemy: Dictionary = _nearest_enemy(me)
 	var rat: Dictionary = _nearest_rat(pos)
+	var fight: bool = false   # 足球：这一步要打人（不是射门）
 	match mode:
 		"cheese":
 			var ch: Dictionary = _nearest_cheese(pos)
@@ -1129,6 +1139,23 @@ func _bot_input(slot: int) -> Dictionary:
 				# 每队一个守门（座位 2 / 5）：球不在自己半场时守在球门前
 				if slot % 3 == 2 and signf(ball_pos.x) != signf(own_x):
 					target = Vector3(own_x * 0.82, 0, clampf(ball_pos.z * 0.5, -2.4, 2.4))
+			if ball_holder != slot:
+				# 和单机一致（战斗线程 1a7d9d9，用户说人机只抢球不打人）：没带球时先打 10 米内的对方持球人，
+				# 其次打 4.5 米内的对手（球在地上时每队 1 号去追球，不分心）；4 米内就出手（远程刀光 / 近战）
+				var foe_c: Dictionary = {}
+				var carrier: bool = false
+				if ball_holder >= 0 and int(players[ball_holder]["team"]) != int(me["team"]) and pos.distance_to(players[ball_holder]["pos"]) < 10.0:
+					foe_c = players[ball_holder]
+					carrier = true
+				elif not enemy.is_empty() and pos.distance_to(enemy["pos"]) < 4.5 and not (ball_holder < 0 and slot % 3 == 0):
+					foe_c = enemy
+				if not foe_c.is_empty():
+					var fdist: float = pos.distance_to(foe_c["pos"])
+					if carrier or fdist < 4.5:
+						target = foe_c["pos"]
+					if fdist < 4.0:
+						aim_at = foe_c["pos"]
+						fight = true
 		"guard":
 			# 座位 0、2 的 AI 负责造炮塔（钱够辣椒炮就造辣椒炮，否则蜂蜜炮），其余追老鼠
 			var pads: Array = lay["pads"]
@@ -1165,7 +1192,7 @@ func _bot_input(slot: int) -> Dictionary:
 	var k: float = 1.0 if away.has(slot) else float(ai_k[int(me["team"]) if mode != "guard" else 0])
 	if aim_at != Vector3.INF:
 		aim = atan2(aim_at.x - pos.x, aim_at.z - pos.z) + rng.randf_range(-1.0, 1.0) * maxf(0.0, 1.2 - k) * 0.45
-		if mode != "soccer":
+		if mode != "soccer" or fight:
 			atk = rng.randf() < clampf(0.35 * k, 0.12, 0.5)
 	var mv: Vector3 = target - pos
 	mv.y = 0.0
