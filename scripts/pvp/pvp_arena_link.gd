@@ -172,6 +172,10 @@ func _input_for(me: Dictionary) -> Dictionary:
 func _auto_aim(me: Dictionary) -> Vector3:
 	# 轻点攻击：自动瞄最近的敌人或老鼠（8.5 米内），没有就朝面前
 	var pos: Vector3 = me["pos"]
+	# 足球带球时没拉摇杆：朝对方球门踢（和单机地上的白色踢球线一致）
+	if mode == "soccer" and int(client.world.get("ball_holder", -1)) == my_slot:
+		var gx: float = R.half_w(client.lay) * (1.0 if my_team == 0 else -1.0)
+		return Vector3(gx, 0, 0) - pos
 	var best: Vector3 = Vector3.INF
 	var bd: float = 8.5
 	for s in client.render:
