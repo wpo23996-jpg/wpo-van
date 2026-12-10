@@ -29,8 +29,11 @@ clang++ -target $T -isysroot "$SDK" -O2 -c "$X/$NAME/dummy.cpp" -o "$W/dummy.o"
 clang -target $T -isysroot "$SDK" -O2 -c "$W/shim.c" -o "$W/shim.o"
 APP="$W/Payload/$NAME.app"
 mkdir -p "$APP"
+# 导出时启用的原生插件（ios/plugins/*/*.gdip，如系统分享 ZtShare）：Godot 把 .a 拷到 $NAME/ios/plugins/ 下，dummy.cpp 里调它的初始化函数
+PLUG=()
+while IFS= read -r f; do PLUG+=("$f"); done < <(find "$X/$NAME" -path "*/ios/plugins/*" -name "*.a" 2>/dev/null | sort)
 clang++ -target $T -isysroot "$SDK" -fuse-ld=lld -o "$APP/$NAME" "$W/dummy.o" "$W/shim.o" \
-  "$LIB" "$X/MoltenVK.xcframework/ios-arm64/libMoltenVK.a" \
+  ${PLUG[@]+"${PLUG[@]}"} "$LIB" "$X/MoltenVK.xcframework/ios-arm64/libMoltenVK.a" \
   -lc++ -lz -lobjc \
   -framework UIKit -framework CoreText -framework QuartzCore -framework OpenGLES -framework Metal \
   -framework IOSurface -framework Foundation -framework CoreFoundation -framework CoreGraphics \

@@ -1,0 +1,15 @@
+[config]
+name="ZtShare"
+binary="zt_share.a"
+initialization="zt_share_init"
+deinitialization="zt_share_deinit"
+
+[dependencies]
+linked=[]
+embedded=[]
+system=["UIKit.framework"]
+capabilities=[]
+files=[]
+linker_flags=[]
+
+[plist]
