@@ -244,8 +244,9 @@ jobs:
             SCRIPT_AES256_ENCRYPTION_KEY="$ZT_KEY" "$RUNNER_TEMP/venv/bin/scons" platform=android target=template_release arch=$A production=yes \
               -j$(nproc) > "$GITHUB_WORKSPACE/logs_tpl_$A.txt" 2>&1 || (tail -n 80 "$GITHUB_WORKSPACE/logs_tpl_$A.txt"; exit 1)
             tail -n 3 "$GITHUB_WORKSPACE/logs_tpl_$A.txt"
-            ls -la bin/
-            SO=$(ls bin/libgodot.android.template_release.$A*.so | head -1)
+            D=arm64-v8a; [ $A = x86_64 ] && D=x86_64
+            SO=platform/android/java/lib/libs/release/$D/libgodot_android.so
+            ls -la "$SO"
             "$STRIP" --strip-unneeded "$SO" -o ~/zt_enc_android/libgodot_android_$A.so
           done
           ls -la ~/zt_enc_android
