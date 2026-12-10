@@ -268,6 +268,8 @@ var atk_src: Dictionary = {}   # 正在出手的人机，用来记伤害和击�
 var win_cam: bool = false
 var bolts: Array = []
 var net: Node = null           # 联机对局：scripts/pvp/pvp_arena_link.gd（规则听服务器的，这里只负责画）
+var rec: Node = null           # 战绩回放录像器：scripts/zt_replay_rec.gd（打完一局存进战绩，见 scripts/zt_replay.gd）
+var replay_mode: bool = false  # 正在看战绩里的回放（Engine meta zt_replay）：不开打，画面由 pvp_arena_link + zt_replay_client 按录像摆
 var start_t: float = 0.0
 var end_at: float = 0.0        # --endat=秒：测试用，到点直接判胜，用来检查结算画面
 var chef_stride: Dictionary = {}   # 主角模型一个走/跑循环迈出的距离（模型单位），用来让步频跟随移动速度
@@ -724,6 +726,9 @@ func _ready() -> void:
 			diff = int(a.substr(7))
 		elif a.begins_with("--cam="):
 			cam_mode = a.substr(6)
+	replay_mode = Engine.has_meta("zt_replay")
+	if replay_mode:
+		demo = false
 	if mode != "cheese" and mode != "soccer":
 		mode = "guard"
 	if _c3() and not cam_dist_set:
@@ -790,7 +795,7 @@ func _ready() -> void:
 		# 开场倒计时 3、2、1，再弹「开始！」，倒计时期间双方都不能动
 		# 从大厅匹配进来时，菜单那边已经在最上层播规则横幅和 3、2、1（期间整棵树暂停），这里就不再重复
 		# 判断方法：过场层 ZtFade 正忙，并且它身上挂着从菜单搬过来的 VS 面板（除了它自带的 rect 和 hat 以外的子节点）
-		var menu_intro: bool = get_tree().paused
+		var menu_intro: bool = get_tree().paused or replay_mode   # 回放不再倒数（录像里从开打那一刻起）
 		var zf: Node = get_node_or_null("/root/ZtFade")
 		if zf != null and bool(zf.get("busy")):
 			for zc in zf.get_children():
@@ -861,10 +866,18 @@ func _ready() -> void:
 	var tw := veil.create_tween()
 	tw.tween_property(veil, "modulate:a", 0.0, 0.45 * fast).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	print("ZTARENA start mode=", mode, " stage=", stage, " pads=", pads.size(), " spawns=", spawns.size(), " reach=", _reachable())
-	if Engine.has_meta("zt_net_match"):
+	if Engine.has_meta("zt_net_match") or replay_mode:
 		net = load("res://scripts/pvp/pvp_arena_link.gd").new()
 		add_child(net)
 		net.attach(self)
+	if replay_mode:
+		var rui: Node = load("res://scripts/zt_replay_ui.gd").new()
+		add_child(rui)
+		rui.call("attach", self)
+	elif not demo or OS.get_cmdline_user_args().has("--rec"):
+		rec = load("res://scripts/zt_replay_rec.gd").new()
+		add_child(rec)
+		rec.call("start", self)
 
 
 func _build_world() -> void:
@@ -5800,6 +5813,8 @@ func _draw_hud() -> void:
 			var bt: String = ZtLang.t("攻击 +%d%%  血量 +%d%%" % [ck, ck])
 			hud.draw_string_outline(font, hb.position + Vector2(0, 58), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0.20, 0.10, 0.02))
 			hud.draw_string(font, hb.position + Vector2(0, 58), bt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.88, 0.30))
+	if replay_mode:
+		return   # 回放：不画摇杆和大招键（下面是回放自己的播放条）
 	# 1:1 原图精裁高清单件按键 + 精确比例外环（坐标与半径按原图 2150x1201 像素对齐）
 	var lh: Vector2 = move_from if move_id != -1 else _stick_home(true)
 	if tex_joy_bg != null:
@@ -5934,6 +5949,8 @@ func _finish(win: bool) -> void:
 		cfg.set_value("tasks", "kills", int(cfg.get_value("tasks", "kills", 0)) + kills)
 		cfg.set_value("tasks", "cheese", int(cfg.get_value("tasks", "cheese", 0)) + held)
 		cfg.save(SAVE)
+	if rec != null:
+		rec.call("finish", win)   # 存进战绩和回放（scripts/zt_replay_rec.gd）
 	_sfx("win" if win else "boom")
 	if _c3() and not bots.is_empty():
 		_result_board(win, reward, 2.8 if win else 1.2)

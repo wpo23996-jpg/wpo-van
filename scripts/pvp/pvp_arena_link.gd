@@ -45,11 +45,22 @@ var net_tip: Control = null         # 网络断开时屏幕中上方的“重新
 var snap_seen: int = -1
 var snap_quiet: float = 0.0
 var overtime: bool = false        # 加时了：下一球直接结束，不播停顿
+var replay: bool = false          # 回放模式：客户端换成 scripts/zt_replay_client.gd（按录像出数据），不收操作、不连网
 
 
 func attach(a: Node) -> void:
 	arena = a
-	client = get_node_or_null("/root/ZtNet")
+	if bool(a.get("replay_mode")):
+		# 战绩里的对局回放：同一套“按状态摆画面”的代码，数据换成录像
+		replay = true
+		client = load("res://scripts/zt_replay_client.gd").new()
+		client.name = "ReplayClient"
+		add_child(client)
+		client.set("link", self)
+		if not client.call("open", String(Engine.get_meta("zt_replay", ""))):
+			push_warning("回放文件读不出来")
+	else:
+		client = get_node_or_null("/root/ZtNet")
 	if client == null:
 		push_warning("联机对局没有找到 /root/ZtNet，按单机进行")
 		arena.set("net", null)
@@ -101,6 +112,14 @@ func attach(a: Node) -> void:
 	# 重连时已经打碎的木箱
 	for c in info.get("gone_crates", []):
 		_break_crate(c, false)
+	if replay:
+		if not client.net_event.is_connected(_on_event):
+			client.net_event.connect(_on_event)
+		my_prev = arena.get("chef")["pos"]
+		var at0: float = float(Engine.get_meta("zt_replay_at", 0.0))
+		if at0 > 0.0:
+			client.call("jump", at0)
+		return
 	# 守卫战的造炮塔、升级按钮：改成发给服务器
 	_rewire_buttons()
 	client.input_source = Callable(self, "_input_for")
@@ -120,6 +139,8 @@ func attach(a: Node) -> void:
 
 
 func _exit_tree() -> void:
+	if replay:
+		return
 	if client != null and is_instance_valid(client):
 		client.input_source = Callable()
 		if client.net_event.is_connected(_on_event):
@@ -216,6 +237,8 @@ func _local_team(s: int) -> int:
 # ---------------- 每帧（zt_arena._process 交过来） ----------------
 
 func frame(dt: float, real: float) -> void:
+	if replay:
+		client.call("step", dt)
 	var w: Dictionary = client.world
 	if _goal_pause(dt, real):
 		return
@@ -231,13 +254,15 @@ func frame(dt: float, real: float) -> void:
 		_ball(dt)
 	if mode == "guard":
 		_turrets()
+	if mode == "guard" or replay:
 		_tower_fx(dt)
 	if not w.is_empty():
 		_hud_values(w)
 	arena.call("_camera", real)
 	arena.call("_hud_text")
-	_net_tip(real)
-	_ping_show(real)
+	if not replay:
+		_net_tip(real)
+		_ping_show(real)
 	_grass_see()
 
 
@@ -283,8 +308,9 @@ func _goal_pause(dt: float, real: float) -> bool:
 		return false
 	arena.call("_camera", real)
 	arena.call("_hud_text")
-	_net_tip(real)
-	_ping_show(real)
+	if not replay:
+		_net_tip(real)
+		_ping_show(real)
 	return true
 
 
@@ -472,9 +498,9 @@ func _me(dt: float) -> void:
 			anim.play("attack", 0.03)
 		arena.call("_sfx", "swing")
 		var yaw: float = float(rs["yaw"])
-		if mode != "soccer":
+		if mode != "soccer" and not replay:
 			arena.call("_ground_fx", pos, yaw, R.REACH + 1.0, 0.70, Color(1.0, 0.84, 0.30, 0.72), 0.55)
-			# 本机先飞出自己的刀光，服务器的编号到了再对上
+			# 本机先飞出自己的刀光，服务器的编号到了再对上（回放时刀光照录像里的事件飞，不预先放）
 			arena.call("_bolt", pos, yaw, 0, 0.0, {}, true)
 			var bl: Array = arena.get("bolts")
 			if not bl.is_empty():
@@ -506,7 +532,7 @@ func _me(dt: float) -> void:
 	var dust: CPUParticles3D = arena.get("dust")
 	if dust != null:
 		dust.emitting = my_speed > 2.2
-	if mode == "guard":
+	if mode == "guard" and not replay:
 		arena.call("_pad_check")
 
 
@@ -602,6 +628,12 @@ func _rats(dt: float) -> void:
 			var r: Dictionary = rats[rats.size() - 1]
 			r["nid"] = id
 			rat_map[id] = r
+			if replay and int(rs.get("evo", -1)) >= 0:
+				# 回放：守卫战进化鼠照录像换上它的配件（湿身、锅盖、叠罗汉…）
+				var ek: String = String(client.call("evo_name", int(rs["evo"])))
+				if ek != "":
+					r["evo"] = ek
+					load("res://scripts/zt_rat_evo.gd").dress(r["inst"], ek)
 		var r2: Dictionary = rat_map[id]
 		var pos: Vector3 = rs["pos"]
 		var spd: float = Vector2(pos.x - (r2["pos"] as Vector3).x, pos.z - (r2["pos"] as Vector3).z).length() / maxf(dt, 0.0001)
@@ -610,6 +642,8 @@ func _rats(dt: float) -> void:
 		r2["yaw"] = float(rs["yaw"])
 		r2["hp"] = float(rs["hp"]) * float(r2["max"])
 		(r2["node"] as Node3D).position = pos
+		if rs.has("vis"):
+			(r2["node"] as Node3D).visible = bool(rs["vis"])   # 回放：钻地鼠在地下时看不见
 		(r2["turn"] as Node3D).rotation = Vector3(0.0, float(rs["yaw"]), 0.0)
 		var an: AnimationPlayer = r2["anim"]
 		if an != null:
@@ -777,6 +811,21 @@ func _lob_start(pad: int, kind: int, to: Vector3, dur: float) -> void:
 	arena.call("_sfx_k", "impactWood_heavy" if kind == 2 else "impactSoft_medium", -12.0 if kind == 2 else -14.0)
 
 
+func _lob_from(d: Dictionary) -> void:
+	# 和 zt_arena._hero_lob 同一个投掷物模型、同样的高抛
+	var node := Node3D.new()
+	arena.add_child(node)
+	var mdl: String = String(d.get("model", ""))
+	if mdl != "" and ResourceLoader.exists(mdl):
+		var m: Node3D = (load(mdl) as PackedScene).instantiate()
+		node.add_child(m)
+		load("res://assets/zt/heroes/zt_hero.gd").apply_toon(m, {})
+		m.scale = Vector3.ONE * float(d.get("scale", 1.0))
+	node.position = d["from"]
+	arena.call("_sfx", "swing")
+	lob_vis.append({"node": node, "kind": 3, "from": d["from"], "to": d["to"], "t": 0.0, "dur": maxf(0.1, float(d["dur"])), "apex": float(d.get("apex", 3.6)), "blast": float(d.get("blast", 1.8))})
+
+
 func _tower_fx(dt: float) -> void:
 	for s in lob_vis.duplicate():
 		s["t"] = float(s["t"]) + dt
@@ -791,7 +840,13 @@ func _tower_fx(dt: float) -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 		var at: Vector3 = s["to"]
-		if int(s["kind"]) == 1:
+		if int(s["kind"]) == 3:
+			var br: float = float(s.get("blast", 1.8))
+			arena.call("_fx_parts", "smoke", at + Vector3(0, 0.4, 0), 12, 4.0, 2.0, 0.8, 1.2, 85.0, br * 0.5)
+			arena.call("_fx_parts", "spark", at + Vector3(0, 0.6, 0), 12, 9.0, 0.6, 0.35, -4.0, 80.0, 0.2)
+			arena.call("_hit_star", at + Vector3(0, 0.6, 0), 2.6)
+			arena.call("_sfx_k", "impactWood_heavy", -12.0)
+		elif int(s["kind"]) == 1:
 			var pools: Array = arena.get("pools")
 			var n0: int = pools.size()
 			arena.call("_honey_pool", at, 1.7, 3.5, 0.0)
@@ -1056,7 +1111,11 @@ func _on_event(kind: int, d: Dictionary) -> void:
 			var nm: String = String((info.get("names", []) as Array)[int(d["slot"])]) if int(d["slot"]) < (info.get("names", []) as Array).size() else "队友"
 			arena.call("_say", ("%s 掉线了，AI 先替他打" % nm) if bool(d["away"]) else ("%s 回来了" % nm))
 		W.EV_END:
-			_end(d)
+			if not replay:
+				_end(d)
+		101:
+			# 回放：英雄的投掷物（单机局才有；只画飞行和落地，伤害已经在录像的血量里）
+			_lob_from(d)
 
 
 func _break_crate(c: Vector2i, fx: bool) -> void:

@@ -441,6 +441,12 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 		_tex(t, load(m.LC + String(stats[i][2])), Vector2(8, 14), Vector2(38, 38))
 		_text(t, String(stats[i][0]), 14, Vector2(52, 4), Color(0.72, 0.82, 1.0), 128, HORIZONTAL_ALIGNMENT_LEFT, 3)
 		_text(t, String(stats[i][1]), 22, Vector2(52, 26), Color(1, 1, 1), 128, HORIZONTAL_ALIGNMENT_LEFT, 5)
+	# 自己的主页：战绩记录入口（最近 25 局 + 回放，scripts/zt_battlelog_ui.gd）
+	if mine and m.get("battlelog_ui") != null:
+		var bl: Button = m._btn("战绩记录", Vector2(196, 46), Color(1.0, 0.78, 0.16), 20, 0.0, 5)
+		bl.position = Vector2(770, 382)
+		bl.pressed.connect(func() -> void: m.get("battlelog_ui").call("open"))
+		prof_body.add_child(bl)
 	# 下：历史段位牌（最近的在最左）
 	_text(prof_body, "历史段位牌", 22, Vector2(34, 392), Color(1.0, 0.85, 0.3))
 	var hist: Array = (d.get("hist", []) as Array).duplicate()

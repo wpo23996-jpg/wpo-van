@@ -176,6 +176,7 @@ var pass_xp: int = 1740
 var team_info: Control
 var ranked: bool = false       # 当前选的是排位赛（只有奶酪争霸/足球有排位；用户 2026-12-11）
 var rank_ui: Node = null        # 排行榜 / 玩家主页 / 段位牌（scripts/zt_rank_ui.gd）
+var battlelog_ui: Node = null   # 战绩记录 + 对局回放入口（scripts/zt_battlelog_ui.gd）
 var home_plate: Array = []
 var home_br: Control              # 大厅右下角组（rank_ui 在这里加排位赛入口）
 var settings_info: Control
@@ -938,6 +939,9 @@ func _ready() -> void:
 	rank_ui = load("res://scripts/zt_rank_ui.gd").new()
 	add_child(rank_ui)
 	rank_ui.attach(self)
+	battlelog_ui = load("res://scripts/zt_battlelog_ui.gd").new()
+	add_child(battlelog_ui)
+	battlelog_ui.attach(self)
 	if not home_plate.is_empty():
 		rank_ui.decorate_home(home_plate[0], home_plate[1], home_plate[2])
 	for a in OS.get_cmdline_user_args():
@@ -4200,6 +4204,8 @@ func _open(name_: String) -> void:
 		_fill_chat()
 	elif rank_ui != null and rank_ui.owns(name_):
 		rank_ui.fill(name_)
+	elif battlelog_ui != null and battlelog_ui.owns(name_):
+		battlelog_ui.fill(name_)
 	var veil: ColorRect = popups[name_]
 	veil.visible = true
 	veil.modulate.a = 0.0
