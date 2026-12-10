@@ -589,3 +589,78 @@
 588|TA
 589|ĐỊCH
 590|Đấu AI
+591|Tình báo
+592|Hồ sơ Vua Chuột
+593|Số {0}
+594|Chuột tiến hóa trong Thủ thành bếp lò tuần này
+595|Bách khoa Chuột
+596|Trang này chưa có tin tình báo
+597|Chưa từng giao đấu
+598|Đã hạ: {0}
+599|Bản lĩnh
+600|Điểm yếu
+601|Xuất hiện ở: Thủ thành bếp lò
+602|???
+603|TUẦN NÀY
+604|Mẫu tiến hóa
+605|Chưa gặp.\nGặp nó trong Thủ thành bếp lò để mở trang này.
+606|Xuất hiện trong Thủ thành tuần này
+607|Chuột Ướt
+608|Chuột Nắp Nồi
+609|Chuột Đào Hang
+610|Chuột Chồng Tháp
+611|Chuột Giao Hàng
+612|Chuột Nắp Chai
+613|Chuột Giả Chết
+614|Chuột Kìm
+615|Ướt sũng: chỉ nhận 30% sát thương lửa
+616|Sợ bị đập: chảo và thịt viên gây sát thương gấp đôi
+617|Cầm nắp nồi chặn đạn tầm xa từ phía trước
+618|Đánh từ bên hông hoặc phía sau; một cú cận chiến hất bay nắp nồi
+619|Đào dưới đất vòng qua tháp, chui lên từ bên hông
+620|Đất phồng lên trước khi chui ra; ra khỏi hang bị choáng 1 giây
+621|Bốn con chồng lên nhau, trúng đòn diện rộng là tản ra
+622|Chồng nhau đi chậm; đòn đơn mục tiêu +50% sát thương
+623|Phớt lờ bạn, lao tới bàn phô mai, trộm 3 miếng rồi chạy
+624|Máu ít; dính mật ong là không chạy được
+625|Mũ nắp chai: 3 đòn đầu của anh hùng chỉ gây nửa sát thương
+626|Yếu trước tháp và đòn diện rộng: +50% sát thương
+627|Bị hạ sẽ đứng dậy một lần sau 2 giây
+628|Kết liễu khi nó giả chết: thêm 15 xu
+629|Chuyên cắn tháp; tháp bị cắn ngừng 3 giây
+630|Không đánh người; đòn của anh hùng +50%
+631|Đội nắp nồi trên đầu, chặn đạn tầm xa từ phía trước
+632|-{0} bị trộm!
+633|Chuột giao hàng đã chạy mất
+634|Tháp bị cắn: ngừng 3 giây
+635|Ngừng 3 giây
+636|Ướt rồi, không cháy
+637|Chặn!
+638|Đang giả chết…
+639|+{0} giành lại
+640|Kết liễu +{0}
+641|Nắp nồi bay rồi!
+642|Nắp chai rớt rồi!
+643|Tản ra rồi!
+644|Choáng
+645|Lại đứng dậy!
+646|Đang biến dị: {0}
+647|Chuột biến dị xuất hiện! Hạ nó trong 8 giây
+648|Biến dị xong: {0}! Đợt sau sẽ tăng gấp đôi
+649|Hạ chuột biến dị! Nhận mẫu tiến hóa, đợt sau bớt một {0}
+650|Loài mới! {0}
+651|Điểm yếu: {0}
+652|ĐÃ TÌM THẤY TRẬN
+653|PHE TA
+654|ĐỐI THỦ
+655|Đấu AI cục bộ
+656|Đội trưởng bấm "Bắt đầu", cả đội cùng tìm trận {0}
+657|Đội trưởng bấm "Bắt đầu", cả đội cùng tìm trận
+658|Sydney
+659|Singapore
+660|Tokyo
+661|Seattle
+662|Sydney · Úc
+663|Singapore
+664|Tokyo · Nhật Bản
+665|Seattle · Mỹ

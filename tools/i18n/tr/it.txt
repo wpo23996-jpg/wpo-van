@@ -589,3 +589,78 @@
 588|NOI
 589|LORO
 590|Contro IA
+591|Info
+592|Dossier del Re dei ratti
+593|Numero {0}
+594|Ratti evoluti nella Difesa dei fornelli questa settimana
+595|Rattodex
+596|Ancora nessuna informazione per questa pagina
+597|Mai affrontato
+598|Sconfitti: {0}
+599|Abilità
+600|Debolezza
+601|Si trova in: Difesa dei fornelli
+602|???
+603|SETTIMANA
+604|Campioni evolutivi
+605|Mai incontrato.\nIncontralo nella Difesa dei fornelli per sbloccare questa pagina.
+606|Nella Difesa dei fornelli questa settimana
+607|Ratto fradicio
+608|Ratto coperchio
+609|Ratto scavatore
+610|Ratti a torre
+611|Ratto fattorino
+612|Ratto tappo
+613|Ratto finto morto
+614|Ratto pinza
+615|Fradicio: subisce solo il 30% dei danni da fuoco
+616|Odia le botte: padella e polpette fanno danno doppio
+617|Regge un coperchio che blocca i colpi frontali
+618|Colpisci di lato o da dietro; un colpo ravvicinato fa volare il coperchio
+619|Scava sotto le torrette e sbuca di lato
+620|Un mucchietto di terra indica dove sbuca; stordito 1 s all'uscita
+621|Quattro ratti impilati; gli attacchi ad area li sparpagliano
+622|Lenti quando impilati; attacchi a bersaglio singolo +50% danni
+623|Ti ignora, corre al formaggio, ne ruba 3 e scappa
+624|Poca vita; il miele lo blocca
+625|Elmo tappo: i primi 3 colpi dell'eroe fanno metà danno
+626|Debole contro torrette e area: +50% danni
+627|Si rialza una volta, 2 s dopo essere caduto
+628|Finiscilo mentre fa il morto: +15 monete
+629|Morde le torrette; una torretta morsa si ferma 3 s
+630|Non attacca gli eroi; colpi dell'eroe +50%
+631|Porta un coperchio in testa che blocca i colpi frontali
+632|-{0} rubato!
+633|Il ratto fattorino è scappato
+634|Torretta morsa: ferma 3 s
+635|Ferma 3 s
+636|Troppo bagnato per bruciare
+637|Bloccato!
+638|Fa il morto…
+639|+{0} recuperato
+640|Colpo di grazia +{0}
+641|Coperchio volato via!
+642|Tappo staccato!
+643|Sparpagliati!
+644|Stordito
+645|Si è rialzato!
+646|Mutazione: {0}
+647|Ratto mutante! Eliminalo entro 8 s
+648|Mutazione completata: {0}! Raddoppia alla prossima ondata
+649|Mutante eliminato! Campione ottenuto: un {0} in meno alla prossima ondata
+650|Nuova specie! {0}
+651|Debolezza: {0}
+652|PARTITA TROVATA
+653|ALLEATI
+654|AVVERSARI
+655|Locale contro IA
+656|Il capo tocca "Gioca" e tutta la squadra cerca la partita insieme {0}
+657|Il capo tocca "Gioca" e tutta la squadra cerca la partita insieme
+658|Sydney
+659|Singapore
+660|Tokyo
+661|Seattle
+662|Sydney · Australia
+663|Singapore
+664|Tokyo · Giappone
+665|Seattle · USA

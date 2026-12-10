@@ -589,3 +589,78 @@
 588|VI
 589|DEM
 590|Mot KI
+591|Info
+592|Rottekongens mappe
+593|Utgave {0}
+594|Utviklede rotter i Komfyrforsvar denne uken
+595|Rotteleksikon
+596|Ingen info for denne siden ennå
+597|Ikke møtt ennå
+598|Beseiret: {0}
+599|Triks
+600|Svakhet
+601|Finnes i: Komfyrforsvar
+602|???
+603|UKE
+604|Evolusjonsprøver
+605|Ikke møtt ennå.\nMøt den i Komfyrforsvar for å låse opp siden.
+606|I Komfyrforsvar denne uken
+607|Våt rotte
+608|Lokkrotte
+609|Graverotte
+610|Stablerotter
+611|Budrotte
+612|Korkrotte
+613|Spill-død-rotte
+614|Tangrotte
+615|Gjennomvåt: tar bare 30 % ildskade
+616|Hater slag: panne og kjøttboller gjør dobbel skade
+617|Holder et grytelokk som stopper skudd forfra
+618|Angrip fra siden eller bakfra; ett nærslag slår lokket av
+619|Graver seg under tårn og dukker opp fra siden
+620|En jordhaug viser hvor den kommer opp; svimmel 1 s
+621|Fire rotter i en stabel; områdeangrep sprer dem
+622|Trege i stabel; enkeltmålangrep +50 % skade
+623|Overser deg, løper til osten, stjeler 3 og stikker
+624|Lite liv; honning holder den fast
+625|Korkhjelm: heltens 3 første slag gjør halv skade
+626|Svak mot tårn og områdeangrep: +50 % skade
+627|Reiser seg én gang, 2 s etter at den falt
+628|Gjør det av med den mens den spiller død: +15 mynter
+629|Gnager på tårn; et gnaget tårn stopper i 3 s
+630|Angriper ikke helter; heltens slag +50 %
+631|Har et grytelokk på hodet som stopper skudd forfra
+632|-{0} stjålet!
+633|Budrotten slapp unna
+634|Tårn gnaget: stopp 3 s
+635|Stopp 3 s
+636|For våt til å brenne
+637|Blokkert!
+638|Spiller død…
+639|+{0} tatt tilbake
+640|Nådestøt +{0}
+641|Lokket slått av!
+642|Korken slått av!
+643|Spredt!
+644|Svimmel
+645|På beina igjen!
+646|Muterer: {0}
+647|Mutantrotte! Ta den innen 8 s
+648|Mutasjon ferdig: {0}! Dobles neste bølge
+649|Mutant tatt! Evolusjonsprøve fått: én {0} mindre neste bølge
+650|Ny art! {0}
+651|Svakhet: {0}
+652|KAMP FUNNET
+653|LAGET
+654|MOTSTANDERE
+655|Lokalt mot AI
+656|Lederen trykker «Spill» og hele laget søker sammen {0}
+657|Lederen trykker «Spill» og hele laget søker sammen
+658|Sydney
+659|Singapore
+660|Tokyo
+661|Seattle
+662|Sydney · Australia
+663|Singapore
+664|Tokyo · Japan
+665|Seattle · USA

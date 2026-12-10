@@ -589,3 +589,78 @@
 588|NOUS
 589|EUX
 590|Contre IA
+591|Infos
+592|Dossier du Roi des rats
+593|Numéro {0}
+594|Rats évolués en Défense du fourneau cette semaine
+595|Ratodex
+596|Pas encore d'infos pour cette page
+597|Jamais affronté
+598|Vaincus : {0}
+599|Talent
+600|Point faible
+601|Lieu : Défense du fourneau
+602|???
+603|SEMAINE
+604|Échantillons d'évolution
+605|Jamais croisé.\nRencontrez-le en Défense du fourneau pour débloquer cette page.
+606|En Défense du fourneau cette semaine
+607|Rat trempé
+608|Rat couvercle
+609|Rat fouisseur
+610|Rats pyramide
+611|Rat livreur
+612|Rat capsule
+613|Rat faux-mort
+614|Rat pince
+615|Trempé : ne subit que 30 % des dégâts de feu
+616|Craint les coups : poêle et boulettes infligent le double
+617|Tient un couvercle qui bloque les tirs de face
+618|Frappez de côté ou de dos ; un coup au corps à corps fait sauter le couvercle
+619|Creuse sous les tourelles et ressort sur le côté
+620|Une butte de terre annonce sa sortie ; étourdi 1 s en sortant
+621|Quatre rats empilés ; les attaques de zone les dispersent
+622|Lents une fois empilés ; attaques ciblées +50 % de dégâts
+623|Vous ignore, fonce au fromage, en vole 3 et s'enfuit
+624|Peu de vie ; le miel l'immobilise
+625|Casque capsule : les 3 premiers coups du héros font moitié moins
+626|Faible face aux tourelles et zones : +50 % de dégâts
+627|Se relève une fois, 2 s après être tombé
+628|Achevez-le pendant qu'il fait le mort : +15 pièces
+629|Ronge les tourelles ; une tourelle mordue s'arrête 3 s
+630|N'attaque pas les héros ; coups du héros +50 %
+631|Coiffé d'un couvercle qui bloque les tirs de face
+632|-{0} volé !
+633|Le rat livreur s'est enfui
+634|Tourelle mordue : arrêt 3 s
+635|Arrêt 3 s
+636|Trop mouillé pour brûler
+637|Bloqué !
+638|Fait le mort…
+639|+{0} récupéré
+640|Coup de grâce +{0}
+641|Couvercle éjecté !
+642|Capsule arrachée !
+643|Dispersés !
+644|Étourdi
+645|Il se relève !
+646|Mutation : {0}
+647|Un rat mutant ! Éliminez-le en 8 s
+648|Mutation terminée : {0} ! Il double à la vague suivante
+649|Mutant éliminé ! Échantillon obtenu : un {0} de moins à la vague suivante
+650|Nouvelle espèce ! {0}
+651|Point faible : {0}
+652|ADVERSAIRES TROUVÉS
+653|ALLIÉS
+654|ENNEMIS
+655|Local contre l'IA
+656|Le chef appuie sur « Jouer » et toute l'équipe cherche ensemble {0}
+657|Le chef appuie sur « Jouer » et toute l'équipe cherche ensemble
+658|Sydney
+659|Singapour
+660|Tokyo
+661|Seattle
+662|Sydney · Australie
+663|Singapour
+664|Tokyo · Japon
+665|Seattle · États-Unis

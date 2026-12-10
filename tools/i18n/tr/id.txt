@@ -589,3 +589,78 @@
 588|KITA
 589|LAWAN
 590|Lawan AI
+591|Intel
+592|Berkas Raja Tikus
+593|Edisi {0}
+594|Tikus evolusi di Pertahanan Kompor minggu ini
+595|Ensiklopedia Tikus
+596|Belum ada info untuk halaman ini
+597|Belum pernah dilawan
+598|Dikalahkan: {0}
+599|Keahlian
+600|Kelemahan
+601|Muncul di: Pertahanan Kompor
+602|???
+603|MINGGU INI
+604|Sampel Evolusi
+605|Belum pernah bertemu.\nTemui di Pertahanan Kompor untuk membuka halaman ini.
+606|Muncul di Pertahanan Kompor minggu ini
+607|Tikus Basah
+608|Tikus Tutup Panci
+609|Tikus Penggali
+610|Tikus Tumpuk
+611|Tikus Kurir
+612|Tikus Tutup Botol
+613|Tikus Pura-pura Mati
+614|Tikus Tang
+615|Basah kuyup: hanya kena 30% damage api
+616|Benci pukulan: wajan dan bakso memberi damage dua kali
+617|Memegang tutup panci yang menahan tembakan dari depan
+618|Serang dari samping atau belakang; satu pukulan dekat melempar tutupnya
+619|Menggali di bawah menara dan muncul dari samping
+620|Gundukan tanah menandai tempat keluarnya; pingsan 1 dtk saat keluar
+621|Empat tikus bertumpuk; serangan area membuat mereka bubar
+622|Lambat saat bertumpuk; serangan target tunggal +50% damage
+623|Mengabaikanmu, lari ke keju, curi 3 lalu kabur
+624|Darah sedikit; madu membuatnya lengket
+625|Helm tutup botol: 3 pukulan pertama hero hanya setengah damage
+626|Lemah terhadap menara dan area: +50% damage
+627|Bangun lagi sekali, 2 dtk setelah jatuh
+628|Habisi saat pura-pura mati: +15 koin
+629|Menggigit menara; menara yang digigit berhenti 3 dtk
+630|Tidak menyerang hero; pukulan hero +50%
+631|Memakai tutup panci di kepala yang menahan tembakan dari depan
+632|-{0} dicuri!
+633|Tikus kurir kabur
+634|Menara digigit: berhenti 3 dtk
+635|Berhenti 3 dtk
+636|Basah, tak bisa terbakar
+637|Tertahan!
+638|Pura-pura mati…
+639|+{0} direbut kembali
+640|Pukulan akhir +{0}
+641|Tutup panci terlempar!
+642|Tutup botol copot!
+643|Bubar!
+644|Pingsan
+645|Bangun lagi!
+646|Bermutasi: {0}
+647|Tikus mutan muncul! Kalahkan dalam 8 dtk
+648|Mutasi selesai: {0}! Jadi dua kali lipat di gelombang berikutnya
+649|Mutan dikalahkan! Dapat sampel evolusi: {0} berkurang satu di gelombang berikutnya
+650|Spesies baru! {0}
+651|Kelemahan: {0}
+652|LAWAN DITEMUKAN
+653|TIM KITA
+654|LAWAN
+655|Lokal lawan AI
+656|Ketua menekan "Main" dan seluruh tim mencari lawan bersama {0}
+657|Ketua menekan "Main" dan seluruh tim mencari lawan bersama
+658|Sydney
+659|Singapura
+660|Tokyo
+661|Seattle
+662|Sydney · Australia
+663|Singapura
+664|Tokyo · Jepang
+665|Seattle · AS

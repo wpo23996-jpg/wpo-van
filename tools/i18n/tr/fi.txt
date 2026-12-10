@@ -589,3 +589,78 @@
 588|ME
 589|HE
 590|Tekoälyä vastaan
+591|Tiedot
+592|Rottakuninkaan kansio
+593|Numero {0}
+594|Kehittyneet rotat Lieden puolustuksessa tällä viikolla
+595|Rottahakemisto
+596|Tälle sivulle ei ole vielä tietoja
+597|Ei vielä kohdattu
+598|Voitettu: {0}
+599|Taito
+600|Heikkous
+601|Esiintyy: Lieden puolustus
+602|???
+603|VIIKKO
+604|Evoluutionäytteet
+605|Ei vielä tavattu.\nKohtaa se Lieden puolustuksessa avataksesi sivun.
+606|Lieden puolustuksessa tällä viikolla
+607|Märkä rotta
+608|Kansirotta
+609|Kaivajarotta
+610|Pinorotat
+611|Lähettirotta
+612|Korkkirotta
+613|Kuollutta esittävä rotta
+614|Pihtirotta
+615|Litimärkä: ottaa vain 30 % tulivahingosta
+616|Inhoaa iskuja: paistinpannu ja lihapullat tekevät tuplavahingon
+617|Pitää kattilankantta, joka torjuu kaukoiskut edestä
+618|Iske sivulta tai takaa; yksi lähi-isku lennättää kannen
+619|Kaivautuu tornien ali ja nousee sivulta
+620|Multakasa näyttää, mistä se nousee; tainnuksissa 1 s
+621|Neljä rottaa pinossa; aluehyökkäykset hajottavat ne
+622|Pinossa hitaita; yhteen kohteeseen iskut +50 % vahinkoa
+623|Ei välitä sinusta, ryntää juustolle, vie 3 ja pakenee
+624|Vähän elämää; hunaja pysäyttää sen
+625|Korkkikypärä: sankarin 3 ensimmäistä iskua tekevät puolet
+626|Heikko torneille ja aluehyökkäyksille: +50 % vahinkoa
+627|Nousee kerran ylös 2 s kaatumisen jälkeen
+628|Viimeistele se, kun se esittää kuollutta: +15 kolikkoa
+629|Jyrsii torneja; jyrsitty torni pysähtyy 3 s
+630|Ei hyökkää sankareihin; sankarin iskut +50 %
+631|Kattilankansi päässä, torjuu kaukoiskut edestä
+632|-{0} varastettu!
+633|Lähettirotta pääsi karkuun
+634|Tornia jyrsitty: 3 s tauko
+635|3 s tauko
+636|Liian märkä palamaan
+637|Torjuttu!
+638|Esittää kuollutta…
+639|+{0} saatu takaisin
+640|Viimeistely +{0}
+641|Kansi lensi!
+642|Korkki irti!
+643|Hajosi!
+644|Tainnuksissa
+645|Taas jaloillaan!
+646|Mutaatio: {0}
+647|Mutanttirotta! Kaada se 8 s:ssa
+648|Mutaatio valmis: {0}! Tuplaantuu seuraavassa aallossa
+649|Mutantti kaadettu! Evoluutionäyte saatu: seuraavassa aallossa yksi {0} vähemmän
+650|Uusi laji! {0}
+651|Heikkous: {0}
+652|OTTELU LÖYTYI
+653|OMAT
+654|VASTUSTAJAT
+655|Paikallinen tekoälyä vastaan
+656|Johtaja napauttaa "Pelaa" ja koko joukkue hakee ottelua yhdessä {0}
+657|Johtaja napauttaa "Pelaa" ja koko joukkue hakee ottelua yhdessä
+658|Sydney
+659|Singapore
+660|Tokio
+661|Seattle
+662|Sydney · Australia
+663|Singapore
+664|Tokio · Japani
+665|Seattle · Yhdysvallat

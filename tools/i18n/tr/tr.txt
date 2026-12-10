@@ -589,3 +589,78 @@
 588|BİZ
 589|ONLAR
 590|YZ'ye Karşı
+591|İstihbarat
+592|Fare Kral Dosyası
+593|Sayı {0}
+594|Bu hafta Ocak Savunması'ndaki evrimleşmiş fareler
+595|Fare Ansiklopedisi
+596|Bu sayfa için henüz bilgi yok
+597|Henüz karşılaşılmadı
+598|Yenilen: {0}
+599|Hüner
+600|Zayıflık
+601|Görüldüğü yer: Ocak Savunması
+602|???
+603|HAFTA
+604|Evrim Örnekleri
+605|Henüz karşılaşılmadı.\nOcak Savunması'nda karşılaşınca bu sayfa açılır.
+606|Bu hafta Ocak Savunması'nda
+607|Islak Fare
+608|Kapak Faresi
+609|Kazıcı Fare
+610|Kule Fareler
+611|Kurye Fare
+612|Gazoz Kapağı Faresi
+613|Ölü Taklitçi Fare
+614|Kerpeten Fare
+615|Sırılsıklam: ateş hasarının yalnızca %30'unu alır
+616|Darbeden nefret eder: tava ve köfte çift hasar verir
+617|Önden gelen atışları engelleyen bir tencere kapağı tutar
+618|Yandan ya da arkadan vur; tek yakın darbe kapağı uçurur
+619|Kulelerin altından kazıp yandan çıkar
+620|Çıkacağı yerde toprak kabarır; çıkınca 1 sn sersemler
+621|Dört fare üst üste; alan saldırıları onları dağıtır
+622|Üst üsteyken yavaş; tek hedef saldırıları %50 fazla hasar
+623|Seni umursamaz, peynire koşar, 3 tane çalıp kaçar
+624|Canı az; bal onu yapıştırır
+625|Kapak kask: kahramanın ilk 3 vuruşu yarım hasar verir
+626|Kulelere ve alan saldırılarına zayıf: %50 fazla hasar
+627|Düştükten 2 sn sonra bir kez ayağa kalkar
+628|Ölü taklidi yaparken bitir: +15 jeton
+629|Kuleleri kemirir; kemirilen kule 3 sn durur
+630|Kahramanlara saldırmaz; kahraman vuruşları %50 fazla
+631|Kafasında önden gelen atışları engelleyen bir tencere kapağı var
+632|-{0} çalındı!
+633|Kurye fare kaçtı
+634|Kule kemirildi: 3 sn durdu
+635|3 sn durdu
+636|Islak, yanmıyor
+637|Engellendi!
+638|Ölü taklidi…
+639|+{0} geri alındı
+640|Son vuruş +{0}
+641|Kapak uçtu!
+642|Gazoz kapağı düştü!
+643|Dağıldılar!
+644|Sersem
+645|Yine ayağa kalktı!
+646|Mutasyon: {0}
+647|Mutant fare! 8 sn içinde indir
+648|Mutasyon tamam: {0}! Sonraki dalgada iki katı
+649|Mutant indirildi! Evrim örneği alındı: sonraki dalgada bir {0} eksik
+650|Yeni tür! {0}
+651|Zayıflık: {0}
+652|MAÇ BULUNDU
+653|TAKIMIM
+654|RAKİPLER
+655|Yerel yapay zekâya karşı
+656|Lider "Oyna"ya dokununca tüm takım birlikte maç arar {0}
+657|Lider "Oyna"ya dokununca tüm takım birlikte maç arar
+658|Sidney
+659|Singapur
+660|Tokyo
+661|Seattle
+662|Sydney · Avustralya
+663|Singapur
+664|Tokyo · Japonya
+665|Seattle · ABD

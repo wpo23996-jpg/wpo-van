@@ -589,3 +589,78 @@
 588|WIJ
 589|ZIJ
 590|Tegen AI
+591|Info
+592|Rattenkoning-dossier
+593|Editie {0}
+594|Geëvolueerde ratten in Fornuisverdediging deze week
+595|Rattendex
+596|Nog geen info voor deze pagina
+597|Nog niet tegengekomen
+598|Verslagen: {0}
+599|Kunstje
+600|Zwakte
+601|Te vinden in: Fornuisverdediging
+602|???
+603|WEEK
+604|Evolutiestalen
+605|Nog niet ontmoet.\nKom hem tegen in Fornuisverdediging om deze pagina te ontgrendelen.
+606|Deze week in Fornuisverdediging
+607|Natte rat
+608|Dekselrat
+609|Graafrat
+610|Stapelratten
+611|Bezorgrat
+612|Doppenrat
+613|Doodhouderrat
+614|Tangrat
+615|Kletsnat: krijgt maar 30% vuurschade
+616|Haat klappen: pan en gehaktballen doen dubbele schade
+617|Houdt een pandeksel vast dat schoten van voren tegenhoudt
+618|Val aan van opzij of achter; één klap van dichtbij slaat het deksel weg
+619|Graaft onder torens door en komt opzij boven
+620|Een bergje aarde toont waar hij opduikt; 1 s verdoofd
+621|Vier ratten gestapeld; gebiedsaanvallen jagen ze uiteen
+622|Gestapeld traag; aanvallen op één doel +50% schade
+623|Negeert je, rent naar de kaas, steelt er 3 en vlucht
+624|Weinig leven; honing houdt hem vast
+625|Doppenhelm: de eerste 3 heldenklappen doen halve schade
+626|Zwak tegen torens en gebiedsaanvallen: +50% schade
+627|Staat één keer weer op, 2 s na het vallen
+628|Maak hem af terwijl hij zich dood houdt: +15 munten
+629|Knaagt aan torens; een aangeknaagde toren stopt 3 s
+630|Valt helden niet aan; heldenklappen +50%
+631|Draagt een pandeksel op zijn kop dat schoten van voren tegenhoudt
+632|-{0} gestolen!
+633|De bezorgrat is ontsnapt
+634|Toren aangeknaagd: 3 s stil
+635|3 s stil
+636|Te nat om te branden
+637|Geblokt!
+638|Houdt zich dood…
+639|+{0} terugveroverd
+640|Genadeklap +{0}
+641|Deksel weggeslagen!
+642|Dop eraf geslagen!
+643|Uiteen!
+644|Verdoofd
+645|Weer overeind!
+646|Muteert: {0}
+647|Mutantrat! Versla hem binnen 8 s
+648|Mutatie klaar: {0}! Verdubbelt in de volgende golf
+649|Mutant verslagen! Evolutiestaal verdiend: volgende golf één {0} minder
+650|Nieuwe soort! {0}
+651|Zwakte: {0}
+652|WEDSTRIJD GEVONDEN
+653|TEAM
+654|TEGENSTANDERS
+655|Lokaal tegen AI
+656|De leider tikt op 'Spelen' en het hele team zoekt samen {0}
+657|De leider tikt op 'Spelen' en het hele team zoekt samen
+658|Sydney
+659|Singapore
+660|Tokio
+661|Seattle
+662|Sydney · Australië
+663|Singapore
+664|Tokio · Japan
+665|Seattle · VS

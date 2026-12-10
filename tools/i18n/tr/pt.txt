@@ -589,3 +589,78 @@
 588|NÓS
 589|RIVAL
 590|Contra IA
+591|Informes
+592|Dossiê do Rei Rato
+593|Edição {0}
+594|Ratos evoluídos na Defesa do fogão esta semana
+595|Ratodex
+596|Ainda sem informações nesta página
+597|Ainda não enfrentado
+598|Derrotados: {0}
+599|Habilidade
+600|Fraqueza
+601|Aparece em: Defesa do fogão
+602|???
+603|SEMANA
+604|Amostras de evolução
+605|Ainda não encontrado.\nEncontre-o na Defesa do fogão para liberar esta página.
+606|Na Defesa do fogão esta semana
+607|Rato encharcado
+608|Rato tampa
+609|Rato escavador
+610|Ratos empilhados
+611|Rato entregador
+612|Rato tampinha
+613|Rato finge-morto
+614|Rato alicate
+615|Encharcado: só recebe 30% do dano de fogo
+616|Odeia pancadas: frigideira e almôndegas dão o dobro
+617|Segura uma tampa que bloqueia tiros de frente
+618|Ataque pelo lado ou por trás; um golpe corpo a corpo derruba a tampa
+619|Cava por baixo das torres e sai pelo lado
+620|Um montinho de terra mostra onde sai; fica atordoado 1 s
+621|Quatro ratos empilhados; ataques em área os espalham
+622|Lentos empilhados; ataques de alvo único +50% de dano
+623|Ignora você, corre ao queijo, rouba 3 e foge
+624|Pouca vida; o mel o deixa grudado
+625|Capacete de tampinha: os 3 primeiros golpes do herói dão metade
+626|Fraco contra torres e área: +50% de dano
+627|Levanta uma vez, 2 s depois de cair
+628|Finalize enquanto finge de morto: +15 moedas
+629|Morde torres; uma torre mordida para por 3 s
+630|Não ataca heróis; golpes do herói +50%
+631|Usa uma tampa na cabeça que bloqueia tiros de frente
+632|-{0} roubado!
+633|O rato entregador fugiu
+634|Torre mordida: parada 3 s
+635|Parada 3 s
+636|Molhado, não queima
+637|Bloqueado!
+638|Fingindo de morto…
+639|+{0} recuperado
+640|Golpe final +{0}
+641|Tampa arrancada!
+642|Tampinha derrubada!
+643|Espalharam!
+644|Atordoado
+645|Levantou de novo!
+646|Mutando: {0}
+647|Rato mutante! Derrote-o em 8 s
+648|Mutação completa: {0}! Dobra na próxima onda
+649|Mutante derrotado! Amostra obtida: um(a) {0} a menos na próxima onda
+650|Nova espécie! {0}
+651|Fraqueza: {0}
+652|PARTIDA ENCONTRADA
+653|ALIADOS
+654|RIVAIS
+655|Local contra IA
+656|O líder toca em "Jogar" e a equipe toda procura partida junto {0}
+657|O líder toca em "Jogar" e a equipe toda procura partida junto
+658|Sydney
+659|Singapura
+660|Tóquio
+661|Seattle
+662|Sydney · Austrália
+663|Singapura
+664|Tóquio · Japão
+665|Seattle · EUA

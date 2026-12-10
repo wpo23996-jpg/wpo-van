@@ -629,3 +629,38 @@
 628|Hit it while it plays dead to finish it for 15 bonus coins
 629|Bites towers; a bitten tower stops for 3s
 630|Never attacks heroes; hero hits deal 50% more
+631|Wears a pot lid that blocks ranged shots from the front
+632|-{0} stolen!
+633|The Delivery Rat got away
+634|Tower bitten: down for 3s
+635|Down 3s
+636|Too wet to burn
+637|Blocked!
+638|Playing dead…
+639|+{0} recovered
+640|Finisher +{0}
+641|Pot lid knocked off!
+642|Bottle cap knocked off!
+643|Scattered!
+644|Stunned
+645|Back on its feet!
+646|Mutating: {0}
+647|A mutant rat appeared! Take it out within 8s
+648|Mutation complete: {0}! It doubles next wave
+649|Mutant down! Evolution sample get: one less {0} next wave
+650|New species! {0}
+651|Weakness: {0}
+652|MATCH FOUND
+653|ALLIES
+654|ENEMIES
+655|Local vs AI
+656|The leader taps "Play" and the whole team queues together {0}
+657|The leader taps "Play" and the whole team queues together
+658|Sydney
+659|Singapore
+660|Tokyo
+661|Seattle
+662|Sydney · Australia
+663|Singapore
+664|Tokyo · Japan
+665|Seattle · USA

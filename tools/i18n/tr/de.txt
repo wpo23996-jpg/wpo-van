@@ -589,3 +589,78 @@
 588|WIR
 589|GEGNER
 590|Gegen KI
+591|Infos
+592|Rattenkönig-Akte
+593|Ausgabe {0}
+594|Evolutionsratten in der Herdverteidigung diese Woche
+595|Rattenlexikon
+596|Für diese Seite gibt es noch keine Infos
+597|Noch nicht bekämpft
+598|Besiegt: {0}
+599|Trick
+600|Schwäche
+601|Fundort: Herdverteidigung
+602|???
+603|WOCHE
+604|Evolutionsproben
+605|Noch nicht getroffen.\nBegegne ihr in der Herdverteidigung, um diese Seite freizuschalten.
+606|Diese Woche in der Herdverteidigung
+607|Nassratte
+608|Deckelratte
+609|Buddelratte
+610|Turmratten
+611|Lieferratte
+612|Kronkorkenratte
+613|Totstellratte
+614|Zangenratte
+615|Klatschnass: nur 30 % Feuerschaden
+616|Hasst Schläge: Pfanne und Fleischbällchen machen doppelten Schaden
+617|Hält einen Topfdeckel, der Fernschüsse von vorne blockt
+618|Von der Seite oder hinten angreifen; ein Nahkampfschlag haut den Deckel weg
+619|Gräbt sich unter Türmen durch und taucht seitlich auf
+620|Ein Erdhügel zeigt, wo sie auftaucht; danach 1 s betäubt
+621|Vier Ratten gestapelt; Flächenangriffe sprengen sie auseinander
+622|Gestapelt langsam; Einzelziel-Angriffe +50 % Schaden
+623|Ignoriert dich, rennt zum Käse, klaut 3 und flieht
+624|Wenig Leben; Honig hält sie fest
+625|Kronkorkenhelm: die ersten 3 Heldentreffer machen halben Schaden
+626|Schwach gegen Türme und Flächenschaden: +50 %
+627|Steht einmal wieder auf, 2 s nach dem Umfallen
+628|Erledige sie, während sie sich tot stellt: +15 Münzen
+629|Knabbert Türme an; ein angeknabberter Turm stoppt 3 s
+630|Greift Helden nicht an; Heldentreffer +50 %
+631|Trägt einen Topfdeckel, der Fernschüsse von vorne blockt
+632|-{0} geklaut!
+633|Die Lieferratte ist entkommen
+634|Turm angeknabbert: 3 s Pause
+635|3 s Pause
+636|Zu nass zum Brennen
+637|Geblockt!
+638|Stellt sich tot…
+639|+{0} zurückgeholt
+640|Gnadenstoß +{0}
+641|Deckel weggehauen!
+642|Kronkorken abgeschlagen!
+643|Zerstreut!
+644|Betäubt
+645|Wieder auf den Beinen!
+646|Mutiert: {0}
+647|Mutantenratte! Erledige sie in 8 s
+648|Mutation fertig: {0}! Nächste Welle doppelt
+649|Mutant erledigt! Evolutionsprobe erhalten: nächste Welle ein(e) {0} weniger
+650|Neue Art! {0}
+651|Schwäche: {0}
+652|GEGNER GEFUNDEN
+653|TEAM
+654|GEGNER
+655|Lokal gegen KI
+656|Der Leiter tippt auf „Spielen“ und das ganze Team sucht gemeinsam {0}
+657|Der Leiter tippt auf „Spielen“ und das ganze Team sucht gemeinsam
+658|Sydney
+659|Singapur
+660|Tokio
+661|Seattle
+662|Sydney · Australien
+663|Singapur
+664|Tokio · Japan
+665|Seattle · USA

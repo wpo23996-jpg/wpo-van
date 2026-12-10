@@ -589,3 +589,78 @@
 588|KITA
 589|LAWAN
 590|Lawan AI
+591|Risikan
+592|Fail Raja Tikus
+593|Edisi {0}
+594|Tikus evolusi dalam Pertahanan Kompor minggu ini
+595|Ensiklopedia Tikus
+596|Belum ada maklumat untuk halaman ini
+597|Belum pernah dilawan
+598|Dikalahkan: {0}
+599|Kepakaran
+600|Kelemahan
+601|Muncul di: Pertahanan Kompor
+602|???
+603|MINGGU INI
+604|Sampel Evolusi
+605|Belum pernah berjumpa.\nJumpainya dalam Pertahanan Kompor untuk membuka halaman ini.
+606|Muncul dalam Pertahanan Kompor minggu ini
+607|Tikus Basah
+608|Tikus Tudung Periuk
+609|Tikus Penggali
+610|Tikus Bertindih
+611|Tikus Penghantar
+612|Tikus Penutup Botol
+613|Tikus Pura-pura Mati
+614|Tikus Playar
+615|Basah kuyup: hanya terima 30% kerosakan api
+616|Benci dipukul: kuali dan bebola daging beri kerosakan berganda
+617|Memegang tudung periuk yang menahan tembakan dari depan
+618|Serang dari sisi atau belakang; satu pukulan dekat menerbangkan tudung
+619|Menggali di bawah menara dan keluar dari sisi
+620|Busut tanah menunjukkan tempat ia keluar; pengsan 1 saat
+621|Empat tikus bertindih; serangan kawasan menyuraikan mereka
+622|Perlahan ketika bertindih; serangan sasaran tunggal +50% kerosakan
+623|Abaikan anda, lari ke keju, curi 3 dan lari
+624|Darah sedikit; madu membuatnya melekat
+625|Topi keledar penutup botol: 3 pukulan pertama wira hanya separuh kerosakan
+626|Lemah terhadap menara dan kawasan: +50% kerosakan
+627|Bangun semula sekali, 2 saat selepas jatuh
+628|Habiskan ketika ia pura-pura mati: +15 syiling
+629|Menggigit menara; menara yang digigit berhenti 3 saat
+630|Tidak menyerang wira; pukulan wira +50%
+631|Memakai tudung periuk di kepala yang menahan tembakan dari depan
+632|-{0} dicuri!
+633|Tikus penghantar terlepas
+634|Menara digigit: berhenti 3 saat
+635|Berhenti 3 saat
+636|Basah, tak terbakar
+637|Ditahan!
+638|Pura-pura mati…
+639|+{0} dirampas semula
+640|Pukulan akhir +{0}
+641|Tudung periuk tercampak!
+642|Penutup botol tertanggal!
+643|Bersurai!
+644|Pengsan
+645|Bangun semula!
+646|Bermutasi: {0}
+647|Tikus mutan muncul! Kalahkan dalam 8 saat
+648|Mutasi selesai: {0}! Berganda dalam gelombang seterusnya
+649|Mutan tewas! Dapat sampel evolusi: kurang satu {0} dalam gelombang seterusnya
+650|Spesies baharu! {0}
+651|Kelemahan: {0}
+652|LAWAN DITEMUI
+653|PASUKAN KITA
+654|LAWAN
+655|Lokal lawan AI
+656|Ketua tekan "Main" dan seluruh pasukan cari lawan bersama {0}
+657|Ketua tekan "Main" dan seluruh pasukan cari lawan bersama
+658|Sydney
+659|Singapura
+660|Tokyo
+661|Seattle
+662|Sydney · Australia
+663|Singapura
+664|Tokyo · Jepun
+665|Seattle · AS

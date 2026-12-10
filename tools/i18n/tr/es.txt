@@ -589,3 +589,78 @@
 588|NOSOTROS
 589|RIVAL
 590|Contra IA
+591|Informe
+592|Expediente del Rey Rata
+593|Número {0}
+594|Ratas evolucionadas en Defensa del fogón esta semana
+595|Ratadex
+596|Aún no hay información para esta página
+597|Aún no te has enfrentado
+598|Derrotadas: {0}
+599|Habilidad
+600|Debilidad
+601|Aparece en: Defensa del fogón
+602|???
+603|SEMANA
+604|Muestras de evolución
+605|Aún no la has visto.\nEncuéntrala en Defensa del fogón para desbloquear esta página.
+606|En Defensa del fogón esta semana
+607|Rata empapada
+608|Rata tapadera
+609|Rata excavadora
+610|Ratas en torre
+611|Rata repartidora
+612|Rata chapa
+613|Rata hacerse la muerta
+614|Rata alicate
+615|Empapada: solo recibe el 30 % del daño de fuego
+616|Odia los golpes: sartén y albóndigas hacen el doble
+617|Lleva una tapadera que bloquea disparos de frente
+618|Ataca de lado o por detrás; un golpe cuerpo a cuerpo le quita la tapadera
+619|Excava bajo las torres y sale por un lado
+620|Un montículo avisa por dónde sale; queda aturdida 1 s
+621|Cuatro ratas apiladas; los ataques de área las dispersan
+622|Lentas apiladas; ataques a un objetivo +50 % de daño
+623|Te ignora, corre al queso, roba 3 y huye
+624|Poca vida; la miel la deja pegada
+625|Casco de chapa: los 3 primeros golpes del héroe hacen la mitad
+626|Débil ante torres y área: +50 % de daño
+627|Se levanta una vez, 2 s después de caer
+628|Remátala mientras se hace la muerta: +15 monedas
+629|Muerde torres; una torre mordida se para 3 s
+630|No ataca a héroes; golpes del héroe +50 %
+631|Lleva una tapadera en la cabeza que bloquea disparos de frente
+632|¡-{0} robado!
+633|La rata repartidora escapó
+634|Torre mordida: parada 3 s
+635|Parada 3 s
+636|Mojada, no arde
+637|¡Bloqueado!
+638|Haciéndose la muerta…
+639|+{0} recuperado
+640|Remate +{0}
+641|¡Tapadera fuera!
+642|¡Chapa arrancada!
+643|¡Dispersadas!
+644|Aturdida
+645|¡Se levantó otra vez!
+646|Mutando: {0}
+647|¡Rata mutante! Elimínala en 8 s
+648|Mutación completa: {0}. ¡Se duplica en la siguiente oleada!
+649|¡Mutante eliminada! Muestra obtenida: un(a) {0} menos en la siguiente oleada
+650|¡Nueva especie! {0}
+651|Debilidad: {0}
+652|PARTIDA ENCONTRADA
+653|ALIADOS
+654|RIVALES
+655|Local contra IA
+656|El líder pulsa «Jugar» y todo el equipo busca partida junto {0}
+657|El líder pulsa «Jugar» y todo el equipo busca partida junto
+658|Sídney
+659|Singapur
+660|Tokio
+661|Seattle
+662|Sydney · Australia
+663|Singapur
+664|Tokio · Japón
+665|Seattle · EE. UU.
