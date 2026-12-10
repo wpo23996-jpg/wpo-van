@@ -32,6 +32,14 @@
 			"port": 24680,
 			"flag": "us",
 			"sub": "Seattle · 美国"
+		},
+		{
+			"id": "ca_yto",
+			"name": "多伦多",
+			"host": "155.138.156.78",
+			"port": 24680,
+			"flag": "ca",
+			"sub": "Toronto · 加拿大"
 		}
 	],
 	"rank": {

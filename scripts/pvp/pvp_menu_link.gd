@@ -111,6 +111,10 @@ func _try_rejoin() -> void:
 	if tok == 0:
 		return
 	rejoin_info = {"mode": String(c.get_value("net", "token_mode", "")), "hero": String(c.get_value("net", "token_hero", "")), "ranked": bool(c.get_value("net", "token_ranked", false))}
+	if int(c.get_value("net", "token_at", 0)) <= 0:
+		# 旧版本留下的令牌（没有记时间）：不知道是哪一局，直接丢掉，不罚
+		_forget_token()
+		return
 	var age: float = Time.get_unix_time_from_system() - float(c.get_value("net", "token_at", 0.0))
 	if age > REJOIN_MAX or age < 0.0:
 		_forget_token()
