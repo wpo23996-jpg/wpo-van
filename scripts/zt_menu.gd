@@ -606,7 +606,7 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 				pivot.add_child(hm)
 				_hero_fit(hm)
 				pivot.rotation.y = deg_to_rad(float(hero_defs[hid].get("lobby_yaw_deg", 20.0)))
-				if lobby:
+				if lobby and LOBBY_HALO:
 					_halo(vp)
 				out["pivot"] = pivot
 				out["model"] = hm
@@ -657,7 +657,7 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 			Outfit.apply(model, skin_id)
 			Outfit.aura(model, skin_id)
 		pivot.rotation.y = 0.35
-		if lobby:
+		if lobby and LOBBY_HALO:
 			_halo(vp)
 		out["pivot"] = pivot
 		out["model"] = model
@@ -1430,10 +1430,11 @@ func _build_home() -> void:
 		tg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		tag.add_child(tg)
-		var ring := _vpanel(g, Rect2(cx - 48.0, 305, 96, 96), Color(0.3, 0.58, 0.68, 0.85), 48, Color(0.82, 0.92, 0.97, 0.9), 3)
-		var plus := _vl("+", 54, Color(0.85, 0.93, 0.97), 0)
+		# 荒野乱斗的空位是半透明白色圆角方块，中间一个白色加号（不是圆圈）
+		var ring := _vpanel(g, Rect2(cx - 40.0, 309, 80, 80), Color(1, 1, 1, 0.30), 10, Color(1, 1, 1, 0.75), 3)
+		var plus := _vl("+", 54, Color(1, 1, 1), 0)
 		plus.position = Vector2(0, -4)
-		plus.size = Vector2(96, 96)
+		plus.size = Vector2(80, 80)
 		plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		ring.add_child(plus)
@@ -1457,14 +1458,14 @@ func _build_home() -> void:
 	var mode := _vpanel(mg, Rect2(992, 502, 276, 94), Color(0.2, 0.25, 0.34), 3, Color(0.05, 0.06, 0.1), 2)
 	_vpanel(mode, Rect2(2, 2, 272, 22), Color(0.02, 0.02, 0.04), 2)
 	var left_t := _vl("剩余时间：14天", 15, Color(0.82, 0.84, 0.88), 0)
-	left_t.position = Vector2(110, 2)
-	left_t.size = Vector2(158, 22)
+	left_t.position = Vector2(80, 2)
+	left_t.size = Vector2(150, 22)
 	left_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	mode.add_child(left_t)
 	home_mode_name = _vl("灶台守卫战", 25, Color(1, 1, 1), 5)
 	home_mode_name.position = Vector2(14, 26)
 	mode.add_child(home_mode_name)
-	home_mode_sub = _vl("4人联机", 18, Color(0.98, 0.8, 0.25), 4)
+	home_mode_sub = _vl("4人联机", 18, Color(1.0, 0.40, 0.22), 4)   # 荒野乱斗活动卡的副标题是红橙色
 	home_mode_sub.position = Vector2(14, 58)
 	mode.add_child(home_mode_sub)
 	_vpanel(mode, Rect2(196, 24, 78, 68), Color(0.15, 0.41, 0.74), 2)
@@ -1472,14 +1473,12 @@ func _build_home() -> void:
 	_vlab(mg, "+45", 21, Rect2(1190, 566, 76, 28))
 	home_mode_pic = _vs(mg, "mode_badge")
 	_vtap(mg, _show_page.bind("modes", false))
-	# 照荒野乱斗旧版大厅：活动卡往上让位，对战按钮正上方是一条 ◀ 难度 ▶ 黑条
-	mg.position.y -= 38.0
-	var pick := _vgroup(br, Rect2(864, 584, 124, 118))
-	_vpanel(pick, Rect2(867, 605, 103, 95), Color(0.22, 0.26, 0.35), 6, Color(0.08, 0.1, 0.14), 2, 3, -0.04)
-	_vs(pick, "swords")
-	_vlab(pick, VTXT["pick"], 18, Rect2(867, 670, 103, 26))
-	_vs(pick, "info")
-	_vtap(pick, _show_page.bind("modes", false))
+	# 照荒野乱斗大厅：活动卡放在对战按钮左边、和按钮一样高，点活动卡进选模式；没有单独的「选择」按钮。
+	# 活动卡右上角压一个蓝色 i 圆标（和它一样）
+	mg.position += Vector2(-296.0, 103.0)
+	var info_g := _vgroup(br, Rect2(936, 586, 51, 48))
+	_vs(info_g, "info", Vector2(948, 589))
+	_vtap(info_g, _show_page.bind("modes", false))
 	var go := _vgroup(br, Rect2(985, 605, 274, 95))
 	# 照荒野乱斗大厅的对战按钮：黄底、白字粗黑边、左边一个奖励图标，底部一条黑底，靠右写「难度：疯狂」
 	var gp := _vgrad(go, Rect2(985, 605, 274, 95), Color(1.0, 0.88, 0.22), Color(0.98, 0.78, 0.10), 6, Color(0.05, 0.05, 0.07), 3)
@@ -1517,6 +1516,8 @@ func _build_home() -> void:
 
 
 const LC: String = "res://assets/zt/ui/lobby_c/"
+# 荒野乱斗大厅的英雄头顶没有光环（影片 C 有）；用户 2026-12-10 定了以荒野乱斗为准
+const LOBBY_HALO: bool = false
 # where each piece cut from the target video sits on a 1280x720 screen (left, top), at its own pixel size
 const VBOX: Dictionary = {"rank_badge": [100, 0], "trophy_small": [166, 36], "coin_stack": [310, 32], "chest_pink": [390, 4], "coin": [835, 8], "gem": [963, 7], "gem_b": [1091, 8], "plus_green": [1158, 13], "gear": [1208, 3], "clipboard": [1193, 73], "trophy": [1188, 147], "red_dot": [1234, 142], "chef_hat": [27, 187], "shop_stall": [34, 297], "tools": [25, 395], "medal": [10, 556], "hex_dark": [276, 627], "mode_badge": [990, 481], "person": [1194, 530], "swords": [874, 606], "info": [936, 586], "pass_badge": [14, 74], "row_badge": [140, 350], "lv_hex": [410, 90], "arrow": [1211, 349]}
 # 影片里的几处字（错字按用户决定处理，集中放在这里）

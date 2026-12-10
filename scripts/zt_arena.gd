@@ -314,6 +314,9 @@ var top_lab: Label
 var sub_lab: Label
 var life_fill: Panel
 var life_lab: Label
+var clock_pill: Panel   # 守卫战顶部正中深色计时胶囊（荒野乱斗打机器人模式顶上是「1:20」胶囊，下面「Wave 4」）
+var clock_lab: Label
+var next_lab: Label     # 右上第二行「下一波：0:04」（它是「Boss gets ANGRY in: 1:30」）
 var diff_lab: Label   # 右上角常驻「难度：疯狂 I」（荒野乱斗打机器人模式右上角写 Challenge: Insane XVI）
 var gold_lab: Label
 var tip_lab: Label
@@ -4686,6 +4689,28 @@ func _build_hud() -> void:
 		diff_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		diff_lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui.add_child(diff_lab)
+		next_lab = _text(20, Color(1, 1, 1), 7)
+		next_lab.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		next_lab.position = Vector2(-330, 120)
+		next_lab.size = Vector2(310, 28)
+		next_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		ui.add_child(next_lab)
+		if big_map:
+			clock_pill = Panel.new()
+			clock_pill.add_theme_stylebox_override("panel", _flat(Color(0.05, 0.06, 0.12, 0.72), 14, Color(0, 0, 0, 0), 0))
+			clock_pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
+			clock_pill.position = Vector2(-58, 8)
+			clock_pill.size = Vector2(116, 34)
+			clock_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ui.add_child(clock_pill)
+			clock_lab = _text(24, Color(1, 1, 1), 0)
+			clock_lab.size = Vector2(116, 34)
+			clock_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			clock_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			clock_pill.add_child(clock_lab)
+			top_lab.offset_top += 30.0
+			top_lab.offset_bottom += 30.0
+			top_lab.add_theme_font_size_override("font_size", 38)
 	tip_lab = _text(26, Color(1, 1, 1), 9)
 	tip_lab.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	tip_lab.position = Vector2(-400, 118)
@@ -4794,6 +4819,11 @@ func _squash(b: Control, down: bool) -> void:
 func _hud_text() -> void:
 	if mode == "guard":
 		top_lab.text = "第 %d/%d 波" % [maxi(wave, 1), waves_n]
+		if clock_lab != null:
+			clock_lab.text = "%d:%02d" % [int(clock) / 60, int(clock) % 60]
+		if next_lab != null:
+			var gap_on: bool = rats.is_empty() and to_spawn <= 0 and wave < waves_n and start_t <= 0.0
+			next_lab.text = ("下一波：0:%02d" % ceili(maxf(gap_t, 0.0))) if gap_on else ("剩余老鼠：%d" % (rats.size() + maxi(to_spawn, 0)))
 		sub_lab.text = ""
 		life_lab.text = "%d/%d" % [maxi(lives, 0), lives_max]
 		life_fill.size.x = 220.0 * clampf(float(lives) / float(lives_max), 0.0, 1.0)
@@ -6186,6 +6216,9 @@ func _stat_rows() -> Array:
 
 
 func _result_board(win: bool, reward: int, delay: float) -> void:
+	# 照用户给的荒野乱斗结算图（zt_cheese_refs/brawl_ref/荒野乱斗_结算界面.jpeg）：
+	# 左蓝右红、分界线接近竖直略斜；我方人物站在左下、脚下一排连在一起的战绩条（顶上名字条）；
+	# 对方人物在右上、战绩条在人物下面；左上角大字「胜利/战败」+ 下面奖励变化；右下黄「再来一场」蓝「继续」
 	var vs: Vector2 = get_viewport().get_visible_rect().size
 	var sr: Rect2 = _safe()
 	var root := Control.new()
@@ -6196,154 +6229,183 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 	var mine: Array = rows.filter(func(r): return int(r["team"]) == 0)
 	var foes: Array = rows.filter(func(r): return int(r["team"]) == 1)
 	var blue := ColorRect.new()
-	blue.color = Color(0.13, 0.36, 0.86)
+	blue.color = Color(0.16, 0.40, 0.90)
 	blue.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(blue)
 	if not foes.is_empty():
 		var red := Polygon2D.new()
-		red.color = Color(0.86, 0.20, 0.16)
-		red.polygon = PackedVector2Array([Vector2(vs.x * 0.55, 0), Vector2(vs.x, 0), Vector2(vs.x, vs.y), Vector2(vs.x * 0.45, vs.y)])
+		red.color = Color(0.90, 0.16, 0.12)
+		red.polygon = PackedVector2Array([Vector2(vs.x * 0.47, 0), Vector2(vs.x, 0), Vector2(vs.x, vs.y), Vector2(vs.x * 0.55, vs.y)])
 		root.add_child(red)
-	# 背景换成用户认可的正式美术图（菜单线程入库的 Gemini 出图），没有图时才用上面的纯色
-	var art_bg: String = "res://assets/zt/ui/art/bg_versus.jpg" if not foes.is_empty() else "res://assets/zt/ui/art/vs_rays_blue.jpg"
-	if ResourceLoader.exists(art_bg):
-		var bg_tr := TextureRect.new()
-		bg_tr.texture = load(art_bg)
-		bg_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bg_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bg_tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		bg_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		root.add_child(bg_tr)
-	var dark := ColorRect.new()
-	dark.color = Color(0.03, 0.05, 0.14, 0.28)
-	dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(dark)
-	var head := _text(72, Color(1.0, 0.86, 0.25) if win else Color(1.0, 0.52, 0.30), 18)
+	# 它的底色上有一层很淡的图案：我们用大厅同款厨房暗纹（美术图）
+	var pat_path: String = "res://assets/zt/ui/lobby_c/pattern_kitchen.png"
+	if ResourceLoader.exists(pat_path):
+		var pat := TextureRect.new()
+		pat.texture = load(pat_path)
+		pat.stretch_mode = TextureRect.STRETCH_TILE
+		pat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pat.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		pat.modulate = Color(1, 1, 1, 0.10)
+		pat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(pat)
+	# 左上：大字标题（橙黄斜体感，粗黑边）+ 奖励变化
+	var head := _text(64, Color(1.0, 0.74, 0.20) if win else Color(1.0, 0.56, 0.22), 14)
 	head.text = "胜利" if win else "战败"
-	head.position = sr.position + Vector2(36, 14)
-	head.size = Vector2(360, 90)
+	head.position = sr.position + Vector2(36, 6)
+	head.size = Vector2(760, 80)
 	root.add_child(head)
 	if mode == "guard" and big_map:
-		# 照荒野乱斗打机器人模式的结算：左上角「CHALLENGE: INSANE V CLEARED!」，赢了下方写「AND NOW INSANE 16」
+		# 打机器人模式的标题是「CHALLENGE: INSANE V CLEARED!」，赢了左下写「AND NOW INSANE 16」
 		var dn: String = String(_gd(diff)["name"])
 		head.text = ("「%s」已完成！" % dn) if win else ("「%s」失败" % dn)
 		head.add_theme_font_size_override("font_size", 50)
-		head.add_theme_color_override("font_color", Color(1, 1, 1))   # 它的标题是白字黑边
-		head.size = Vector2(760, 90)
 		if win and diff < _diff_max():
-			# 它在左下角用大号白字写「AND NOW INSANE 16」
-			var nxt := _text(46, Color(1, 1, 1), 12)
+			var nxt := _text(44, Color(1, 1, 1), 12)
 			nxt.text = "接下来：" + String(_gd(diff + 1)["name"])
 			nxt.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-			nxt.position = Vector2(sr.position.x + 40, -120)
+			nxt.position = Vector2(sr.position.x + 36, -86)
 			nxt.size = Vector2(620, 60)
-			nxt.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			root.add_child(nxt)
-	var pay := _text(30, Color(1.0, 0.92, 0.45), 9)
-	pay.text = "奶酪 +%d" % reward
-	pay.position = sr.position + Vector2(40, 100)
-	pay.size = Vector2(360, 40)
-	root.add_child(pay)
-	# MVP：胜方里伤害最高的人
+	var pay_row := HBoxContainer.new()
+	pay_row.position = sr.position + Vector2(40, 82)
+	pay_row.add_theme_constant_override("separation", 6)
+	pay_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(pay_row)
+	if cheese_icon != null:
+		var pi := TextureRect.new()
+		pi.texture = cheese_icon
+		pi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pi.custom_minimum_size = Vector2(40, 36)
+		pay_row.add_child(pi)
+	var pay := _text(30, Color(1, 1, 1), 9)
+	pay.text = "+%d" % reward
+	pay_row.add_child(pay)
+	# MVP：胜方伤害最高；它在战绩条下面用黄字写「击杀次数最多」「造成伤害最高」
 	var win_team: int = 0 if win else 1
 	var mvp: Dictionary = {}
 	var top_k: Dictionary = {}
+	var top_d: Dictionary = {}
 	for r in rows:
 		if int(r["team"]) == win_team and (mvp.is_empty() or float(r["dmg"]) > float(mvp["dmg"])):
 			mvp = r
 		if top_k.is_empty() or int(r["k"]) > int(top_k["k"]):
 			top_k = r
-	var cw: float = 168.0
-	var gap: float = 14.0
-	var y0: float = sr.position.y + sr.size.y * 0.5 - 118.0
+		if top_d.is_empty() or float(r["dmg"]) > float(top_d["dmg"]):
+			top_d = r
 	var tw := create_tween()
 	tw.tween_interval(delay)
 	tw.tween_property(root, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_CUBIC)
-	var groups: Array = [[mine, sr.position.x + 40.0 if not foes.is_empty() else sr.position.x + (sr.size.x - (cw + gap) * float(mine.size())) * 0.5, 0]]
-	if not foes.is_empty():
-		groups.append([foes, sr.end.x - 40.0 - (cw + gap) * float(foes.size()) + gap, 1])
-	var portrait: Texture2D = load("res://assets/zt/ui/art/avatar_chef.png") if ResourceLoader.exists("res://assets/zt/ui/art/avatar_chef.png") else null
-	var n_card: int = 0
-	for g in groups:
-		var x: float = float(g[1])
-		for r in g[0]:
-			var foe: bool = int(g[2]) == 1
-			var card := Panel.new()
-			card.add_theme_stylebox_override("panel", _flat(Color(0.10, 0.13, 0.26, 0.94), 18, Color(1.0, 0.86, 0.25) if bool(r["me"]) else Color(0.03, 0.04, 0.10), 5))
-			card.position = Vector2(x, y0 + 60.0)
-			card.size = Vector2(cw, 300.0)
-			card.rotation_degrees = -4.0 if n_card % 2 == 0 else -2.0
-			card.pivot_offset = Vector2(cw * 0.5, 150.0)
-			card.modulate.a = 0.0
-			root.add_child(card)
-			tw.tween_property(card, "position:y", y0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.03)
-			tw.parallel().tween_property(card, "modulate:a", 1.0, 0.12)
-			var pic := ColorRect.new()
-			pic.color = Color(0.80, 0.26, 0.22) if foe else Color(0.22, 0.52, 0.95)
-			pic.position = Vector2(10, 10)
-			pic.size = Vector2(cw - 20.0, 130.0)
-			card.add_child(pic)
-			# 照参考影片的结算页：卡片上站的是这局真正上场的 3D 角色（赢的一方欢呼，输的一方站着），不是同一张头像
+	var kill_ic: Texture2D = load("res://assets/zt/ui/lobby_c/swords.png") if ResourceLoader.exists("res://assets/zt/ui/lobby_c/swords.png") else null
+	# 我方：左下一排；没有对手（守卫战）就居中排开、大一点
+	var solo: bool = foes.is_empty()
+	var pw: float = 200.0 if solo else 152.0
+	var my_y: float = sr.end.y - (250.0 if solo else 214.0)
+	var my_x: float = sr.position.x + (sr.size.x - pw * float(mine.size())) * 0.5 if solo else sr.position.x + 40.0
+	var lists: Array = [[mine, my_x, my_y, pw, false]]
+	if not solo:
+		var fw: float = 138.0
+		lists.append([foes, sr.end.x - 30.0 - fw * float(foes.size()), sr.position.y + vs.y * 0.43, fw, true])
+	var n: int = 0
+	for L in lists:
+		var x: float = float(L[1])
+		var y: float = float(L[2])
+		var w: float = float(L[3])
+		var foe: bool = bool(L[4])
+		for r in L[0]:
+			# 人物：站在战绩条上方，没有卡框
 			var mdl: String = String(r.get("model", ""))
 			if mdl != "" and ResourceLoader.exists(mdl):
-				pic.color.a = 0.0
-				card.add_child(_card_model(mdl, (foe != win) or (not foe and win), Vector2(cw + 40.0, 250.0), Vector2(-20.0, -108.0)))
-			elif portrait != null:
-				var tr := TextureRect.new()
-				tr.texture = portrait
-				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				tr.position = Vector2(4, 4)
-				tr.size = pic.size - Vector2(8, 8)
-				if foe:
-					tr.modulate = Color(1.0, 0.72, 0.68)
-				pic.add_child(tr)
-			var nm := _text(22, Color(1.0, 0.92, 0.45) if bool(r["me"]) else Color(1, 1, 1), 7)
-			nm.text = String(r["name"]) + ("" if bool(r["me"]) else "  AI")
-			nm.position = Vector2(0, 144)
-			nm.size = Vector2(cw, 30)
-			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			card.add_child(nm)
-			var st := _text(20, Color(0.86, 0.92, 1.0), 6)
-			st.text = "击倒 %d    倒地 %d\n伤害 %d" % [int(r["k"]), int(r["d"]), int(float(r["dmg"]) * HP_SHOW)]
-			st.position = Vector2(0, 178)
-			st.size = Vector2(cw, 60)
-			st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			card.add_child(st)
-			var tag_txt: String = "MVP" if is_same(r, mvp) else ("击倒最多" if is_same(r, top_k) and int(r["k"]) > 0 else "")
-			if tag_txt != "":
-				var tag := _text(22 if tag_txt == "MVP" else 18, Color(0.16, 0.10, 0.02), 0)
-				tag.text = tag_txt
-				tag.add_theme_stylebox_override("normal", _flat(Color(1.0, 0.82, 0.20), 10, Color(0.06, 0.05, 0.02), 3))
-				tag.position = Vector2(cw * 0.5 - 56.0, 250)
-				tag.size = Vector2(112, 34)
-				tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-				card.add_child(tag)
-			x += cw + gap
-			n_card += 1
-	var bx: float = sr.end.x - 40.0 - 250.0 * 2.0 - 16.0
-	for it in [["再来一场", Color(1.0, 0.78, 0.16), "again"], ["继续", Color(0.25, 0.62, 0.98), "home"]]:
+				var mh: float = w * 1.75
+				var mb := _card_model(mdl, (foe != win) or (not foe and win), Vector2(w + 110.0, mh), Vector2(x - 55.0, y - mh + 14.0))
+				mb.modulate.a = 0.0
+				root.add_child(mb)
+				tw.parallel().tween_property(mb, "modulate:a", 1.0, 0.22).set_delay(0.05 * float(n))
+			# 战绩条：深蓝底、粗黑边；顶上一条名字条（我自己黄字，其他白字）
+			var pnl := Panel.new()
+			pnl.add_theme_stylebox_override("panel", _flat(Color(0.10, 0.16, 0.36, 0.97) if not foe else Color(0.30, 0.06, 0.08, 0.97), 3, Color(0.02, 0.03, 0.08), 3))
+			pnl.position = Vector2(x, y)
+			pnl.size = Vector2(w, 92)
+			pnl.modulate.a = 0.0
+			root.add_child(pnl)
+			tw.parallel().tween_property(pnl, "modulate:a", 1.0, 0.16).set_delay(0.05 * float(n))
+			var nb := Panel.new()
+			nb.add_theme_stylebox_override("panel", _flat(Color(0.05, 0.08, 0.20) if not foe else Color(0.16, 0.02, 0.04), 2, Color(0, 0, 0, 0), 0))
+			nb.position = Vector2(3, 3)
+			nb.size = Vector2(w - 6.0, 26)
+			pnl.add_child(nb)
+			var nm := _text(17, Color(1.0, 0.86, 0.25) if bool(r["me"]) else Color(1, 1, 1), 4)
+			nm.text = String(r["name"]) + ("" if bool(r["me"]) else " AI")
+			nm.position = Vector2(8, 3)
+			nm.size = Vector2(w - 16.0, 26)
+			nm.clip_text = true
+			pnl.add_child(nm)
+			# 第一行：击倒（图标+数）、倒地；第二行：伤害
+			if kill_ic != null:
+				var ki := TextureRect.new()
+				ki.texture = kill_ic
+				ki.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				ki.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				ki.position = Vector2(8, 32)
+				ki.size = Vector2(30, 26)
+				pnl.add_child(ki)
+			var k_l := _text(22, Color(1, 1, 1), 6)
+			k_l.text = str(int(r["k"]))
+			k_l.position = Vector2(40, 30)
+			k_l.size = Vector2(44, 28)
+			pnl.add_child(k_l)
+			var d_l := _text(17, Color(0.78, 0.84, 1.0), 5)
+			d_l.text = "倒地 %d" % int(r["d"])
+			d_l.position = Vector2(w * 0.5, 33)
+			d_l.size = Vector2(w * 0.5 - 6.0, 26)
+			pnl.add_child(d_l)
+			var g_l := _text(20, Color(1, 1, 1), 6)
+			g_l.text = "伤害 %d" % int(float(r["dmg"]) * HP_SHOW)
+			g_l.position = Vector2(8, 60)
+			g_l.size = Vector2(w - 16.0, 28)
+			pnl.add_child(g_l)
+			if is_same(r, mvp):
+				var mv := _text(22, Color(1.0, 0.86, 0.25), 7)
+				mv.text = "MVP"
+				mv.position = Vector2(x, y - 30.0)
+				mv.size = Vector2(w, 28)
+				mv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				root.add_child(mv)
+			var cap: String = "造成伤害最高" if is_same(r, top_d) and float(r["dmg"]) > 0.0 else ("击倒次数最多" if is_same(r, top_k) and int(r["k"]) > 0 else "")
+			if cap != "":
+				var cl := _text(16, Color(1.0, 0.86, 0.25), 5)
+				cl.text = cap
+				cl.position = Vector2(x, y + 92.0)
+				cl.size = Vector2(w, 24)
+				cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				root.add_child(cl)
+			x += w
+			n += 1
+	# 右下：黄「再来一场」（黑字）+ 蓝「继续」（白字），方角粗黑边
+	var bx: float = sr.end.x - 30.0 - 230.0 * 2.0 - 14.0
+	for it in [["再来一场", Color(1.0, 0.82, 0.12), "again", Color(0.08, 0.07, 0.05), 0], ["继续", Color(0.16, 0.56, 1.0), "home", Color(1, 1, 1), 8]]:
 		var b := Button.new()
 		b.text = String(it[0])
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_override("font", font)
 		b.add_theme_font_size_override("font_size", 30)
-		b.add_theme_color_override("font_color", Color(1, 1, 1))
-		b.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
-		b.add_theme_constant_override("outline_size", 10)
+		b.add_theme_color_override("font_color", it[3])
+		b.add_theme_color_override("font_pressed_color", it[3])
+		b.add_theme_color_override("font_hover_color", it[3])
+		b.add_theme_color_override("font_outline_color", Color(0.05, 0.06, 0.14))
+		b.add_theme_constant_override("outline_size", int(it[4]))
 		for stn in ["normal", "hover", "pressed"]:
-			var sb := _flat(it[1], 18, Color(0.06, 0.08, 0.16), 5)
-			sb.border_width_bottom = 11
+			var sb := _flat(it[1], 6, Color(0.03, 0.04, 0.08), 4)
+			sb.border_width_bottom = 9
 			b.add_theme_stylebox_override(stn, sb)
-		b.position = Vector2(bx, sr.end.y - 100.0)
-		b.size = Vector2(250, 78)
-		b.pivot_offset = Vector2(125, 39)
+		b.position = Vector2(bx, sr.end.y - 92.0)
+		b.size = Vector2(230, 72)
+		b.pivot_offset = Vector2(115, 36)
 		b.button_down.connect(_squash.bind(b, true))
 		b.button_up.connect(_squash.bind(b, false))
 		b.pressed.connect(_after.bind(String(it[2])))
 		root.add_child(b)
-		bx += 266.0
+		bx += 244.0
 
 
 func _setup_soccer() -> void:
