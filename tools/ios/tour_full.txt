@@ -5,6 +5,17 @@ shot 大厅
 tap 厨师
 wait 30
 shot 英雄页
+tap 升级
+wait 30
+shot 英雄页_升级1次
+expect Lv 2
+tap 升级
+wait 30
+shot 英雄页_升级2次
+expect Lv 3
+tap 升级
+wait 30
+shot 英雄页_奶酪不够
 drag 1100 380 500 380 20
 wait 30
 shot 英雄页_拖动后
@@ -283,6 +294,21 @@ shot 奶酪争霸_操作后
 until 继续 9000
 wait 120
 shot 奶酪争霸_结算
+tap 再来一场
+untilscene zt_arena 1500
+wait 200
+shot 奶酪争霸_第二局开局
+chef
+stick 70 -40 45
+chef
+fire
+wait 6
+chef
+wait 60
+shot 奶酪争霸_第二局操作后
+until 继续 9000
+wait 120
+shot 奶酪争霸_第二局结算
 tap 继续
 untilscene zt_menu 900
 wait 120
