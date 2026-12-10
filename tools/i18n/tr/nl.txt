@@ -761,3 +761,9 @@
 760|Te vaak vroeg weggegaan. Matchmaking weer over {0}:{1}
 761|Online server voor ranked niet bereikbaar. Speel eerst een normaal potje
 762|AANV +{0}%  HP +{1}%
+763|Mijn rang
+764|· Alleen ranked verandert rangpunten\n· Speel {0} potjes per week, badges op maandag\n· Meer AI bij de tegenstander = minder punten per winst\n· Vroeg weggaan = verlies en nog -{1} punten
+765|✔ Gekozen
+766|Rangpunten {0}
+767|Volgende uitreiking {0} (over {1})
+768|Deze week {0}/{1}

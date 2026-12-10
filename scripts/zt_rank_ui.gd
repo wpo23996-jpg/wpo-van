@@ -507,6 +507,7 @@ func _build_ranked() -> void:
 	rk_page_badge = _tex(info, null, Vector2(98, 62), Vector2(180, 180))
 	rk_page_none = _text(info, "还没有段位牌", 22, Vector2(0, 136), Color(0.75, 0.84, 1.0), 376, HORIZONTAL_ALIGNMENT_CENTER, 5)
 	rk_page_pts = _text(info, "", 24, Vector2(0, 250), Color(1, 1, 1), 376, HORIZONTAL_ALIGNMENT_CENTER, 6)
+	rk_page_pts.set_meta("zl_maxw", 320.0)   # 外语长句在卡片内缩字，别贴到斜边外
 	rk_page_week = _text(info, "", 19, Vector2(30, 296), Color(1, 1, 1), 316, HORIZONTAL_ALIGNMENT_LEFT, 5)
 	var track := Panel.new()
 	track.add_theme_stylebox_override("panel", m._box(Color(0.04, 0.05, 0.1), 8, ink, 2))
@@ -523,6 +524,9 @@ func _build_ranked() -> void:
 	rk_page_next = _text(info, "", 16, Vector2(30, 362), Color(0.75, 0.84, 1.0), 316, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	var rules: Label = _text(info, "· 只有排位赛改排位分\n· 本周打满 %d 局，周一结算段位牌\n· 对面人机越多，赢了加分越少\n· 中途逃跑按输算，再扣 %d 分" % [RW.MIN_WEEK_GAMES, RW.LEAVE_PENALTY], 16, Vector2(30, 396), Color(0.88, 0.92, 1.0), 316, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rules.size = Vector2(316, 104)
+	rules.set_meta("zl_h0", 104.0)   # 外语规则折行后超过这个高度（到「排行榜」按钮上沿）就缩字
+	rules.set_deferred("size", Vector2(316, 104))   # 刚设换行的这一帧最小宽度还是整行长，下一帧收回
 	var board: Button = m._btn("排行榜", Vector2(200, 56), Color(1.0, 0.80, 0.18), 24, -0.06, 7)
 	board.position = Vector2(88, 506)
 	board.pressed.connect(open_board)

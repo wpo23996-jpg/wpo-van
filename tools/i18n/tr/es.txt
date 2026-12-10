@@ -761,3 +761,9 @@
 760|Abandonas demasiado. Podrás emparejar en {0}:{1}
 761|No hay conexión con el servidor de clasificatoria. Juega primero una normal
 762|ATQ +{0}%  VIDA +{1}%
+763|Mi rango
+764|· Solo la clasificatoria cambia los puntos\n· Juega {0} partidas esta semana; insignias el lunes\n· Más IA rival = menos puntos por victoria\n· Abandonar cuenta como derrota y resta {1} puntos
+765|✔ Elegido
+766|Puntos de rango {0}
+767|Próximo reparto {0} (en {1})
+768|Esta semana {0}/{1}

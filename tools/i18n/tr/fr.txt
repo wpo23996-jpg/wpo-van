@@ -761,3 +761,9 @@
 760|Trop d'abandons récents. Recherche possible dans {0}:{1}
 761|Serveur en ligne injoignable pour le classé. Faites d'abord une partie normale
 762|ATQ +{0}%  PV +{1}%
+763|Mon rang
+764|· Seules les parties classées changent les points\n· Jouez {0} parties cette semaine, badges le lundi\n· Plus d'IA en face = moins de points gagnés\n· Quitter en cours = défaite et -{1} points
+765|✔ Choisi
+766|Points de rang {0}
+767|Prochain bilan {0} (dans {1})
+768|Cette semaine {0}/{1}

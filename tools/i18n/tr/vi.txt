@@ -761,3 +761,9 @@
 760|Bỏ trận quá nhiều. Ghép trận mở sau {0}:{1}
 761|Không kết nối được máy chủ xếp hạng. Hãy đánh trận thường trước
 762|Công +{0}%  Máu +{1}%
+763|Hạng của tôi
+764|· Chỉ trận xếp hạng thay đổi điểm hạng\n· Đánh đủ {0} trận tuần này, trao huy hiệu thứ Hai\n· Đối thủ càng nhiều AI, thắng càng ít điểm\n· Bỏ giữa chừng tính thua, trừ thêm {1} điểm
+765|✔ Đã chọn
+766|Điểm hạng {0}
+767|Lần trao tiếp {0} (còn {1})
+768|Tuần này {0}/{1}

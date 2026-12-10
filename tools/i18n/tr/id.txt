@@ -761,3 +761,9 @@
 760|Terlalu sering keluar. Bisa cari lawan dalam {0}:{1}
 761|Server peringkat tak terjangkau. Main laga biasa dulu
 762|SERANG +{0}%  HP +{1}%
+763|Peringkatku
+764|· Hanya laga peringkat yang mengubah poin\n· Main {0} laga minggu ini, lencana hari Senin\n· Makin banyak AI lawan = makin sedikit poin menang\n· Keluar di tengah = kalah dan poin -{1} lagi
+765|✔ Dipilih
+766|Poin Peringkat {0}
+767|Pembagian berikutnya {0} ({1} lagi)
+768|Minggu ini {0}/{1}

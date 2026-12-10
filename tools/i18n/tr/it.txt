@@ -761,3 +761,9 @@
 760|Troppi abbandoni recenti. Ricerca tra {0}:{1}
 761|Server online non raggiungibile per la classificata. Prima gioca una normale
 762|ATT +{0}%  PS +{1}%
+763|Il mio rango
+764|· Solo le classificate cambiano i punti\n· Gioca {0} partite a settimana, distintivi il lunedì\n· Più IA avversarie = meno punti per vittoria\n· Abbandonare vale come sconfitta e -{1} punti
+765|✔ Scelto
+766|Punti rango {0}
+767|Prossima assegnazione {0} (tra {1})
+768|Questa settimana {0}/{1}

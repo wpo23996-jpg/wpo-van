@@ -761,3 +761,9 @@
 760|Muitas saídas recentes. Busca liberada em {0}:{1}
 761|Sem conexão com o servidor da ranqueada. Jogue uma partida normal antes
 762|ATQ +{0}%  VIDA +{1}%
+763|Meu rank
+764|· Só a ranqueada muda os pontos\n· Jogue {0} partidas na semana; insígnias na segunda\n· Mais IA no time rival = menos pontos por vitória\n· Sair no meio conta como derrota e tira {1} pontos
+765|✔ Escolhido
+766|Pontos de rank {0}
+767|Próxima entrega {0} (em {1})
+768|Nesta semana {0}/{1}

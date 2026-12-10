@@ -761,3 +761,9 @@
 760|Terlalu kerap keluar. Padanan dibuka dalam {0}:{1}
 761|Pelayan kedudukan tidak dapat dicapai. Main perlawanan biasa dulu
 762|SERANG +{0}%  HP +{1}%
+763|Kedudukan saya
+764|· Hanya perlawanan kedudukan ubah mata\n· Main {0} perlawanan minggu ini, lencana hari Isnin\n· Lebih banyak AI lawan = kurang mata bila menang\n· Keluar separuh jalan = kalah dan tolak {1} mata
+765|✔ Dipilih
+766|Mata Kedudukan {0}
+767|Agihan seterusnya {0} ({1} lagi)
+768|Minggu ini {0}/{1}

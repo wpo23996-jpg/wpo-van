@@ -761,3 +761,9 @@
 760|Çok sık erken çıktın. Eşleşme {0}:{1} sonra açılır
 761|Dereceli sunucusuna ulaşılamıyor. Önce normal maç oyna
 762|SALDIRI +{0}%  CAN +{1}%
+763|Rütbem
+764|· Rütbe puanını yalnızca dereceli değiştirir\n· Bu hafta {0} maç oyna, rozetler pazartesi\n· Rakipte ne kadar çok YZ, galibiyet o kadar az puan\n· Maçtan çıkmak yenilgi sayılır, -{1} puan daha
+765|✔ Seçildi
+766|Rütbe Puanı {0}
+767|Sonraki dağıtım {0} ({1} kaldı)
+768|Bu hafta {0}/{1}

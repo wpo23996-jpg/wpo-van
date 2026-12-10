@@ -126,13 +126,6 @@ class ZtTranslation extends Translation:
 	func look(s: String, depth: int) -> String:
 		if exact.has(s):
 			return String(exact[s])
-		# 多行字一行一行翻
-		if s.find("\n") >= 0 and depth < 3:
-			var parts: PackedStringArray = s.split("\n")
-			var outp: PackedStringArray = []
-			for p in parts:
-				outp.append(look(p, depth + 1) if ZtTranslation.has_cjk(p) else p)
-			return "\n".join(outp)
 		# 前后的空格不算
 		var st := s.strip_edges()
 		if st != s and st != "" and exact.has(st):
@@ -151,6 +144,13 @@ class ZtTranslation extends Translation:
 					v = look(v, depth + 1)
 				res = res.replace("{%d}" % gi, v)
 			return res
+		# 多行字：整段没有模板对得上，再一行一行翻（先试整段，带换行的模板才对得上）
+		if s.find("\n") >= 0 and depth < 3:
+			var parts: PackedStringArray = s.split("\n")
+			var outp: PackedStringArray = []
+			for p in parts:
+				outp.append(look(p, depth + 1) if ZtTranslation.has_cjk(p) else p)
+			return "\n".join(outp)
 		if depth == 0:
 			_record(s)
 		return s
@@ -253,6 +253,9 @@ func _fit_one(c: Control) -> void:
 	elif par != null and not (par is Container) and par.size.x > 0.0 and par.size.x < get_viewport().get_visible_rect().size.x * 0.9:
 		var free_w: float = par.size.x - maxf(c.position.x, 0.0) - 6.0
 		room = maxf(minf(room, free_w), w0)
+	# 界面代码让它裁掉超出部分的 Label（clip_text / 省略号），宽度就是它自己的宽度
+	if c is Label and ((c as Label).clip_text or (c as Label).text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING) and c.size.x > 4.0 and not c.has_meta("zl_maxw"):
+		room = minf(room, c.size.x)
 	var want: int = base
 	if w > room and w > 0.0:
 		want = maxi(int(floor(float(base) * maxf(float(c.get_meta("zl_minf", 0.55)), room / w))), 8)

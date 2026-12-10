@@ -761,3 +761,9 @@
 760|Zu oft vorzeitig verlassen. Suche wieder in {0}:{1}
 761|Online-Server für Ranked nicht erreichbar. Spiel erst ein normales Match
 762|ANG +{0}%  LP +{1}%
+763|Mein Rang
+764|· Nur Ranked ändert Rangpunkte\n· Spiele {0} Matches pro Woche, Abzeichen am Montag\n· Mehr KI im Gegnerteam = weniger Punkte pro Sieg\n· Abbruch zählt als Niederlage, -{1} Punkte extra
+765|✔ Gewählt
+766|Rangpunkte {0}
+767|Nächste Wertung {0} (in {1})
+768|Diese Woche {0}/{1}

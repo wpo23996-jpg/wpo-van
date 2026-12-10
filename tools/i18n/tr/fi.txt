@@ -761,3 +761,9 @@
 760|Liian monta keskeytystä. Haku aukeaa {0}:{1} päästä
 761|Ranked-palvelimeen ei saada yhteyttä. Pelaa ensin tavallinen ottelu
 762|HYÖK +{0}%  HP +{1}%
+763|Oma taso
+764|· Vain ranked muuttaa rankipisteitä\n· Pelaa {0} ottelua viikossa, merkit maanantaina\n· Mitä enemmän tekoälyä vastassa, sitä vähemmän pisteitä\n· Kesken lähtö on häviö ja -{1} pistettä lisää
+765|✔ Valittu
+766|Rankipisteet {0}
+767|Seuraava jako {0} (vielä {1})
+768|Tällä viikolla {0}/{1}

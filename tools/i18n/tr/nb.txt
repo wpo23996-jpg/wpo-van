@@ -761,3 +761,9 @@
 760|For mange avbrudd. Matching åpner om {0}:{1}
 761|Får ikke kontakt med serveren for rangert. Spill en vanlig kamp først
 762|ANGR +{0}%  HP +{1}%
+763|Min rang
+764|· Bare rangert endrer rangpoeng\n· Spill {0} kamper i uken, merker på mandag\n· Flere AI på motstanderlaget = færre poeng per seier\n· Å forlate gir tap og -{1} poeng ekstra
+765|✔ Valgt
+766|Rangpoeng {0}
+767|Neste utdeling {0} (om {1})
+768|Denne uken {0}/{1}
