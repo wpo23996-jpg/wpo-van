@@ -79,7 +79,11 @@ func _process(_dt: float) -> bool:
 		return false
 	if until_text != "":
 		until_left -= 1
-		if _find(until_text, 0) != null:
+		var seen: bool = false
+		for w in until_text.split("|"):
+			if _find(w, 0) != null:
+				seen = true
+		if seen:
 			_log("ok until 看到「%s」" % until_text)
 			until_text = ""
 		elif until_left <= 0:
@@ -237,6 +241,10 @@ func _find(want: String, nth: int) -> Control:
 	_collect(root, want, hits)
 	if hits.is_empty():
 		return null
+	# 文字完全一样的优先（「好友」不要点到「推荐好友」）
+	var exact: Array = hits.filter(func(h): return String(h.get("text")).strip_edges() == want)
+	if not exact.is_empty():
+		hits = exact
 	if nth > 0:
 		return hits[nth - 1] if nth <= hits.size() else null
 	return hits[hits.size() - 1]

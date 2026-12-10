@@ -35,16 +35,19 @@ shot 服务器列表
 tapany 新加坡|东京
 wait 30
 shot 服务器已切换
+tapany 连不上|悉尼|新加坡|东京|美国
+wait 30
+shot 服务器列表收起
 # ---- 通行证：拖动、领奖、返回 ----
 tap 厨神通行证
 wait 60
 shot 通行证
-drag 900 300 350 300 24
-wait 40
-shot 通行证_拖动后
 tap 点击领取
 wait 50
 shot 通行证_领奖
+drag 900 300 350 300 24
+wait 40
+shot 通行证_拖动后
 tap 返回大厅
 wait 50
 expect 开始对战
@@ -85,7 +88,7 @@ shot 捏角色
 tap 随机
 wait 40
 shot 捏角色_随机
-tapwin 127 30
+tapwin 210 40
 untilscene zt_menu 600
 wait 90
 shot 捏角色返回大厅
@@ -323,10 +326,10 @@ wait 6
 chef
 wait 60
 shot 守卫战_操作后
-until 返回大厅 12000
+until 继续|返回大厅 12000
 wait 120
 shot 守卫战_结算
-tap 返回大厅
+tapany 继续|返回大厅
 untilscene zt_menu 900
 wait 120
 shot 大厅_守卫战后
