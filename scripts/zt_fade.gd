@@ -156,6 +156,7 @@ const BOOT_SHADER = """
 shader_type canvas_item;
 uniform float sweep = -0.5;   // 光带位置（沿对角线，0..1 为画面内）
 uniform float glow = 0.0;     // 整体提亮
+uniform float fade = 1.0;     // 整体透明度（自写 COLOR 会丢掉节点的 modulate，所以单独传）
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
@@ -165,6 +166,7 @@ void fragment() {
 	float mask = smoothstep(0.16, 0.5, lum);
 	c.rgb += vec3(1.0, 0.96, 0.82) * band * mask * 0.75;
 	c.rgb *= 1.0 + glow * mask;
+	c.a *= fade;
 	COLOR = c;
 }
 """
@@ -218,7 +220,8 @@ func _boot() -> void:
 	move_child(bt, -1)
 	var ot := create_tween()
 	ot.set_parallel(true)
-	ot.tween_property(bt, "modulate:a", 0.0, 0.45)
+	ot.tween_property(bg, "modulate:a", 0.0, 0.45)
+	ot.tween_method(func(v: float) -> void: bm.set_shader_parameter("fade", v), 1.0, 0.0, 0.45)
 	ot.tween_property(pic, "scale", Vector2(1.5, 1.5), 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	ot.chain().tween_callback(bt.queue_free)
 	if not ResourceLoader.exists("res://assets/zt/ui/art/loading_art.jpg"):
