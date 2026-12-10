@@ -148,6 +148,7 @@ var pass_cards: Array = []
 var pass_buy_btn: Control = null    # 通行证页的「激活豪华版」按钮（点没激活的豪华奖励时让它跳一下，告诉玩家该点哪）
 var pass_lane: Control = null       # 通行证的奖励轨道（scripts/zt_drag_lane.gd，可左右拖）
 var pass_keep_x: float = NAN         # 重新铺页面（比如领完奖）时保留滑到的位置
+var power_tap_ms: int = -100000      # 英雄升级按钮上次生效的时间（防手机双信号）
 var drag_block_until: int = 0       # 刚拖完轨道的这一下不算点击
 var home_banner: Control
 var pass_ult: Control
@@ -4385,6 +4386,18 @@ func _fill_wardrobe() -> void:
 		var hint := _label("点模型旋转", 14, Color(0.75, 0.8, 0.95), 4)
 		hint.position = Vector2(204, 16)
 		plate.add_child(hint)
+		# 英雄等级（用户 2026-12-11：角色要能升级，像荒野乱斗的英雄等级）：1–11 级，每级攻击、血量 +8%，花奶酪币；战斗里 zt_arena 读 [power] <id>
+		var plv: int = clampi(int(cfg.get_value("power", id, 1)), 1, POWER_MAX)
+		var lvt := _label("Lv %d" % plv, 22, YELLOW, 6)
+		lvt.position = Vector2(110, 10)
+		plate.add_child(lvt)
+		if owned_heroes.has(id):
+			var cost: int = _power_cost(plv)
+			var up := _btn("已满级" if plv >= POWER_MAX else "升级 %d 奶酪币" % cost, Vector2(200, 44), Color(0.36, 0.80, 0.36), 18)
+			up.position = Vector2(50, 254)
+			up.disabled = plv >= POWER_MAX
+			up.pressed.connect(_power_up.bind(id))
+			plate.add_child(up)
 		var nm := _label(String(s[1]), 27, Color(1, 1, 1), 8)
 		nm.position = Vector2(0, 306)
 		nm.size = Vector2(300, 40)
@@ -4413,6 +4426,37 @@ func _claim_daily() -> void:
 	_fill_shop()
 	_say("奶酪 +100")
 	_sfx("coin")
+
+
+const POWER_MAX: int = 11
+const POWER_STEP_PCT: int = 8
+
+
+func _power_cost(lv: int) -> int:
+	# 暂定：从 lv 升到 lv+1 要 100×lv 奶酪币（1→2 要 100，10→11 要 1000，满级共 5500）
+	return 100 * lv
+
+
+func _power_up(id: String) -> void:
+	if Time.get_ticks_msec() < drag_block_until:
+		return   # 这一下是在拖角色列表，不是点按钮
+	if Time.get_ticks_msec() - power_tap_ms < 400:
+		return   # 手机上一次点击会来两个信号（触摸 + 模拟鼠标），不能一下扣两次钱升两级
+	power_tap_ms = Time.get_ticks_msec()
+	var plv: int = clampi(int(cfg.get_value("power", id, 1)), 1, POWER_MAX)
+	if plv >= POWER_MAX:
+		return
+	var cost: int = _power_cost(plv)
+	if cheese < cost:
+		_say("奶酪币不够")
+		return
+	var was: int = cheese
+	cheese -= cost
+	cfg.set_value("power", id, plv + 1)
+	_store(was, -1)
+	_sfx("coin")
+	_fill_wardrobe()
+	_say("升到 %d 级！攻击和血量都 +%d%%" % [plv + 1, POWER_STEP_PCT])
 
 
 func _hero_press(id: String, price: int, fallback_skin: String) -> void:

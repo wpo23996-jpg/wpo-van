@@ -767,3 +767,6 @@
 766|Pontos de rank {0}
 767|Próxima entrega {0} (em {1})
 768|Nesta semana {0}/{1}
+769|Melhorar {0} queijo
+770|Queijo insuficiente
+771|Nível {0}! Ataque e vida +{1}%

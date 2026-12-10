@@ -767,3 +767,6 @@
 766|Punti rango {0}
 767|Prossima assegnazione {0} (tra {1})
 768|Questa settimana {0}/{1}
+769|Potenzia {0} formaggio
+770|Formaggio insufficiente
+771|Livello {0}! Attacco e PS +{1}%

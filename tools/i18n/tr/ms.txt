@@ -767,3 +767,6 @@
 766|Mata Kedudukan {0}
 767|Agihan seterusnya {0} ({1} lagi)
 768|Minggu ini {0}/{1}
+769|Naik taraf {0} keju
+770|Keju tidak cukup
+771|Tahap {0}! Serangan dan HP +{1}%

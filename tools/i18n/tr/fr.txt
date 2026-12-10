@@ -767,3 +767,6 @@
 766|Points de rang {0}
 767|Prochain bilan {0} (dans {1})
 768|Cette semaine {0}/{1}
+769|Améliorer {0} fromage
+770|Pas assez de fromage
+771|Niveau {0} ! Attaque et PV +{1}%

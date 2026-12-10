@@ -767,3 +767,6 @@
 766|Rangpunkte {0}
 767|Nächste Wertung {0} (in {1})
 768|Diese Woche {0}/{1}
+769|Aufwerten {0} Käse
+770|Nicht genug Käse
+771|Stufe {0}! Angriff und LP +{1}%

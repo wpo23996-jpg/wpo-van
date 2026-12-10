@@ -767,3 +767,6 @@
 766|Rangpoeng {0}
 767|Neste utdeling {0} (om {1})
 768|Denne uken {0}/{1}
+769|Oppgrader {0} ost
+770|Ikke nok ost
+771|Nivå {0}! Angrep og HP +{1}%

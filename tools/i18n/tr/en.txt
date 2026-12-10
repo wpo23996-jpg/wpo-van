@@ -767,3 +767,6 @@
 766|Rank Points {0}
 767|Next payout {0} (in {1})
 768|This week {0}/{1}
+769|Upgrade {0} Cheese
+770|Not enough Cheese
+771|Level {0}! Attack and HP +{1}%

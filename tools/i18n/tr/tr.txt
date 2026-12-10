@@ -767,3 +767,6 @@
 766|Rütbe Puanı {0}
 767|Sonraki dağıtım {0} ({1} kaldı)
 768|Bu hafta {0}/{1}
+769|Yükselt {0} peynir
+770|Yeterli peynir yok
+771|Seviye {0}! Saldırı ve can +{1}%

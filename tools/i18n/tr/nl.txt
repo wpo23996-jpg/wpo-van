@@ -767,3 +767,6 @@
 766|Rangpunten {0}
 767|Volgende uitreiking {0} (over {1})
 768|Deze week {0}/{1}
+769|Upgraden {0} kaas
+770|Niet genoeg kaas
+771|Level {0}! Aanval en HP +{1}%

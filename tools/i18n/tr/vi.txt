@@ -767,3 +767,6 @@
 766|Điểm hạng {0}
 767|Lần trao tiếp {0} (còn {1})
 768|Tuần này {0}/{1}
+769|Nâng cấp {0} phô mai
+770|Không đủ phô mai
+771|Cấp {0}! Tấn công và máu +{1}%

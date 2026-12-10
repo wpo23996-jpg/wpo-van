@@ -767,3 +767,6 @@
 766|Puntos de rango {0}
 767|Próximo reparto {0} (en {1})
 768|Esta semana {0}/{1}
+769|Mejorar {0} queso
+770|No tienes suficiente queso
+771|¡Nivel {0}! Ataque y vida +{1}%

@@ -767,3 +767,6 @@
 766|Rankipisteet {0}
 767|Seuraava jako {0} (vielä {1})
 768|Tällä viikolla {0}/{1}
+769|Päivitä {0} juustoa
+770|Juustoa ei ole tarpeeksi
+771|Taso {0}! Hyökkäys ja HP +{1}%

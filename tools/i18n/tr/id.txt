@@ -767,3 +767,6 @@
 766|Poin Peringkat {0}
 767|Pembagian berikutnya {0} ({1} lagi)
 768|Minggu ini {0}/{1}
+769|Tingkatkan {0} keju
+770|Keju tidak cukup
+771|Level {0}! Serangan dan HP +{1}%
