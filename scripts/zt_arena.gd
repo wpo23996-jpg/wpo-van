@@ -317,6 +317,7 @@ var life_lab: Label
 var clock_pill: Panel   # 守卫战顶部正中深色计时胶囊（荒野乱斗打机器人模式顶上是「1:20」胶囊，下面「Wave 4」）
 var clock_lab: Label
 var next_lab: Label     # 右上第二行「下一波：0:04」（它是「Boss gets ANGRY in: 1:30」）
+var trophy_delta: int = 0
 var diff_lab: Label   # 右上角常驻「难度：疯狂 I」（荒野乱斗打机器人模式右上角写 Challenge: Insane XVI）
 var gold_lab: Label
 var tip_lab: Label
@@ -5065,11 +5066,16 @@ func _finish(win: bool) -> void:
 		else:
 			stars_n = 3 if match_t >= (140.0 if not bots.is_empty() else 80.0) else (2 if match_t >= (100.0 if not bots.is_empty() else 40.0) else 1)
 	var reward: int = (60 + 30 * stars_n) if win else 15
+	# 奖杯：每个英雄各记各的（荒野乱斗结算左上「🏆 -5」），赢 +8，输 -3，不低于 0
+	trophy_delta = 8 if win else -3
 	print("ZTARENA mode=", mode, " stage=", stage, " ", "WON" if win else "LOST", " stars=", stars_n, " clock=", int(clock), " kills=", kills, " lives=", lives, " held=", held)
 	if not demo:
 		var cfg := ConfigFile.new()
 		cfg.load(SAVE)
 		cfg.set_value("wallet", "cheese", int(cfg.get_value("wallet", "cheese", 300)) + reward)
+		var t_old: int = int(cfg.get_value("trophies", hero_id, 0))
+		trophy_delta = maxi(t_old + trophy_delta, 0) - t_old
+		cfg.set_value("trophies", hero_id, t_old + trophy_delta)
 		if win and mode == "guard" and big_map:
 			# 赢下这一档难度，解锁下一档（菜单的选难度弹窗读这个）
 			cfg.set_value("arena", "guard_diff_open", maxi(int(cfg.get_value("arena", "guard_diff_open", 1)), mini(diff + 1, _diff_max())))
@@ -6271,6 +6277,18 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 	pay_row.add_theme_constant_override("separation", 6)
 	pay_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(pay_row)
+	var tro_tex: String = "res://assets/zt/ui/lobby_c/trophy.png"
+	if ResourceLoader.exists(tro_tex):
+		var ti := TextureRect.new()
+		ti.texture = load(tro_tex)
+		ti.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ti.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ti.custom_minimum_size = Vector2(40, 36)
+		pay_row.add_child(ti)
+	var tl := _text(30, Color(1, 1, 1), 9)
+	tl.text = ("+%d" % trophy_delta) if trophy_delta >= 0 else str(trophy_delta)
+	tl.custom_minimum_size = Vector2(70, 0)
+	pay_row.add_child(tl)
 	if cheese_icon != null:
 		var pi := TextureRect.new()
 		pi.texture = cheese_icon
@@ -6354,9 +6372,22 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 			k_l.position = Vector2(40, 30)
 			k_l.size = Vector2(44, 28)
 			pnl.add_child(k_l)
-			var d_l := _text(17, Color(0.78, 0.84, 1.0), 5)
-			d_l.text = "倒地 %d" % int(r["d"])
-			d_l.position = Vector2(w * 0.5, 33)
+			# 倒地：用户出图 assets/zt/ui/icons/down.png 就换成图标，没有图先写「倒地」两字（占位）
+			var down_p: String = "res://assets/zt/ui/icons/down.png"
+			var d_l := _text(17 if not ResourceLoader.exists(down_p) else 22, Color(0.78, 0.84, 1.0) if not ResourceLoader.exists(down_p) else Color(1, 1, 1), 5 if not ResourceLoader.exists(down_p) else 6)
+			if ResourceLoader.exists(down_p):
+				var di := TextureRect.new()
+				di.texture = load(down_p)
+				di.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				di.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				di.position = Vector2(w * 0.5, 32)
+				di.size = Vector2(30, 26)
+				pnl.add_child(di)
+				d_l.text = str(int(r["d"]))
+				d_l.position = Vector2(w * 0.5 + 32.0, 30)
+			else:
+				d_l.text = "倒地 %d" % int(r["d"])
+				d_l.position = Vector2(w * 0.5, 33)
 			d_l.size = Vector2(w * 0.5 - 6.0, 26)
 			pnl.add_child(d_l)
 			var g_l := _text(20, Color(1, 1, 1), 6)

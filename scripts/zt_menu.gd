@@ -157,6 +157,9 @@ var home_mode_sub: Label
 var home_go_lab: Label
 var home_go_diff: Label
 var home_arr_l: TextureButton
+var home_rank_lab: Label
+var home_troph_lab: Label
+var home_power_lab: Label
 var home_diff_bar: Control
 var home_diff_name: Label
 var home_arr_r: TextureButton
@@ -1396,6 +1399,51 @@ func _build_home() -> void:
 	_vlab(rank, VTXT["rank"], 18, Rect2(1180, 200, 84, 26))
 	_vs(rank, "red_dot")
 	_vtap(rank, _say.bind("排行榜即将开放"))
+	# 照荒野乱斗大厅右侧：好友、战队、聊天三块（和左边的块同样式）。联机没接，点了只提示
+	var rtiles: Array = [["friends", "好友", LC + "person.png", "好友要等联机上线后开放"], ["club", "战队", LC + "row_badge.png", "战队要等联机上线后开放"], ["chat", "聊天", "", "聊天要等联机上线后开放"]]
+	var ry: float = 262.0
+	for it in rtiles:
+		var g := _vgroup(tr, Rect2(1159, ry - 30.0, 110, 100))
+		_vpanel(g, Rect2(1159, ry, 104, 66), Color(0.22, 0.26, 0.35), 6, Color(0.08, 0.1, 0.14), 2, 3, -0.06)
+		var ip: String = _icon_path(String(it[0]), String(it[2]))
+		if ip != "":
+			g.add_child(_pic(ip, Vector2(16, -6), Vector2(76, 62)))
+		_vlab(g, String(it[1]), 19, Rect2(1159, ry + 38, 104, 26))
+		_vtap(g, _say.bind(String(it[3])))
+		ry += 92.0
+	# 英雄头顶：段位六边形 + 奖杯数黑条 + 战力等级六边形（荒野乱斗是「RANK 25 | 🏆544 | 等级 8」）
+	var tb := Control.new()
+	tb.position = Vector2(508, 78)
+	tb.scale = Vector2(1.2, 1.2)
+	tb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(tb)
+	var bar := _vpanel(tb, Rect2(40, 10, 150, 38), Color(0.16, 0.08, 0.12, 0.92), 4, Color(0.05, 0.03, 0.05), 2)
+	bar.add_child(_pic(LC + "trophy_small.png", Vector2(26, 7), Vector2(28, 24)))
+	home_troph_lab = _vl("0", 24, Color(1, 1, 1), 5)
+	home_troph_lab.position = Vector2(56, 0)
+	home_troph_lab.size = Vector2(80, 38)
+	home_troph_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bar.add_child(home_troph_lab)
+	var rk := _pic(LC + "lv_hex.png", Vector2(0, 0), Vector2(56, 60))
+	tb.add_child(rk)
+	home_rank_lab = _vl("1", 24, Color(1, 1, 1), 5)
+	home_rank_lab.size = Vector2(56, 60)
+	home_rank_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	home_rank_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rk.add_child(home_rank_lab)
+	var pw := _pic(LC + "hex_dark.png", Vector2(176, 2), Vector2(52, 56))
+	tb.add_child(pw)
+	var pwt := _vl("等级", 11, Color(0.9, 0.9, 0.95), 0)
+	pwt.position = Vector2(0, 6)
+	pwt.size = Vector2(52, 14)
+	pwt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pw.add_child(pwt)
+	home_power_lab = _vl("1", 24, Color(1, 1, 1), 5)
+	home_power_lab.position = Vector2(0, 14)
+	home_power_lab.size = Vector2(52, 40)
+	home_power_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	home_power_lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pw.add_child(home_power_lab)
 	# left edge: three dark tiles, the picture sticking out of the top
 	var tiles: Array = [["chef_hat", VTXT["chef"], 220.0, "wardrobe", true], ["shop_stall", "商店", 325.0, "shop", false], ["tools", "工坊", 430.0, "workshop", true]]
 	for it in tiles:
@@ -1439,6 +1487,11 @@ func _build_home() -> void:
 		plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		ring.add_child(plus)
 		_vtap(g, _open.bind("team"))
+		# 荒野乱斗的空位下面还有一个放大镜方块（搜索玩家）；联机没接，点了只提示
+		var sg := _vgroup(mid, Rect2(cx - 40.0, 412, 80, 80))
+		var sq := _vpanel(sg, Rect2(cx - 40.0, 412, 80, 80), Color(1, 1, 1, 0.30), 10, Color(1, 1, 1, 0.75), 3)
+		sq.add_child(_pic(_icon_path("search"), Vector2(14, 14), Vector2(52, 52)))
+		_vtap(sg, _say.bind("搜索玩家要等联机上线后开放"))
 	# bottom left: the pass card
 	home_banner = _vgroup(bl, Rect2(10, 556, 354, 140))
 	var banner := _vgrad(home_banner, Rect2(20, 580, 330, 115), Color(0.98, 0.82, 0.36), Color(0.95, 0.74, 0.25), 6, Color(0.62, 0.4, 0.1), 2)
@@ -1518,11 +1571,22 @@ func _build_home() -> void:
 const LC: String = "res://assets/zt/ui/lobby_c/"
 # 荒野乱斗大厅的英雄头顶没有光环（影片 C 有）；用户 2026-12-10 定了以荒野乱斗为准
 const LOBBY_HALO: bool = false
+# 照荒野乱斗补的图标：用户出图放到这个目录、文件名对上就自动换上；没有图时用下面写的现有美术图或占位
+const ICONS: String = "res://assets/zt/ui/icons/"
 # where each piece cut from the target video sits on a 1280x720 screen (left, top), at its own pixel size
 const VBOX: Dictionary = {"rank_badge": [100, 0], "trophy_small": [166, 36], "coin_stack": [310, 32], "chest_pink": [390, 4], "coin": [835, 8], "gem": [963, 7], "gem_b": [1091, 8], "plus_green": [1158, 13], "gear": [1208, 3], "clipboard": [1193, 73], "trophy": [1188, 147], "red_dot": [1234, 142], "chef_hat": [27, 187], "shop_stall": [34, 297], "tools": [25, 395], "medal": [10, 556], "hex_dark": [276, 627], "mode_badge": [990, 481], "person": [1194, 530], "swords": [874, 606], "info": [936, 586], "pass_badge": [14, 74], "row_badge": [140, 350], "lv_hex": [410, 90], "arrow": [1211, 349]}
 # 影片里的几处字（错字按用户决定处理，集中放在这里）
 const VTXT: Dictionary = {"chef": "厨师", "rank": "排行", "pick": "选择", "invite_tag": "推荐好友", "done": "已完成", "trophy_note": "卡组"}
 const V_INK := Color(0.12, 0.13, 0.2)
+
+
+func _icon_path(name_: String, fallback: String = "") -> String:
+	var p: String = ICONS + name_ + ".png"
+	return p if ResourceLoader.exists(p) else fallback
+
+
+func _hero_trophies() -> int:
+	return int(cfg.get_value("trophies", hero_id, 0))
 
 
 func _vs(parent: Control, name_: String, pos = null) -> TextureRect:
@@ -1746,6 +1810,14 @@ func _refresh_home() -> void:
 		return
 	var lv: int = _pass_level()
 	home_lv_lab.text = "Lv.%d" % lv
+	if home_troph_lab != null:
+		var tro: int = _hero_trophies()
+		home_troph_lab.text = str(tro)
+		home_rank_lab.text = str(mini(1 + tro / 40, 35))
+		var pl: int = 1
+		for k in wk.keys():
+			pl += int(wk[k]) - 1
+		home_power_lab.text = str(pl)
 	home_pass_tag.text = "Lv.%d" % lv
 	home_pass_fill.size.x = maxf(6.0, 245.0 * float(pass_xp % 100) / 100.0)
 	var got: int = 0
