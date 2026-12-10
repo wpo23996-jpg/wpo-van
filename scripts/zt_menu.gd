@@ -2151,11 +2151,8 @@ func _match_found_band() -> void:
 	sweep.position = Vector2(-500, 290)
 	sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mid.add_child(sweep)
-	var sp := FontVariation.new()
-	var big := _vl("匹配成功", 66, Color(1, 1, 1), 12)
-	sp.base_font = vfont
-	sp.spacing_glyph = 16
-	big.add_theme_font_override("font", sp)
+	var big := _vl("匹配成功", 72, Color(1, 1, 1), 14)
+	big.add_theme_font_override("font", _tfont(10))
 	big.size = Vector2(900, 90)
 	big.position = Vector2(190, 300)
 	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2163,11 +2160,8 @@ func _match_found_band() -> void:
 	big.scale = Vector2(1.35, 1.35)
 	big.modulate.a = 0.0
 	mid.add_child(big)
-	var sp2 := FontVariation.new()
-	sp2.base_font = font
-	sp2.spacing_glyph = 8
 	var sub := _label("%s · %s" % [String(ARENA_TITLE[arena_mode]), "3V3" if match_total == 6 else "4人合作"], 20, Color(1.0, 0.86, 0.3), 5)
-	sub.add_theme_font_override("font", sp2)
+	sub.add_theme_font_override("font", _tfont(6))
 	sub.size = Vector2(900, 30)
 	sub.position = Vector2(190, 388)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2509,8 +2503,8 @@ func _vs_show() -> void:
 				me_card = cb4
 	# 队名行（借 Valorant「进攻 / 防守」那条：字距拉开的小字 + 细线 + 小菱形），只在 3v3 时有对手
 	if match_total == 6:
-		_vs_team_tag(blue, "我  方", Vector2(84, 22), Color(0.55, 0.95, 1.0))
-		_vs_team_tag(red, "对  手", Vector2(660, 404), Color(1.0, 0.62, 0.58))
+		_vs_team_tag(blue, "我方", Vector2(84, 22), Color(0.55, 0.95, 1.0))
+		_vs_team_tag(red, "对手", Vector2(660, 404), Color(1.0, 0.62, 0.58))
 	if top_bar != null:
 		_fade_vis(top_bar, false, true)
 	# 两块面板从两角插进来
@@ -2564,6 +2558,27 @@ func _vs_show() -> void:
 	ftw.tween_callback(_vs_done)
 
 
+var title_font: Font = null
+
+
+func _tfont(spacing: int = 0) -> Font:
+	# 标题美术字（用户 2026-12-10 嫌匹配成功/VS 标题字体不好看）：中文界面用站酷庆科黄油体（粗、方、有冲击感，OFL），
+	# 缺的字退回 ZtLang 的字体链；其它语言直接用 ZtLang 的字体链。字距直接加在主字体上才对中文生效
+	var base: Font = ZtLang.font()
+	if String(ZtLang.locale).begins_with("zh") and ResourceLoader.exists("res://assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf"):
+		if title_font == null:
+			var v := FontVariation.new()
+			v.base_font = load("res://assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf")
+			v.fallbacks = [ZtLang.font()]
+			title_font = v
+		base = title_font
+	var sv := FontVariation.new()
+	sv.base_font = base
+	sv.fallbacks = [ZtLang.font()]
+	sv.spacing_glyph = spacing
+	return sv
+
+
 func _ghost_names(n: int) -> Array:
 	# 补位人机的名字要像真人：一半是和玩家默认名一样的「厨神1234」，一半是昵称；第 0 个是自己
 	var pool: Array = MATCH_NAMES.duplicate() + ["奶油泡芙", "锅巴", "小汤圆", "大胃王", "芝麻糊", "糖醋排骨", "麻辣烫", "酸菜鱼", "番茄炒蛋", "红烧肉"]
@@ -2575,11 +2590,8 @@ func _ghost_names(n: int) -> Array:
 
 
 func _vs_team_tag(parent: Control, text: String, pos: Vector2, col: Color) -> void:
-	var sp := FontVariation.new()
-	sp.base_font = font
-	sp.spacing_glyph = 6
-	var l := _label(text, 20, col, 5)
-	l.add_theme_font_override("font", sp)
+	var l := _label(text, 22, col, 5)
+	l.add_theme_font_override("font", _tfont(12))
 	l.position = pos
 	l.size = Vector2(560, 28)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2614,14 +2626,13 @@ func _vs_title(mid: Control) -> Control:
 	plate.rotation_degrees = -4.0
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.add_child(plate)
-	var mp := _vl(String(ARENA_NAMES[arena_mode][arena_stage - 1]), 64, Color(1, 1, 1), 10)
+	var mp := _vl(String(ARENA_NAMES[arena_mode][arena_stage - 1]), 68, Color(1, 1, 1), 12)
+	mp.add_theme_font_override("font", _tfont(4))
 	mp.position = Vector2(0, 8)
 	mp.size = Vector2(380, 80)
 	mp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_child(mp)
-	var spaced := FontVariation.new()   # 字距拉开的细行
-	spaced.base_font = font
-	spaced.spacing_glyph = 5
+	var spaced: Font = _tfont(5)   # 字距拉开的细行
 	var md := _label("%s · %s" % [String(ARENA_TITLE[arena_mode]), "3V3" if match_total == 6 else "4人合作"], 20, Color(0.92, 0.95, 1.0), 5)
 	md.add_theme_font_override("font", spaced)
 	md.position = Vector2(0, 84)
@@ -2637,7 +2648,7 @@ func _vs_title(mid: Control) -> Control:
 	row.size = Vector2(380, 30)
 	t.add_child(row)
 	if info.is_empty():
-		var off := _label("本 地 人 机", 18, Color(0.8, 0.85, 0.95), 5)
+		var off := _label("本地人机", 18, Color(0.8, 0.85, 0.95), 5)
 		off.add_theme_font_override("font", spaced)
 		row.add_child(off)
 	else:

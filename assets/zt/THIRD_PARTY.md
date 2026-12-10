@@ -41,3 +41,6 @@
 ## 联机服务器国旗（assets/zt/ui/online/flag_au|sg|jp|us.png）
 - 来源：flag-icons（https://github.com/lipis/flag-icons，flags/4x3），MIT 许可，Copyright (c) 2013 Panayiotis Lipiridis。
 - 处理：resvg 栅格化为 288×216，加圆角、深色描边、高光和投影做成徽章。
+
+## 标题美术字（assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf）
+- 站酷庆科黄油体 ZCOOL QingKe HuangYou，SIL OFL 1.1（可商用），取自 github.com/google/fonts（ofl/zcoolqingkehuangyou），授权文件 assets/fonts/OFL_ZCOOLQingKeHuangYou.txt。用于匹配成功横带、VS 地图名和队名行。
