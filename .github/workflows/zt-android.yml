@@ -212,10 +212,10 @@ jobs:
           [ -f out/apk_check.txt ] && FILES="$FILES out/apk_check.txt"
           [ -f out/export_log_tail.txt ] && FILES="$FILES out/export_log_tail.txt"
           [ -f out/emulator.zip ] && FILES="$FILES out/emulator.zip"
-          gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease \
+          for t in 1 2 3 4 5; do gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease \
             --title "灶台乱斗 安卓测试包 #${GITHUB_RUN_NUMBER}（${COMMIT}）" \
             --notes "安卓测试包，提交 ${COMMIT}（${COMMIT_TIME}），签名：${ZT_KEY_KIND}。" \
-            $FILES
+            $FILES && break; echo "release create failed, retry $t"; sleep 30; done
 
   # 加密版：Godot 4.3 安卓导出本身不加密文件，所以把整个游戏打成一个加密资源包 zt.cfb 放进安装包，
   # 引擎（用同一把密钥编译）启动时用 --main-pack 读它。安装包里看不到任何原图、模型、脚本。
@@ -412,6 +412,6 @@ jobs:
           TAG="zt-android-enc-test-${GITHUB_RUN_NUMBER}"
           FILES="out/*.apk out/build_info_encrypted.txt out/apk_check_encrypted.txt"
           [ -f out/emulator_enc.zip ] && FILES="$FILES out/emulator_enc.zip"
-          gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease \
+          for t in 1 2 3 4 5; do gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease \
             --title "灶台乱斗 安卓加密测试包 #${GITHUB_RUN_NUMBER}（${COMMIT}）" \
-            --notes "资源整体加密的安卓测试包，提交 ${COMMIT}，签名：${ZT_KEY_KIND}。" $FILES
+            --notes "资源整体加密的安卓测试包，提交 ${COMMIT}，签名：${ZT_KEY_KIND}。" $FILES && break; echo "release create failed, retry $t"; sleep 30; done
