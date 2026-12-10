@@ -776,3 +776,5 @@
 775|Tim temanmu ada di server {0}. Kamu sudah dipindahkan ke sana
 776|Seruduk Perut!
 777|Nyangkut!
+778|Toronto
+779|{0} {1}ms

@@ -776,3 +776,5 @@
 775|La squadra del tuo amico è sul server {0}. Ti abbiamo spostato lì
 776|Panciata!
 777|Incastrato!
+778|Toronto
+779|{0} {1}ms

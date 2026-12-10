@@ -776,3 +776,5 @@
 775|Đội của bạn bè ở máy chủ {0}. Đã chuyển bạn sang đó
 776|Húc bụng!
 777|Kẹt rồi!
+778|Toronto
+779|{0} {1}ms

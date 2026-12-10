@@ -776,3 +776,5 @@
 775|El equipo de tu amigo está en el servidor {0}. Te hemos cambiado
 776|¡Panzazo!
 777|¡Atascado!
+778|Toronto
+779|{0} {1}ms

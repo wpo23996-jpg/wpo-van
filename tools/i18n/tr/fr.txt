@@ -776,3 +776,5 @@
 775|L'équipe de ton ami est sur le serveur {0}. Tu y as été transféré
 776|Coup de bide !
 777|Coincé !
+778|Toronto
+779|{0} {1}ms

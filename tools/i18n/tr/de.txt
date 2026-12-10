@@ -776,3 +776,5 @@
 775|Das Team deines Freundes ist auf dem Server {0}. Du wurdest umgestellt
 776|Bauchrempler!
 777|Steckt fest!
+778|Toronto
+779|{0} {1}ms

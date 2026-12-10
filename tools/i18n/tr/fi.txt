@@ -776,3 +776,5 @@
 775|Kaverisi tiimi on palvelimella {0}. Sinut siirrettiin sinne
 776|Mahatönäisy!
 777|Jumissa!
+778|Toronto
+779|{0} {1}ms

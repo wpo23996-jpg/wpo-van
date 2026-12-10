@@ -776,3 +776,5 @@
 775|Het team van je vriend zit op de server {0}. Je bent overgezet
 776|Buikbots!
 777|Vast!
+778|Toronto
+779|{0} {1}ms

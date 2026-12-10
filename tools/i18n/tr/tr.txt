@@ -776,3 +776,5 @@
 775|Arkadaşının takımı {0} sunucusunda. Oraya geçirildin
 776|Göbek Darbesi!
 777|Sıkıştı!
+778|Toronto
+779|{0} {1}ms

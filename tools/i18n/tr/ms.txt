@@ -776,3 +776,5 @@
 775|Pasukan rakan anda di pelayan {0}. Anda telah dipindahkan ke sana
 776|Rempuh Perut!
 777|Tersangkut!
+778|Toronto
+779|{0} {1}ms

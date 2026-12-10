@@ -776,3 +776,5 @@
 775|Vennens lag er på {0}-serveren. Du er flyttet dit
 776|Magestøt!
 777|Sitter fast!
+778|Toronto
+779|{0} {1}ms

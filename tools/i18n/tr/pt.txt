@@ -776,3 +776,5 @@
 775|A equipe do seu amigo está no servidor {0}. Você foi transferido para lá
 776|Barrigada!
 777|Entalado!
+778|Toronto
+779|{0} {1}ms
