@@ -8,11 +8,12 @@ const ARENA_NAMES: Dictionary = {
 	"guard": ["前厅备餐台", "烧烤后巷", "冷库通道", "面点工坊", "海鲜档口", "深夜总厨房"],
 	"cheese": ["金汤大厅", "香料市集", "奶酪地窖"],
 	"soccer": ["绿茵厨房", "炙热烤箱场"],
-	"stew": ["金汤大厅"]}
-const ARENA_TITLE: Dictionary = {"guard": "灶台守卫战", "cheese": "奶酪争霸", "soccer": "奶酪足球", "stew": "把对手下锅"}
-const ARENA_ABOUT: Dictionary = {"guard": "动作塔防 · 建塔守住 5 波鼠潮", "cheese": "抢奶酪乱斗 · 毒雾缩圈，攒够 10 块", "soccer": "厨房球场 · 挥锅把大奶酪球拍进烤箱球门", "stew": "打成汤圆 · 扛回自家锅里，先下锅 5 个赢"}
+	"stew": ["金汤大厅"],
+	"brew": ["金汤大厅"]}
+const ARENA_TITLE: Dictionary = {"guard": "灶台守卫战", "cheese": "奶酪争霸", "soccer": "奶酪足球", "stew": "把对手下锅", "brew": "大锅换规则"}
+const ARENA_ABOUT: Dictionary = {"guard": "动作塔防 · 建塔守住 5 波鼠潮", "cheese": "抢奶酪乱斗 · 毒雾缩圈，攒够 10 块", "soccer": "厨房球场 · 挥锅把大奶酪球拍进烤箱球门", "stew": "打成汤圆 · 扛回自家锅里，先下锅 5 个赢", "brew": "往大锅扔食材 · 凑成菜就改全场规则，先做出 5 道菜赢"}
 # 新玩法模式卡（用户 2026-12-11 选：做成独立模式卡）在战斗场景里借用一个基础模式的地图和规则，再挂一个玩法规则
-const ARENA_BASE: Dictionary = {"stew": "cheese"}
+const ARENA_BASE: Dictionary = {"stew": "cheese", "brew": "cheese"}
 const CARD_HUES: Array = [Color(0.2, 0.78, 0.95), Color(1.0, 0.6, 0.2), Color(0.45, 0.85, 0.4), Color(0.95, 0.45, 0.6), Color(0.65, 0.5, 0.98), Color(1.0, 0.8, 0.2)]
 const BG_CODE: String = """
 shader_type canvas_item;
@@ -182,6 +183,7 @@ var pass_xp: int = 1740
 var team_info: Control
 var ranked: bool = false       # 当前选的是排位赛（只有奶酪争霸/足球有排位；用户 2026-12-11）
 var rank_ui: Node = null        # 排行榜 / 玩家主页 / 段位牌（scripts/zt_rank_ui.gd）
+var brew_book: Node = null      # 大锅换规则的菜谱弹窗（scripts/zt_brew_book.gd）
 var battlelog_ui: Node = null   # 战绩记录 + 对局回放入口（scripts/zt_battlelog_ui.gd）
 var home_plate: Array = []
 var home_br: Control              # 大厅右下角组（rank_ui 在这里加排位赛入口）
@@ -948,6 +950,9 @@ func _ready() -> void:
 	battlelog_ui = load("res://scripts/zt_battlelog_ui.gd").new()
 	add_child(battlelog_ui)
 	battlelog_ui.attach(self)
+	brew_book = load("res://scripts/zt_brew_book.gd").new()
+	add_child(brew_book)
+	brew_book.attach(self)
 	if not home_plate.is_empty():
 		rank_ui.decorate_home(home_plate[0], home_plate[1], home_plate[2])
 	for a in OS.get_cmdline_user_args():
@@ -2865,7 +2870,7 @@ void fragment() {
 }
 """
 
-const MODE_RULE: Dictionary = {"guard": "4 人合作，守住灶台，击退鼠潮！", "cheese": "抢到 10 块奶酪并守住就获胜！", "soccer": "把奶酪球踢进对方球门！", "stew": "打成汤圆扛回锅，下锅 5 个就赢！"}
+const MODE_RULE: Dictionary = {"guard": "4 人合作，守住灶台，击退鼠潮！", "cheese": "抢到 10 块奶酪并守住就获胜！", "soccer": "把奶酪球踢进对方球门！", "stew": "打成汤圆扛回锅，下锅 5 个就赢！", "brew": "食材扔进大锅凑成菜，先做出 5 道菜赢！"}
 
 
 static func arena_meta(m: String) -> void:
@@ -3034,6 +3039,7 @@ func _chef_swing() -> void:
 # 新玩法卡：标题用 ARENA_TITLE，卡面图 banner_<id>.jpg / hex_<id>.png（没有就先借基础模式的）
 const NEW_MODE_CARDS: Array = [
 	{"id": "stew", "col": Color(0.96, 0.38, 0.16), "sub": "打成汤圆扛回锅！"},
+	{"id": "brew", "col": Color(0.55, 0.30, 0.92), "sub": "扔食材，换全场规则！"},
 ]
 
 var td_popup: Control = null
@@ -3157,6 +3163,15 @@ func _build_modes() -> void:
 			sub.add_theme_constant_override("outline_size", 6)
 		sub.position = Vector2(108 if sz.x > 450.0 else 94, 52 if sz.x > 450.0 else 48)
 		inner.add_child(sub)
+		if mid == "brew":
+			# 大锅换规则：卡右下角「菜谱」按钮（看自己试出来的菜和全球首创者）
+			var bk: Button = _btn("菜谱", Vector2(104, 46), YELLOW, 22, -0.06, 6)
+			bk.position = Vector2(sz.x - 118.0, sz.y - 66.0)
+			bk.pressed.connect(func() -> void:
+				if brew_book != null:
+					brew_book.open())
+			card.add_child(bk)
+			bk.set_meta("zl_maxw", 92.0)
 		if sz.x < 300.0:
 			# 窄的新玩法卡：外语标题 / 副标题太长就缩字（ZtLang 读这个宽度）
 			title.set_meta("zl_maxw", sz.x - 104.0)
@@ -3182,8 +3197,8 @@ func _build_modes() -> void:
 			card.add_child(guard_star_lab)
 		# 角标只写真实状态：这一版全部是单人；boss / endless 实际进入的是守卫战第 6 / 第 5 关
 		# 和荒野乱斗一样：模式都是联机匹配，没有第几关（守卫战 4 人合作，奶酪争霸 / 足球 3v3）
-		var net_txt: Dictionary = {"guard": "4人合作", "boss": "单人 · 守卫战第6关", "cheese": "3v3 对战", "soccer": "3v3 对战", "endless": "单人 · 守卫战第5关", "stew": "3v3 对战"}
-		var net_w: Dictionary = {"guard": 100.0, "boss": 176.0, "cheese": 110.0, "soccer": 110.0, "endless": 176.0, "stew": 110.0}
+		var net_txt: Dictionary = {"guard": "4人合作", "boss": "单人 · 守卫战第6关", "cheese": "3v3 对战", "soccer": "3v3 对战", "endless": "单人 · 守卫战第5关", "stew": "3v3 对战", "brew": "3v3 对战"}
+		var net_w: Dictionary = {"guard": 100.0, "boss": 176.0, "cheese": 110.0, "soccer": 110.0, "endless": 176.0, "stew": 110.0, "brew": 110.0}
 		var npill := Panel.new()
 		npill.add_theme_stylebox_override("panel", _box(Color(0.10, 0.38, 0.88), 10, INK, 3, 3, 0.10))
 		npill.position = Vector2(sz.x - (float(net_w[mid]) + 14.0), sz.y - 54.0)
@@ -4269,6 +4284,8 @@ func _open(name_: String) -> void:
 		rank_ui.fill(name_)
 	elif battlelog_ui != null and battlelog_ui.owns(name_):
 		battlelog_ui.fill(name_)
+	elif brew_book != null and brew_book.owns(name_):
+		brew_book.fill(name_)
 	var veil: ColorRect = popups[name_]
 	veil.visible = true
 	veil.modulate.a = 0.0
