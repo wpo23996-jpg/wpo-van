@@ -624,7 +624,8 @@ func _fill_region() -> void:
 			row.gui_input.connect(func(ev):
 				if ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 					_pick_region(id)
-					menu.call("_sfx", "click"))
+					menu.call("_sfx", "click")
+					_close_after_pick())
 		y += ROW
 	var note: Label = menu.call("_label", "自动最快：帮你连延迟最低的服务器。\n手动勾选：只连你选的那台，可能更难匹配到人。", 11, Color(0.82, 0.84, 0.88), 0)
 	note.position = Vector2(10, HEAD + shown * ROW + 6)
@@ -653,6 +654,14 @@ func _pick_auto() -> void:
 	menu.call("_sfx", "click")
 	if not ping_busy:
 		_ping_all()
+	_close_after_pick()
+
+
+# 选完服务器自动收起下拉框（先停 0.2 秒让人看到勾打上了）
+func _close_after_pick() -> void:
+	get_tree().create_timer(0.2).timeout.connect(func():
+		if _region_open():
+			_close_region())
 
 
 func _pick_region(id: String) -> void:
