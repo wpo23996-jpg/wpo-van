@@ -738,3 +738,4 @@
 737|Adını çok sık değiştiriyorsun. Sonra tekrar dene
 738|Bu ad kullanılamaz
 739|{0} · {1}
+740|Rakip gol attı!

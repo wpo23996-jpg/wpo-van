@@ -738,3 +738,4 @@
 737|Cambi nome troppo spesso. Riprova più tardi
 738|Questo nome non può essere usato
 739|{0} · {1}
+740|Gol avversario!

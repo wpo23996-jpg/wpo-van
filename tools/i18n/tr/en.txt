@@ -738,3 +738,4 @@
 737|You're changing names too often. Try again later
 738|That name can't be used
 739|{0} · {1}
+740|THEY SCORED!

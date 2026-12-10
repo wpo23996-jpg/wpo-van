@@ -738,3 +738,4 @@
 737|Terlalu sering ganti nama. Coba lagi nanti
 738|Nama ini tidak bisa dipakai
 739|{0} · {1}
+740|Lawan cetak gol!

@@ -738,3 +738,4 @@
 737|Đổi tên quá thường xuyên, đợi một lát rồi đổi
 738|Tên này không dùng được
 739|{0} · {1}
+740|Đối thủ ghi bàn!

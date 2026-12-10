@@ -738,3 +738,4 @@
 737|Je wijzigt je naam te vaak. Probeer het later opnieuw
 738|Deze naam kan niet worden gebruikt
 739|{0} · {1}
+740|Tegendoelpunt!

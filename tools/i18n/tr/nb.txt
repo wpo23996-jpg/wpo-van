@@ -738,3 +738,4 @@
 737|Du bytter navn for ofte. Prøv igjen senere
 738|Dette navnet kan ikke brukes
 739|{0} · {1}
+740|Motstanderen scoret!

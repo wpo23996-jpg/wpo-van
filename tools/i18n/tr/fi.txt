@@ -738,3 +738,4 @@
 737|Vaihdat nimeä liian usein. Yritä myöhemmin uudelleen
 738|Tätä nimeä ei voi käyttää
 739|{0} · {1}
+740|Vastustaja teki maalin!
