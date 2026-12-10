@@ -5,6 +5,7 @@ extends Node3D
 # Every map is a grid of text. Each letter becomes a block, loaded from assets/zt/<name>.glb when that file
 # exists and built from simple rounded shapes in the same colours when it does not.
 
+const SAD_POSE = preload("res://scripts/zt_sad_pose.gd")
 const Outfit = preload("res://scripts/zt_skin.gd")
 const A: String = "res://assets/zt/"
 const SAVE: String = "user://zt_save.cfg"
@@ -274,6 +275,11 @@ const BALL_GRAB_R := 1.15
 var score_p: int = 0
 var score_e: int = 0
 var soccer_t: float = 105.0
+var goal_show_t: float = 0.0          # 进球后的庆祝停顿：进球方欢呼、丢球方垂头，结束后双方回开球位
+var goal_show_team: int = 0
+var demo_idle := false                # 测试用 --chef=idle：主厨站着不动，只看人机之间对打
+var bot_atk_n := [0, 0]               # 测试统计：两队人机出手次数、被打倒次数
+var bot_ko_n := [0, 0]
 var font: Font
 var cam: Camera3D
 var cam_at: Vector3 = Vector3.ZERO
@@ -684,6 +690,8 @@ func _ready() -> void:
 			hero_arg = a.substr(7)
 		elif a.begins_with("--floor="):
 			floor_dim = float(a.substr(8))
+		elif a == "--chef=idle":
+			demo_idle = true
 		elif a.begins_with("--endat="):
 			end_at = float(a.substr(8))
 		elif a.begins_with("--diff="):
@@ -2911,6 +2919,13 @@ func _process(dt: float) -> void:
 		_xp_add(true, dt * 0.6)
 		for b in bots:
 			_bot_xp(b, dt * (0.6 if mode != "soccer" else 1.0))
+	if goal_show_t > 0.0:
+		goal_show_t -= dt
+		if goal_show_t <= 0.0:
+			_goal_show_end()
+		_camera(real)
+		_hud_text()
+		return
 	if demo:
 		_demo(dt)
 	_keys()
@@ -2937,7 +2952,7 @@ func _process(dt: float) -> void:
 	report_t -= dt
 	if demo and report_t <= 0.0:
 		report_t = 5.0
-		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1))
+		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1))
 	if limit > 0.0 and clock >= limit:
 		print("ZTARENA limit reached")
 		get_tree().quit()
@@ -5766,6 +5781,9 @@ func _go(scene: String) -> void:
 # ---------- self-play, for the recorded runs
 
 func _demo(_dt: float) -> void:
+	if demo_idle:
+		joy = Vector2.ZERO
+		return
 	var here: Vector3 = chef["pos"]
 	var goal: Vector3 = here
 	var stop: float = 2.2
@@ -6170,6 +6188,17 @@ func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
 	return best
 
 
+func _soccer_foe(b: Dictionary) -> Dictionary:
+	# 足球里没带球的人机先盯对方持球人（10 米内），其次打身边 6 米内的对手
+	if not ball_holder.is_empty() and _ball_team(ball_holder) != int(b["team"]):
+		var hp_: Vector3 = ball_holder["pos"]
+		if (b["pos"] as Vector3).distance_to(hp_) < 10.0 and float(ball_holder.get("safe", 0.0)) <= 0.0:
+			if is_same(ball_holder, chef):
+				return {"kind": "chef", "pos": hp_, "carrier": true}
+			return {"kind": "bot", "ref": ball_holder, "pos": hp_, "carrier": true}
+	return _bot_foe(b, 6.0)
+
+
 func _bot_goal(b: Dictionary) -> Vector3:
 	var pos: Vector3 = b["pos"]
 	var team: int = int(b["team"])
@@ -6247,7 +6276,8 @@ func _bots(dt: float) -> void:
 			# 我方进入倒计时：对手全队来抢人（放倒主厨会掉一半奶酪）
 			goal = chef["pos"]
 			stop_r = 1.7
-		var foe: Dictionary = _bot_foe(b, 5.0 if mode == "guard" else (2.6 if mode == "soccer" else 3.2))
+		var b_carry: bool = mode == "soccer" and is_same(ball_holder, b)
+		var foe: Dictionary = _soccer_foe(b) if mode == "soccer" and not b_carry else _bot_foe(b, 5.0 if mode == "guard" else (2.6 if mode == "soccer" else 3.2))
 		if foe.is_empty() and (goal - pos).length() < 3.0 and not hunt_b and not (mode == "soccer" and goal.distance_to(ball_pos) < 1.6):
 			# 没事做的时候不呆站：在站位附近小范围来回走动
 			b["wob_t"] = float(b.get("wob_t", 0.0)) - dt
@@ -6256,7 +6286,6 @@ func _bots(dt: float) -> void:
 				var wa: float = randf() * TAU
 				b["wob"] = Vector3(cos(wa), 0.0, sin(wa)) * randf_range(0.6, 1.8)
 			goal += b.get("wob", Vector3.ZERO)
-		var b_carry: bool = mode == "soccer" and is_same(ball_holder, b)
 		if not foe.is_empty() and not b_carry:
 			var fd: float = pos.distance_to(foe["pos"])
 			if fd < 2.3 and float(b["cd"]) <= 0.0 and not _hero_ranged(b):
@@ -6264,12 +6293,20 @@ func _bots(dt: float) -> void:
 			if mode != "soccer":
 				goal = foe["pos"]
 				stop_r = 1.7
-		if mode != "soccer" and float(b["cd"]) <= 0.0:
+			elif bool(foe.get("carrier", false)) or fd < 4.5:
+				# 足球（用户要求像荒野乱斗那样抢球要打）：对方带球就冲上去打他，把他打倒球就掉；
+				# 球不在对方脚下时，身边 4.5 米内有对手也先打（追散球的 1 号除外，不然没人去捡球）
+				var loose: bool = ball_holder.is_empty()
+				if bool(foe.get("carrier", false)) or not (loose and int(b["idx"]) == 0):
+					goal = foe["pos"]
+					stop_r = 4.0 if _hero_ranged(b) else 1.5
+		if not b_carry and float(b["cd"]) <= 0.0:
 			# 够不着近身时远程出手
 			var far: Dictionary = _bot_foe(b, 7.5)
 			if not far.is_empty() and _hero_ranged(b):
 				# 远程英雄：不近身挥砍，任何距离都用自己的弹道（从炮口发射）
 				if pos.distance_to(far["pos"]) <= float((b["hero"] as Dictionary)["projectile"].get("range", 7.0)) + 0.5:
+					bot_atk_n[int(b["team"])] += 1
 					_hero_fire(b, far)
 			elif not far.is_empty() and pos.distance_to(far["pos"]) > 2.3:
 				var fd2: Vector3 = far["pos"] - pos
@@ -6278,6 +6315,7 @@ func _bots(dt: float) -> void:
 				b["calm"] = 0.0
 				b["atk_t"] = ATTACK_TIME
 				_bot_anim(b, "attack", 0.0)
+				bot_atk_n[int(b["team"])] += 1
 				_bolt(pos, float(b["yaw"]), int(b["team"]), 14.0 * float(bot_k[int(b["team"])]), b, false)
 		if b_carry and soccer_ball != null:
 			b["carry_t"] = float(b.get("carry_t", 0.0)) + dt
@@ -6388,6 +6426,7 @@ func _bots(dt: float) -> void:
 
 
 func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
+	bot_atk_n[int(b["team"])] += 1
 	b["calm"] = 0.0
 	var bk: float = float(bot_k[int(b["team"])])
 	b["cd"] = (0.95 if int(b["team"]) == 0 else 1.3) / bk
@@ -6453,6 +6492,7 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 			b["atk_t"] = minf(0.3, an.get_animation("hit").length)
 		return
 	# 被放倒：倒地、掉出身上的奶酪，4 秒后在自家出生点回场
+	bot_ko_n[int(b["team"])] += 1
 	b["down"] = 4.0
 	b["d"] = int(b.get("d", 0)) + 1
 	_xp_add(by_chef, 30.0)
@@ -6876,6 +6916,25 @@ func _lively(d: Dictionary, turn_n: Node3D, dt: float, spd: float, yaw: float, a
 
 # ---------- 3v3 结算：胜利特写之后是两队战绩页（结构参考组队对战手游的结算：左我方右对方、每人击倒/倒地/伤害、MVP、再来一场/继续；美术全部自绘）
 
+func _sad_pose(inst: Node3D, on: bool = true) -> void:
+	# 输方 / 被进球的一方：在当前动作上低头、含胸（scripts/zt_sad_pose.gd）
+	var sks: Array = inst.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	var sk: Skeleton3D = sks[0]
+	var old: Node = sk.get_node_or_null("ZtSad")
+	if not on:
+		if old != null:
+			old.queue_free()
+		return
+	if old != null:
+		return
+	var m: Node = SAD_POSE.new()
+	m.name = "ZtSad"
+	m.ref = inst
+	sk.add_child(m)
+
+
 func _card_model(path: String, cheer: bool, sz: Vector2, at: Vector2) -> Control:
 	var box := SubViewportContainer.new()
 	box.stretch = true
@@ -6915,6 +6974,10 @@ func _card_model(path: String, cheer: bool, sz: Vector2, at: Vector2) -> Control
 		if nm != "":
 			an.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
 			an.play(nm)
+			if not cheer:
+				an.speed_scale = 0.55
+	if not cheer:
+		_sad_pose(inst)
 	var c3 := Camera3D.new()
 	c3.fov = 30.0
 	c3.position = Vector3(0.0, 1.15, 5.2)
@@ -7298,15 +7361,7 @@ func _soccer_rules(dt: float) -> void:
 		_sfx("win")
 		_say("漂亮破门！ %d - %d" % [score_p, score_e])
 		if _c3():
-			# 照影片 A：球门口炸开白烟、金币和彩色碎片，右上角弹出 GOAL!!
-			var gp := Vector3(lim_x + 0.4, 1.0, clampf(ball_pos.z, -2.4, 2.4))
-			_fx_parts("smoke", gp, 9, 3.2, 1.5, 0.8, 1.5, 70.0, 0.6)
-			_fx_parts("crumb", gp, 14, 8.0, 0.6, 1.0, -14.0, 75.0, 0.3)
-			_fx_parts("spark", gp, 16, 10.0, 0.5, 0.5, -6.0, 80.0, 0.2)
-			_hit_star(gp + Vector3(0, 0.6, 0), 3.4)
-			_sfx_k("confirmation", -10.0)
-			_big_banner("GOAL!!", Color(1.0, 0.78, 0.16), 104.0, 112)   # 放在比分下面，不挡比分
-			_confetti()
+			_goal_show(0, Vector3(lim_x + 0.4, 1.0, clampf(ball_pos.z, -2.4, 2.4)), score_p < 2)
 		ball_pos = Vector3.ZERO
 		ball_vel = Vector3.ZERO
 		ball_holder = {}
@@ -7316,9 +7371,15 @@ func _soccer_rules(dt: float) -> void:
 	elif ball_pos.x < -lim_x and absf(ball_pos.z) < 2.8:
 		score_e += 1
 		_say(("对手进球了！ %d - %d" if not bots.is_empty() else "被老鼠进了球！ %d - %d") % [score_p, score_e])
+		if _c3():
+			_goal_show(1, Vector3(-lim_x - 0.4, 1.0, clampf(ball_pos.z, -2.4, 2.4)), score_e < 2)
 		ball_pos = Vector3.ZERO
 		ball_vel = Vector3.ZERO
 		ball_holder = {}
+		if score_e >= 2:
+			# 和我方一样先进 2 球的一方直接赢（之前对方进几个球都不结束，只能等时间到）
+			_finish(false)
+			return
 	elif absf(ball_pos.x) > lim_x:
 		ball_pos.x = clampf(ball_pos.x, -lim_x, lim_x)
 		ball_vel.x = -ball_vel.x * 0.82
@@ -7331,6 +7392,78 @@ func _soccer_rules(dt: float) -> void:
 	if soccer_ball != null:
 		soccer_ball.position = ball_pos
 	_ball_view(dt)
+
+
+func _goal_show(team: int, gp: Vector3, pause: bool) -> void:
+	# 进球演出（两边都有）：球门口炸开白烟、碎片和火花，弹大字；进球方的人全体欢呼，丢球方低头垂肩
+	if demo:
+		print("ZTGOAL team=", team, " score=", score_p, "-", score_e, " t=", snappedf(clock, 0.1))
+	_fx_parts("smoke", gp, 9, 3.2, 1.5, 0.8, 1.5, 70.0, 0.6)
+	_fx_parts("crumb", gp, 14, 8.0, 0.6, 1.0, -14.0, 75.0, 0.3)
+	_fx_parts("spark", gp, 16, 10.0, 0.5, 0.5, -6.0, 80.0, 0.2)
+	_hit_star(gp + Vector3(0, 0.6, 0), 3.4)
+	if team == 0:
+		_sfx_k("confirmation", -10.0)
+		_big_banner("GOAL!!", Color(1.0, 0.78, 0.16), 104.0, 112)   # 放在比分下面，不挡比分
+		_confetti()
+	else:
+		_sfx_k("impactSoft_heavy", -8.0)
+		_big_banner("对方进球！", Color(1.0, 0.42, 0.36), 104.0, 96)
+	if not pause:
+		return   # 这一球直接赢了：结算自己有欢呼，不再停顿
+	goal_show_t = 1.9
+	goal_show_team = team
+	# 镜头转过去看进球的球门口（进球方在门前欢呼），停顿完再回到主厨
+	cam_focus_p = Vector3(gp.x * 0.82, 0.0, 0.0)
+	cam_focus_t = 1.9
+	var units: Array = bots.duplicate()
+	if not chef.is_empty() and float(chef.get("down", 0.0)) <= 0.0:
+		units.append(chef)
+	for u in units:
+		if float(u.get("down", 0.0)) > 0.0:
+			continue
+		var an: AnimationPlayer = u.get("anim")
+		var inst: Node3D = u.get("inst")
+		if an == null:
+			continue
+		if _ball_team(u) == team:
+			if an.has_animation("cheer"):
+				an.speed_scale = 1.0
+				an.get_animation("cheer").loop_mode = Animation.LOOP_LINEAR
+				an.play("cheer", 0.15)
+		else:
+			if an.has_animation("idle"):
+				an.play("idle", 0.2)
+				an.speed_scale = 0.55
+			if inst != null:
+				_sad_pose(inst)
+
+
+func _goal_show_end() -> void:
+	# 庆祝完：所有人回开球位，球放回中圈
+	ball_pos = Vector3.ZERO
+	ball_vel = Vector3.ZERO
+	ball_holder = {}
+	for b in bots:
+		if b.get("inst") != null:
+			_sad_pose(b["inst"], false)
+		if float(b["down"]) <= 0.0:
+			b["pos"] = b["home"]
+			b["v"] = 0.0
+			b["push"] = Vector3.ZERO
+			(b["node"] as Node3D).position = b["pos"]
+			_bot_anim(b, "idle", 0.0)
+	if chef.get("inst") != null:
+		_sad_pose(chef["inst"], false)
+	if float(chef.get("down", 0.0)) <= 0.0:
+		chef["pos"] = _cell_pos(start_cell)
+		chef["vel"] = Vector3.ZERO
+		var an: AnimationPlayer = chef.get("anim")
+		if an != null and an.has_animation("idle"):
+			an.speed_scale = 1.0
+			an.play("idle", 0.2)
+	if soccer_ball != null:
+		soccer_ball.position = ball_pos
 
 
 func _ball_team(u: Dictionary) -> int:
