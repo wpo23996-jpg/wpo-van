@@ -367,7 +367,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash tools/android/emulator_check.sh build/android/zaotai_enc_x86_64.apk out/emulator_enc
+          script: bash tools/android/emulator_check.sh build/android/zaotai_enc_x86_64.apk out/emulator_enc 240
 
       - name: Keep the encrypted APK as a draft release
         if: always()

@@ -1,7 +1,7 @@
 #!/bin/bash
 # 在安卓模拟器里装上测试包、启动、隔一段时间截图、在屏幕上点几下，并保存日志。
 # 用法：bash tools/android/emulator_check.sh <apk> <输出目录>
-APK="$1"; OUT="$2"; PKG=com.wpo.zaotaibrawl
+APK="$1"; OUT="$2"; EXTRA="${3:-0}"; PKG=com.wpo.zaotaibrawl
 mkdir -p "$OUT"
 adb wait-for-device
 adb shell getprop ro.build.version.release > "$OUT/android_version.txt"
@@ -15,6 +15,8 @@ shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "shot $1 $(stat -c %s "
 for t in 010 030 060 090 120 150 180; do
   sleep_for=$(( 10#$t - ${last:-0} )); last=$(( 10#$t )); sleep $sleep_for; shot "t${t}s"
 done
+# 加密版读包要解密，模拟器上更慢：再多等一会儿
+if [ "$EXTRA" -gt 0 ]; then sleep "$EXTRA"; shot "t_extra"; fi
 adb shell dumpsys window | grep -E "mCurrentRotation|mDisplayCutout|cutout" | head -5 > "$OUT/window.txt"
 # 点屏幕几个位置（横屏坐标），每次之后截图
 adb shell wm size | tail -1
