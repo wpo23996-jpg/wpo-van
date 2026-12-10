@@ -8,6 +8,9 @@ const R = preload("res://scripts/pvp/pvp_rules.gd")
 const STAGES: Dictionary = {"cheese": 1, "soccer": 1, "guard": 1}
 
 static var cache: Dictionary = {}
+# 精简服务器包（只有 scripts/pvp，没有战斗场景和美术）用这份事先烤好的地图；完整工程里永远现读 zt_arena，不用它。
+# 重新烤：godot --headless --path . res://zt_pvp.tscn -- --pvp=bake
+const BAKED: String = "res://scripts/pvp/pvp_layouts.txt"
 
 
 static func key(mode: String, stage: int, diff: int = 1) -> String:
@@ -18,6 +21,11 @@ static func extract(tree: SceneTree, mode: String, stage: int, diff: int = 1) ->
 	var k: String = key(mode, stage, diff)
 	if cache.has(k):
 		return cache[k]
+	if not ResourceLoader.exists("res://zt_arena.tscn") and FileAccess.file_exists(BAKED):
+		var all: Variant = str_to_var(FileAccess.get_file_as_string(BAKED))
+		if all is Dictionary and (all as Dictionary).has(k):
+			cache[k] = all[k]
+			return cache[k]
 	var had_net: bool = Engine.has_meta("zt_net_match")
 	var net_v: Variant = Engine.get_meta("zt_net_match") if had_net else null
 	if had_net:
@@ -126,3 +134,16 @@ static func free_cells(lay: Dictionary) -> Array:
 			if not solid.has(Vector2i(x, y)):
 				out.append(Vector2i(x, y))
 	return out
+
+
+# 把所有模式/难度的地图一次读出来写进 BAKED（给精简服务器包用）
+static func bake(tree: SceneTree) -> int:
+	await tree.process_frame   # 等主场景 _ready 跑完，否则第一张图加不进场景树
+	var all: Dictionary = {}
+	for m in STAGES:
+		for d in ([1, 2, 3, 4] if m == "guard" else [1]):
+			all[key(m, STAGES[m], d)] = await extract(tree, m, STAGES[m], d)
+	var f := FileAccess.open(BAKED, FileAccess.WRITE)
+	f.store_string(var_to_str(all))
+	f.close()
+	return all.size()

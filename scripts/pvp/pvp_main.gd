@@ -9,6 +9,11 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--pvp="):
 			role = a.substr(6)
+	if role == "bake":
+		var cnt: int = await preload("res://scripts/pvp/pvp_layout.gd").bake(get_tree())
+		print("PVP_BAKE %d layouts -> res://scripts/pvp/pvp_layouts.txt" % cnt)
+		get_tree().quit()
+		return
 	var n: Node
 	if role == "server":
 		n = preload("res://scripts/pvp/pvp_server.gd").new()
