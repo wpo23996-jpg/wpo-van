@@ -32,6 +32,7 @@ void fragment() {
 }
 """
 const SAVE: String = "user://zt_save.cfg"
+const DRAG_SCROLL = preload("res://scripts/zt_drag_scroll.gd")
 const A: String = "res://assets/zt/"
 const LOBBY_HERO: String = "hero_chef_lobby.glb"   # 大厅专用：机甲主厨骨骼版 + 照目标影片 C 做的待机动作 lobby_idle
 const ART: String = "res://assets/zt/ui/art/"
@@ -5296,6 +5297,7 @@ func _scroll_list(parent: Control, rect: Rect2) -> VBoxContainer:
 	sc.size = rect.size
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	parent.add_child(sc)
+	DRAG_SCROLL.attach(sc)   # 手指按在行里的按钮上也能拖（真机上以前滑不动）
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	v.custom_minimum_size = Vector2(rect.size.x - 14.0, 0)
@@ -5524,6 +5526,7 @@ func _fill_chat() -> void:
 	chat_scroll.size = Vector2(596, 314)
 	chat_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	chat_info.add_child(chat_scroll)
+	DRAG_SCROLL.attach(chat_scroll)
 	chat_box = VBoxContainer.new()
 	chat_box.custom_minimum_size = Vector2(580, 0)
 	chat_box.add_theme_constant_override("separation", 6)

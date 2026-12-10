@@ -456,6 +456,7 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 	sc.size = Vector2(932, 160)
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	prof_body.add_child(sc)
+	load("res://scripts/zt_drag_scroll.gd").attach(sc)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 10)
 	sc.add_child(hb)

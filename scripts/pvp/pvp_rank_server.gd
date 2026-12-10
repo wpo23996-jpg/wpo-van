@@ -42,6 +42,7 @@ func _ready() -> void:
 	_load()
 	_load_geo()
 	_load_names()
+	_recheck_names()
 	host = ENetConnection.new()
 	var err: int = host.create_host_bound("*", port, 1024, 2)
 	if err != OK:
@@ -129,6 +130,22 @@ func _load_names() -> void:
 	if FileAccess.file_exists(lp):
 		extra = FileAccess.get_file_as_string(lp).split("\n", false)
 	print("RANK_SERVER name filter words=%d learned=%d" % [NF.load_list(NF.DAT, extra), extra.size()])
+
+
+# 词库更新后（重贴安装命令重启时），把已经在用的昵称再过一遍：新词库拦得住的改回厨神####
+# （2026-12-11 真机榜上出现“…操飞机杯”，旧词库漏了）
+func _recheck_names() -> void:
+	var n: int = 0
+	for pid in db["players"]:
+		var p: Dictionary = db["players"][pid]
+		var nm: String = String(p.get("name", ""))
+		if nm != "" and not nm.begins_with("厨神") and NF.check(nm) != "":
+			print("RANK_SERVER name reset by new list: %s '%s'" % [String(p.get("tag", "")), nm])
+			p["name"] = _default_name()
+			n += 1
+	if n > 0:
+		top_cache.clear()
+		dirty = true
 
 
 func _default_name() -> String:

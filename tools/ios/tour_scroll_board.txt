@@ -1,0 +1,19 @@
+wait 60
+tap 排行
+wait 60
+shot board_top
+drag 640 450 640 200 8
+wait 40
+shot board_dragged
+drag 640 450 640 150 4
+wait 50
+shot board_fling
+expect 排位榜
+tap 本周奶酪榜
+wait 40
+drag 640 450 640 200 8
+wait 30
+shot cheese_dragged
+drag 640 300 640 300 1
+wait 30
+shot after_tap
