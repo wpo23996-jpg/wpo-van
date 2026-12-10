@@ -90,6 +90,9 @@ jobs:
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$J" > ~/.config/godot/editor_settings-4.3.tres
           cat ~/.config/godot/editor_settings-4.3.tres
 
+      - name: Install the Gradle build template and the share plugin
+        run: bash tools/android/gradle_setup.sh ~/.local/share/godot/export_templates/4.3.stable/android_source.zip
+
       - name: Version code and signing key
         run: |
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
@@ -133,6 +136,7 @@ jobs:
             echo "== manifest"; "$BT/aapt2" dump badging "$A" | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|application-label|launchable|native-code|supports-screens|densities)"
             echo "== size"; ls -la "$A"
             echo "== biggest entries"; unzip -lv "$A" | sort -k1 -n -r | head -15
+            echo "== share plugin class in dex (expect >=1)"; unzip -p "$A" 'classes*.dex' | grep -a -c "com/wpo/zaotai/ZtShareNative" || true
             echo "== hero.json in package"; unzip -l "$A" | grep -c "hero.json" || true
             echo "== github mentions in assets (expect 0)"; mkdir -p /tmp/apkx && unzip -q -o "$A" 'assets/*' -d /tmp/apkx && (grep -rIl -i "github" /tmp/apkx || true) | head; grep -rIc -i "github" /tmp/apkx | grep -v ":0$" | wc -l
           } 2>&1 | tee logs/apk_check.txt
@@ -311,6 +315,9 @@ jobs:
           echo "ZT_KEY_KIND=formal" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KS" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=zaotai" >> $GITHUB_ENV
+
+      - name: Install the Gradle build template (encrypted engine) and the share plugin
+        run: bash tools/android/gradle_setup.sh ~/.local/share/godot/export_templates/4.3.stable/android_source.zip ~/zt_enc_android
 
       - name: Shrink big textures
         if: inputs.slim != 'false'

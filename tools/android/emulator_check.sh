@@ -25,5 +25,5 @@ for p in "1700 900" "1200 540" "2200 950" "300 120"; do
 done
 adb shell pidof $PKG > "$OUT/pid.txt" || echo "app not running" > "$OUT/pid.txt"
 adb logcat -d -v time > "$OUT/logcat_all.txt"
-grep -E "godot|Godot|AndroidRuntime|FATAL|vulkan|Vulkan|SCRIPT ERROR|ERROR" "$OUT/logcat_all.txt" | head -400 > "$OUT/logcat_godot.txt"
+grep -E "ZtShareNative|godot|Godot|AndroidRuntime|FATAL|vulkan|Vulkan|SCRIPT ERROR|ERROR" "$OUT/logcat_all.txt" | head -400 > "$OUT/logcat_godot.txt"
 exit 0
