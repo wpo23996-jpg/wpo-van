@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Lawan cetak gol!
 741|Tikus
+742|Lencana dibagikan tiap minggu: {0} ({1} lagi) · Main {2} pertandingan peringkat minggu ini untuk ikut · Hanya peringkat yang dihitung; keluar di tengah = kalah dan poin -{3} lagi · Lawan AI tidak dihitung
+743|Belum ada siapa-siapa. Main satu pertandingan peringkat untuk masuk!
+744|Main satu pertandingan peringkat untuk masuk papan
+745|Peringkat
+746|Menang dapat poin peringkat · Lencana tiap Senin
+747|3v3 Peringkat
+748|Peringkat minggu ini: {0}/{1}
+749|Online untuk melihat jumlah laga
+750|Dipilih: Peringkat · {0}
+751|3v3 Peringkat
+752|Peringkat butuh server online. Main laga biasa dulu
+753|Kamu keluar dari laga terakhir: kalah, trofi -{0}. Ke-{1} dalam 24 jam: tak bisa cari lawan {2} mnt
+754|Kamu keluar dari laga terakhir: kalah. Ke-{0} dalam 24 jam: tak bisa cari lawan {1} mnt
+755|Kamu keluar dari laga terakhir: kalah, trofi -{0}. Keluar lagi dan pencarian dikunci sementara
+756|Kamu keluar dari laga terakhir: kalah. Keluar lagi dan pencarian dikunci sementara
+757|Kamu pergi terlalu lama: laga selesai dan dihitung kalah
+758|Kembali ke laga terakhir…
+759|Tidak bisa tersambung ke laga terakhir
+760|Terlalu sering keluar. Bisa cari lawan dalam {0}:{1}
+761|Server peringkat tak terjangkau. Main laga biasa dulu

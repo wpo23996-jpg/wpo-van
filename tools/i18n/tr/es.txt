@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|¡Gol rival!
 741|Rata
+742|Las insignias se otorgan cada semana: {0} (en {1}) · Juega {2} partidas clasificatorias esta semana para participar · Solo puntúa la clasificatoria; abandonar cuenta como derrota y resta {3} puntos más · Las partidas contra IA no cuentan
+743|Aún no hay nadie. ¡Juega una clasificatoria para aparecer!
+744|Juega una clasificatoria para aparecer
+745|Clasificatoria
+746|Gana puntos de rango · Insignias cada lunes
+747|3v3 clasificatoria
+748|Clasificatorias esta semana: {0}/{1}
+749|Conéctate para ver tus partidas
+750|Elegido: Clasificatoria · {0}
+751|3v3 clasificatoria
+752|La clasificatoria necesita el servidor en línea. Juega primero una normal
+753|Abandonaste la última partida: derrota, trofeos -{0}. {1}.ª vez en 24 h: sin emparejamiento {2} min
+754|Abandonaste la última partida: derrota. {0}.ª vez en 24 h: sin emparejamiento {1} min
+755|Abandonaste la última partida: derrota, trofeos -{0}. Si vuelves a hacerlo no podrás emparejar un rato
+756|Abandonaste la última partida: derrota. Si vuelves a hacerlo no podrás emparejar un rato
+757|Estuviste fuera demasiado: la partida terminó y cuenta como derrota
+758|Volviendo a la última partida…
+759|No se puede volver a la última partida
+760|Abandonas demasiado. Podrás emparejar en {0}:{1}
+761|No hay conexión con el servidor de clasificatoria. Juega primero una normal

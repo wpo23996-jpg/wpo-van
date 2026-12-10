@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Rakip gol attı!
 741|Fare
+742|Rütbe rozetleri her hafta verilir: {0} ({1} kaldı) · Katılmak için bu hafta {2} dereceli maç oyna · Yalnızca dereceli puan verir; maçtan çıkmak yenilgi sayılır ve {3} puan daha düşer · Yapay zekâ maçları sayılmaz
+743|Burada henüz kimse yok. Listeye girmek için bir dereceli maç oyna!
+744|Listeye girmek için bir dereceli maç oyna
+745|Dereceli
+746|Kazan, rütbe puanı al · Rozetler her pazartesi
+747|3v3 Dereceli
+748|Bu hafta dereceli: {0}/{1}
+749|Maçları görmek için çevrimiçi ol
+750|Seçildi: Dereceli · {0}
+751|3v3 Dereceli
+752|Dereceli için çevrimiçi sunucu gerekli. Önce normal maç oyna
+753|Son maçtan erken çıktın: yenilgi, kupa -{0}. 24 saatte {1}. kez: {2} dk eşleşme yok
+754|Son maçtan erken çıktın: yenilgi. 24 saatte {0}. kez: {1} dk eşleşme yok
+755|Son maçtan erken çıktın: yenilgi, kupa -{0}. Yine çıkarsan eşleşme bir süre kapanır
+756|Son maçtan erken çıktın: yenilgi. Yine çıkarsan eşleşme bir süre kapanır
+757|Çok uzun süre yoktun: maç bitti ve yenilgi sayıldı
+758|Son maça dönülüyor…
+759|Son maça yeniden bağlanılamıyor
+760|Çok sık erken çıktın. Eşleşme {0}:{1} sonra açılır
+761|Dereceli sunucusuna ulaşılamıyor. Önce normal maç oyna

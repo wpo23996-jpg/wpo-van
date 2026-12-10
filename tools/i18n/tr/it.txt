@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Gol avversario!
 741|Ratto
+742|I distintivi vengono assegnati ogni settimana: {0} (tra {1}) · Gioca {2} partite classificate questa settimana per partecipare · Contano solo le classificate; abbandonare vale come sconfitta e toglie altri {3} punti · Le partite contro l'IA non contano
+743|Ancora nessuno qui. Gioca una classificata per entrarci!
+744|Gioca una classificata per entrare in classifica
+745|Classificata
+746|Vinci punti rango · Distintivi ogni lunedì
+747|3v3 classificata
+748|Classificate questa settimana: {0}/{1}
+749|Vai online per vedere le partite
+750|Scelto: Classificata · {0}
+751|3v3 classificata
+752|La classificata richiede il server online. Prima gioca una normale
+753|Hai lasciato l'ultima partita: sconfitta, trofei -{0}. {1}ª volta in 24 h: niente partite per {2} min
+754|Hai lasciato l'ultima partita: sconfitta. {0}ª volta in 24 h: niente partite per {1} min
+755|Hai lasciato l'ultima partita: sconfitta, trofei -{0}. Se lo rifai la ricerca sarà bloccata
+756|Hai lasciato l'ultima partita: sconfitta. Se lo rifai la ricerca sarà bloccata
+757|Sei stato via troppo: la partita è finita e vale come sconfitta
+758|Ritorno all'ultima partita…
+759|Impossibile rientrare nell'ultima partita
+760|Troppi abbandoni recenti. Ricerca tra {0}:{1}
+761|Server online non raggiungibile per la classificata. Prima gioca una normale

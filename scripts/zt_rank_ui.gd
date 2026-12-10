@@ -591,7 +591,7 @@ func _pick_ranked(mode: String) -> void:
 	refresh_ranked_card()
 	m._refresh_home()
 	m._show_page("home", false)
-	m._say("已选择：排位赛 · " + String(m.ARENA_TITLE[mode]))
+	m._say("已选择：排位赛 · %s" % String(m.ARENA_TITLE[mode]))
 
 
 # ---------------- 改名 ----------------

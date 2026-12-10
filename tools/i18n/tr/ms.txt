@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Lawan jaringkan gol!
 741|Tikus
+742|Lencana diberi setiap minggu: {0} ({1} lagi) · Main {2} perlawanan kedudukan minggu ini untuk layak · Hanya kedudukan dikira; keluar separuh jalan = kalah dan tolak {3} mata lagi · Lawan AI tidak dikira
+743|Belum ada sesiapa. Main satu perlawanan kedudukan untuk tersenarai!
+744|Main satu perlawanan kedudukan untuk tersenarai
+745|Kedudukan
+746|Menang dapat mata kedudukan · Lencana setiap Isnin
+747|3v3 Kedudukan
+748|Kedudukan minggu ini: {0}/{1}
+749|Dalam talian untuk lihat perlawanan
+750|Dipilih: Kedudukan · {0}
+751|3v3 Kedudukan
+752|Kedudukan perlukan pelayan dalam talian. Main perlawanan biasa dulu
+753|Anda keluar perlawanan lepas: kalah, trofi -{0}. Kali ke-{1} dalam 24 jam: tiada padanan {2} min
+754|Anda keluar perlawanan lepas: kalah. Kali ke-{0} dalam 24 jam: tiada padanan {1} min
+755|Anda keluar perlawanan lepas: kalah, trofi -{0}. Keluar lagi, padanan disekat sementara
+756|Anda keluar perlawanan lepas: kalah. Keluar lagi, padanan disekat sementara
+757|Anda pergi terlalu lama: perlawanan tamat dan dikira kalah
+758|Kembali ke perlawanan lepas…
+759|Tidak dapat sambung semula perlawanan lepas
+760|Terlalu kerap keluar. Padanan dibuka dalam {0}:{1}
+761|Pelayan kedudukan tidak dapat dicapai. Main perlawanan biasa dulu

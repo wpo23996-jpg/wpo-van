@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Motstanderen scoret!
 741|Rotte
+742|Rangmerker deles ut hver uke: {0} (om {1}) · Spill {2} rangerte kamper denne uken for å være med · Bare rangert teller; å forlate gir tap og {3} poeng ekstra trekk · Kamper mot AI teller ikke
+743|Ingen her ennå. Spill en rangert kamp for å komme med!
+744|Spill en rangert kamp for å komme på listen
+745|Rangert
+746|Vinn rangpoeng · Merker hver mandag
+747|3v3 rangert
+748|Rangert denne uken: {0}/{1}
+749|Gå på nett for å se kampene
+750|Valgt: Rangert · {0}
+751|3v3 rangert
+752|Rangert krever nettserveren. Spill en vanlig kamp først
+753|Du forlot forrige kamp: tap, trofeer -{0}. {1}. gang på 24 t: ingen matching i {2} min
+754|Du forlot forrige kamp: tap. {0}. gang på 24 t: ingen matching i {1} min
+755|Du forlot forrige kamp: tap, trofeer -{0}. Gjør du det igjen, stenges matching en stund
+756|Du forlot forrige kamp: tap. Gjør du det igjen, stenges matching en stund
+757|Du var borte for lenge: kampen er over og teller som tap
+758|Går tilbake til forrige kamp…
+759|Får ikke koblet til forrige kamp
+760|For mange avbrudd. Matching åpner om {0}:{1}
+761|Får ikke kontakt med serveren for rangert. Spill en vanlig kamp først

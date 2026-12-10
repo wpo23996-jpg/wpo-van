@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Gol do adversário!
 741|Rato
+742|Insígnias são dadas toda semana: {0} (em {1}) · Jogue {2} partidas ranqueadas nesta semana para participar · Só a ranqueada pontua; sair no meio conta como derrota e tira mais {3} pontos · Partidas contra IA não contam
+743|Ninguém aqui ainda. Jogue uma ranqueada para aparecer!
+744|Jogue uma ranqueada para aparecer
+745|Ranqueada
+746|Vença para ganhar pontos · Insígnias toda segunda
+747|3v3 ranqueada
+748|Ranqueadas na semana: {0}/{1}
+749|Fique online para ver suas partidas
+750|Escolhido: Ranqueada · {0}
+751|3v3 ranqueada
+752|A ranqueada precisa do servidor online. Jogue uma partida normal antes
+753|Você saiu da última partida: derrota, troféus -{0}. {1}ª vez em 24 h: sem partidas por {2} min
+754|Você saiu da última partida: derrota. {0}ª vez em 24 h: sem partidas por {1} min
+755|Você saiu da última partida: derrota, troféus -{0}. Saia de novo e a busca ficará bloqueada
+756|Você saiu da última partida: derrota. Saia de novo e a busca ficará bloqueada
+757|Você ficou fora muito tempo: a partida acabou e conta como derrota
+758|Voltando à última partida…
+759|Não dá para voltar à última partida
+760|Muitas saídas recentes. Busca liberada em {0}:{1}
+761|Sem conexão com o servidor da ranqueada. Jogue uma partida normal antes

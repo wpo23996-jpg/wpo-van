@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|But adverse !
 741|Rat
+742|Badges attribués chaque semaine : {0} (dans {1}) · Jouez {2} parties classées cette semaine pour participer · Seules les parties classées comptent ; quitter en cours = défaite et -{3} points · Les parties contre l'IA ne comptent pas
+743|Personne ici pour l'instant. Jouez une partie classée pour y figurer !
+744|Jouez une partie classée pour être classé
+745|Classé
+746|Gagnez des points de rang · Badges chaque lundi
+747|3v3 classé
+748|Classées cette semaine : {0}/{1}
+749|Connectez-vous pour voir vos parties
+750|Choisi : Classé · {0}
+751|3v3 classé
+752|Le classé nécessite le serveur en ligne. Faites d'abord une partie normale
+753|Vous avez quitté la dernière partie : défaite, trophées -{0}. {1}e fois en 24 h : pas de partie pendant {2} min
+754|Vous avez quitté la dernière partie : défaite. {0}e fois en 24 h : pas de partie pendant {1} min
+755|Vous avez quitté la dernière partie : défaite, trophées -{0}. Recommencez et la recherche sera bloquée
+756|Vous avez quitté la dernière partie : défaite. Recommencez et la recherche sera bloquée
+757|Absent trop longtemps : la partie est finie et compte comme une défaite
+758|Retour à la dernière partie…
+759|Impossible de rejoindre la dernière partie
+760|Trop d'abandons récents. Recherche possible dans {0}:{1}
+761|Serveur en ligne injoignable pour le classé. Faites d'abord une partie normale

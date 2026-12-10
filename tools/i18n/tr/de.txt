@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Gegner trifft!
 741|Ratte
+742|Rangabzeichen werden wöchentlich vergeben: {0} (in {1}) · Spiele diese Woche {2} Ranked-Matches, um teilzunehmen · Nur Ranked zählt; Abbruch zählt als Niederlage und kostet {3} Punkte extra · KI-Matches zählen nicht
+743|Noch niemand hier. Spiel ein Ranked-Match, um draufzukommen!
+744|Spiel ein Ranked-Match, um in die Liste zu kommen
+745|Ranked
+746|Siege bringen Rangpunkte · Abzeichen jeden Montag
+747|3v3 Ranked
+748|Ranked diese Woche: {0}/{1}
+749|Online siehst du deine Matches
+750|Gewählt: Ranked · {0}
+751|3v3 Ranked
+752|Ranked braucht den Online-Server. Spiel erst ein normales Match
+753|Letztes Match verlassen: Niederlage, Trophäen -{0}. {1}. Mal in 24 Std.: {2} Min. keine Spielersuche
+754|Letztes Match verlassen: Niederlage. {0}. Mal in 24 Std.: {1} Min. keine Spielersuche
+755|Letztes Match verlassen: Niederlage, Trophäen -{0}. Noch einmal und die Suche wird gesperrt
+756|Letztes Match verlassen: Niederlage. Noch einmal und die Suche wird gesperrt
+757|Zu lange weg: Das Match ist vorbei und zählt als Niederlage
+758|Zurück zum letzten Match…
+759|Letztes Match nicht mehr erreichbar
+760|Zu oft vorzeitig verlassen. Suche wieder in {0}:{1}
+761|Online-Server für Ranked nicht erreichbar. Spiel erst ein normales Match

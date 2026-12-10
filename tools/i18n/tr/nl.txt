@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Tegendoelpunt!
 741|Rat
+742|Rangbadges worden wekelijks uitgereikt: {0} (over {1}) · Speel deze week {2} ranked potjes om mee te doen · Alleen ranked telt; vroeg weggaan = verlies en nog {3} punten eraf · Potjes tegen AI tellen niet
+743|Nog niemand hier. Speel een ranked potje om erop te komen!
+744|Speel een ranked potje om op de lijst te komen
+745|Ranked
+746|Win rangpunten · Badges elke maandag
+747|3v3 ranked
+748|Ranked deze week: {0}/{1}
+749|Ga online om je potjes te zien
+750|Gekozen: Ranked · {0}
+751|3v3 ranked
+752|Ranked heeft de online server nodig. Speel eerst een normaal potje
+753|Je verliet je vorige potje: verlies, trofeeën -{0}. {1}e keer in 24 uur: {2} min geen matchmaking
+754|Je verliet je vorige potje: verlies. {0}e keer in 24 uur: {1} min geen matchmaking
+755|Je verliet je vorige potje: verlies, trofeeën -{0}. Nog eens en matchmaking wordt even geblokkeerd
+756|Je verliet je vorige potje: verlies. Nog eens en matchmaking wordt even geblokkeerd
+757|Te lang weg: het potje is voorbij en telt als verlies
+758|Terug naar je vorige potje…
+759|Kan niet terug naar het vorige potje
+760|Te vaak vroeg weggegaan. Matchmaking weer over {0}:{1}
+761|Online server voor ranked niet bereikbaar. Speel eerst een normaal potje

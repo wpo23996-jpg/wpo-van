@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Vastustaja teki maalin!
 741|Rotta
+742|Tasomerkit jaetaan viikoittain: {0} (vielä {1}) · Pelaa tällä viikolla {2} ranked-ottelua osallistuaksesi · Vain ranked lasketaan; kesken lähtö on häviö ja vie {3} pistettä lisää · Tekoälyottelut eivät lasketa
+743|Täällä ei ole vielä ketään. Pelaa ranked-ottelu päästäksesi listalle!
+744|Pelaa ranked-ottelu päästäksesi listalle
+745|Ranked
+746|Voita rankipisteitä · Merkit joka maanantai
+747|3v3 ranked
+748|Ranked tällä viikolla: {0}/{1}
+749|Näet ottelut verkossa
+750|Valittu: Ranked · {0}
+751|3v3 ranked
+752|Ranked vaatii verkkopalvelimen. Pelaa ensin tavallinen ottelu
+753|Lähdit viime ottelusta kesken: häviö, pokaalit -{0}. {1}. kerta 24 h:ssa: ei otteluhakua {2} min
+754|Lähdit viime ottelusta kesken: häviö. {0}. kerta 24 h:ssa: ei otteluhakua {1} min
+755|Lähdit viime ottelusta kesken: häviö, pokaalit -{0}. Jos lähdet taas, haku estetään hetkeksi
+756|Lähdit viime ottelusta kesken: häviö. Jos lähdet taas, haku estetään hetkeksi
+757|Olit poissa liian kauan: ottelu päättyi ja lasketaan häviöksi
+758|Palataan edelliseen otteluun…
+759|Edelliseen otteluun ei saada yhteyttä
+760|Liian monta keskeytystä. Haku aukeaa {0}:{1} päästä
+761|Ranked-palvelimeen ei saada yhteyttä. Pelaa ensin tavallinen ottelu

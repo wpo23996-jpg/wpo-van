@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|Đối thủ ghi bàn!
 741|Chuột
+742|Huy hiệu hạng trao mỗi tuần: {0} (còn {1}) · Đánh đủ {2} trận xếp hạng tuần này mới được xét · Chỉ trận xếp hạng tính điểm; bỏ giữa chừng tính thua và trừ thêm {3} điểm · Trận đấu AI không tính
+743|Chưa có ai. Đánh một trận xếp hạng để lên bảng!
+744|Đánh một trận xếp hạng để lên bảng
+745|Xếp hạng
+746|Thắng nhận điểm hạng · Huy hiệu mỗi thứ Hai
+747|3v3 Xếp hạng
+748|Xếp hạng tuần này: {0}/{1}
+749|Kết nối để xem số trận
+750|Đã chọn: Xếp hạng · {0}
+751|3v3 Xếp hạng
+752|Xếp hạng cần máy chủ trực tuyến. Hãy đánh trận thường trước
+753|Bạn bỏ trận trước: tính thua, cúp -{0}. Lần {1} trong 24 giờ: không ghép trận {2} phút
+754|Bạn bỏ trận trước: tính thua. Lần {0} trong 24 giờ: không ghép trận {1} phút
+755|Bạn bỏ trận trước: tính thua, cúp -{0}. Bỏ nữa sẽ tạm khóa ghép trận
+756|Bạn bỏ trận trước: tính thua. Bỏ nữa sẽ tạm khóa ghép trận
+757|Bạn rời quá lâu: trận đã kết thúc và tính thua
+758|Đang quay lại trận trước…
+759|Không thể kết nối lại trận trước
+760|Bỏ trận quá nhiều. Ghép trận mở sau {0}:{1}
+761|Không kết nối được máy chủ xếp hạng. Hãy đánh trận thường trước

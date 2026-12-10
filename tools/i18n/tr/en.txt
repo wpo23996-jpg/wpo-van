@@ -740,3 +740,23 @@
 739|{0} · {1}
 740|THEY SCORED!
 741|Rat
+742|Tier badges are awarded weekly: {0} (in {1}) · Play {2} ranked matches this week to qualify · Only ranked matches score; leaving mid-match counts as a loss and costs {3} more points · Bot matches don't count
+743|Nobody on this board yet. Play a ranked match to get on it!
+744|Play a ranked match to get on the board
+745|Ranked
+746|Win to earn rank points · Badges awarded every Monday
+747|3v3 Ranked
+748|Ranked this week: {0}/{1}
+749|Go online to see this week's matches
+750|Selected: Ranked · {0}
+751|3v3 Ranked
+752|Ranked needs the online server. Try a normal match first
+753|You left your last match early: counted as a loss, trophies -{0}. Time #{1} in 24 hours: no matchmaking for {2} min
+754|You left your last match early: counted as a loss. Time #{0} in 24 hours: no matchmaking for {1} min
+755|You left your last match early: counted as a loss, trophies -{0}. Leave again and matchmaking will be paused
+756|You left your last match early: counted as a loss. Leave again and matchmaking will be paused
+757|You were away too long. The match is over and counts as a loss
+758|Returning to your last match…
+759|Can't reconnect to the last match
+760|You've left matches early too often. Matchmaking opens in {0}:{1}
+761|Can't reach the online server for Ranked. Try a normal match first
