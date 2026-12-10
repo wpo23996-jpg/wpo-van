@@ -2701,6 +2701,8 @@ func _vs_title(mid: Control) -> Control:
 	mp.position = Vector2(0, 8)
 	mp.size = Vector2(380, 80)
 	mp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mp.set_meta("zl_maxw", 330.0)   # 外语地图名按斜卡里能放下的宽度缩字
+	mp.set_meta("zl_w0", 380.0)
 	t.add_child(mp)
 	var spaced: Font = _tfont(5)   # 字距拉开的细行
 	var md := _label("%s · %s" % [String(ARENA_TITLE[arena_mode]), "3V3" if match_total == 6 else "4人合作"], 20, Color(0.92, 0.95, 1.0), 5)

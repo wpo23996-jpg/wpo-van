@@ -185,11 +185,10 @@ func _on_node_added(n: Node) -> void:
 	if n is Label or n is Button:
 		_fit.append(weakref(n))
 		# 换行的 Label：记下界面代码给的高度（进树前还没被译文撑高）
+		# （换父节点时会再进一次，保留第一次记下的值）
 		if n is Label and (n as Label).autowrap_mode != TextServer.AUTOWRAP_OFF and (n as Label).size.y > 0.0:
-			n.set_meta("zl_h0", (n as Label).size.y)
-		# 不换行的 Label：界面代码给过宽度的，记下这个设计宽度（译文会把 Label 撑宽）
-		elif n is Label and (n as Label).size.x > 0.0:
-			n.set_meta("zl_w0", (n as Label).size.x)
+			if not n.has_meta("zl_h0"):
+				n.set_meta("zl_h0", (n as Label).size.y)
 
 
 func _process(dt: float) -> void:
@@ -215,6 +214,12 @@ func _fit_one(c: Control) -> void:
 	if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
 		_fit_wrap(c as Label, src)
 		return
+	# 界面代码标了设计宽度的 Label 不让最小尺寸撑宽（字已经缩到放得下，不会出省略号）
+	if c is Label and c.has_meta("zl_w0") and not c.has_meta("zl_auto") and (c as Label).text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING:
+		(c as Label).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# 缩过字的 Label 收回设计宽度（字号刚改的那一帧最小尺寸还没更新，所以每轮都看一下）
+	if c.has_meta("zl_w0") and c.has_meta("zl_fs") and c.size.x > float(c.get_meta("zl_w0")) + 1.0:
+		c.size = Vector2(float(c.get_meta("zl_w0")), c.size.y)
 	var fs_now: int = c.get_theme_font_size("font_size")
 	var stamp := "%s|%d|%d|%d" % [src, int(c.size.x), fs_now, int(c.custom_minimum_size.x)]
 	if c.get_meta("zl_stamp", "") == stamp:
@@ -236,8 +241,13 @@ func _fit_one(c: Control) -> void:
 	elif c is Button and c.custom_minimum_size.x > 0.0:
 		room = c.custom_minimum_size.x - 24.0
 	elif c.has_meta("zl_w0"):
-		# 设计宽度内放得下就不缩；中文原文本来就超出设计宽度的，按中文实际宽度算
+		# 界面代码用 zl_w0 标明的设计宽度（Label 进树时已被译文撑宽，量不到原宽度，只能由界面代码给）
 		room = maxf(float(c.get_meta("zl_w0")), w0)
+	elif c is Label and (c as Label).horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER and par != null and not (par is Container) and par.size.x - 2.0 * c.position.x > 0.0 and c.position.x >= 0.0 and par.size.x - 2.0 * c.position.x < c.size.x - 1.0:
+		# 居中在卡片里的字（左右留白对称）：按卡片里的宽度缩，缩完收回原宽度
+		room = maxf(par.size.x - 2.0 * c.position.x, w0)
+		c.set_meta("zl_w0", par.size.x - 2.0 * c.position.x)
+		c.set_meta("zl_auto", true)   # 自动量出来的宽度不加省略号（描边会让字比量的宽一点，加了会被误截）
 	elif c.size.x > w + 2.0:
 		room = c.size.x
 	elif par != null and not (par is Container) and par.size.x > 0.0 and par.size.x < get_viewport().get_visible_rect().size.x * 0.9:
@@ -400,10 +410,20 @@ func _apply(code: String) -> void:
 	if code != "zh_CN" or _rec_path != "":
 		_tr = ZtTranslation.new()
 		_tr.rec_path = _rec_path
-		_tr.setup(code, table)
+		_tr.setup(_srv_locale(code), table)
 		TranslationServer.add_translation(_tr)
-	TranslationServer.set_locale(code)
+	TranslationServer.set_locale(_srv_locale(code))
 	ThemeDB.fallback_font = font()
+
+
+# 阿拉伯语/希伯来语：Godot 4.3 里还没进场景树的控件会按引擎语言判断左右方向，
+# 是从右到左就把代码给的坐标整个镜像（界面全是按坐标摆的，会整片错位，进树后也不会改回来）。
+# 所以交给引擎的语言代码换成同地区的英语（en_SA / en_IL），译文表照样用阿拉伯语/希伯来语，
+# 文字本身仍按内容自动从右往左排；只是界面布局不左右镜像。
+func _srv_locale(code: String) -> String:
+	if TextServerManager.get_primary_interface().is_locale_right_to_left(code):
+		return "en_SA" if code == "ar" else "en_IL"
+	return code
 
 
 func _ff(file: String) -> Font:

@@ -480,6 +480,7 @@ func _fill_region() -> void:
 		var pl: Label = menu.call("_label", st, 13, Color(0.86, 0.2, 0.2) if ms < 0.0 and ms != -2.0 else Color(0.2, 0.21, 0.24), 0)   # 照 Valorant：数字深灰，颜色只在信号格上
 		pl.position = Vector2(150, 3)
 		pl.size = Vector2(70, 22)
+		pl.set_meta("zl_w0", 70.0)   # 外语「连不上」较长：在这 70 宽里缩字，别压到右边的信号格
 		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(pl)
@@ -508,9 +509,10 @@ func _fill_region() -> void:
 		y += ROW
 	var note: Label = menu.call("_label", "自动最快：帮你连延迟最低的服务器。\n手动勾选：只连你选的那台，可能更难匹配到人。", 11, Color(0.82, 0.84, 0.88), 0)
 	note.position = Vector2(10, HEAD + shown * ROW + 6)
-	note.size = Vector2(W - 20, NOTE - 10)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.size = Vector2(W - 20, NOTE - 10)
 	region_body.add_child(note)
+	note.set_deferred("size", Vector2(W - 20, NOTE - 10))   # 刚设换行的这一帧最小宽度还是整行长度，外语长句会把框撑宽；下一帧再收回
 
 
 func _pick_auto() -> void:

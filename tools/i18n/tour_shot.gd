@@ -7,7 +7,7 @@ var out_dir: String = "/tmp"
 var n: int = 0
 var i: int = 0
 const FIRST := 80
-const GAP := 34
+const GAP := 26
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
