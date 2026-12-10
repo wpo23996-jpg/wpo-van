@@ -214,10 +214,11 @@ func bot_plan(b: Dictionary) -> Dictionary:
 		return {}
 	if owner == 1 - t:
 		# 鼠王在帮对面、正冲着我们来：差价不大、队里奶酪够，就派离鼠王最近的人去加价
-		want = threat and need <= 4 and team_carry >= need + 2
+		# （实测：要求“队里奶酪 ≥ 差价+2”时被咬的一队奶酪老掉光，整局抢不回来，所以够差价就去）
+		want = (threat or team_carry >= need + 2) and need <= 4 and team_carry >= need
 	elif owner < 0:
 		# 没人雇：本队奶酪多（≥5）的时候，身上最多的人机花 1 块雇它去咬对面
-		want = richest and team_carry >= 5 and int(b.get("carry", 0)) >= 1
+		want = richest and team_carry >= 3 and int(b.get("carry", 0)) >= 1
 		if a.fat_show >= 0.0 and t == 1:
 			want = int(b.get("carry", 0)) >= 1   # 录屏演示（--show=king）：对面先去雇鼠王，拍它冲过来、我们加价让它倒戈
 	if not want:
