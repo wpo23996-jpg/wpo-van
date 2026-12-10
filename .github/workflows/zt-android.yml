@@ -1,0 +1,176 @@
+# 灶台乱斗 安卓打包（只能手动触发，不会在推送时自动跑）
+# 出一个可以直接装到安卓手机上的 APK（arm64），放进草稿发布（只有仓库管理者能看到）。
+# 签名密钥：仓库密钥 ZT_ANDROID_KEYSTORE_B64（keystore 文件的 base64）和 ZT_ANDROID_KEYSTORE_PASS 都配好时用正式密钥；
+# 没配时用这次临时生成的测试密钥（换成正式密钥后，手机上要先卸载旧包再装）。
+# emulator=true 时另外出一个 x86_64 测试包，在安卓模拟器里装上、启动、点几下并截图。
+name: zt-android
+on:
+  workflow_dispatch:
+    inputs:
+      slim:
+        description: '大贴图改高质量有损压缩（体积约减半，画面看不出差别）'
+        required: false
+        default: 'true'
+      emulator:
+        description: '在安卓模拟器里装上跑一遍并截图'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GODOT_VER: 4.3-stable
+      KS_B64: ${{ secrets.ZT_ANDROID_KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.ZT_ANDROID_KEYSTORE_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Cache Godot and the Android export templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-bin
+            ~/.local/share/godot/export_templates/4.3.stable
+          key: godot-4.3-stable-linux-android-v1
+
+      - name: Download Godot 4.3 and the Android export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-bin
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_linux.x86_64.zip
+          unzip -q godot.zip -d ~/godot-bin && rm godot.zip
+          mv ~/godot-bin/Godot_v${GODOT_VER}_linux.x86_64 ~/godot-bin/godot
+          curl -sSL -o tpl.tpz https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz
+          T=~/.local/share/godot/export_templates/4.3.stable
+          mkdir -p "$T"
+          unzip -q -j tpl.tpz templates/android_release.apk templates/android_debug.apk templates/android_source.zip templates/version.txt -d "$T"
+          rm tpl.tpz
+          ls -la "$T"
+
+      - name: Editor settings (Android SDK and Java paths)
+        run: |
+          echo "SDK: $ANDROID_HOME"; ls "$ANDROID_HOME/build-tools" | tail -3
+          J="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$J" > ~/.config/godot/editor_settings-4.3.tres
+          cat ~/.config/godot/editor_settings-4.3.tres
+
+      - name: Version code and signing key
+        run: |
+          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
+          echo "COMMIT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "COMMIT_TIME=$(git log -1 --format=%cI)" >> $GITHUB_ENV
+          KS="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            printf '%s' "$KS_B64" | base64 -d > "$KS"
+            echo "::add-mask::$KS_PASS"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> $GITHUB_ENV
+            echo "ZT_KEY_KIND=formal" >> $GITHUB_ENV
+          else
+            P=$(openssl rand -hex 16)
+            echo "::add-mask::$P"
+            keytool -genkeypair -keystore "$KS" -alias zaotai -keyalg RSA -keysize 2048 -validity 3650 -storepass "$P" -keypass "$P" -dname "CN=Zaotai Test" > /dev/null 2>&1
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$P" >> $GITHUB_ENV
+            echo "ZT_KEY_KIND=temporary-test-key" >> $GITHUB_ENV
+          fi
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KS" >> $GITHUB_ENV
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=zaotai" >> $GITHUB_ENV
+
+      - name: Shrink big textures (lossless -> high quality lossy WebP)
+        if: inputs.slim != 'false'
+        run: python3 tools/ios/slim_textures.py . --quality=0.95 --min-side=1024
+
+      - name: Import and export the APK (arm64 for phones)
+        run: |
+          G=~/godot-bin/godot
+          mkdir -p build/android logs out
+          "$G" --headless --path . --import > logs/import_log.txt 2>&1 || true
+          "$G" --headless --path . --export-release "Android" build/android/zaotai.apk > logs/export_log.txt 2>&1 || true
+          tail -n 30 logs/export_log.txt
+          test -f build/android/zaotai.apk
+          cp build/android/zaotai.apk "out/ZaotaiBrawl-${COMMIT}-android-arm64.apk"
+          ls -la out
+
+      - name: Check the APK (signature, manifest, contents, no GitHub links)
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          A="out/ZaotaiBrawl-${COMMIT}-android-arm64.apk"
+          {
+            echo "== apksigner verify"; "$BT/apksigner" verify --verbose --print-certs "$A" | grep -v "^WARNING" | head -20
+            echo "== zipalign check"; "$BT/zipalign" -c -P 16 -v 4 "$A" | tail -1
+            echo "== manifest"; "$BT/aapt2" dump badging "$A" | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|application-label|launchable|native-code|supports-screens|densities)"
+            echo "== size"; ls -la "$A"
+            echo "== biggest entries"; unzip -lv "$A" | sort -k1 -n -r | head -15
+            echo "== hero.json in package"; unzip -l "$A" | grep -c "hero.json" || true
+            echo "== github mentions in assets (expect 0)"; mkdir -p /tmp/apkx && unzip -q -o "$A" 'assets/*' -d /tmp/apkx && (grep -rIl -i "github" /tmp/apkx || true) | head; grep -rIc -i "github" /tmp/apkx | grep -v ":0$" | wc -l
+          } 2>&1 | tee logs/apk_check.txt
+
+      - name: Export an x86_64 build for the emulator
+        if: inputs.emulator != 'false'
+        run: |
+          cp export_presets.cfg /tmp/presets.bak
+          sed -i 's/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=.*/architectures\/x86_64=true/' export_presets.cfg
+          ~/godot-bin/godot --headless --path . --export-release "Android" build/android/zaotai_x86_64.apk > logs/export_x86_log.txt 2>&1 || true
+          cp /tmp/presets.bak export_presets.cfg
+          ls -la build/android
+
+      - name: Enable KVM for the emulator
+        if: inputs.emulator != 'false'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run it in the Android emulator and take screenshots
+        if: inputs.emulator != 'false'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tools/android/emulator_check.sh build/android/zaotai_x86_64.apk out/emulator
+
+      - name: Notes
+        if: always()
+        run: |
+          mkdir -p out
+          {
+            echo "commit: ${COMMIT}"
+            echo "commit time: ${COMMIT_TIME}"
+            echo "version code: ${GITHUB_RUN_NUMBER}"
+            echo "textures slimmed: ${{ inputs.slim != 'false' }}"
+            echo "signing key: ${ZT_KEY_KIND}"
+            echo "pack encrypted: no (Godot 4.3 Android export stores files unencrypted)"
+          } > out/build_info.txt
+          cat out/build_info.txt
+          cp logs/apk_check.txt out/ 2>/dev/null || true
+          tail -n 200 logs/export_log.txt > out/export_log_tail.txt 2>/dev/null || true
+          if [ -d out/emulator ]; then (cd out && zip -q -r emulator.zip emulator); fi
+
+      - name: Keep the APK as a draft release (only visible to the repo owner)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls out/*.apk >/dev/null 2>&1 || exit 0
+          TAG="zt-android-test-${GITHUB_RUN_NUMBER}"
+          FILES="out/*.apk out/build_info.txt"
+          [ -f out/apk_check.txt ] && FILES="$FILES out/apk_check.txt"
+          [ -f out/export_log_tail.txt ] && FILES="$FILES out/export_log_tail.txt"
+          [ -f out/emulator.zip ] && FILES="$FILES out/emulator.zip"
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "灶台乱斗 安卓测试包 #${GITHUB_RUN_NUMBER}（${COMMIT}）" \
+            --notes "安卓测试包，提交 ${COMMIT}（${COMMIT_TIME}），签名：${ZT_KEY_KIND}。" \
+            $FILES
