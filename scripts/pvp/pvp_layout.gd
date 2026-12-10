@@ -5,9 +5,9 @@ extends RefCounted
 const R = preload("res://scripts/pvp/pvp_rules.gd")
 # 3v3 和守卫战现在都是单张大地图（zt_arena big_map），关卡号只影响老鼠血量这类数值，联机统一用 1。
 # 守卫战的鼠洞个数跟难度走（难度 ≥ 洞的编号才开），所以按难度 1–4 各读一张（疯狂档和大师一样 4 个洞）。
-const STAGES: Dictionary = {"cheese": 1, "soccer": 1, "guard": 1, "stew": 1}
+const STAGES: Dictionary = {"cheese": 1, "soccer": 1, "guard": 1, "stew": 1, "brew": 1}
 # 新玩法模式 = 基础模式的地图 + 玩法规则（和 zt_menu.ARENA_BASE 一致）：stew 把对手下锅 = 奶酪争霸大地图，中间没金锅、两队各一口锅
-const BASE: Dictionary = {"stew": "cheese"}
+const BASE: Dictionary = {"stew": "cheese", "brew": "cheese"}   # brew 大锅换规则 = 奶酪争霸大地图，中间金锅换成大锅
 
 static var cache: Dictionary = {}
 # 精简服务器包（只有 scripts/pvp，没有战斗场景和美术）用这份事先烤好的地图；完整工程里永远现读 zt_arena，不用它。

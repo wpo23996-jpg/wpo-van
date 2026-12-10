@@ -239,6 +239,11 @@ func invite(code: String, cb: Callable) -> void:
 		cb.call(r))
 
 
+# 大锅换规则的菜谱：每道菜的全球首创者（回调 {"dishes": [{r, name, cc, tag, t}]} 或 {"err": ...}）
+func book(cb: Callable) -> void:
+	_send({"t": "book"}, cb)
+
+
 func report(tag: String, cb: Callable) -> void:
 	_send({"t": "report_name", "id": my_id, "secret": my_secret, "tag": tag}, cb)
 

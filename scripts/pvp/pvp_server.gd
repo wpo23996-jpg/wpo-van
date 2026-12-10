@@ -11,10 +11,11 @@ const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const M = preload("res://scripts/pvp/pvp_match.gd")
 const RW = preload("res://scripts/pvp/pvp_rank_wire.gd")
+const BREW = preload("res://scripts/pvp/pvp_brew.gd")
 const NF = preload("res://scripts/pvp/pvp_name_filter.gd")
 const SK = preload("res://scripts/pvp/zt_skill.gd")
 const AI_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
-const MODES: Array = ["cheese", "soccer", "guard", "stew"]   # stew = 新玩法「把对手下锅」（3v3，规则在 pvp_match）
+const MODES: Array = ["cheese", "soccer", "guard", "stew", "brew"]   # stew = 新玩法「把对手下锅」（3v3，规则在 pvp_match）
 const CODE_CHARS: String = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # 去掉容易看错的 0/O、1/I
 
 var port: int = 24680
@@ -562,6 +563,8 @@ func _tick() -> void:
 	for mid in matches.keys():
 		var mt: M = matches[mid]
 		mt.step()
+		if not mt.brew_claims.is_empty():
+			_brew_claims(mid, mt)
 		for ev in mt.out_events:
 			var to: int = int(ev[0])
 			var mp: Dictionary = match_peers[mid]
@@ -837,6 +840,36 @@ func _rank_report(mid: int, mt: M) -> void:
 	rank_sent_t = 0.0
 
 
+# 大锅换规则：真人做出一道菜 → 问排位中心是不是全世界第一个（带这个人的入场券，排位中心验签名拿到玩家ID、用他的昵称记录）
+var brew_wait: Dictionary = {}   # rid -> [对局号, 菜谱, 座位]
+
+
+func _brew_claims(mid: int, mt: M) -> void:
+	var tick: Dictionary = seat_ticket.get(mid, {})
+	for c in mt.brew_claims:
+		var slot: int = int(c["slot"])
+		if rank_host == "" or not tick.has(slot):
+			continue   # 没连排位中心 / 这个人没有入场券（离线账号）：不能记首创
+		var rid: String = "dish-%s-%d-%d-%d" % [boot_id, mid, int(c["recipe"]), mt.tick]
+		brew_wait[rid] = [mid, int(c["recipe"]), slot]
+		rank_outbox.append([rid, RW.pack({"t": "dish", "rid": rid, "recipe": int(c["recipe"]), "ticket": String(tick[slot])})])
+		rank_sent_t = 0.0
+	mt.brew_claims.clear()
+
+
+func _brew_ack(m: Dictionary) -> void:
+	var rid: String = String(m.get("rid", ""))
+	if not brew_wait.has(rid):
+		return
+	var w: Array = brew_wait[rid]
+	brew_wait.erase(rid)
+	if bool(m.get("first", false)) and matches.has(int(w[0])):
+		var mt: M = matches[int(w[0])]
+		if mt.phase != M.PH_END:
+			BREW.announce_first(mt, int(w[1]), int(w[2]))
+		_out("PVP_SERVER brew first recipe=%d match=%d slot=%d" % [int(w[1]), int(w[0]), int(w[2])])
+
+
 func _rank_pump(dt: float) -> void:
 	if rank_host == "":
 		return
@@ -876,6 +909,7 @@ func _rank_pump(dt: float) -> void:
 				for r in rank_outbox.duplicate():
 					if String(r[0]) == String(m.get("rid", "")):
 						rank_outbox.erase(r)
+				_brew_ack(m)
 				_out("PVP_SERVER rank ack %s ok=%s" % [String(m.get("rid", "")), str(m.get("ok", false))])
 	if not rank_ok:
 		rank_wait += dt

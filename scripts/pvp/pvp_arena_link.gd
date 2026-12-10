@@ -271,6 +271,8 @@ func frame(dt: float, real: float) -> void:
 		_turrets()
 	if mode == "guard" or replay:
 		_tower_fx(dt)
+	if mode == "brew" and arena.get("brew") != null:
+		arena.get("brew").net_frame(dt)
 	if not w.is_empty():
 		_hud_values(w)
 	arena.call("_camera", real)
@@ -949,13 +951,13 @@ func _hud_values(w: Dictionary) -> void:
 			var fm: ShaderMaterial = arena.get("fog_mat")
 			if fm != null:
 				fm.set_shader_parameter("safe", float(w["safe_r"]))
-		"stew":
+		"stew", "brew":
 			arena.set("held", int(score[my_team]))
 			arena.set("held_e", int(score[1 - my_team]))
 			arena.set("count_t", -1.0)
 			arena.set("count_e", -1.0)
 			arena.set("match_t", float(w["time"]))
-			var st: Variant = arena.get("stew")
+			var st: Variant = arena.get("stew") if mode == "stew" else arena.get("brew")
 			if st != null:
 				st.overtime = bool(w.get("overtime", false))
 		"soccer":
@@ -1084,7 +1086,7 @@ func _on_event(kind: int, d: Dictionary) -> void:
 				arena.call("_big_banner", "GOAL!!", Color(1.0, 0.78, 0.16), 104.0, 112)
 		W.EV_OVERTIME:
 			overtime = true
-			arena.call("_say", "加时赛！" if mode == "cheese" else "加时赛：下一球定胜负！")
+			arena.call("_say", "加时赛！" if mode == "cheese" else ("平分！加时：下一道菜定胜负" if mode == "brew" else "加时赛：下一球定胜负！"))
 		W.EV_WAVE:
 			if int(d["wave"]) > 1:
 				arena.call("_say", "第 %d 波来了！" % int(d["wave"]))
@@ -1141,6 +1143,10 @@ func _on_event(kind: int, d: Dictionary) -> void:
 			arena.call("_say", ("%s 掉线了，AI 先替他打" % nm) if bool(d["away"]) else ("%s 回来了" % nm))
 		W.EV_STEW:
 			_stew_event(d)
+		W.EV_BREW:
+			var br: Variant = arena.get("brew")
+			if br != null:
+				br.net_ev(d, Callable(self, "_brew_unit"), Callable(self, "_brew_team"), Callable(self, "_slot_name"), my_slot)
 		W.EV_END:
 			if not replay:
 				_end(d)
@@ -1187,6 +1193,17 @@ func _stew_vis(s: int, rs: Dictionary, holder: Node3D, pos: Vector3) -> bool:
 			stew.wobble(sh, false, clock + float(s) * 0.7)
 			stew.net_bars.erase(s)
 	return true
+
+
+# 大锅换规则：座位 -> 场景里的人；服务器队伍 -> 本机队伍（自己队 = 0）
+func _brew_unit(s: int) -> Dictionary:
+	if s == my_slot:
+		return arena.get("chef")
+	return slot_bot.get(s, {})
+
+
+func _brew_team(t: int) -> int:
+	return 0 if t == my_team else 1
 
 
 func _slot_name(s: int) -> String:
@@ -1282,6 +1299,8 @@ func _end(d: Dictionary) -> void:
 		if client.render.has(s) and bool(client.render[s].get("carried", false)) and is_instance_valid(stew_shells[s]):
 			(stew_shells[s] as Node3D).queue_free()
 			stew_shells.erase(s)
+	if arena.get("brew") != null:
+		arena.get("brew").end_clean()   # 结算镜头拉近时头顶不顶着食材
 	var win: int = int(d["winner"])
 	var me_won: bool = win == my_team if mode != "guard" else win == 0
 	for p in d.get("players", []):

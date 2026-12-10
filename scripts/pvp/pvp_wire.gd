@@ -23,9 +23,9 @@ const T_PARTYERR: int = 18   # 服务器 -> 手机：进队失败的原因
 # 协议版本（版本防呆）：手机在排队 T_QUEUE 和开队/进队 T_PARTY 的末尾带一个字节 PROTO；
 # 313d19f 及更早的旧包不带 = 1。服务器发现某人版本不够玩所选模式，就取消这次排队并提示更新。
 # 规则：协议只做加法（新字节只往末尾加，旧的不改不删）；加了新模式就把 PROTO 加 1，并在 MODE_VER 写上它要的最低版本。
-const PROTO: int = 2
+const PROTO: int = 3   # 3 = 加了 brew（大锅换规则）
 const MIN_VER: int = 1                      # 服务器还接受的最低版本：低于它连匹配和组队都不让，提示「请更新游戏」
-const MODE_VER: Dictionary = {"stew": 2}    # 模式 -> 最低版本；没写的模式（cheese / soccer / guard）= 1，旧包也能玩
+const MODE_VER: Dictionary = {"stew": 2, "brew": 3}    # 模式 -> 最低版本；没写的模式（cheese / soccer / guard）= 1，旧包也能玩
 
 const EV_HIT: int = 1
 const EV_KO: int = 2
@@ -52,6 +52,7 @@ const EV_LEVEL: int = 22    # 某人升级
 const EV_TURRETUP: int = 23 # 炮塔升级
 const EV_RATBITE: int = 25   # 守卫战老鼠咬了一口（编号、0=咬人 1=啃奶酪台、剩余奶酪血）
 const EV_STEW: int = 26      # 把对手下锅：kind(0 变汤圆 1 扛起 2 挣脱 3 掉下 4 下锅 5 复活)、座位 a、座位 b(255=无)、位置
+const EV_BREW: int = 28      # 大锅换规则（按约定占 28；27=鼠王 29=换身汤）：格式见 scripts/pvp/zt_brew_k.gd（read_ev）
 const EV_LOB: int = 24       # 蜂蜜罐/肉丸投石机抛出一发（炮塔位、种类、落点、飞行时间）；落地效果由服务器结算
 
 var mp: SceneMultiplayer

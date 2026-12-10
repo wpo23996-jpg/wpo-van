@@ -12,7 +12,7 @@ var port: int = RW.PORT
 var dir: String = "user://rank"
 var geo_path: String = ""
 var host: ENetConnection
-var db: Dictionary = {"key": "", "players": {}, "settled_week": -1, "reports": {}, "history_n": {}}
+var db: Dictionary = {"key": "", "players": {}, "settled_week": -1, "reports": {}, "history_n": {}, "dishes": {}}
 var dirty: bool = false
 var save_t: float = 0.0
 var tick_t: float = 0.0
@@ -205,6 +205,12 @@ func _handle(peer: ENetPacketPeer, data: PackedByteArray) -> void:
 		var ok: bool = _report(m, addr)
 		_reply(peer, {"t": "ack", "rid": String(m.get("rid", "")), "ok": ok})
 		return
+	if t == "dish":
+		if not RW.ALLOWED_REPORTERS.has(addr):
+			print("RANK_SERVER dish refused from %s" % addr)
+			return
+		_reply(peer, {"t": "ack", "rid": String(m.get("rid", "")), "ok": true, "first": _dish(m)})
+		return
 	if not _rate_ok(addr):
 		return
 	var rq: int = int(m.get("rq", 0))
@@ -221,6 +227,8 @@ func _handle(peer: ENetPacketPeer, data: PackedByteArray) -> void:
 			_reply(peer, _report_name(m).merged({"t": "reported", "rq": rq}))
 		"invite":
 			_reply(peer, _invite(m).merged({"t": "invited", "rq": rq}))
+		"book":
+			_reply(peer, _book().merged({"t": "book", "rq": rq}))
 		"test_week":
 			if test_hooks and addr == "127.0.0.1":
 				fake_now = int(m.get("now", now()))
@@ -415,6 +423,46 @@ func _profile_of(tag: String, pid: String) -> Dictionary:
 
 # ---------------- 对局结果 ----------------
 # m = {"rid": 对战服本局编号, "mode", "winner": 0/1/-1, "seats": [{"team", "ai", "ticket", "picks"}]}
+
+# ---------------- 大锅换规则：全球首创菜谱 ----------------
+
+# 对战服报来“某个真人做出了第几号菜”：这道菜还没人做过就记他（返回 true = 他是全世界第一个）。
+# 同一个报告重发（rid 一样）照样回 true，不会因为网络重发变成 false。
+func _dish(m: Dictionary) -> bool:
+	var recipe: int = int(m.get("recipe", 0))
+	if recipe <= 0 or recipe > 255:
+		return false
+	var f: Dictionary = _ticket_ok(String(m.get("ticket", "")))
+	if f.is_empty():
+		return false
+	var pid: String = String(f["id"])
+	if not (db["players"] as Dictionary).has(pid):
+		return false
+	var dishes: Dictionary = db.get("dishes", {})
+	db["dishes"] = dishes
+	var k: String = str(recipe)
+	var rid: String = String(m.get("rid", ""))
+	if dishes.has(k):
+		return String(dishes[k].get("rid", "")) == rid and rid != "" and String(dishes[k]["pid"]) == pid
+	dishes[k] = {"pid": pid, "t": now(), "rid": rid}
+	dirty = true
+	print("RANK_SERVER dish first recipe=%d by %s" % [recipe, pid])
+	return true
+
+
+# 菜谱：每道菜的首创者（昵称用账号现在的名字：改名要过屏蔽词，被举报重置的也跟着变）
+func _book() -> Dictionary:
+	var out: Array = []
+	var players: Dictionary = db["players"]
+	var dishes: Dictionary = db.get("dishes", {})
+	for k in dishes:
+		var d: Dictionary = dishes[k]
+		var p: Dictionary = players.get(String(d["pid"]), {})
+		if p.is_empty():
+			continue
+		out.append({"r": int(k), "name": String(p.get("name", "")), "cc": String(p.get("cc", "")), "tag": String(p.get("tag", "")), "t": int(d["t"])})
+	return {"dishes": out}
+
 
 func _report(m: Dictionary, addr: String) -> bool:
 	var rid: String = addr + "#" + String(m.get("rid", ""))

@@ -160,7 +160,8 @@ static func step_player(lay: Dictionary, p: Dictionary, input: Dictionary) -> in
 		mv = mv.normalized()
 	# 和单机 _chef 同一个手感：速度朝目标速度指数逼近（起步 11、松手 14）
 	var vel: Vector3 = p.get("vel", Vector3.ZERO)
-	vel = vel.lerp(mv * SPEED * fat_k(lay, p) * (STEW_K.CARRY_SPD if bool(p.get("carrying", false)) else 1.0), 1.0 - exp(-DT * (ACCEL if mv.length() > 0.05 else DECEL)))
+	# 大锅换规则：bspd 走速倍数、bacc 抓地倍数（溜冰时很小），服务器和手机预测都按当前菜的效果设（pvp_brew / pvp_client）
+	vel = vel.lerp(mv * SPEED * fat_k(lay, p) * (STEW_K.CARRY_SPD if bool(p.get("carrying", false)) else 1.0) * float(p.get("bspd", 1.0)), 1.0 - exp(-DT * (ACCEL if mv.length() > 0.05 else DECEL) * float(p.get("bacc", 1.0))))
 	if vel.length() < 0.01:
 		vel = Vector3.ZERO
 	p["vel"] = vel

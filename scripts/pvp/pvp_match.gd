@@ -7,6 +7,7 @@ extends RefCounted
 #          场边不断钻出老鼠：咬人、偷地上的奶酪（最多叼 2 块），打死掉出来。
 #   soccer 奶酪足球 3v3：碰到球带球，挥锅射门、大招大力射门；先进 2 球或 3 分 30 秒到时进球多的一方赢，平局加时金球。
 #   stew   把对手下锅 3v3（新玩法 ①）：血打空变汤圆，扛回自家锅里得分，先到 5 分；规则在 pvp_stew.gd。
+#   brew   大锅换规则 3v3（新玩法 ②）：食材扔进中间大锅，凑成菜改全场规则 30 秒，先做出 5 道菜赢；规则在 pvp_brew.gd。
 #   guard  灶台守卫战 4 人合作：难度（普通…疯狂 X）决定开几个鼠洞、几波、老鼠血量速度、奶酪台血量；老鼠按格子寻路冲向奶酪台，
 #          每只到达扣 1 点；打老鼠得奶酪币，站在炮塔位旁造辣椒炮（60）或蜂蜜炮（50，减速），站在炮塔旁可升级（最多 3 级）。
 # 空位和掉线玩家由服务器 AI 代打。
@@ -16,6 +17,7 @@ const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」（和单机 zt_arena、手机预测共用数字）
 const STEW = preload("res://scripts/pvp/pvp_stew.gd")   # 新玩法「把对手下锅」（mode == "stew"）
+const BREW = preload("res://scripts/pvp/pvp_brew.gd")   # 新玩法「大锅换规则」（mode == "brew"）
 
 const PH_WAIT: int = 0     # 等手机加载完（最多 12 秒）
 const PH_COUNT: int = 1    # 开局倒数 3 秒
@@ -128,6 +130,8 @@ var ready: Dictionary = {}
 var history: Array = []
 var out_events: Array = []     # [slot 或 -1 表示全体, PackedByteArray]
 var bot_state: Dictionary = {}
+var brew_st: Dictionary = {}    # 大锅换规则的状态（pvp_brew.gd）
+var brew_claims: Array = []     # 大锅：真人做出的菜，等 pvp_server 去问排位中心是不是全球首创 [{recipe, slot}]
 var stats: Dictionary = {"hits": 0, "kos": 0, "swings": 0, "goals": 0, "picks": 0, "rat_kills": 0, "leaks": 0, "crates": 0, "turrets": 0, "fat_bump": 0, "fat_spit": 0}
 
 
@@ -184,6 +188,8 @@ func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Ar
 			turrets.append({"pad": int(order[k]), "cd": 0.3, "kind": k, "lv": 1})
 	elif mode == "stew":
 		STEW.setup(self)
+	elif mode == "brew":
+		BREW.setup(self)
 	elif mode == "cheese":
 		# 开场金锅左右各一块，两队离得一样远
 		var pp: Vector3 = R.cell_pos(lay, lay["pot"])
@@ -329,6 +335,8 @@ func step() -> void:
 			_guard_rules()
 		"stew":
 			STEW.rules(self)
+		"brew":
+			BREW.rules(self)
 	_rats_step()
 	_grass_tick()
 
@@ -588,6 +596,9 @@ func _damage_player(att: Dictionary, v: Dictionary, dmg: float, knock: float = R
 		if _foe_bot(int(att["slot"])):
 			dmg *= FOE_DMG * float(ai_k[int(att["team"])])
 	dmg /= _carry_k(v) * _power_k(v)   # 局外英雄等级：每级攻击、血量 +8%（和单机 _power_k 一致）
+	if mode == "brew":
+		dmg *= BREW.dmg_k(self, att, v)   # 大锅换规则：当前这道菜的伤害倍数
+		knock *= BREW.knock_k(self)
 	v["hp"] = float(v["hp"]) - dmg
 	v["calm"] = 0.0
 	var dir: Vector3 = dir_in
@@ -620,6 +631,8 @@ func _ko(v: Dictionary, by: int) -> void:
 		players[by]["kos"] = int(players[by]["kos"]) + 1
 	stats["kos"] = int(stats["kos"]) + 1
 	_ev_all(_ev(W.EV_KO, [["u8", int(v["slot"])], ["u8", by if by >= 0 else 255]]))
+	if mode == "brew":
+		BREW.ko(self, v)
 	# 奶酪争霸 3v3：被放倒掉自己身上的全部奶酪，撒在原地（和单机 03c714b 一致；以前掉一半）
 	var n: int = int(v["carry"])
 	v["carry"] = int(v["carry"]) - n
@@ -1255,6 +1268,14 @@ func _bot_input(slot: int) -> Dictionary:
 				stew_tap = true
 			if bool(me["carrying"]):
 				enemy = {}
+		"brew":
+			var bp: Dictionary = BREW.bot_plan(self, me)
+			target = bp["goal"]
+			engage = float(bp["engage"])
+			if bool(bp["chase"]) and not enemy.is_empty() and pos.distance_to(enemy["pos"]) < engage:
+				target = enemy["pos"]
+			if bp.has("prey"):
+				enemy = bp["prey"]
 		"soccer":
 			var goal_x: float = R.half_w(lay) if int(me["team"]) == 0 else -R.half_w(lay)
 			var goal: Vector3 = Vector3(goal_x, 0, 0)

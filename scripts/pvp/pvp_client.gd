@@ -24,6 +24,10 @@ const SEND_REDUNDANT: int = 6
 const CFG: String = "user://zt_net.cfg"
 const ZT_SKILL = preload("res://scripts/pvp/zt_skill.gd")
 const STEW_K = preload("res://scripts/pvp/zt_stew_k.gd")
+const BREW_K = preload("res://scripts/pvp/zt_brew_k.gd")
+var brew_eff: String = ""     # 大锅换规则：当前全场效果（服务器 EV_BREW 状态），预测走路倍数用
+var brew_owner: int = 0
+var brew_st: Dictionary = {}  # 大锅换规则：最近一次全量状态（测试机器人找食材用）
 
 var host: String = "127.0.0.1"
 var host_locked: bool = false
@@ -444,6 +448,8 @@ func set_ready(layout: Dictionary) -> void:
 
 
 func _on_matched(b: StreamPeerBuffer) -> void:
+	brew_eff = ""
+	brew_owner = 0
 	var resumed: bool = state == "reconnecting"
 	var mid: int = b.get_u32()
 	var mode: String = W.get_str(b)
@@ -657,6 +663,14 @@ func _stew_input(inp: Dictionary) -> Dictionary:
 	return o
 
 
+# 大锅换规则：按当前效果设走路倍数（服务器 pvp_brew.rules 给每个人设同样的 bspd / bacc）
+func _brew_pred() -> void:
+	if String(info.get("mode", "")) != "brew" or me.is_empty():
+		return
+	me["bspd"] = BREW_K.spd_k(brew_eff, brew_owner, int(me.get("team", 0)))
+	me["bacc"] = BREW_K.acc_k(brew_eff)
+
+
 func _local_tick() -> void:
 	if ended or lay.is_empty() or int(world.get("phase", 0)) != 2:
 		return
@@ -666,6 +680,7 @@ func _local_tick() -> void:
 	inp["view"] = last_rt
 	prev_pos = me["pos"]
 	me["hold"] = int(world.get("ball_holder", -1)) == slot   # 足球持球时普攻=踢球，不耗弹药（和服务器一致）
+	_brew_pred()
 	var kind: int = R.step_player(lay, me, inp)
 	pending.append(inp)
 	pred_hist[seq] = me["pos"]
@@ -723,6 +738,17 @@ func _bot_input() -> Dictionary:
 			rd = d2
 			rat = rats_r[id]
 	match String(info["mode"]):
+		"brew":
+			# 测试机器人：拿着食材就去锅，空手去捡最近的食材，路上有敌人就打
+			var hold: Array = brew_st.get("hold", [])
+			if slot < hold.size() and int(hold[slot]) > 0:
+				target = R.cell_pos(lay, lay["pot"])
+			else:
+				var bd2: float = 999.0
+				for it in brew_st.get("items", []):
+					if mypos.distance_to(it["pos"]) < bd2:
+						bd2 = mypos.distance_to(it["pos"])
+						target = it["pos"]
 		"cheese":
 			var best: Vector3 = Vector3.INF
 			var bd: float = 999.0
@@ -923,6 +949,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 			if int(inp["seq"]) > ack:
 				still.append(inp)
 				me["hold"] = int(world.get("ball_holder", -1)) == slot
+				_brew_pred()
 				R.step_player(lay, me, inp)
 				pred_hist[int(inp["seq"])] = me["pos"]
 	pending = still
@@ -1025,6 +1052,12 @@ func _on_event(b: StreamPeerBuffer) -> void:
 			d = {"slot": b.get_u8(), "away": b.get_u8() == 1}
 		W.EV_STEW:
 			d = {"k": b.get_u8(), "a": b.get_u8(), "b": b.get_u8(), "pos": W.get_pos(b)}
+		W.EV_BREW:
+			d = BREW_K.read_ev(b)
+			if int(d["k"]) == 0:
+				brew_st = d
+				brew_eff = String(d["eff"])
+				brew_owner = int(d["owner"])
 	m_events[kind] = int(m_events.get(kind, 0)) + 1
 	_trace_ev(["ev", kind, var_to_str(d)])
 	net_event.emit(kind, d)
