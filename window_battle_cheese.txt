@@ -1,0 +1,19 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+Vulkan 1.4.354 - Forward+ - Using Device #0: Unknown - llvmpipe (LLVM 22.1.2, 256 bits)
+
+Movie Maker mode enabled, recording movie at 20 FPS...
+ZTARENA start mode=cheese stage=1 pads=0 spawns=0 reach=true
+ZTARENA t=0 mode=cheese wave=0 rats=0 lives=20 gold=130 kills=0 held=0 hp=100 safe=18.5
+ZTARENA t=5 mode=cheese wave=0 rats=0 lives=20 gold=130 kills=0 held=1 hp=100 safe=17.9
+ZTEVENT swing frame=64
+ZTEVENT hit frame=65
+ZTEVENT swing frame=69
+ZTARENA t=10 mode=cheese wave=0 rats=1 lives=20 gold=130 kills=0 held=3 hp=91 safe=17.4
+ZTEVENT hit frame=70
+ZTARENA t=15 mode=cheese wave=0 rats=1 lives=20 gold=130 kills=1 held=4 hp=91 safe=16.8
+----------------
+Done recording movie at path: /home/runner/work/wpo-van/wpo-van/shots/raw.avi
+110 frames at 20 FPS (movie length: 00:00:05), recorded in 00:00:15 (33% of real-time speed).
+CPU time: 0.15 seconds (average: 1.37 ms/frame)
+GPU time: 10.61 seconds (average: 96.44 ms/frame)
+----------------
