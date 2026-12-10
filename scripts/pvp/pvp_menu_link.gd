@@ -794,3 +794,11 @@ func is_ai(idx: int) -> bool:
 	if match_ai.is_empty() or not Engine.has_meta("zt_net_match"):
 		return true
 	return idx >= match_ai.size() or bool(match_ai[idx])
+
+
+# VS 画面用：这局连的服务器（国旗、城市、延迟）；不在线返回空
+func vs_server_info() -> Dictionary:
+	if not use_online() or fallback:
+		return {}
+	var sv: Dictionary = _server()
+	return {"flag": art("flag_s_" + String(sv.get("flag", ""))), "name": String(sv.get("name", "")), "ms": int(float(pings.get(region, -1.0)))}

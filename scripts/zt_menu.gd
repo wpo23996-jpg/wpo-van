@@ -2412,16 +2412,10 @@ func _vs_show() -> void:
 		PackedVector2Array([Vector2(720, 368), Vector2(1980, 486), Vector2(1980, 1120), Vector2(80, 1120), Vector2(420, 720), Vector2(520, 600), Vector2(497, 590), Vector2(600, 470), Vector2(578, 460), Vector2(720, 368)]),
 		PackedVector2Array([Vector2(80, 1120), Vector2(420, 720), Vector2(520, 600), Vector2(497, 590), Vector2(600, 470), Vector2(578, 460), Vector2(720, 368), Vector2(1980, 486)]),
 		Color(0.98, 0.3, 0.28) if match_total == 6 else Color(0.16, 0.74, 0.86), Color(0.72, 0.1, 0.14) if match_total == 6 else Color(0.05, 0.42, 0.62), "vs_rays_red.jpg" if match_total == 6 else "vs_rays_blue.jpg")
-	var head := Panel.new()
-	head.add_theme_stylebox_override("panel", _box(Color(0.06, 0.07, 0.12, 0.92), 16, INK, 4, 6))
-	head.position = Vector2(440, 8)
-	head.size = Vector2(400, 64)
-	blue.add_child(head)
-	var ht := _vl("%s · %s" % [String(ARENA_TITLE[arena_mode]), String(ARENA_NAMES[arena_mode][arena_stage - 1])], 26, YELLOW, 8)
-	ht.size = head.size
-	ht.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ht.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	head.add_child(ht)
+	# 地图名大标题（借 Valorant 对战名单页的做法：大字地图名 + 字距拉开的模式行 + 本局服务器），放在右上空处
+	var title := _vs_title(mid)
+	if net_ui != null and net_ui.get("chip") != null:
+		_fade_vis(net_ui.get("chip"), false, true)   # 右上连接牌让位给地图名标题
 	var cards: Array = []
 	var me_card: Control = null
 	if match_total == 6:
@@ -2438,6 +2432,10 @@ func _vs_show() -> void:
 			cards.append([cb4, -1 if i < 2 else 1])
 			if i == 0:
 				me_card = cb4
+	# 队名行（借 Valorant「进攻 / 防守」那条：字距拉开的小字 + 细线 + 小菱形），只在 3v3 时有对手
+	if match_total == 6:
+		_vs_team_tag(blue, "我  方", Vector2(84, 22), Color(0.55, 0.95, 1.0))
+		_vs_team_tag(red, "对  手", Vector2(660, 404), Color(1.0, 0.62, 0.58))
 	if top_bar != null:
 		_fade_vis(top_bar, false, true)
 	# 两块面板从两角插进来
@@ -2485,9 +2483,106 @@ func _vs_show() -> void:
 	vs_box.set_meta("blue", blue)
 	vs_box.set_meta("red", red)
 	vs_box.set_meta("vs", vs)
+	vs_box.set_meta("title", title)
 	var ftw := vs_box.create_tween()
 	ftw.tween_interval(2.0)
 	ftw.tween_callback(_vs_done)
+
+
+func _vs_team_tag(parent: Control, text: String, pos: Vector2, col: Color) -> void:
+	var sp := FontVariation.new()
+	sp.base_font = font
+	sp.spacing_glyph = 6
+	var l := _label(text, 20, col, 5)
+	l.add_theme_font_override("font", sp)
+	l.position = pos
+	l.size = Vector2(560, 28)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	parent.add_child(l)
+	var ln := ColorRect.new()
+	ln.color = Color(col, 0.8)
+	ln.position = pos + Vector2(0, 30)
+	ln.size = Vector2(560, 2)
+	ln.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(ln)
+	var dm := ColorRect.new()
+	dm.color = col
+	dm.size = Vector2(9, 9)
+	dm.pivot_offset = Vector2(4.5, 4.5)
+	dm.rotation_degrees = 45.0
+	dm.position = pos + Vector2(275.5, 26.5)
+	dm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(dm)
+
+
+func _vs_title(mid: Control) -> Control:
+	var t := Control.new()
+	t.position = Vector2(874, 22)
+	t.size = Vector2(380, 190)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(t)
+	var plate := Panel.new()   # 深色斜卡托底：后面是亮的大厅/战场，字要压得住
+	plate.add_theme_stylebox_override("panel", _box(Color(0.05, 0.07, 0.17, 0.86), 16, INK, 5, 6))
+	plate.position = Vector2(6, 6)
+	plate.size = Vector2(368, 178)
+	plate.pivot_offset = plate.size * 0.5
+	plate.rotation_degrees = -4.0
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.add_child(plate)
+	var mp := _vl(String(ARENA_NAMES[arena_mode][arena_stage - 1]), 64, Color(1, 1, 1), 10)
+	mp.position = Vector2(0, 8)
+	mp.size = Vector2(380, 80)
+	mp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_child(mp)
+	var spaced := FontVariation.new()   # 字距拉开的细行
+	spaced.base_font = font
+	spaced.spacing_glyph = 5
+	var md := _label("%s · %s" % [String(ARENA_TITLE[arena_mode]), "3V3" if match_total == 6 else "4人合作"], 20, Color(0.92, 0.95, 1.0), 5)
+	md.add_theme_font_override("font", spaced)
+	md.position = Vector2(0, 84)
+	md.size = Vector2(380, 30)
+	md.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_child(md)
+	var ln := ColorRect.new()   # 细线 + 中间小菱形
+	ln.color = Color(1, 1, 1, 0.7)
+	ln.position = Vector2(40, 122)
+	ln.size = Vector2(300, 2)
+	t.add_child(ln)
+	var dm := ColorRect.new()
+	dm.color = Color(1, 1, 1)
+	dm.size = Vector2(10, 10)
+	dm.position = Vector2(185, 120)
+	dm.pivot_offset = Vector2(5, 5)
+	dm.rotation_degrees = 45.0
+	t.add_child(dm)
+	var info: Dictionary = net_ui.call("vs_server_info") if net_ui != null and net_ui.has_method("vs_server_info") else {}
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	row.position = Vector2(0, 134)
+	row.size = Vector2(380, 30)
+	t.add_child(row)
+	if info.is_empty():
+		row.add_child(_label("人机对战", 18, Color(0.85, 0.9, 1.0), 5))
+	else:
+		if info["flag"] != null:
+			var f := TextureRect.new()
+			f.texture = info["flag"]
+			f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			f.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			f.custom_minimum_size = Vector2(30, 22)
+			row.add_child(f)
+		var ms: int = int(info["ms"])
+		row.add_child(_label(String(info["name"]), 18, Color(1, 1, 1), 5))
+		if ms >= 0:
+			row.add_child(_label("%dms" % ms, 18, Color(0.45, 0.95, 0.5) if ms < 90 else (Color(1.0, 0.85, 0.3) if ms < 160 else Color(1.0, 0.5, 0.4)), 5))
+	# 从右上滑入
+	t.modulate.a = 0.0
+	t.position.x += 120.0
+	var tw := t.create_tween().set_parallel(true)
+	tw.tween_property(t, "position:x", t.position.x - 120.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(0.18)
+	tw.tween_property(t, "modulate:a", 1.0, 0.22).set_delay(0.18)
+	return t
 
 
 func _vs_slam(vs: Control, mid: Control) -> void:
@@ -2576,7 +2671,7 @@ func _vs_done() -> void:
 	var fade: Node = get_node_or_null("/root/ZtFade")
 	if fade != null and box != null and fade.has_method("carry"):
 		var vs: Control = box.get_meta("vs")
-		fade.call("carry", box, [[box.get_meta("blue"), Vector2(-1100, -640)], [box.get_meta("red"), Vector2(1100, 640)], [vs, Vector2(0, 0)]], "res://zt_arena.tscn", _vs_intro(box))
+		fade.call("carry", box, [[box.get_meta("blue"), Vector2(-1100, -640)], [box.get_meta("red"), Vector2(1100, 640)], [vs, Vector2(0, 0)], [box.get_meta("title"), Vector2(700, -420)]], "res://zt_arena.tscn", _vs_intro(box))
 	else:
 		_start_loading(true)
 
