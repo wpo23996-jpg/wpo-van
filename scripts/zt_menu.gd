@@ -173,6 +173,7 @@ var team_info: Control
 var ranked: bool = false       # 当前选的是排位赛（只有奶酪争霸/足球有排位；用户 2026-12-11）
 var rank_ui: Node = null        # 排行榜 / 玩家主页 / 段位牌（scripts/zt_rank_ui.gd）
 var home_plate: Array = []
+var home_br: Control              # 大厅右下角组（rank_ui 在这里加排位赛入口）
 var settings_info: Control
 
 
@@ -1203,7 +1204,7 @@ func _show_page(name_: String, instant: bool = false) -> void:
 	page = name_
 	# 全游戏 UI 统一：高饱和宝蓝->电光蓝渐变 + 持续斜向滚动厨房暗纹（严禁不同界面配色割裂）
 	var looks: Dictionary = {"home": ["", Color(0, 0, 0, 0), ""], "modes": ["", Color(0, 0, 0, 0), "选择战场"], "pass": ["", Color(0, 0, 0, 0), "厨神通行证"],
-		"workshop": ["", Color(0.05, 0.12, 0.32, 0.18), "炮塔工坊"], "shop": ["", Color(0.05, 0.12, 0.32, 0.18), "厨神商店"]}
+		"workshop": ["", Color(0.05, 0.12, 0.32, 0.18), "炮塔工坊"], "shop": ["", Color(0.05, 0.12, 0.32, 0.18), "厨神商店"], "ranked": ["", Color(0, 0, 0, 0), "排位赛"]}
 	var blue: bool = String(looks[name_][0]) == ""
 	live_bg.visible = blue
 	bg.visible = not blue
@@ -1233,6 +1234,8 @@ func _show_page(name_: String, instant: bool = false) -> void:
 		_fill_select()
 	elif name_ == "pass":
 		_fill_pass()
+	elif name_ == "ranked" and rank_ui != null:
+		rank_ui.refresh_ranked_card()
 	if instant:
 		if old != null:
 			old.visible = false
@@ -1554,6 +1557,7 @@ func _build_home() -> void:
 	_twinkle(bl, Vector2(30, 572), 20.0, 0.3)
 	_vtap(home_banner, _pass_banner_tap)
 	# bottom right: current mode, pick button, start button
+	home_br = br
 	var mg := _vgroup(br, Rect2(988, 480, 282, 118))
 	var mode := _vpanel(mg, Rect2(992, 502, 276, 94), Color(0.2, 0.25, 0.34), 3, Color(0.05, 0.06, 0.1), 2)
 	_vpanel(mode, Rect2(2, 2, 272, 22), Color(0.02, 0.02, 0.04), 2)
@@ -1906,6 +1910,8 @@ func _pass_migrate() -> void:
 
 
 func _refresh_home() -> void:
+	if rank_ui != null:
+		rank_ui.refresh_ranked_card()   # 大厅排位入口：本周局数、是否选着排位
 	if home_lv_lab == null:
 		return
 	var lv: int = _pass_level()
@@ -3246,7 +3252,7 @@ func _on_mode_card_click(mid: String) -> void:
 	if mid == "guard" or mid == "cheese" or mid == "soccer":
 		# 荒野乱斗的做法：选好模式就回大厅，大厅右下显示这个模式，点「开始对战」去匹配；不选关卡
 		arena_mode = mid
-		ranked = false   # 普通卡 = 普通匹配（不改排位分）；排位赛在排位卡里选
+		ranked = false   # 普通卡 = 普通匹配（不改排位分）；排位赛在大厅单独的排位入口里选
 		cfg.set_value("ui", "arena_mode", arena_mode)
 		cfg.set_value("ui", "ranked", false)
 		cfg.save(SAVE)

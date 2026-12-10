@@ -1,20 +1,20 @@
-# 排位赛入口自查（2026-12-11）：选模式页的排位卡两个按钮、普通卡、大厅文字、排行榜说明、离线点开始
+# 排位赛单独入口自查（2026-12-11）：大厅排位牌 → 排位页（两张模式卡、排行榜按钮）→ 回大厅；普通模式页不再有排位
 wait 60
 shot home
-tap 剩余时间
+tap 本周
 wait 30
-expect 排位赛
-expect 本周排位
-shot modes
-tapxy 776 314
+expect 我的段位
+expect 排位分
+shot ranked_page
+tapxy 640 400
 wait 30
 expect 3v3 排位赛
 expect 排位赛 · 奶酪争霸
 shot home_ranked_cheese
-tap 剩余时间
+tap 本周
 wait 30
-shot modes_ranked_selected
-tapxy 992 314
+shot ranked_page_selected
+tapxy 1046 400
 wait 30
 expect 排位赛 · 奶酪足球
 shot home_ranked_soccer
@@ -22,19 +22,20 @@ tap 开始对战
 wait 20
 expect 排位赛要连上联机服务器
 shot start_ranked_offline
+tap 本周
+wait 30
+tap 排行榜
+wait 30
+expect 只有排位赛算分
+shot ranked_board
+tap ×
+wait 30
+tapxy 135 30
+wait 30
 tap 剩余时间
 wait 30
-tapxy 840 560
+shot modes_normal_only
+tapxy 844 551
 wait 30
 expect 3v3 对战
 shot home_normal_soccer
-tap 剩余时间
-wait 30
-tapxy 340 260
-wait 30
-expect 难度
-shot home_guard
-tap 排行
-wait 30
-expect 只有排位赛算分
-shot ranking
