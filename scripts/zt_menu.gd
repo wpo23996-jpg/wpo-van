@@ -143,6 +143,9 @@ var sel_info: Label
 var sel_cards: Array = []
 var pass_root: Control
 var pass_cards: Array = []
+var pass_lane: Control = null       # 通行证的奖励轨道（scripts/zt_drag_lane.gd，可左右拖）
+var pass_keep_x: float = NAN         # 重新铺页面（比如领完奖）时保留滑到的位置
+var drag_block_until: int = 0       # 刚拖完轨道的这一下不算点击
 var home_banner: Control
 var pass_ult: Control
 var guide_hand: TextureRect
@@ -3414,8 +3417,9 @@ func _pass_card(parent: Control, pos: Vector2, n: int, plus: bool, done: bool, r
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	st.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	g.add_child(st)
-	# 绿勾：影片里除了正可领取的卡和免费行的里程碑卡，其余都打勾
-	if not ready and not (milestone and not plus):
+	# 绿勾：已领取的卡打勾（免费行的里程碑卡照影片不打）。以前照影片给没解锁的卡也打了勾，
+	# 现在 30 级都能滑着看，没解锁的打勾会让人误会，所以去掉
+	if done and not (milestone and not plus):
 		g.add_child(_pic(LC + "check.png", Vector2(84, -14), Vector2(51, 46)))
 	var b := _vtap(g, _pass_take.bind(n, plus, g))
 	if ready:
@@ -3472,22 +3476,36 @@ func _fill_pass() -> void:
 	_vlab(mid, "免费\n奖励", 25, Rect2(128, 228, 118, 80))
 	_vlab(mid, "豪华\n通行证", 25, Rect2(128, 440, 118, 80))
 	_vs(mid, "row_badge")
-	var lane := Control.new()
+	var lane: Control = load("res://scripts/zt_drag_lane.gd").new()
 	lane.position = Vector2(246, 182)
 	lane.size = Vector2(760, 392)
 	lane.clip_contents = true
 	lane.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mid.add_child(lane)
+	# 30 级全部铺在一条长轨道上，手指左右拖着看；打开时停在当前等级前一级（和原来固定显示的 6 级是同一个位置）
 	var start_lv: int = clampi(lv - 1, 1, 25)
-	_vpanel(lane, Rect2(0, 188, 760, 22), Color(0.21, 0.23, 0.3), 0)
-	var open_to: float = 12.0 + 148.0 * float(lv + 1 - start_lv) + 40.0
-	_vpanel(lane, Rect2(0, 188, clampf(open_to, 0.0, 760.0), 22), Color(0.96, 0.7, 0.24), 0)
+	var track_w: float = 12.0 + 148.0 * 30.0
+	var track := Control.new()
+	track.size = Vector2(track_w, 392)
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lane.add_child(track)
+	lane.track = track
+	lane.menu = self
+	lane.lo = 760.0 - track_w
+	lane.hi = 0.0
+	if pass_lane != null and is_instance_valid(pass_lane) and not is_nan(pass_keep_x):
+		lane.scroll_to(pass_keep_x)
+	else:
+		lane.scroll_to(-148.0 * float(start_lv - 1))
+	pass_keep_x = NAN
+	pass_lane = lane
+	_vpanel(track, Rect2(0, 188, track_w, 22), Color(0.21, 0.23, 0.3), 0)
+	var open_to: float = 12.0 + 148.0 * float(lv) + 40.0
+	_vpanel(track, Rect2(0, 188, clampf(open_to, 0.0, track_w), 22), Color(0.96, 0.7, 0.24), 0)
+	lane = track
 	var cards: Array = []
-	for idx in 6:
-		var n: int = start_lv + idx
-		if n > 30:
-			break
-		var cx: float = 12.0 + float(idx) * 148.0
+	for n in range(1, 31):
+		var cx: float = 12.0 + float(n - 1) * 148.0
 		_vpanel(lane, Rect2(cx, 6, 135, 22), Color(0.25, 0.42, 0.55), 2)
 		_vlab(lane, "Lv.%d" % n, 17, Rect2(cx, 6, 135, 22), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 4)
 		var dia := Polygon2D.new()
@@ -3602,6 +3620,10 @@ func _pass_take(n: int, plus: bool, card: Control = null) -> void:
 	var took: Array = cfg.get_value("pass", key, [])
 	if took.has(n) or not _pass_open(n):
 		return
+	if Time.get_ticks_msec() < drag_block_until:
+		return   # 这一下是在拖轨道，不是点卡片
+	if pass_lane != null and is_instance_valid(pass_lane) and pass_lane.track != null:
+		pass_keep_x = pass_lane.track.position.x
 	if plus and not bool(cfg.get_value("pass", "plus", false)):
 		_say("激活豪华版后才能领取")
 		return
@@ -3745,6 +3767,18 @@ func _guide_hand_pass_go() -> void:
 	if page != "pass" or pass_cards.is_empty() or pass_ult == null:
 		return
 	var card: Control = pass_cards[pass_cards.size() - 1].get_parent()
+	# 轨道现在能滑：引导手只指当前看得见的可领卡片
+	if pass_lane != null and is_instance_valid(pass_lane):
+		var seen_rect: Rect2 = pass_lane.get_global_rect()
+		var found: bool = false
+		for i in range(pass_cards.size() - 1, -1, -1):
+			var pc: Control = pass_cards[i].get_parent()
+			if seen_rect.has_point(pc.global_position + Vector2(60, 60) * pc.get_global_transform().get_scale()):
+				card = pc
+				found = true
+				break
+		if not found:
+			return
 	guide_tw = create_tween()
 	var ult_tip: Vector2 = pass_ult.global_position + Vector2(184, 360)
 	_hand_tap(guide_tw, ult_tip, ult_tip + Vector2(40, 40), func(): pass)

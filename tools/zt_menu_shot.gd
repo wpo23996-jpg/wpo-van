@@ -12,6 +12,7 @@ var claim_at: int = -1
 var goto_at: int = -1
 var goto_page: String = ""
 var every: bool = false
+var drags: Array = []  # --drags=帧:x1,y1,x2,y2,几帧;…  像手指一样按下、匀速拖到终点、抬起（最后 3 帧速度不变，能带出惯性）
 var taps: Array = []   # --taps=帧:x,y;帧:x,y  在那一帧像手指一样按下，3 帧后抬起（走真实的点击，带按压回弹）
 
 func _initialize() -> void:
@@ -34,6 +35,11 @@ func _initialize() -> void:
 				var tp: PackedStringArray = t.split(":")
 				var xy: PackedStringArray = tp[1].split(",")
 				taps.append({"frame": int(tp[0]), "pos": Vector2(float(xy[0]), float(xy[1]))})
+		elif a.begins_with("--drags="):
+			for t in a.substr(8).split(";"):
+				var dp: PackedStringArray = t.split(":")
+				var v: PackedStringArray = dp[1].split(",")
+				drags.append({"frame": int(dp[0]), "a": Vector2(float(v[0]), float(v[1])), "b": Vector2(float(v[2]), float(v[3])), "n": int(v[4])})
 		elif a.begins_with("--claim="):
 			claim_at = int(a.substr(8))
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -61,6 +67,33 @@ func _process(_dt: float) -> bool:
 			ev.pressed = int(t["frame"]) == n
 			Input.warp_mouse(t["pos"])
 			root.push_input(ev)
+	for d in drags:
+		var f0: int = int(d["frame"])
+		var k: int = n - f0
+		if k < 0 or k > int(d["n"]):
+			continue
+		var at: Vector2 = (d["a"] as Vector2).lerp(d["b"], float(k) / float(d["n"]))
+		Input.warp_mouse(at)
+		if k == 0:
+			var e0 := InputEventMouseButton.new()
+			e0.button_index = MOUSE_BUTTON_LEFT
+			e0.position = at
+			e0.global_position = at
+			e0.pressed = true
+			root.push_input(e0)
+		else:
+			var em := InputEventMouseMotion.new()
+			em.position = at
+			em.global_position = at
+			em.button_mask = MOUSE_BUTTON_MASK_LEFT
+			root.push_input(em)
+		if k == int(d["n"]):
+			var e1 := InputEventMouseButton.new()
+			e1.button_index = MOUSE_BUTTON_LEFT
+			e1.position = at
+			e1.global_position = at
+			e1.pressed = false
+			root.push_input(e1)
 	if every:
 		root.get_viewport().get_texture().get_image().save_png(out_dir.path_join("f_%04d.png" % n))
 	for s in shots:
