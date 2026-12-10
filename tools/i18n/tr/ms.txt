@@ -739,3 +739,4 @@
 738|Nama ini tidak boleh digunakan
 739|{0} · {1}
 740|Lawan jaringkan gol!
+741|Tikus

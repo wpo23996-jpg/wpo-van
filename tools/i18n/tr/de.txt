@@ -739,3 +739,4 @@
 738|Dieser Name ist nicht erlaubt
 739|{0} · {1}
 740|Gegner trifft!
+741|Ratte

@@ -739,3 +739,4 @@
 738|Nama ini tidak bisa dipakai
 739|{0} · {1}
 740|Lawan cetak gol!
+741|Tikus

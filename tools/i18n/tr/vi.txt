@@ -739,3 +739,4 @@
 738|Tên này không dùng được
 739|{0} · {1}
 740|Đối thủ ghi bàn!
+741|Chuột

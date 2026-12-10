@@ -739,3 +739,4 @@
 738|Ese nombre no se puede usar
 739|{0} · {1}
 740|¡Gol rival!
+741|Rata

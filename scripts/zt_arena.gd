@@ -2956,7 +2956,7 @@ func _process(dt: float) -> void:
 	report_t -= dt
 	if demo and report_t <= 0.0:
 		report_t = 5.0
-		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1))
+		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1))
 	if limit > 0.0 and clock >= limit:
 		print("ZTARENA limit reached")
 		get_tree().quit()
@@ -3612,7 +3612,7 @@ func _rats(dt: float) -> void:
 		var target: Vector3 = pos
 		# 守卫战（照荒野乱斗的打怪逻辑，用户 2026-12-10 要求）：视野里有人（主厨或队友）就追上去咬人；
 		# 看不到人就沿路去奶酪台，到了就停在台边一口一口持续啃，直到被打死，不再"碰到奶酪台扣 1 就消失"
-		var foe: Dictionary = _rat_foe(r, pos) if mode == "guard" else {}
+		var foe: Dictionary = _rat_foe(r, pos) if mode == "guard" else (_cheese_rat_foe(r, pos) if mode == "cheese" and _c3() and not bots.is_empty() else {})
 		var chew: bool = false
 		if not foe.is_empty():
 			target = foe["pos"]
@@ -3626,6 +3626,16 @@ func _rats(dt: float) -> void:
 				target = td_path[wp_i]
 				if pos.distance_to(target) < 0.45:
 					r["wp"] = wp_i + 1
+		elif mode == "cheese" and _c3() and not bots.is_empty():
+			# 附近没有领先队的人：去叼地上的奶酪，没有就往场中间晃
+			target = Vector3.ZERO
+			var cd_best: float = 12.0
+			for ch in cheeses:
+				if not ch["fly"] and int(r["carry"]) < 2 and pos.distance_to(ch["pos"]) < cd_best:
+					cd_best = pos.distance_to(ch["pos"])
+					target = ch["pos"]
+			if pos.distance_to(target) < 1.5 and target == Vector3.ZERO:
+				target = pos
 		else:
 			var c: Vector2i = _pos_cell(pos)
 			target = _cell_pos(_next_step(c))
@@ -3723,7 +3733,21 @@ func _rats(dt: float) -> void:
 			if evo != null and r.has("evo"):
 				evo.act(r, pos, dt)
 		else:
-			if chef["down"] <= 0.0 and float(chef["safe"]) <= 0.0 and float(r["bite"]) <= 0.0 and pos.distance_to(chef["pos"]) < 1.7:
+			if not foe.is_empty():
+				# 3v3 奶酪争霸：咬领先队的人（主厨或人机），每 0.9 秒一口
+				if float(r["bite"]) <= 0.0 and pos.distance_to(foe["pos"]) < RAT_BITE_R:
+					r["bite"] = 0.9
+					var pd: Vector3 = (foe["pos"] as Vector3) - pos
+					pd.y = 0.0
+					if String(foe["kind"]) == "chef":
+						_chef_hurt(9.0)
+					else:
+						var src0: Dictionary = atk_src
+						atk_src = {"name": "老鼠"}
+						_bot_hurt(foe["ref"], 9.0 * BOT_HP / 100.0, pd.normalized() * 1.5, false)
+						atk_src = src0
+					_rat_bite_anim(r)
+			elif bots.is_empty() and chef["down"] <= 0.0 and float(chef["safe"]) <= 0.0 and float(r["bite"]) <= 0.0 and pos.distance_to(chef["pos"]) < 1.7:
 				r["bite"] = 0.9
 				_chef_hurt(9.0)
 				var an: AnimationPlayer = r["anim"]
@@ -6190,6 +6214,14 @@ func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
 			if dc < best_d:
 				best_d = dc
 				best = {"kind": "chef", "pos": chef["pos"]}
+		if mode == "cheese":
+			# 奶酪争霸：小怪老鼠会来咬领先的队，对手队也要还手打老鼠
+			for r in rats:
+				if not r["dead"] and not bool(r.get("under", false)) and int(r.get("foe_team", -1)) != 0:
+					var dr1: float = pos.distance_to(r["pos"])
+					if dr1 < best_d:
+						best_d = dr1
+						best = {"kind": "rat", "ref": r, "pos": r["pos"]}
 	else:
 		for r in rats:
 			if not r["dead"] and not bool(r.get("under", false)):
@@ -6203,6 +6235,117 @@ func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
 			if d < best_d:
 				best_d = d
 				best = {"kind": "bot", "ref": o, "pos": o["pos"]}
+	return best
+
+
+func _cheese_side(team: int) -> Array:
+	# 一队里还站着的人（主厨算我方 0 队）
+	var out: Array = []
+	if team == 0 and not chef.is_empty() and float(chef["down"]) <= 0.0:
+		out.append(chef)
+	for o in bots:
+		if int(o["team"]) == team and float(o["down"]) <= 0.0:
+			out.append(o)
+	return out
+
+
+func _cheese_keeper(team: int) -> Dictionary:
+	# 一队里"奶酪在谁身上"：对手按各自 carry 算最多的那个；我方奶酪是全队一起记的，算在主厨身上（主厨倒了就随便一个队友）
+	var side: Array = _cheese_side(team)
+	if side.is_empty():
+		return {}
+	if team == 0:
+		return side[0]
+	var best: Dictionary = side[0]
+	for o in side:
+		if int(o.get("carry", 0)) > int(best.get("carry", 0)):
+			best = o
+	return best
+
+
+func _cheese_plan(b: Dictionary) -> Dictionary:
+	# 返回 {goal, stop, engage(看到多远的敌人就打), chase(要不要追过去打), hunt}
+	var team: int = int(b["team"])
+	var pos: Vector3 = b["pos"]
+	var mine: int = held if team == 0 else held_e
+	var my_count: bool = (count_t if team == 0 else count_e) >= 0.0
+	var their_count: bool = (count_e if team == 0 else count_t) >= 0.0
+	var foes: Array = _cheese_side(1 - team)
+	if my_count and not their_count:
+		# 自己队凑够 10 块、在倒计时：别硬刚。带奶酪的人往自家后方躲开敌人，其他人护在他和最近的敌人中间
+		var keeper: Dictionary = _cheese_keeper(team)
+		var near_e: Dictionary = {}
+		var nd: float = 1e9
+		var kp: Vector3 = keeper["pos"] if not keeper.is_empty() else pos
+		for f in foes:
+			var d: float = kp.distance_to(f["pos"])
+			if d < nd:
+				nd = d
+				near_e = f
+		if is_same(keeper, b) or int(b.get("carry", 0)) >= 3:
+			var away: Vector3 = (b["home"] as Vector3)
+			if not near_e.is_empty():
+				var dv: Vector3 = pos - (near_e["pos"] as Vector3)
+				dv.y = 0.0
+				if dv.length() > 0.1 and nd < 9.0:
+					away = pos + dv.normalized() * 4.0
+			var lim := Vector2(float(COLS) * CELL * 0.5 - 1.5, float(ROWS) * CELL * 0.5 - 1.5)
+			away = Vector3(clampf(away.x, -lim.x, lim.x), 0.0, clampf(away.z, -lim.y, lim.y))
+			if Vector2(away.x, away.z).length() > safe_r - 1.5:
+				away = away.normalized() * maxf(1.0, safe_r - 1.5)   # 别躲进毒雾里
+			return {"goal": away, "stop": 0.6, "engage": 2.3, "chase": false}
+		if not near_e.is_empty() and nd < 9.0:
+			var guard_at: Vector3 = kp + ((near_e["pos"] as Vector3) - kp).normalized() * 2.4
+			return {"goal": guard_at, "stop": 0.8, "engage": 5.0, "chase": nd < 5.5}
+		return {"goal": kp + Vector3(-1.8 if team == 0 else 1.8, 0.0, (float(int(b["idx"])) - 0.5) * 3.0), "stop": 1.0, "engage": 4.0, "chase": false}
+	if their_count:
+		# 对方在倒计时：全队去找他们带奶酪最多的人抢回来
+		var tk: Dictionary = _cheese_keeper(1 - team)
+		if not tk.is_empty():
+			return {"goal": tk["pos"], "stop": 4.0 if _hero_ranged(b) else 1.6, "engage": 6.0, "chase": true, "hunt": true}
+	# 平时：1 号偷偷绕开打架去捡奶酪；其他人边捡边打。身上奶酪多的对手人机（4 块以上）在领先时也会躲着点
+	var idx: int = int(b["idx"])
+	var careful: bool = team == 1 and int(b.get("carry", 0)) >= 4 and mine >= 6
+	var sneak: bool = idx == 1 or careful
+	var best: Vector3 = b["home"] if team == 1 else chef["pos"] + Vector3(-2.2, 0.0, (float(idx) - 0.5) * 4.0)
+	var best_d: float = 30.0 if sneak else 14.0
+	for ch in cheeses:
+		if not ch["fly"]:
+			var d: float = pos.distance_to(ch["pos"])
+			if sneak:
+				# 偷捡的人挑离敌人远的奶酪
+				for f in foes:
+					if (f["pos"] as Vector3).distance_to(ch["pos"]) < 4.0:
+						d += 8.0
+			if d < best_d:
+				best_d = d
+				best = ch["pos"]
+	if sneak:
+		return {"goal": best, "stop": 0.5, "engage": 2.3, "chase": false}
+	return {"goal": best, "stop": 0.5, "engage": 4.0, "chase": true}
+
+
+func _cheese_rat_foe(r: Dictionary, pos: Vector3) -> Dictionary:
+	# 奶酪争霸的小怪老鼠是"扶弱"的：哪队奶酪多就去咬哪队（领先换了就跟着换）；两队一样多时谁近咬谁
+	var lead: int = -1
+	if held > held_e:
+		lead = 0
+	elif held_e > held:
+		lead = 1
+	var best: Dictionary = {}
+	var best_d: float = 16.0 if lead >= 0 else 6.0
+	var cands: Array = []
+	for t in [0, 1]:
+		if lead == -1 or lead == t:
+			cands.append_array(_cheese_side(t))
+	for u in cands:
+		if float(u.get("safe", 0.0)) > 0.0:
+			continue
+		var d: float = pos.distance_to(u["pos"])
+		if d < best_d:
+			best_d = d
+			best = {"kind": "chef" if is_same(u, chef) else "bot", "ref": u, "pos": u["pos"]}
+	r["foe_team"] = lead
 	return best
 
 
@@ -6289,13 +6432,16 @@ func _bots(dt: float) -> void:
 		var pos: Vector3 = b["pos"]
 		var goal: Vector3 = _bot_goal(b)
 		var stop_r: float = 0.5
-		var hunt_b: bool = mode == "cheese" and int(b["team"]) == 1 and count_t >= 0.0 and float(chef["down"]) <= 0.0
-		if hunt_b:
-			# 我方进入倒计时：对手全队来抢人（放倒主厨会掉一半奶酪）
-			goal = chef["pos"]
-			stop_r = 1.7
+		var hunt_b: bool = false
+		var plan: Dictionary = {}
+		if mode == "cheese":
+			# 奶酪争霸看局势出手（用户 2026-12-10：像荒野乱斗宝石争霸那样灵活，不要一味硬刚）
+			plan = _cheese_plan(b)
+			goal = plan["goal"]
+			stop_r = float(plan.get("stop", 0.5))
+			hunt_b = bool(plan.get("hunt", false))
 		var b_carry: bool = mode == "soccer" and is_same(ball_holder, b)
-		var foe: Dictionary = _soccer_foe(b) if mode == "soccer" and not b_carry else _bot_foe(b, 5.0 if mode == "guard" else (2.6 if mode == "soccer" else 3.2))
+		var foe: Dictionary = _soccer_foe(b) if mode == "soccer" and not b_carry else _bot_foe(b, 5.0 if mode == "guard" else (2.6 if mode == "soccer" else float(plan.get("engage", 3.2))))
 		if foe.is_empty() and (goal - pos).length() < 3.0 and not hunt_b and not (mode == "soccer" and goal.distance_to(ball_pos) < 1.6):
 			# 没事做的时候不呆站：在站位附近小范围来回走动
 			b["wob_t"] = float(b.get("wob_t", 0.0)) - dt
@@ -6308,10 +6454,10 @@ func _bots(dt: float) -> void:
 			var fd: float = pos.distance_to(foe["pos"])
 			if fd < 2.3 and float(b["cd"]) <= 0.0 and not _hero_ranged(b):
 				_bot_attack(b, foe)
-			if mode != "soccer":
+			if mode != "soccer" and (mode != "cheese" or bool(plan.get("chase", true))):
 				goal = foe["pos"]
-				stop_r = 1.7
-			elif bool(foe.get("carrier", false)) or fd < 4.5:
+				stop_r = 4.0 if _hero_ranged(b) else 1.7
+			elif mode == "soccer" and (bool(foe.get("carrier", false)) or fd < 4.5):
 				# 足球（用户要求像荒野乱斗那样抢球要打）：对方带球就冲上去打他，把他打倒球就掉；
 				# 球不在对方脚下时，身边 4.5 米内有对手也先打（追散球的 1 号除外，不然没人去捡球）
 				var loose: bool = ball_holder.is_empty()
