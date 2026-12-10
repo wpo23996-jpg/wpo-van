@@ -2522,7 +2522,7 @@ func _vs_title(mid: Control) -> Control:
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mid.add_child(t)
 	var plate := Panel.new()   # 深色斜卡托底：后面是亮的大厅/战场，字要压得住
-	plate.add_theme_stylebox_override("panel", _box(Color(0.05, 0.07, 0.17, 0.86), 16, INK, 5, 6))
+	plate.add_theme_stylebox_override("panel", _box(Color(0.05, 0.07, 0.17, 0.97), 16, INK, 5, 6))
 	plate.position = Vector2(6, 6)
 	plate.size = Vector2(368, 178)
 	plate.pivot_offset = plate.size * 0.5
