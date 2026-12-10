@@ -849,6 +849,7 @@ func _ready() -> void:
 	_build_pay()
 	_build_help()
 	_build_team()
+	_build_social()
 	_build_settings()
 	toast = _label("", 26, Color(1, 1, 1), 8)
 	# 提示条：深色圆角胶囊 + 粗黑描边，白字，放在屏幕中下方，不再是一行飘着的小黄字
@@ -1399,8 +1400,8 @@ func _build_home() -> void:
 	_vlab(rank, VTXT["rank"], 18, Rect2(1180, 200, 84, 26))
 	_vs(rank, "red_dot")
 	_vtap(rank, _say.bind("排行榜即将开放"))
-	# 照荒野乱斗大厅右侧：好友、战队、聊天三块（和左边的块同样式）。联机没接，点了只提示
-	var rtiles: Array = [["friends", "好友", LC + "person.png", "好友要等联机上线后开放"], ["club", "战队", LC + "row_badge.png", "战队要等联机上线后开放"], ["chat", "聊天", "", "聊天要等联机上线后开放"]]
+	# 照荒野乱斗大厅右侧：好友、战队、聊天三块（和左边的块同样式），点进去是 _build_social 的三个弹窗
+	var rtiles: Array = [["friends", "好友", LC + "person.png"], ["club", "战队", LC + "row_badge.png"], ["chat", "聊天", ""]]
 	var ry: float = 262.0
 	for it in rtiles:
 		var g := _vgroup(tr, Rect2(1159, ry - 30.0, 110, 100))
@@ -1409,7 +1410,7 @@ func _build_home() -> void:
 		if ip != "":
 			g.add_child(_pic(ip, Vector2(16, -6), Vector2(76, 62)))
 		_vlab(g, String(it[1]), 19, Rect2(1159, ry + 38, 104, 26))
-		_vtap(g, _say.bind(String(it[3])))
+		_vtap(g, _open.bind(String(it[0])))
 		ry += 92.0
 	# 英雄头顶：段位六边形 + 奖杯数黑条 + 战力等级六边形（荒野乱斗是「RANK 25 | 🏆544 | 等级 8」）
 	var tb := Control.new()
@@ -1491,7 +1492,7 @@ func _build_home() -> void:
 		var sg := _vgroup(mid, Rect2(cx - 40.0, 412, 80, 80))
 		var sq := _vpanel(sg, Rect2(cx - 40.0, 412, 80, 80), Color(1, 1, 1, 0.30), 10, Color(1, 1, 1, 0.75), 3)
 		sq.add_child(_pic(_icon_path("search"), Vector2(14, 14), Vector2(52, 52)))
-		_vtap(sg, _say.bind("搜索玩家要等联机上线后开放"))
+		_vtap(sg, func(): set_meta("social_search", true); _open("friends"))
 	# bottom left: the pass card
 	home_banner = _vgroup(bl, Rect2(10, 556, 354, 140))
 	var banner := _vgrad(home_banner, Rect2(20, 580, 330, 115), Color(0.98, 0.82, 0.36), Color(0.95, 0.74, 0.25), 6, Color(0.62, 0.4, 0.1), 2)
@@ -3749,6 +3750,13 @@ func _open(name_: String) -> void:
 		_fill_team()
 	elif name_ == "settings":
 		_fill_settings()
+	elif name_ == "friends":
+		_fill_friends(bool(get_meta("social_search", false)))
+		set_meta("social_search", false)
+	elif name_ == "club":
+		_fill_club()
+	elif name_ == "chat":
+		_fill_chat()
 	var veil: ColorRect = popups[name_]
 	veil.visible = true
 	veil.modulate.a = 0.0
@@ -4610,3 +4618,387 @@ func _run_full_tour() -> void:
 		td_popup.visible = false
 		_start_battle()
 	)
+
+
+# ---------- 好友 / 战队 / 聊天（照荒野乱斗大厅右侧三个入口）----------
+# 联机服务器还没接：好友、战队成员、聊天对象都是本地 AI 厨师，存档在 [social]。界面上写明「AI」，不假装是真人。
+const SOCIAL_CLUBS: Array = [["铁锅联盟", 24, 1200], ["芝士骑士团", 18, 800], ["辣味小分队", 30, 2400], ["蜂蜜工坊", 12, 300], ["深夜食堂", 27, 1600]]
+const QUICK_CHAT: Array = ["来一局！", "守住奶酪台！", "我来开团", "谢谢！", "打得好！", "再来一把"]
+const AI_REPLY: Array = ["好嘞，马上来！", "冲冲冲！", "我刚打完一局，等我一下", "今天守卫战到疯狂几了？", "打得好！", "奶酪台交给我", "我去开个房间"]
+var friends_info: Control
+var club_info: Control
+var chat_info: Control
+var chat_box: VBoxContainer
+var chat_scroll: ScrollContainer
+var chat_input: LineEdit
+var chat_ch: String = "club"
+var search_input: LineEdit
+var search_res: VBoxContainer
+
+
+func _build_social() -> void:
+	var c1 := _popup_root("friends", "好友", Vector2(900, 580))
+	friends_info = Control.new()
+	c1.add_child(friends_info)
+	var c2 := _popup_root("club", "战队", Vector2(900, 580))
+	club_info = Control.new()
+	c2.add_child(club_info)
+	var c3 := _popup_root("chat", "聊天", Vector2(900, 580))
+	chat_info = Control.new()
+	c3.add_child(chat_info)
+
+
+func _social_name_trophy(nm: String) -> int:
+	# 每个 AI 厨师的奖杯数按名字固定算出来，每次打开都一样
+	return 200 + absi(hash(nm)) % 1800
+
+
+func _social_clear(n: Control) -> void:
+	for c in n.get_children():
+		c.get_parent().remove_child(c)
+		c.queue_free()
+
+
+func _social_row(parent: Control, w: float, nm: String, sub: String, btns: Array) -> Panel:
+	var row := Panel.new()
+	row.add_theme_stylebox_override("panel", _box(Color(0.14, 0.2, 0.44), 12, INK, 4, 4))
+	row.custom_minimum_size = Vector2(w, 78)
+	parent.add_child(row)
+	row.add_child(_pic(ART + "avatar_chef.png", Vector2(10, 7), Vector2(64, 64)))
+	var a := _label(nm, 24, Color(1, 1, 1), 7)
+	a.position = Vector2(86, 6)
+	row.add_child(a)
+	var b := _label(sub, 17, Color(0.75, 0.86, 1.0), 4)
+	b.position = Vector2(86, 42)
+	row.add_child(b)
+	var bx: float = w - 12.0
+	for it in btns:
+		var bt := _btn(String(it[0]), Vector2(float(it[3]), 54), it[1], 21, 0.0, 5)
+		bx -= float(it[3])
+		bt.position = Vector2(bx, 10)
+		bt.pressed.connect(it[2])
+		row.add_child(bt)
+		bx -= 10.0
+	return row
+
+
+func _scroll_list(parent: Control, rect: Rect2) -> VBoxContainer:
+	var sc := ScrollContainer.new()
+	sc.position = rect.position
+	sc.size = rect.size
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	parent.add_child(sc)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	v.custom_minimum_size = Vector2(rect.size.x - 14.0, 0)
+	sc.add_child(v)
+	return v
+
+
+func _friends() -> Array:
+	return cfg.get_value("social", "friends", ["饺子王", "辣椒酱酱", "奶酪猎手"])
+
+
+func _fill_friends(focus_search: bool = false) -> void:
+	_social_clear(friends_info)
+	var fl: Array = _friends()
+	var t := _label("我的好友 %d" % fl.size(), 22, Color(1, 1, 1), 6)
+	t.position = Vector2(30, 66)
+	friends_info.add_child(t)
+	var list := _scroll_list(friends_info, Rect2(26, 100, 500, 400))
+	for nm in fl:
+		_social_row(list, 486, String(nm), "奖杯 %d  ·  在线（AI）" % _social_name_trophy(String(nm)), [["邀请", YELLOW, _social_invite.bind(String(nm)), 92], ["私聊", Color(0.3, 0.7, 1.0), _social_dm.bind(String(nm)), 92]])
+	if fl.is_empty():
+		var e := _label("还没有好友，去右边搜索添加吧", 20, Color(0.8, 0.86, 1.0), 4)
+		list.add_child(e)
+	# 右侧：搜索玩家（荒野乱斗邀请位下面的放大镜就是这个）
+	var st := _label("搜索玩家", 22, YELLOW, 6)
+	st.position = Vector2(548, 66)
+	friends_info.add_child(st)
+	search_input = LineEdit.new()
+	search_input.placeholder_text = "输入名字，比如：寿司"
+	search_input.position = Vector2(548, 102)
+	search_input.size = Vector2(230, 54)
+	search_input.add_theme_font_override("font", font)
+	search_input.add_theme_font_size_override("font_size", 20)
+	search_input.text_submitted.connect(func(_t): _social_search())
+	friends_info.add_child(search_input)
+	var go := _btn("", Vector2(80, 54), Color(0.3, 0.7, 1.0), 20, 0.0, 5)
+	go.position = Vector2(788, 102)
+	go.add_child(_pic(_icon_path("search", LC + "info.png"), Vector2(16, 6), Vector2(46, 40)))
+	go.pressed.connect(_social_search)
+	friends_info.add_child(go)
+	search_res = _scroll_list(friends_info, Rect2(548, 168, 330, 300))
+	var note := _label("联机还没上线：好友都是 AI 厨师，邀请 = 加一个 AI 队友", 15, Color(0.8, 0.86, 1.0), 4)
+	note.position = Vector2(30, 512)
+	friends_info.add_child(note)
+	_social_search()
+	if focus_search:
+		search_input.grab_focus()
+
+
+func _social_search() -> void:
+	if search_res == null:
+		return
+	_social_clear(search_res)
+	var q: String = search_input.text.strip_edges() if search_input != null else ""
+	var fl: Array = _friends()
+	var n: int = 0
+	for nm in MATCH_NAMES:
+		if q != "" and not String(nm).contains(q):
+			continue
+		if fl.has(nm):
+			continue
+		var row := Panel.new()
+		row.add_theme_stylebox_override("panel", _box(Color(0.14, 0.2, 0.44), 10, INK, 3, 3))
+		row.custom_minimum_size = Vector2(316, 62)
+		search_res.add_child(row)
+		row.add_child(_pic(ART + "avatar_chef.png", Vector2(6, 6), Vector2(50, 50)))
+		var a := _label(String(nm), 20, Color(1, 1, 1), 6)
+		a.position = Vector2(64, 4)
+		row.add_child(a)
+		var b := _label("奖杯 %d" % _social_name_trophy(String(nm)), 15, Color(0.75, 0.86, 1.0), 4)
+		b.position = Vector2(64, 34)
+		row.add_child(b)
+		var add := _btn("添加", Vector2(84, 46), Color(0.3, 0.8, 0.4), 19, 0.0, 4)
+		add.position = Vector2(222, 8)
+		add.pressed.connect(_social_add.bind(String(nm)))
+		row.add_child(add)
+		n += 1
+	if n == 0:
+		search_res.add_child(_label("没有找到「%s」" % q if q != "" else "都已经是好友了", 18, Color(0.8, 0.86, 1.0), 4))
+
+
+func _social_add(nm: String) -> void:
+	var fl: Array = _friends()
+	if not fl.has(nm):
+		fl.append(nm)
+	cfg.set_value("social", "friends", fl)
+	cfg.save(SAVE)
+	_sfx("click")
+	_say("已添加好友「%s」" % nm)
+	_fill_friends()
+
+
+func _social_invite(nm: String) -> void:
+	var ai: int = int(cfg.get_value("team", "ai", 0))
+	if ai >= 3:
+		_say("队伍已满")
+		return
+	cfg.set_value("team", "ai", ai + 1)
+	cfg.save(SAVE)
+	_say("「%s」加入了队伍（AI 队友）" % nm)
+
+
+func _social_dm(nm: String) -> void:
+	chat_ch = "dm:" + nm
+	_open("chat")
+
+
+func _club() -> String:
+	return String(cfg.get_value("social", "club", ""))
+
+
+func _fill_club() -> void:
+	_social_clear(club_info)
+	var cl: String = _club()
+	if cl == "":
+		# 没有战队：左边创建，右边推荐（荒野乱斗的「加入战队」页也是推荐列表 + 创建）
+		var t := _label("创建战队", 22, YELLOW, 6)
+		t.position = Vector2(30, 66)
+		club_info.add_child(t)
+		club_info.add_child(_pic(_icon_path("club", LC + "row_badge.png"), Vector2(90, 110), Vector2(150, 150)))
+		var inp := LineEdit.new()
+		inp.placeholder_text = "战队名字"
+		inp.max_length = 8
+		inp.position = Vector2(30, 280)
+		inp.size = Vector2(270, 56)
+		inp.add_theme_font_override("font", font)
+		inp.add_theme_font_size_override("font_size", 22)
+		club_info.add_child(inp)
+		var mk := _btn("创建", Vector2(270, 62), YELLOW, 26)
+		mk.position = Vector2(30, 350)
+		mk.pressed.connect(func(): _club_join(inp.text.strip_edges() if inp.text.strip_edges() != "" else "我的厨房"))
+		club_info.add_child(mk)
+		var r := _label("推荐战队", 22, YELLOW, 6)
+		r.position = Vector2(340, 66)
+		club_info.add_child(r)
+		var list := _scroll_list(club_info, Rect2(336, 100, 540, 410))
+		for c in SOCIAL_CLUBS:
+			var ok: bool = _hero_trophies() >= int(c[2])
+			_social_row(list, 526, String(c[0]), "成员 %d/30  ·  需要 奖杯 %d" % [int(c[1]), int(c[2])], [["加入" if ok else "奖杯不够", Color(0.3, 0.8, 0.4) if ok else SLATE, _club_join.bind(String(c[0])) if ok else _say.bind("还差 %d 个奖杯" % (int(c[2]) - _hero_trophies())), 120]])
+	else:
+		club_info.add_child(_pic(_icon_path("club", LC + "row_badge.png"), Vector2(30, 66), Vector2(110, 110)))
+		var nm := _label(cl, 34, Color(1, 1, 1), 10)
+		nm.position = Vector2(156, 72)
+		club_info.add_child(nm)
+		var mem: Array = _club_members()
+		var tot: int = _hero_trophies()
+		for m in mem:
+			tot += _social_name_trophy(String(m))
+		var info := _label("成员 %d/30  ·  战队奖杯 %d" % [mem.size() + 1, tot], 20, Color(0.8, 0.88, 1.0), 5)
+		info.position = Vector2(156, 122)
+		club_info.add_child(info)
+		var ct := _btn("战队聊天", Vector2(190, 60), Color(0.3, 0.7, 1.0), 24)
+		ct.position = Vector2(30, 200)
+		ct.pressed.connect(func(): chat_ch = "club"; _open("chat"))
+		club_info.add_child(ct)
+		var lv := _btn("退出战队", Vector2(190, 60), CORAL, 24)
+		lv.position = Vector2(30, 274)
+		lv.pressed.connect(_club_leave)
+		club_info.add_child(lv)
+		var list := _scroll_list(club_info, Rect2(250, 190, 626, 320))
+		_social_row(list, 612, "我（实习厨神）", "奖杯 %d  ·  队长" % _hero_trophies(), [])
+		for m in mem:
+			_social_row(list, 612, String(m), "奖杯 %d  ·  成员（AI）" % _social_name_trophy(String(m)), [["私聊", Color(0.3, 0.7, 1.0), _social_dm.bind(String(m)), 92]])
+	var note := _label("联机还没上线：战队成员是 AI 厨师，只存在本机", 15, Color(0.8, 0.86, 1.0), 4)
+	note.position = Vector2(30, 528)
+	club_info.add_child(note)
+
+
+func _club_members() -> Array:
+	var cl: String = _club()
+	var out: Array = []
+	var h: int = absi(hash(cl))
+	for i in 6:
+		out.append(MATCH_NAMES[(h + i * 5) % MATCH_NAMES.size()])
+	var uniq: Array = []
+	for n in out:
+		if not uniq.has(n):
+			uniq.append(n)
+	return uniq
+
+
+func _club_join(nm: String) -> void:
+	cfg.set_value("social", "club", nm)
+	cfg.save(SAVE)
+	_sfx("click")
+	_say("已加入战队「%s」" % nm)
+	_fill_club()
+	_stagger(club_info.get_children(), 0.0)
+
+
+func _club_leave() -> void:
+	cfg.set_value("social", "club", "")
+	cfg.save(SAVE)
+	_say("已退出战队")
+	_fill_club()
+	_stagger(club_info.get_children(), 0.0)
+
+
+func _fill_chat() -> void:
+	_social_clear(chat_info)
+	if chat_ch == "club" and _club() == "":
+		chat_ch = "dm:" + String(_friends()[0]) if not _friends().is_empty() else "club"
+	# 左侧频道：战队 + 每个好友
+	var chs: Array = []
+	if _club() != "":
+		chs.append(["club", "战队：" + _club()])
+	for f in _friends():
+		chs.append(["dm:" + String(f), String(f)])
+	var left := _scroll_list(chat_info, Rect2(20, 70, 230, 440))
+	for c in chs:
+		var on: bool = String(c[0]) == chat_ch
+		var b := _btn(String(c[1]), Vector2(216, 56), YELLOW if on else SLATE, 19, 0.0, 4)
+		b.custom_minimum_size = Vector2(216, 56)
+		b.pressed.connect(func(): chat_ch = String(c[0]); _fill_chat())
+		left.add_child(b)
+	if chs.is_empty():
+		left.add_child(_label("先加好友或战队", 18, Color(0.8, 0.86, 1.0), 4))
+	# 右侧：消息列表 + 快捷短语 + 输入框
+	var bg := Panel.new()
+	bg.add_theme_stylebox_override("panel", _box(Color(0.06, 0.1, 0.24), 12, INK, 3, 0))
+	bg.position = Vector2(266, 70)
+	bg.size = Vector2(614, 330)
+	chat_info.add_child(bg)
+	chat_scroll = ScrollContainer.new()
+	chat_scroll.position = Vector2(276, 78)
+	chat_scroll.size = Vector2(596, 314)
+	chat_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	chat_info.add_child(chat_scroll)
+	chat_box = VBoxContainer.new()
+	chat_box.custom_minimum_size = Vector2(580, 0)
+	chat_box.add_theme_constant_override("separation", 6)
+	chat_scroll.add_child(chat_box)
+	for m in _chat_log():
+		_chat_bubble(String(m[0]), String(m[1]))
+	var qx: float = 266.0
+	for q in QUICK_CHAT:
+		var qb := _btn(String(q), Vector2(96, 44), Color(0.22, 0.34, 0.66), 15, 0.0, 3)
+		qb.position = Vector2(qx, 410)
+		qb.pressed.connect(_chat_send.bind(String(q)))
+		chat_info.add_child(qb)
+		qx += 103.0
+	chat_input = LineEdit.new()
+	chat_input.placeholder_text = "说点什么…"
+	chat_input.max_length = 40
+	chat_input.position = Vector2(266, 466)
+	chat_input.size = Vector2(480, 56)
+	chat_input.add_theme_font_override("font", font)
+	chat_input.add_theme_font_size_override("font_size", 22)
+	chat_input.text_submitted.connect(func(t): _chat_send(t))
+	chat_info.add_child(chat_input)
+	var send := _btn("发送", Vector2(124, 56), YELLOW, 24, 0.0, 5)
+	send.position = Vector2(756, 466)
+	send.pressed.connect(func(): _chat_send(chat_input.text))
+	chat_info.add_child(send)
+	var note := _label("联机还没上线：对方是 AI，会自动回复", 15, Color(0.8, 0.86, 1.0), 4)
+	note.position = Vector2(24, 528)
+	chat_info.add_child(note)
+	_chat_scroll_end()
+
+
+func _chat_log() -> Array:
+	return cfg.get_value("social", "chat_" + chat_ch.replace(":", "_"), [])
+
+
+func _chat_bubble(who: String, txt: String) -> void:
+	var me: bool = who == "我"
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END if me else BoxContainer.ALIGNMENT_BEGIN
+	chat_box.add_child(row)
+	var l := _label(("" if me else who + "：") + txt, 20, Color(0.08, 0.08, 0.12) if me else Color(1, 1, 1), 0)
+	var sb := _box(YELLOW if me else Color(0.2, 0.3, 0.6), 14, INK, 3, 0)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 8
+	l.add_theme_stylebox_override("normal", sb)
+	row.add_child(l)
+
+
+func _chat_scroll_end() -> void:
+	await get_tree().process_frame
+	if chat_scroll != null and is_instance_valid(chat_scroll):
+		chat_scroll.scroll_vertical = int(chat_scroll.get_v_scroll_bar().max_value)
+
+
+func _chat_push(who: String, txt: String) -> void:
+	var key: String = "chat_" + chat_ch.replace(":", "_")
+	var lg: Array = cfg.get_value("social", key, [])
+	lg.append([who, txt])
+	while lg.size() > 40:
+		lg.pop_front()
+	cfg.set_value("social", key, lg)
+	cfg.save(SAVE)
+	if chat_box != null and is_instance_valid(chat_box):
+		_chat_bubble(who, txt)
+		_chat_scroll_end()
+
+
+func _chat_send(t: String) -> void:
+	t = t.strip_edges()
+	if t == "":
+		return
+	if chat_input != null:
+		chat_input.text = ""
+	_sfx("click")
+	_chat_push("我", t)
+	# AI 过一会儿回一句（战队频道随机一个成员回）
+	var ch: String = chat_ch
+	var who: String = ch.substr(3) if ch.begins_with("dm:") else String(_club_members().pick_random()) if _club() != "" else ""
+	if who == "":
+		return
+	await get_tree().create_timer(randf_range(0.8, 1.6)).timeout
+	if chat_ch == ch:
+		_chat_push(who, String(AI_REPLY.pick_random()))
