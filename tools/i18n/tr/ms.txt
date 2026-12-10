@@ -778,3 +778,35 @@
 777|Tersangkut!
 778|Toronto
 779|{0} {1}ms
+780|Kembali
+781|Main Semula
+782|Jeda
+783|Main semula ini tidak dapat dimuatkan
+784|Main
+785|Main semula tamat
+786|Tonton lagi
+787|Kembali ke Log
+788|Log Pertempuran
+789|Disimpan di telefon ini sahaja, maks. {0} pertempuran
+790|Belum ada pertempuran: tamatkan satu perlawanan dan ia akan muncul di sini
+791|Baru sahaja
+792|{0} minit lalu
+793|{0} jam lalu
+794|{0} hari lalu
+795|Keju {0} : {1}
+796|Tiada main semula
+797|Sorotan {0}
+798|Sorotan {0}/{1}
+799|Gol Hebat
+800|KO Tiga
+801|KO Dua
+802|{0} tikus dibersihkan
+803|KO Cantik
+804|{0} keju berturut-turut
+805|Gol Pasukan
+806|Detik Super
+807|Detik Hebat
+808|Sorotan
+809|Sorotan tamat
+810|Tonton lagi
+811|Main Semula Penuh

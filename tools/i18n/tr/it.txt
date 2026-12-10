@@ -778,3 +778,35 @@
 777|Incastrato!
 778|Toronto
 779|{0} {1}ms
+780|Indietro
+781|Replay
+782|Pausa
+783|Impossibile caricare questo replay
+784|Riproduci
+785|Replay terminato
+786|Rivedi
+787|Torna al registro
+788|Registro battaglie
+789|Salvato solo su questo telefono, max {0} battaglie
+790|Nessuna battaglia: finisci una partita e comparirà qui
+791|Proprio ora
+792|{0} min fa
+793|{0} h fa
+794|{0} g fa
+795|Formaggio {0} : {1}
+796|Nessun replay
+797|Momenti salienti {0}
+798|Momento {0}/{1}
+799|Gran gol
+800|Triplo KO
+801|Doppio KO
+802|{0} ratti spazzati
+803|Bel KO
+804|{0} formaggi di fila
+805|Gol di squadra
+806|Momento super
+807|Gran momento
+808|Momenti salienti
+809|Momenti salienti finiti
+810|Rivedi
+811|Replay completo

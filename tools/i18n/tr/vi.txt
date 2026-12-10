@@ -778,3 +778,35 @@
 777|Kẹt rồi!
 778|Toronto
 779|{0} {1}ms
+780|Quay lại
+781|Phát lại
+782|Tạm dừng
+783|Không tải được bản phát lại này
+784|Phát
+785|Phát lại kết thúc
+786|Xem lại
+787|Về nhật ký trận
+788|Nhật ký trận đấu
+789|Chỉ lưu trên điện thoại này, tối đa {0} trận
+790|Chưa có trận nào: đánh xong một trận sẽ hiện ở đây
+791|Vừa xong
+792|{0} phút trước
+793|{0} giờ trước
+794|{0} ngày trước
+795|Phô mai {0} : {1}
+796|Không có phát lại
+797|Điểm nhấn {0}
+798|Điểm nhấn {0}/{1}
+799|Bàn thắng đẹp
+800|Hạ gục ba
+801|Hạ gục đôi
+802|Dọn sạch {0} con chuột
+803|Hạ gục đẹp
+804|Nhặt liền {0} miếng phô mai
+805|Đội ghi bàn
+806|Khoảnh khắc tuyệt chiêu
+807|Khoảnh khắc đẹp
+808|Điểm nhấn
+809|Điểm nhấn kết thúc
+810|Xem lại
+811|Phát lại toàn bộ

@@ -167,15 +167,17 @@ static func leave() -> void:
 
 # ---------------- 高光时刻（用户 2026-12-11：“再搞个高光时刻，自动截取高光时刻的影片”） ----------------
 # 从回放记录里自动挑出“我”的精彩片段：打完一局时算一次存进战绩（entry["hl"]），旧战绩没有就看的时候补算。
-# 挑法：把我做的事按时间排开，彼此相隔不到 4 秒的算一段，按分数取最好的最多 5 段，每段前留 3 秒、后留 2 秒：
+# 挑法：把我做的事按时间排开，彼此相隔不到 4 秒的算一段（一段最长 10 秒），按分数取最好的最多 5 段，每段前留 3 秒、后留 2 秒：
 #   我击倒对手 2 分（2 个=双杀、3 个=三杀）；我进球 4 分（最后持球/踢球的是我）；我方进球 1.5 分；
 #   我打死老鼠 0.7 分（3 只起叫“清场”）；我捡奶酪 0.35 分；我放大招 0.6 分；赢下这局的最后几秒 1 分。
 #   一段满 2 分才算高光（也就是至少一次击倒，或者大招连着打死好几只老鼠这种）。
 # 结果是 [{a 开始秒, b 结束秒, p 最精彩那一刻, k 标题原文, n 数量, s 分数}]，按时间先后排。
 const HL_GAP: float = 4.0
+const HL_SPAN: float = 10.0   # 一段里第一件事到最后一件事最多 10 秒，再长就另起一段（片段控制在 15 秒内）
 const HL_PRE: float = 3.0
 const HL_POST: float = 2.0
 const HL_MAX: int = 5
+const HL_TOTAL: float = 45.0
 const HL_MIN_SCORE: float = 2.0
 const HL_W: Dictionary = {"ko": 2.0, "goal": 4.0, "tgoal": 1.5, "rat": 0.7, "pick": 0.35, "ult": 0.6, "win": 1.0}
 
@@ -243,7 +245,7 @@ static func highlights(rp: Dictionary) -> Array:
 	var segs: Array = []
 	var cur: Array = [c[0]]
 	for i in range(1, c.size()):
-		if float(c[i][0]) - float(cur[cur.size() - 1][0]) <= HL_GAP:
+		if float(c[i][0]) - float(cur[cur.size() - 1][0]) <= HL_GAP and float(c[i][0]) - float(cur[0][0]) <= HL_SPAN:
 			cur.append(c[i])
 		else:
 			segs.append(cur)
@@ -274,20 +276,23 @@ static func highlights(rp: Dictionary) -> Array:
 		var title: Array = _hl_title(n)
 		out.append({"a": snappedf(a, 0.01), "b": snappedf(b, 0.01), "p": snappedf(peak, 0.01), "k": title[0], "n": title[1], "s": snappedf(s, 0.01)})
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["s"]) > float(y["s"]))
-	out = out.slice(0, HL_MAX)
+	# 最多 5 段，合计不超过 45 秒（分高的先留）
+	var keep: Array = []
+	var total: float = 0.0
+	for h in out:
+		var ln: float = float(h["b"]) - float(h["a"])
+		if keep.size() >= HL_MAX or (not keep.is_empty() and total + ln > HL_TOTAL):
+			continue
+		keep.append(h)
+		total += ln
+	out = keep
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["a"]) < float(y["a"]))
-	# 相邻两段重叠就并成一段
+	# 相邻两段前后留的时间叠在一起时，后一段从前一段结尾接着放（不合并，免得变成一大段）
 	var merged: Array = []
 	for h in out:
-		if not merged.is_empty() and float(h["a"]) <= float(merged[merged.size() - 1]["b"]):
-			var last: Dictionary = merged[merged.size() - 1]
-			last["b"] = h["b"]
-			if float(h["s"]) > float(last["s"]):
-				last["k"] = h["k"]
-				last["n"] = h["n"]
-				last["p"] = h["p"]
-			last["s"] = float(last["s"]) + float(h["s"])
-		else:
+		if not merged.is_empty():
+			h["a"] = maxf(float(h["a"]), float(merged[merged.size() - 1]["b"]))
+		if float(h["b"]) - float(h["a"]) >= 2.0:
 			merged.append(h)
 	return merged
 
@@ -344,3 +349,14 @@ static func hl_of(entry: Dictionary) -> Array:
 			(e as Dictionary)["hl"] = hl
 	_save_log(list)
 	return hl
+
+
+# 按编号找这局的高光（以战绩列表里的为准；列表里没有这局就直接从回放算）
+static func hl_for_id(id: String, rp_entry: Dictionary = {}) -> Array:
+	for e in load_log():
+		if String((e as Dictionary).get("id", "")) == id:
+			return hl_of(e)
+	if rp_entry.has("hl"):
+		return rp_entry["hl"]
+	var rp: Dictionary = load_replay(id)
+	return highlights(rp) if not rp.is_empty() else []

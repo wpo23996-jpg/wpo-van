@@ -778,3 +778,35 @@
 777|Nyangkut!
 778|Toronto
 779|{0} {1}ms
+780|Kembali
+781|Tayangan Ulang
+782|Jeda
+783|Tayangan ulang ini tidak bisa dimuat
+784|Putar
+785|Tayangan ulang selesai
+786|Tonton lagi
+787|Kembali ke Log
+788|Log Pertarungan
+789|Hanya disimpan di ponsel ini, maks. {0} pertarungan
+790|Belum ada pertarungan: selesaikan satu pertandingan agar muncul di sini
+791|Baru saja
+792|{0} menit lalu
+793|{0} jam lalu
+794|{0} hari lalu
+795|Keju {0} : {1}
+796|Tanpa tayangan ulang
+797|Sorotan {0}
+798|Sorotan {0}/{1}
+799|Gol Keren
+800|Triple KO
+801|Double KO
+802|Bersihkan {0} tikus
+803|KO Keren
+804|Ambil {0} keju beruntun
+805|Gol Tim
+806|Momen Super
+807|Momen Hebat
+808|Sorotan
+809|Sorotan selesai
+810|Tonton lagi
+811|Tayangan Penuh

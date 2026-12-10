@@ -778,3 +778,35 @@
 777|Coincé !
 778|Toronto
 779|{0} {1}ms
+780|Retour
+781|Rediffusion
+782|Pause
+783|Impossible de charger cette rediffusion
+784|Lecture
+785|Rediffusion terminée
+786|Revoir
+787|Retour au journal
+788|Journal de combat
+789|Enregistré sur ce téléphone uniquement, {0} combats max.
+790|Aucun combat : termine une partie et elle apparaîtra ici
+791|À l'instant
+792|il y a {0} min
+793|il y a {0} h
+794|il y a {0} j
+795|Fromage {0} : {1}
+796|Pas de rediffusion
+797|Temps forts {0}
+798|Temps fort {0}/{1}
+799|Superbe but
+800|Triple KO
+801|Double KO
+802|{0} rats balayés
+803|Joli KO
+804|{0} fromages d'affilée
+805|But d'équipe
+806|Moment super
+807|Grand moment
+808|Temps forts
+809|Temps forts terminés
+810|Revoir
+811|Rediffusion complète

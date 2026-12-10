@@ -778,3 +778,35 @@
 777|Sıkıştı!
 778|Toronto
 779|{0} {1}ms
+780|Geri
+781|Tekrar
+782|Duraklat
+783|Bu tekrar yüklenemedi
+784|Oynat
+785|Tekrar bitti
+786|Yeniden izle
+787|Savaş Kaydına Dön
+788|Savaş Kaydı
+789|Yalnızca bu telefonda saklanır, en fazla {0} maç
+790|Henüz maç yok: bir maçı bitirince burada görünür
+791|Az önce
+792|{0} dk önce
+793|{0} sa önce
+794|{0} gün önce
+795|Peynir {0} : {1}
+796|Tekrar yok
+797|Öne Çıkanlar {0}
+798|Öne Çıkan {0}/{1}
+799|Harika Gol
+800|Üçlü Nakavt
+801|İkili Nakavt
+802|{0} fare temizlendi
+803|Güzel Nakavt
+804|Art arda {0} peynir
+805|Takım Golü
+806|Süper An
+807|Harika An
+808|Öne Çıkanlar
+809|Öne çıkanlar bitti
+810|Yeniden izle
+811|Tam Tekrar

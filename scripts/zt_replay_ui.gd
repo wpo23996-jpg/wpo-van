@@ -46,7 +46,7 @@ func attach(arena: Node) -> void:
 	Engine.time_scale = float(SPEEDS[speed_i])
 	_hide_battle_buttons()
 	if client != null:
-		hl = RP.hl_of(client.get("entry"))
+		hl = RP.hl_for_id(String(client.get("id")), client.get("entry"))
 	if Engine.has_meta("zt_replay_hl") and not hl.is_empty():
 		hl_i = clampi(int(Engine.get_meta("zt_replay_hl")), 0, hl.size() - 1)
 	_build()
@@ -219,7 +219,7 @@ func _build() -> void:
 	bar.add_child(time_lab)
 	# 高光：顶上的段落标题、换段时的白闪
 	hl_title = _lab("", 54, Color(1.0, 0.84, 0.2), 12)
-	hl_title.position = Vector2(sr.position.x, sr.position.y + 118.0)
+	hl_title.position = Vector2(sr.position.x, sr.position.y + 168.0)   # 在顶部提示条（被放倒了…）下面，不压字
 	hl_title.size = Vector2(sr.size.x, 80)
 	hl_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hl_title.pivot_offset = hl_title.size * 0.5
@@ -420,9 +420,12 @@ func _show_end() -> void:
 
 # 高光放完：重看高光 / 完整回放 / 返回战绩
 func _show_hl_end(card: Panel) -> void:
-	card.size = Vector2(600, 250)
-	card.position = Vector2(-300, -170)
-	card.pivot_offset = card.size * 0.5
+	# 卡片在屏幕正中锚定，已经进树了，要改 offset 才是相对中心（直接改 position 会跑到左上角）
+	card.offset_left = -300.0
+	card.offset_right = 300.0
+	card.offset_top = -170.0
+	card.offset_bottom = 80.0
+	card.pivot_offset = Vector2(300, 125)
 	var h := _lab("高光时刻", 52, Color(1.0, 0.84, 0.2), 12)
 	h.size = Vector2(600, 80)
 	h.position = Vector2(0, 14)

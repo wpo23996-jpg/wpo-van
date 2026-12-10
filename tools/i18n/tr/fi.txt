@@ -778,3 +778,35 @@
 777|Jumissa!
 778|Toronto
 779|{0} {1}ms
+780|Takaisin
+781|Uusinta
+782|Tauko
+783|Uusintaa ei voi ladata
+784|Toista
+785|Uusinta päättyi
+786|Katso uudelleen
+787|Takaisin taisteluhistoriaan
+788|Taisteluhistoria
+789|Tallennettu vain tähän puhelimeen, enintään {0} ottelua
+790|Ei otteluita vielä: pelaa ottelu loppuun, niin se näkyy täällä
+791|Juuri nyt
+792|{0} min sitten
+793|{0} t sitten
+794|{0} pv sitten
+795|Juusto {0} : {1}
+796|Ei uusintaa
+797|Kohokohdat {0}
+798|Kohokohta {0}/{1}
+799|Upea maali
+800|Kolmois-KO
+801|Tupla-KO
+802|{0} rottaa raivattu
+803|Hieno KO
+804|{0} juustoa putkeen
+805|Joukkueen maali
+806|Superhetki
+807|Upea hetki
+808|Kohokohdat
+809|Kohokohdat päättyivät
+810|Katso uudelleen
+811|Koko uusinta

@@ -778,3 +778,35 @@
 777|Steckt fest!
 778|Toronto
 779|{0} {1}ms
+780|Zurück
+781|Wiederholung
+782|Pause
+783|Diese Wiederholung kann nicht geladen werden
+784|Abspielen
+785|Wiederholung beendet
+786|Nochmal ansehen
+787|Zurück zum Kampfprotokoll
+788|Kampfprotokoll
+789|Nur auf diesem Handy gespeichert, max. {0} Kämpfe
+790|Noch keine Kämpfe: Beende ein Match, dann erscheint es hier
+791|Gerade eben
+792|vor {0} Min.
+793|vor {0} Std.
+794|vor {0} Tagen
+795|Käse {0} : {1}
+796|Keine Wiederholung
+797|Highlights {0}
+798|Highlight {0}/{1}
+799|Traumtor
+800|Dreifach-K.o.
+801|Doppel-K.o.
+802|{0} Ratten erledigt
+803|Starker K.o.
+804|{0} Käse geschnappt
+805|Teamtor
+806|Super-Moment
+807|Toller Moment
+808|Highlights
+809|Highlights beendet
+810|Nochmal ansehen
+811|Ganze Wiederholung

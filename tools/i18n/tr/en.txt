@@ -778,3 +778,35 @@
 777|Stuck!
 778|Toronto
 779|{0} {1}ms
+780|Back
+781|Replay
+782|Pause
+783|Can't load this replay
+784|Play
+785|Replay finished
+786|Watch again
+787|Back to Battle Log
+788|Battle Log
+789|Saved on this phone only, up to {0} battles
+790|No battles yet: finish a match and it will show up here
+791|Just now
+792|{0} min ago
+793|{0} h ago
+794|{0} d ago
+795|Cheese {0} : {1}
+796|No replay
+797|Highlights {0}
+798|Highlight {0}/{1}
+799|Great Goal
+800|Triple KO
+801|Double KO
+802|Cleared {0} Rats
+803|Nice KO
+804|Grabbed {0} Cheese
+805|Team Goal
+806|Super Time
+807|Great Moment
+808|Highlights
+809|Highlights finished
+810|Watch Again
+811|Full Replay

@@ -778,3 +778,35 @@
 777|Entalado!
 778|Toronto
 779|{0} {1}ms
+780|Voltar
+781|Replay
+782|Pausar
+783|Não foi possível carregar este replay
+784|Reproduzir
+785|Replay encerrado
+786|Assistir de novo
+787|Voltar ao histórico
+788|Histórico de batalhas
+789|Salvo só neste celular, máx. {0} batalhas
+790|Nenhuma batalha ainda: termine uma partida e ela aparecerá aqui
+791|Agora mesmo
+792|há {0} min
+793|há {0} h
+794|há {0} d
+795|Queijo {0} : {1}
+796|Sem replay
+797|Destaques {0}
+798|Destaque {0}/{1}
+799|Golaço
+800|KO triplo
+801|KO duplo
+802|{0} ratos limpos
+803|Belo KO
+804|{0} queijos seguidos
+805|Gol do time
+806|Momento super
+807|Grande momento
+808|Destaques
+809|Destaques encerrados
+810|Assistir de novo
+811|Replay completo

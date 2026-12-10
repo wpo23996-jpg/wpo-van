@@ -1,0 +1,59 @@
+# 高光时刻自检（2026-12-11）：战绩 → 第一局的高光（至少 3 段）→ 自动换段 → 高光结束 → 重看高光 → 拖进度条变回普通回放 → 返回
+#   → 守卫战的高光 → 放完 → 完整回放 → 返回。跑之前存档里要有带高光的战绩（tools/replay/hl_test.gd --write 可补算）。
+wait 60
+tapwin 200 60
+wait 50
+tap 战绩记录
+wait 120
+expect 高光
+shot 战绩列表_带高光
+tapn 高光 1
+untilscene zt_arena 300
+wait 20
+expect 高光 1/
+shot 高光_第1段标题
+until 高光 2/ 900
+wait 10
+shot 高光_第2段
+until 高光 3/ 900
+wait 10
+shot 高光_第3段
+until 高光结束 900
+wait 20
+shot 高光_结束卡
+tap 重看高光
+untilscene zt_arena 300
+wait 60
+expect 高光 1/
+shot 高光_重看
+dragnode ReplayTrack 0.5 0.8 12
+wait 60
+expect 回放
+shot 高光_拖动后变普通回放
+tap 返回
+untilscene zt_menu 400
+wait 150
+expect 战绩记录
+tapn 高光 3
+untilscene zt_arena 300
+wait 20
+expect 高光 1/
+shot 守卫战高光_第1段
+tap 1x
+wait 10
+tap 2x
+wait 10
+expect 4x
+until 高光结束 2400
+wait 20
+shot 守卫战高光_结束卡
+tap 完整回放
+untilscene zt_arena 300
+wait 60
+expect 暂停
+shot 完整回放_从头
+tap 返回
+untilscene zt_menu 400
+wait 150
+expect 战绩记录
+shot 回到战绩

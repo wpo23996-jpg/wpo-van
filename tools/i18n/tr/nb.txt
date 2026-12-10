@@ -778,3 +778,35 @@
 777|Sitter fast!
 778|Toronto
 779|{0} {1}ms
+780|Tilbake
+781|Reprise
+782|Pause
+783|Kan ikke laste inn denne reprisen
+784|Spill av
+785|Reprisen er ferdig
+786|Se igjen
+787|Tilbake til kamploggen
+788|Kamplogg
+789|Lagret bare på denne telefonen, maks. {0} kamper
+790|Ingen kamper ennå: fullfør en kamp, så vises den her
+791|Akkurat nå
+792|for {0} min siden
+793|for {0} t siden
+794|for {0} d siden
+795|Ost {0} : {1}
+796|Ingen reprise
+797|Høydepunkter {0}
+798|Høydepunkt {0}/{1}
+799|Flott mål
+800|Trippel-KO
+801|Dobbel-KO
+802|{0} rotter ryddet
+803|Fin KO
+804|{0} oster på rad
+805|Lagmål
+806|Superøyeblikk
+807|Flott øyeblikk
+808|Høydepunkter
+809|Høydepunktene er ferdige
+810|Se igjen
+811|Hele reprisen

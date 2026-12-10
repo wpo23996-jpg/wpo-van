@@ -778,3 +778,35 @@
 777|¡Atascado!
 778|Toronto
 779|{0} {1}ms
+780|Volver
+781|Repetición
+782|Pausa
+783|No se puede cargar esta repetición
+784|Reproducir
+785|Repetición terminada
+786|Ver de nuevo
+787|Volver al registro
+788|Registro de batallas
+789|Solo en este teléfono, máx. {0} batallas
+790|Aún no hay batallas: termina una partida y aparecerá aquí
+791|Ahora mismo
+792|hace {0} min
+793|hace {0} h
+794|hace {0} d
+795|Queso {0} : {1}
+796|Sin repetición
+797|Destacados {0}
+798|Destacado {0}/{1}
+799|Golazo
+800|Triple KO
+801|Doble KO
+802|{0} ratas eliminadas
+803|Buen KO
+804|{0} quesos seguidos
+805|Gol del equipo
+806|Momento súper
+807|Gran momento
+808|Destacados
+809|Destacados terminados
+810|Ver de nuevo
+811|Repetición completa

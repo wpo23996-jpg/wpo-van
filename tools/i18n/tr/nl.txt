@@ -778,3 +778,35 @@
 777|Vast!
 778|Toronto
 779|{0} {1}ms
+780|Terug
+781|Herhaling
+782|Pauze
+783|Deze herhaling kan niet worden geladen
+784|Afspelen
+785|Herhaling afgelopen
+786|Opnieuw kijken
+787|Terug naar logboek
+788|Gevechtslogboek
+789|Alleen op deze telefoon bewaard, max. {0} gevechten
+790|Nog geen gevechten: speel een potje uit en het verschijnt hier
+791|Zojuist
+792|{0} min geleden
+793|{0} u geleden
+794|{0} d geleden
+795|Kaas {0} : {1}
+796|Geen herhaling
+797|Hoogtepunten {0}
+798|Hoogtepunt {0}/{1}
+799|Prachtgoal
+800|Driedubbele KO
+801|Dubbele KO
+802|{0} ratten opgeruimd
+803|Mooie KO
+804|{0} kazen op rij
+805|Teamgoal
+806|Supermoment
+807|Mooi moment
+808|Hoogtepunten
+809|Hoogtepunten afgelopen
+810|Opnieuw kijken
+811|Volledige herhaling
