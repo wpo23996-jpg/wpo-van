@@ -5,15 +5,25 @@ shot 大厅
 tap 厨师
 wait 30
 shot 英雄页
+drag 1100 380 500 380 20
+wait 30
+shot 英雄页_拖动后
 tap 选择出战
 wait 40
+shot 英雄页_选了别的
 tap ×
 wait 60
 shot 大厅_换成第二个英雄
 tap 厨师
 wait 30
+drag 500 380 1150 380 20
+wait 20
+drag 500 380 1150 380 20
+wait 30
+shot 英雄页_拖回最左
 tapn 选择出战 1
 wait 40
+shot 英雄页_选回原英雄
 tap ×
 wait 60
 shot 大厅_换回原英雄
@@ -54,6 +64,34 @@ tap ×
 wait 30
 tapopt ×
 wait 30
+# ---- 排位赛入口 ----
+tap 排位赛
+wait 60
+shot 排位赛页
+tapwin 127 22
+wait 50
+tapopt ×
+wait 30
+expect 开始对战
+# ---- 捏角色（英雄页第一张卡） ----
+tap 厨师
+wait 30
+drag 500 380 1150 380 20
+wait 30
+tap 捏角色
+untilscene zt_cc 600
+wait 90
+shot 捏角色
+tap 随机
+wait 40
+shot 捏角色_随机
+tapwin 127 30
+untilscene zt_menu 600
+wait 90
+shot 捏角色返回大厅
+tapopt ×
+wait 30
+expect 开始对战
 # ---- 情报本、图鉴 ----
 tap 情报
 wait 50
@@ -231,15 +269,18 @@ tap 开始对战
 untilscene zt_arena 1500
 wait 200
 shot 奶酪争霸_开局
-hold 230 560 330 500 150
-tapxy 1120 600
-wait 10
-tapxy 1120 600
+chef
+stick 70 -40 45
+chef
+fire
+wait 6
+chef
 wait 60
 shot 奶酪争霸_操作后
-until 返回大厅 9000
+until 继续 9000
+wait 120
 shot 奶酪争霸_结算
-tap 返回大厅
+tap 继续
 untilscene zt_menu 900
 wait 120
 shot 大厅_奶酪争霸后
@@ -251,13 +292,18 @@ tap 开始对战
 untilscene zt_arena 1500
 wait 200
 shot 足球_开局
-hold 230 560 330 500 150
-tapxy 1120 600
+chef
+stick 70 -40 45
+chef
+fire
+wait 6
+chef
 wait 60
 shot 足球_操作后
-until 返回大厅 9000
+until 继续 9000
+wait 120
 shot 足球_结算
-tap 返回大厅
+tap 继续
 untilscene zt_menu 900
 wait 120
 shot 大厅_足球后
@@ -269,11 +315,16 @@ tap 开始对战
 untilscene zt_arena 1500
 wait 200
 shot 守卫战_开局
-hold 230 560 330 500 150
-tapxy 1120 600
+chef
+stick 70 -40 45
+chef
+fire
+wait 6
+chef
 wait 60
 shot 守卫战_操作后
 until 返回大厅 12000
+wait 120
 shot 守卫战_结算
 tap 返回大厅
 untilscene zt_menu 900

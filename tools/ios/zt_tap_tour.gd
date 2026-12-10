@@ -156,6 +156,30 @@ func _do(st: String) -> void:
 		"drag", "hold":
 			active = {"a": _design(Vector2(nums[0], nums[1])), "b": _design(Vector2(nums[2], nums[3])), "n": int(nums[4]), "k": 0, "hold": cmd == "hold"}
 			_log("%s %s" % [cmd, arg])
+		"stick", "fire", "ult":
+			# 战斗按钮按战场自己算的位置点（随安全区变），坐标从战场画布换算到窗口
+			var sc2: Node = current_scene
+			if sc2 == null or not sc2.has_method("_stick_home"):
+				_log("FAIL %s 当前不在战场" % cmd)
+				return
+			var cxf: Transform2D = root.get_screen_transform() * root.get_canvas_transform()
+			if cmd == "stick":
+				var h: Vector2 = sc2.call("_stick_home", true)
+				active = {"a": cxf * h, "b": cxf * (h + Vector2(nums[0], nums[1])), "n": int(nums[2]), "k": 0, "hold": true}
+			elif cmd == "fire":
+				_tap(cxf * sc2.call("_stick_home", false))
+				wait_left = 24
+			else:
+				_tap(cxf * sc2.call("_ult_home"))
+				wait_left = 24
+			_log("%s %s" % [cmd, arg])
+		"chef":
+			var sc3: Node = current_scene
+			var ch = sc3.get("chef") if sc3 != null else null
+			if ch is Dictionary and not ch.is_empty():
+				_log("chef 位置 %s 状态 %s 弹药 %s" % [str(ch.get("pos")), str(ch.get("state")), str(ch.get("ammo"))])
+			else:
+				_log("FAIL chef 读不到主厨")
 		"expect":
 			if _find(arg, 0) != null:
 				_log("ok expect 看到「%s」" % arg)
@@ -193,7 +217,18 @@ func _visible(c: Control) -> bool:
 		if n is CanvasItem and (n as CanvasItem).modulate.a < 0.05:
 			return false
 		n = n.get_parent()
-	var r: Rect2 = Rect2(_center(c) - Vector2(1, 1), Vector2(2, 2))
+	var cen: Vector2 = _center(c)
+	# 被裁剪的父节点（滚动列表、拖动条）挡住的不算看得见：手指点不到
+	var p: Node = c.get_parent()
+	while p != null:
+		if p is Control and (p as Control).clip_contents:
+			var pc: Control = p
+			var pxf: Transform2D = pc.get_viewport().get_screen_transform() * pc.get_global_transform_with_canvas()
+			var pr: Rect2 = pxf * Rect2(Vector2.ZERO, pc.size)
+			if not pr.has_point(cen):
+				return false
+		p = p.get_parent()
+	var r: Rect2 = Rect2(cen - Vector2(1, 1), Vector2(2, 2))
 	return Rect2(Vector2.ZERO, Vector2(root.size)).intersects(r)
 
 
