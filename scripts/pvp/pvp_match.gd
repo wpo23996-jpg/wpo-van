@@ -26,6 +26,10 @@ const CHEESE_MAX: int = 9
 const MATCH_TIME: float = 210.0
 const OVERTIME: float = 30.0
 const GOALS_WIN: int = 2
+const BALL_DRAG: float = 0.8       # 足球：比例阻力（/秒）
+const BALL_FRICTION: float = 3.0   # 足球：恒定摩擦（米/秒²）
+const BALL_BOUNCE: float = 0.45    # 足球：撞墙/实心格反弹系数
+const BALL_R: float = 0.504        # 足球：和实心格的碰撞半径（单机 BALL_D × 0.42）
 const BODY_GAP: float = 1.4
 const SAFE_AFTER: float = 2.0
 # 守卫战难度：和 zt_arena.GUARD_DIFFS / _gd() 同一张表
@@ -696,12 +700,15 @@ func _soccer_rules() -> void:
 			ball_vel = Vector3.ZERO
 	if ball_holder < 0:
 		ball_pos += ball_vel * R.DT
-		ball_vel = ball_vel.lerp(Vector3.ZERO, minf(1.0, R.DT * 2.5))
+		# 和单机一致（战斗线程 6adc734）：比例阻力 0.8/秒 + 恒定摩擦 3 米/秒²，普通一脚约 12.7 米、大招约 20 米
+		var bsp: float = ball_vel.length()
+		if bsp > 0.0001:
+			ball_vel *= maxf(0.0, bsp - (BALL_DRAG * bsp + BALL_FRICTION) * R.DT) / bsp
 	var lim_x: float = R.half_w(lay) - 0.8
 	var lim_z: float = R.half_d(lay) - 0.8
 	if absf(ball_pos.z) > lim_z:
 		ball_pos.z = clampf(ball_pos.z, -lim_z, lim_z)
-		ball_vel.z = -ball_vel.z * 0.82
+		ball_vel.z = -ball_vel.z * BALL_BOUNCE
 	var scored: int = -1
 	if ball_pos.x > lim_x and absf(ball_pos.z) < 2.8:
 		scored = 0
@@ -709,18 +716,20 @@ func _soccer_rules() -> void:
 		scored = 1
 	elif absf(ball_pos.x) > lim_x:
 		ball_pos.x = clampf(ball_pos.x, -lim_x, lim_x)
-		ball_vel.x = -ball_vel.x * 0.82
-	# 球碰到实心格弹开
-	var bc: Vector2i = R.pos_cell(lay, ball_pos)
-	if (lay["solid"] as Dictionary).has(bc):
-		var mid: Vector3 = R.cell_pos(lay, bc)
-		var away_v: Vector3 = ball_pos - mid
-		away_v.y = 0.0
-		if absf(away_v.x) > absf(away_v.z):
-			ball_vel.x = absf(ball_vel.x) * signf(away_v.x) * 0.8
-		else:
-			ball_vel.z = absf(ball_vel.z) * signf(away_v.z) * 0.8
-		ball_pos = R.push_out(lay, ball_pos, 0.6)
+		ball_vel.x = -ball_vel.x * BALL_BOUNCE
+	# 球碰到实心格（木箱、岛台、台面）弹开，不穿进去（和单机一致，战斗线程 b69f4f0）：
+	# 推出半径 0.504，推出方向上的速度分量按 BALL_BOUNCE 反弹
+	if ball_holder < 0 and scored < 0:
+		var bp1: Vector3 = R.push_out(lay, ball_pos, BALL_R)
+		var bn: Vector3 = bp1 - ball_pos
+		bn.y = 0.0
+		if bn.length() > 0.001:
+			bn = bn.normalized()
+			var vn: float = ball_vel.dot(bn)
+			if vn < 0.0:
+				ball_vel -= bn * vn * (1.0 + BALL_BOUNCE)
+			ball_pos = bp1
+			ball_pos.y = 0.0
 	if scored >= 0:
 		ball_holder = -1
 		ball_kicker = -1
