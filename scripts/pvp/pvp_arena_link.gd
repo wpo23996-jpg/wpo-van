@@ -11,6 +11,7 @@ const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const ZT_LEAVE = preload("res://scripts/pvp/zt_leave.gd")
+const STEW_K = preload("res://scripts/pvp/zt_stew_k.gd")
 const BOLT_SPEED: float = 20.0
 
 var arena: Node = null
@@ -207,6 +208,8 @@ func _input_for(me: Dictionary) -> Dictionary:
 		var rs: Dictionary = client.render.get(my_slot, {})
 		if bool(rs.get("carried", false)):
 			arena.call("_pop", (me["pos"] as Vector3) + Vector3(randf_range(-0.6, 0.6), 2.8, 0), "挣！", Color(1, 1, 1), false)
+			stew.punch(stew_shells.get(my_slot))
+			stew.tap_flash = 1.0
 	return out
 
 
@@ -1155,12 +1158,14 @@ func _stew_vis(s: int, rs: Dictionary, holder: Node3D, pos: Vector3) -> bool:
 	if sh != null and not is_instance_valid(sh):
 		sh = null
 		stew_shells.erase(s)
+	var stew: Variant = arena.get("stew")
 	if not on:
 		if sh != null:
 			sh.queue_free()
 			stew_shells.erase(s)
+		if stew != null:
+			stew.net_bars.erase(s)
 		return false
-	var stew: Variant = arena.get("stew")
 	if sh == null and stew != null:
 		sh = stew._shell(pos)
 		stew_shells[s] = sh
@@ -1170,10 +1175,17 @@ func _stew_vis(s: int, rs: Dictionary, holder: Node3D, pos: Vector3) -> bool:
 	if sh != null:
 		if bool(rs.get("carried", false)):
 			sh.position = pos + Vector3(0, float(arena.call("_hero_h")) * 0.72 + sin(clock * 18.0) * 0.06, 0)
-			sh.rotation.z = sin(clock * 21.0) * 0.18
+			stew.wobble(sh, true, clock)
+			# 挣扎进度（服务器下发的挣扎次数）：涨了就让汤圆扭一下（别人挣扎也看得出来），头顶画挣扎条
+			var esc: int = int(rs.get("esc", 0))
+			var old: Dictionary = stew.net_bars.get(s, {})
+			if s != my_slot and esc > int(old.get("n", 0)):
+				stew.punch(sh)
+			stew.net_bars[s] = {"sh": sh, "f": clampf(float(esc) / float(STEW_K.ESC_TAPS), 0.0, 1.0), "me": s == my_slot, "n": esc}
 		else:
 			sh.position = sh.position.lerp(pos, 0.35)
-			sh.rotation.z = sin(clock * 9.0) * 0.08
+			stew.wobble(sh, false, clock + float(s) * 0.7)
+			stew.net_bars.erase(s)
 	return true
 
 

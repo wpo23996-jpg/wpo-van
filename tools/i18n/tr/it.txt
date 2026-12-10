@@ -830,3 +830,5 @@
 829|Aggiorna il gioco
 830|Un compagno deve aggiornare il gioco
 831|Aggiorna il gioco per giocare questa modalità con la squadra
+832|Divincolati
+833|Tocca veloce per liberarti! {0}%

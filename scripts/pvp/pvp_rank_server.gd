@@ -447,7 +447,7 @@ func _report(m: Dictionary, addr: String) -> bool:
 	if humans.is_empty():
 		return true
 	# 只有排位赛改排位分、算本周局数（用户 2026-12-11：单独的排位入口，其余是普通匹配）；奶酪榜所有联机局都算
-	var ranked: bool = bool(m.get("ranked", false)) and (mode == "cheese" or mode == "soccer")
+	var ranked: bool = bool(m.get("ranked", false)) and mode != "guard"   # 新玩法（把对手下锅等）也能打排位（用户 2026-12-11）
 	var left: Array = m.get("left", [])
 	var avg: float = 0.0
 	for h in humans:

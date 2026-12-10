@@ -32,6 +32,9 @@ var pots: Array = []          # [{pos, node, team}]
 var stat: Dictionary = {"dump": 0, "lift": 0, "cook": 0, "esc": 0, "drop": 0, "revive": 0}
 var overtime: bool = false
 var win_wait: float = 0.0
+# 联机：pvp_arena_link 每帧把被扛着的人的挣扎进度写进来（座位 -> {sh, f, me}），HUD 照这个画挣扎条
+var net_bars: Dictionary = {}
+var tap_flash: float = 0.0    # 自己被扛着点了一下：屏幕下方挣扎条闪一下
 
 
 func _init(arena: Node) -> void:
@@ -213,6 +216,8 @@ func tap() -> void:
 		return
 	c["esc"] = float(c.get("esc", 0.0)) + 1.0
 	a._pop((c["pos"] as Vector3) + Vector3(randf_range(-0.6, 0.6), 2.8, 0), "挣！", Color(1, 1, 1), false)
+	punch(c.get("shell"))
+	tap_flash = 1.0
 
 
 # 有人挨打（_chef_hurt / _bot_hurt 里调）：扛人的人被打够了就把人掉下
@@ -236,11 +241,12 @@ func rules(dt: float) -> void:
 			var sh: Variant = v.get("shell")
 			if sh is Node3D and is_instance_valid(sh):
 				(sh as Node3D).position = (u["pos"] as Vector3) + Vector3(0, a._hero_h() * 0.72 + sin(a.clock * 18.0) * 0.06, 0)
-				(sh as Node3D).rotation.z = sin(a.clock * 21.0) * 0.18
-			# 被扛的人挣扎
+				wobble(sh, true, a.clock)
+			# 被扛的人挣扎（人机每点一下汤圆也扭一下，看得出在挣）
 			if not is_same(v, a.chef):
 				if randf() < BOT_TAP_RATE * dt:
 					v["esc"] = float(v.get("esc", 0.0)) + 1.0
+					punch(sh)
 			if float(v.get("esc", 0.0)) >= float(ESC_TAPS):
 				_drop_carry(u, true)
 				continue
@@ -253,7 +259,7 @@ func rules(dt: float) -> void:
 			u["dump"] = float(u["dump"]) - dt
 			var sh2: Variant = u.get("shell")
 			if sh2 is Node3D and is_instance_valid(sh2):
-				(sh2 as Node3D).rotation.z = sin(a.clock * 9.0) * 0.08
+				wobble(sh2, false, a.clock + float(a.bots.find(u)) * 0.7)
 			if float(u["dump"]) <= 0.0:
 				_revive(u, REVIVE_HP)
 				a._pop((u["pos"] as Vector3) + Vector3(0, 2.2, 0), "复活了！", Color(0.6, 1.0, 0.6), true)
@@ -270,6 +276,50 @@ func rules(dt: float) -> void:
 		if not overtime:
 			overtime = true
 			a._say("平分！加时：下一个下锅的队赢")
+
+
+# 汤圆在扭：被扛着时左右甩得厉害，躺在地上时一阵一阵地拱（想爬起来）。联机 pvp_arena_link 也用
+static func wobble(sh: Variant, carried: bool, t: float) -> void:
+	if not (sh is Node3D and is_instance_valid(sh)):
+		return
+	var n: Node3D = sh
+	if carried:
+		n.rotation.z = sin(t * 21.0) * 0.22
+		n.rotation.x = sin(t * 15.0 + 1.3) * 0.14
+	else:
+		var burst: float = maxf(0.0, sin(t * 3.2))          # 拱一下、歇一下
+		n.rotation.z = sin(t * 17.0) * 0.20 * burst
+		n.rotation.x = sin(t * 11.0) * 0.08 * burst
+
+
+# 挣一下：汤圆压扁再弹回（点屏幕 / 人机挣扎时）
+static func punch(sh: Variant) -> void:
+	if not (sh is Node3D and is_instance_valid(sh)):
+		return
+	var n: Node3D = sh
+	var tw: Tween = n.create_tween()
+	tw.tween_property(n, "scale", Vector3(1.22, 0.78, 1.22), 0.05)
+	tw.tween_property(n, "scale", Vector3.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# 头顶挣扎条要画的东西：[{at 汤圆位置, f 进度 0~1, me 是不是我自己}]
+func bars() -> Array:
+	var out: Array = []
+	if not net_bars.is_empty() or a.get("net") != null:
+		for s in net_bars:
+			var e: Dictionary = net_bars[s]
+			var sh: Variant = e.get("sh")
+			if sh is Node3D and is_instance_valid(sh):
+				out.append({"at": (sh as Node3D).global_position, "f": float(e["f"]), "me": bool(e["me"])})
+		return out
+	for u in units():
+		var c: Dictionary = u.get("carried_by", {})
+		if c.is_empty():
+			continue
+		var sh2: Variant = u.get("shell")
+		if sh2 is Node3D and is_instance_valid(sh2):
+			out.append({"at": (sh2 as Node3D).global_position, "f": clampf(float(u.get("esc", 0.0)) / float(ESC_TAPS), 0.0, 1.0), "me": is_same(u, a.chef)})
+	return out
 
 
 # 结算前：还举在头顶上的汤圆收掉（结算镜头拉近主厨，头上顶个汤圆很怪）
@@ -439,7 +489,7 @@ func demo(dt: float) -> void:
 			show_forced = true
 			zero(c)
 	if is_dump(c):
-		if randf() < (2.0 if a.fat_show >= 0.0 else 4.0) * dt:
+		if randf() < (7.0 if a.fat_show >= 0.0 else 4.0) * dt:   # 演示：按真人狂点的速度（约 7 下/秒），看得到挣扎条涨
 			tap()
 		return
 	var plan: Dictionary = bot_plan({"team": 0, "pos": c["pos"], "idx": 1, "carry_v": c.get("carry_v", {})}, dt, false)

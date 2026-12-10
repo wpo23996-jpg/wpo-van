@@ -830,3 +830,5 @@
 829|Silakan perbarui game
 830|Rekan tim perlu memperbarui game
 831|Perbarui game untuk main mode ini bersama tim
+832|Meronta
+833|Ketuk cepat untuk lepas! {0}%

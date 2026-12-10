@@ -238,7 +238,8 @@ static func put_player(b: StreamPeerBuffer, p: Dictionary) -> void:
 		| (4 if float(p.get("dump", 0.0)) > 0.0 else 0) | (8 if int(p.get("cb", -1)) >= 0 else 0) | (16 if bool(p.get("carrying", false)) else 0))
 	b.put_float(float(p["ult"]))
 	b.put_u16(int(p["ult_n"]) & 0xffff)
-	b.put_u8(mini(255, int(p["carry"])))
+	# 奶酪数；把对手下锅模式没有奶酪，被扛着的人这一格改放挣扎次数（第五人格式挣扎条，别人也看得到）
+	b.put_u8(mini(255, int(p["carry"])) if int(p.get("cb", -1)) < 0 else mini(255, int(float(p.get("esc", 0.0)))))
 	var vel: Vector3 = p.get("vel", Vector3.ZERO)
 	b.put_float(vel.x)
 	b.put_float(vel.z)
@@ -279,4 +280,4 @@ static func get_player(b: StreamPeerBuffer) -> Dictionary:
 	return {"slot": slot, "team": team, "pos": Vector3(x, 0, z), "home": Vector3(hx, 0, hz), "kv": Vector3(kx, 0, kz), "yaw": yaw,
 		"hp": hp, "ammo": ammo, "cd": cd, "down": down, "atk_n": atk_n, "kos": kos, "deaths": deaths, "moving": moving,
 		"ult": ult, "ult_n": ult_n, "carry": carry, "vel": Vector3(vx, 0, vz), "lv": lv, "xp": xp, "hid": hid,
-		"dump_on": dump, "carried": carried, "carrying": carrying}
+		"dump_on": dump, "carried": carried, "carrying": carrying, "esc": carry if carried else 0}

@@ -830,3 +830,5 @@
 829|Atualize o jogo
 830|Um colega de equipe precisa atualizar o jogo
 831|Atualize o jogo para jogar este modo com sua equipe
+832|Debater
+833|Toque rápido para se soltar! {0}%

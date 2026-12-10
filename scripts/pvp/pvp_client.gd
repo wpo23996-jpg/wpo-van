@@ -1066,7 +1066,8 @@ func _render(dt: float, alpha: float) -> void:
 	var my_pos: Vector3 = prev_pos.lerp(me["pos"], alpha) + vis_off
 	render[slot] = {"slot": slot, "team": me["team"], "pos": my_pos, "yaw": me["yaw"], "hp": me["hp"], "down": float(me["down"]) > 0.0,
 		"moving": me["moving"], "atk_n": me["atk_n"], "ammo": me["ammo"], "ult": me["ult"], "ult_n": me["ult_n"], "carry": me["carry"], "ai": false,
-		"dump_on": bool(me.get("dump_on", false)), "carried": bool(me.get("carried", false)), "carrying": bool(me.get("carrying", false))}
+		"dump_on": bool(me.get("dump_on", false)), "carried": bool(me.get("carried", false)), "carrying": bool(me.get("carrying", false)),
+		"esc": int(me.get("esc", 0))}
 	if snaps.is_empty():
 		return
 	if absf(clock_off - render_off) > 3.0:

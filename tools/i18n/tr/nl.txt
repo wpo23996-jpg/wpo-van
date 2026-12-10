@@ -830,3 +830,5 @@
 829|Werk de game bij
 830|Een teamgenoot moet de game bijwerken
 831|Werk de game bij om deze modus met je team te spelen
+832|Spartel
+833|Tik snel om los te komen! {0}%

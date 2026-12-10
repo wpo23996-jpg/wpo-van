@@ -478,7 +478,7 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 
 
 # ---------------- 排位赛：大厅单独入口 + 单独的排位页 ----------------
-# 用户 2026-12-11：排位赛是单独的，不和普通模式放一起；进排位页再选奶酪争霸/奶酪足球，其他是普通匹配。
+# 用户 2026-12-11：排位赛是单独的，不和普通模式放一起；进排位页再选奶酪争霸/奶酪足球/新玩法，其他是普通匹配。
 # 大厅：通行证和活动卡之间一块红色「排位赛」牌（荒野乱斗大厅也是排位单独一个入口）。排位页：左边我的段位，右边两张模式卡，
 # 点卡 = 选这个模式的排位并回大厅，大厅「开始对战」就排排位队列。守卫战是合作打老鼠，不进排位。
 const RANKED_MODES: Array = [
@@ -538,14 +538,32 @@ func _build_ranked() -> void:
 	board.position = Vector2(88, 506)
 	board.pressed.connect(open_board)
 	info.add_child(board)
-	# 右：两张模式卡
+	# 右：模式卡。用户 2026-12-11：新玩法也要能打排位 —— 上排两张老模式，下排新玩法（跟大厅「选择战场」的新模式卡同一份列表）
+	var all_modes: Array = RANKED_MODES.duplicate()
+	var new_ids: Array = []
+	for nm in m.NEW_MODE_CARDS:
+		var nid: String = String(nm["id"])
+		var base: String = String(m.ARENA_BASE.get(nid, "cheese"))
+		var ban: String = ui + "banner_%s.jpg" % nid
+		var hx: String = ui + "hex_%s.png" % nid
+		all_modes.append([nid, String(m.ARENA_TITLE[nid]), String(nm["sub"]), nm["col"],
+			ban if ResourceLoader.exists(ban) else ui + "banner_%s.jpg" % base, hx if ResourceLoader.exists(hx) else ui + "hex_%s.png" % base])
+		new_ids.append(nid)
+	var nn: int = new_ids.size()
+	var new_w: float = minf(376.0, (782.0 - 30.0 * float(maxi(nn - 1, 0))) / float(maxi(nn, 1)))
 	var x: float = 452.0
-	for it in RANKED_MODES:
+	var ni: int = 0
+	for it in all_modes:
 		var mode: String = String(it[0])
-		var sz := Vector2(376, 582)
+		var is_new: bool = new_ids.has(mode)
+		var sz := Vector2(376, 582) if nn == 0 else (Vector2(new_w, 276) if is_new else Vector2(376, 276))
+		var cpos := Vector2(x, 108)
+		if is_new:
+			cpos = Vector2(452.0 + (new_w + 30.0) * float(ni), 414)
+			ni += 1
 		var card := Button.new()
 		card.focus_mode = Control.FOCUS_NONE
-		card.position = Vector2(x, 108)
+		card.position = cpos
 		card.size = sz
 		card.pivot_offset = sz * 0.5
 		for sn in ["normal", "hover", "pressed"]:
@@ -560,7 +578,7 @@ func _build_ranked() -> void:
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(inner)
 		var art := TextureRect.new()
-		art.texture = load(ui + "banner_%s.jpg" % mode)
+		art.texture = load(String(it[4]) if it.size() > 4 else ui + "banner_%s.jpg" % mode)
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art.position = Vector2(0, 68)
@@ -583,13 +601,16 @@ func _build_ranked() -> void:
 		div.size = Vector2(inner.size.x, 5)
 		div.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		inner.add_child(div)
-		var title: Label = m._label(String(it[1]), 34, Color(1, 1, 1), 12)
-		title.position = Vector2(106, 6)
+		var title: Label = m._label(String(it[1]), 34 if sz.x > 300.0 else 26, Color(1, 1, 1), 12 if sz.x > 300.0 else 9)
+		title.position = Vector2(106, 6) if sz.x > 300.0 else Vector2(84, 10)
+		title.set_meta("zl_maxw", sz.x - title.position.x - 16.0)   # 窄卡上外语标题缩字，别出卡
 		inner.add_child(title)
-		var sub: Label = m._label(String(it[2]), 16, Color(1.0, 0.96, 0.9), 5)
-		sub.position = Vector2(108, 50)
+		var sub: Label = m._label(String(it[2]), 16 if sz.x > 300.0 else 14, Color(1.0, 0.96, 0.9), 5)
+		sub.position = Vector2(108, 50) if sz.x > 300.0 else Vector2(86, 48)
+		sub.set_meta("zl_maxw", sz.x - sub.position.x - 16.0)
 		inner.add_child(sub)
-		_tex(card, load(ui + "hex_%s.png" % mode), Vector2(-10, -14), Vector2(114, 114))
+		var hs: float = 114.0 if sz.x > 300.0 else 92.0
+		_tex(card, load(String(it[5]) if it.size() > 5 else ui + "hex_%s.png" % mode), Vector2(-10, -14), Vector2(hs, hs))
 		var pill := Panel.new()
 		pill.add_theme_stylebox_override("panel", m._box(Color(0.86, 0.16, 0.28), 10, ink, 3, 3, 0.10))
 		pill.position = Vector2(sz.x - 134.0, sz.y - 58.0)
@@ -614,7 +635,8 @@ func _build_ranked() -> void:
 		tag.position = Vector2(18, sz.y - 54.0)
 		on.add_child(tag)
 		rk_cards[mode] = on
-		x += 406.0
+		if not is_new:
+			x += 406.0
 	# ---- 大厅入口：通行证和活动卡之间 ----
 	var br: Control = m.get("home_br")
 	if br == null:

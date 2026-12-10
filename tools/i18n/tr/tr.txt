@@ -830,3 +830,5 @@
 829|Lütfen oyunu güncelle
 830|Bir takım arkadaşının oyunu güncellemesi gerek
 831|Bu modu takımınla oynamak için oyunu güncelle
+832|Çırpın
+833|Kurtulmak için hızlı dokun! {0}%

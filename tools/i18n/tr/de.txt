@@ -830,3 +830,5 @@
 829|Bitte aktualisiere das Spiel
 830|Ein Teammitglied muss das Spiel aktualisieren
 831|Aktualisiere das Spiel, um diesen Modus mit deinem Team zu spielen
+832|Zappeln
+833|Schnell tippen zum Befreien! {0}%

@@ -830,3 +830,5 @@
 829|Vui lòng cập nhật trò chơi
 830|Đồng đội cần cập nhật trò chơi
 831|Cập nhật trò chơi để chơi chế độ này cùng đội
+832|Vùng vẫy
+833|Chạm liên tục để thoát! {0}%

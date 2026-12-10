@@ -830,3 +830,5 @@
 829|Actualiza el juego
 830|Un compañero tiene que actualizar el juego
 831|Actualiza el juego para jugar este modo con tu equipo
+832|Forcejeo
+833|¡Toca rápido para soltarte! {0}%

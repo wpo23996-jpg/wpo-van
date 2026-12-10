@@ -830,3 +830,5 @@
 829|Sila kemas kini permainan
 830|Rakan sepasukan perlu mengemas kini permainan
 831|Kemas kini permainan untuk main mod ini bersama pasukan
+832|Meronta
+833|Ketik laju untuk lepas! {0}%

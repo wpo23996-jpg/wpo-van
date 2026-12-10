@@ -830,3 +830,5 @@
 829|Oppdater spillet
 830|En lagkamerat må oppdatere spillet
 831|Oppdater spillet for å spille denne modusen med laget
+832|Sprell
+833|Trykk fort for å slite deg løs! {0}%

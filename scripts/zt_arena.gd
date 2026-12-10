@@ -5759,6 +5759,40 @@ func _stew_hide_bar(b: Dictionary) -> bool:
 	return stew.is_dump(b)
 
 
+# 把对手下锅：被扛着的汤圆头上画挣扎条（照第五人格绑气球的挣扎进度）；自己被扛时屏幕下方再画一条大的
+func _stew_bars() -> void:
+	var k: float = get_viewport().get_visible_rect().size.y / 720.0
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	stew.tap_flash = maxf(0.0, float(stew.tap_flash) - get_process_delta_time() * 6.0)
+	for e in stew.bars():
+		var f: float = float(e["f"])
+		# 画在扛人的人名字血条再往上一层，不和他的条叠在一起
+		var sp: Vector2 = cam.unproject_position((e["at"] as Vector3) + Vector3(0, _hero_h() * 0.28 + 1.9, 0))
+		var w: float = 74.0 * k
+		var r := Rect2(sp.x - w * 0.5, sp.y - 6.0 * k, w, 11.0 * k)
+		hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), int(5.0 * k), Color(0.05, 0.06, 0.14), int(maxf(2.0, 2.5 * k))), r.grow(2.0 * k))
+		if f > 0.01:
+			hud.draw_style_box(_flat(Color(1.0, 0.78, 0.20).lerp(Color(0.40, 0.92, 0.36), f), int(4.0 * k), Color(0, 0, 0, 0), 0), Rect2(r.position, Vector2(r.size.x * f, r.size.y)))
+		var lt: String = ZtLang.t("挣扎")
+		var lp := Vector2(sp.x - 60.0 * k, r.position.y - 5.0 * k)
+		hud.draw_string_outline(font, lp, lt, HORIZONTAL_ALIGNMENT_CENTER, 120.0 * k, int(14.0 * k), int(5.0 * k), Color(0.06, 0.07, 0.16))
+		hud.draw_string(font, lp, lt, HORIZONTAL_ALIGNMENT_CENTER, 120.0 * k, int(14.0 * k), Color(1, 1, 1))
+		if bool(e["me"]):
+			# 自己被扛：屏幕下方中间一条大的挣扎条 + 狂点提示，点一下闪一下
+			var pul: float = 1.0 + 0.06 * float(stew.tap_flash)
+			var bw: float = 380.0 * k * pul   # 窄一点、高一点：别压到右下角大招键
+			var br := Rect2(vs.x * 0.5 - bw * 0.5, vs.y - 230.0 * k, bw, 30.0 * k * pul)
+			hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), int(12.0 * k), Color(0.05, 0.06, 0.14), int(4.0 * k)), br.grow(4.0 * k))
+			if f > 0.01:
+				var fc: Color = Color(1.0, 0.78, 0.20).lerp(Color(0.40, 0.92, 0.36), f).lerp(Color(1, 1, 1), float(stew.tap_flash) * 0.5)
+				hud.draw_style_box(_flat(fc, int(10.0 * k), Color(0, 0, 0, 0), 0), Rect2(br.position, Vector2(br.size.x * f, br.size.y)))
+			var pt: String = ZtLang.t("狂点屏幕挣脱！ %d%%" % int(round(f * 100.0)))
+			var tp := Vector2(br.position.x, br.position.y - 12.0 * k)
+			var tfs: int = int(30.0 * k * (1.0 + 0.05 * sin(clock * 14.0)))
+			hud.draw_string_outline(font, tp, pt, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, tfs, int(8.0 * k), Color(0.06, 0.07, 0.16))
+			hud.draw_string(font, tp, pt, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, tfs, Color(1.0, 0.95, 0.7))
+
+
 func _draw_hud() -> void:
 	if cam == null or chef.is_empty():
 		return
@@ -5773,7 +5807,7 @@ func _draw_hud() -> void:
 			_bar(r["pos"] + Vector3(0, (((RAT_V2_H + 1.0) if ResourceLoader.exists(A + RAT_V2) else (C3_RAT_H + 1.0)) if _c3() else 1.85) + ev_up, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
 	# 几个人挤在一起时头顶的名字和血条会叠成一团看不清：后画的往上错开一层
 	var kb0: float = get_viewport().get_visible_rect().size.y / 720.0
-	var used: Array = [cam.unproject_position(chef["pos"] + Vector3(0, _hero_h() + 1.1 + _fat_up(chef), 0))]
+	var used: Array = [] if _stew_hide_bar(chef) else [cam.unproject_position(chef["pos"] + Vector3(0, _hero_h() + 1.1 + _fat_up(chef), 0))]   # 自己变汤圆时头顶没条，别把扛我的人的条往上挤
 	for b in bots:
 		if float(b["down"]) <= 0.0 and not (int(b["team"]) == 1 and _hid(b)) and not _stew_hide_bar(b):
 			var foe_b: bool = int(b["team"]) == 1
@@ -5797,6 +5831,8 @@ func _draw_hud() -> void:
 			hud.draw_string(font, np2, ZtLang.t(String(b["name"])), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, Color(1.0, 0.62, 0.58) if foe_b else Color(0.70, 0.86, 1.0))
 			_hp_num(bp, int(maxf(0.0, float(b["hp"])) * HP_SHOW * 100.0 / BOT_HP * 1.72), kb)
 			_lv_badge(bp, 80.0, int(b.get("lv", 1)), kb * 0.8, -1.0, foe_b)   # 牌缩小到 0.8，条宽按 64 / 0.8 换算
+	if stew != null:
+		_stew_bars()
 	if not bots.is_empty() and mode == "cheese":
 		# 顶部对手队奶酪数：红色小牌，贴在我方计数右边
 		var kt: float = get_viewport().get_visible_rect().size.y / 720.0
@@ -5806,7 +5842,7 @@ func _draw_hud() -> void:
 		var pt := Vector2(pr.position.x, pr.position.y + 33.0 * kt)
 		hud.draw_string_outline(font, pt, "%d / %d" % [held_e, _goal_n()], HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), int(6.0 * kt), Color(0.10, 0.05, 0.08))
 		hud.draw_string(font, pt, "%d / %d" % [held_e, _goal_n()], HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(26.0 * kt), Color(1, 1, 1))
-	if chef["down"] <= 0.0:
+	if chef["down"] <= 0.0 and not _stew_hide_bar(chef):
 		var p: Vector2 = _bar(chef["pos"] + Vector3(0, ((_hero_h() + 1.1) if _c3() else 2.8) + _fat_up(chef), 0), 92.0, float(chef["hp"]) / 100.0, Color(0.3, 0.9, 0.3))
 		if _c3():
 			_lv_badge(p, 92.0, lv, get_viewport().get_visible_rect().size.y / 720.0, 1.0 if lv >= LV_MAX else xp / float(LV_NEED[lv]), false)
@@ -6700,8 +6736,8 @@ func _grass_tick() -> void:
 		if not hid:
 			u["seen_at"] = u["pos"]
 		# 画面：对手藏进草里就看不见（连头顶血条一起，见 _draw_hud）；我方的人照常显示
-		if team == 1 and float(u.get("down", 0.0)) <= 0.0:
-			(u["node"] as Node3D).visible = not hid
+		if team == 1 and float(u.get("down", 0.0)) <= 0.0 and not (stew != null and stew.is_dump(u)):
+			(u["node"] as Node3D).visible = not hid   # 下锅模式里变成汤圆的人本体一直藏着，只显示汤圆
 	# 我方的人在草里：那一格草变半透明，看得到自己（照荒野乱斗）
 	for c in grass:
 		var gh: Node3D = grass[c]

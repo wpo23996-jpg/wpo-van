@@ -830,3 +830,5 @@
 829|Please update the game
 830|A teammate needs to update the game
 831|Update the game to play this mode with your team
+832|Struggle
+833|Tap fast to break free! {0}%
