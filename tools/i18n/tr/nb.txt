@@ -664,3 +664,77 @@
 663|Singapore
 664|Tokyo · Japan
 665|Seattle · USA
+666|Nv.{0} ({1}/{2} XP)
+667|Nv.{0} låser opp: Mecha-kokk
+668|Toppliste
+669|Spillerprofil
+670|2–16 tegn. Ingen politiske, seksuelle, krenkende eller offisielt utseende navn
+671|søn.
+672|man.
+673|tir.
+674|ons.
+675|tor.
+676|fre.
+677|lør.
+678|{2} {1}.{0}. {3}:{4}
+679|Uken fra {1}.{0}.
+680|{0} d {1} t
+681|{0} t {1} min
+682|Rangert
+683|Ukens ost
+684|Hele verden
+685|Mitt land
+686|Plass
+687|Rangmerke
+688|Rangpoeng
+689|Ost denne uken
+690|Kobler til rangeringsserveren…
+691|Rangeringsserveren er ikke åpnet ennå, så verdenslisten er ikke tilgjengelig
+692|Rangmerker deles ut hver uke: {0} (om {1}) · Spill {2} rangerte kamper denne uken for å være med · Kamper mot AI teller ikke
+693|Ost vunnet i nettkamper denne uken (seier 90, uavgjort 40, tap 15, +5 per ost plukket opp i Ostekamp) · Nullstilles {0}
+694|Får ikke kontakt med rangeringsserveren. Prøv igjen senere
+695|Ingen her ennå. Spill én nettkamp for å komme med!
+696|Ingen har vunnet ost denne uken
+697|Spill én nettkamp for å komme på listen
+698|Ingen ost denne uken ennå
+699|Plassen din vises når du er på nett
+700|Får ikke kontakt med rangeringsserveren
+701|Gi nytt navn
+702|Rapporter navn
+703|Ukens merke
+704|Vises til {0}
+705|Ingen rangmerker ennå
+706|Neste utdeling {0}
+707|Rangerte kamper denne uken: {0}/{1}. Klart!
+708|Rangerte kamper denne uken: {0}/{1}
+709|Beste rangpoeng
+710|Verdensplass
+711|Nr. {0}
+712|Ikke rangert
+713|Plass i landet
+714|Rangerte seire
+715|Rangerte kamper
+716|Ost totalt
+717|Tidligere rangmerker
+718|Ingen tidligere merker ennå: spill {0} rangerte kamper i en uke, så får du det første på mandag
+719|Vises når rangeringsserveren er tilkoblet
+720|Nr. {0} av {1}
+721|{0} p
+722|Endre navn
+723|Skriv inn et nytt navn
+724|OK
+725|Rangeringsserveren er ikke åpnet ennå, så du kan ikke bytte navn
+726|Sjekker…
+727|Navnet er endret til «{0}»
+728|Får ikke kontakt med rangeringsserveren. Prøv igjen senere
+729|Rapportert, takk! Navn som mange rapporterer, blir nullstilt
+730|Spill 3 nettkamper før du kan rapportere
+731|Rapporten ble ikke sendt. Prøv igjen senere
+732|Navnet må ha minst 2 tegn
+733|Navnet kan ha maks 16 tegn
+734|Navnet inneholder tegn som ikke er tillatt
+735|Navnet inneholder frekt eller sensitivt innhold. Velg et annet
+736|Dette navnet ble nettopp sperret etter rapporter. Velg et annet
+737|Du bytter navn for ofte. Prøv igjen senere
+738|Dette navnet kan ikke brukes
+739|{0} · {1}

@@ -664,3 +664,77 @@
 663|Singapura
 664|Tóquio · Japão
 665|Seattle · EUA
+666|Nv.{0} ({1}/{2} XP)
+667|Nv.{0} libera: Chef meca
+668|Classificação
+669|Perfil do jogador
+670|2 a 16 caracteres. Sem nomes políticos, sexuais, ofensivos ou que imitem os oficiais
+671|Dom
+672|Seg
+673|Ter
+674|Qua
+675|Qui
+676|Sex
+677|Sáb
+678|{2} {1}/{0} {3}:{4}
+679|Semana de {1}/{0}
+680|{0} d {1} h
+681|{0} h {1} min
+682|Ranqueada
+683|Queijo semanal
+684|Global
+685|Meu país
+686|Posição
+687|Insígnia de rank
+688|Pontos de rank
+689|Queijo nesta semana
+690|Conectando ao servidor de ranking…
+691|O servidor de ranking ainda não está no ar; ranking global indisponível
+692|Insígnias são dadas toda semana: {0} (em {1}) · Jogue {2} partidas ranqueadas nesta semana para participar · Partidas contra IA não contam
+693|Queijo ganho online nesta semana (vitória 90, empate 40, derrota 15, +5 por queijo pego na Disputa do queijo) · Zera {0}
+694|Não foi possível conectar ao servidor de ranking. Tente mais tarde
+695|Ninguém aqui ainda. Jogue uma partida online para entrar!
+696|Ninguém ganhou queijo nesta semana
+697|Jogue uma partida online para entrar no ranking
+698|Ainda sem queijo nesta semana
+699|Sua posição aparece quando estiver online
+700|Servidor de ranking indisponível
+701|Renomear
+702|Denunciar nome
+703|Insígnia da semana
+704|Exibida até {0}
+705|Ainda sem insígnia de rank
+706|Próxima entrega {0}
+707|Ranqueadas nesta semana: {0}/{1}. Pronto!
+708|Ranqueadas nesta semana: {0}/{1}
+709|Melhor pontuação de rank
+710|Posição global
+711|{0}º
+712|Sem posição
+713|Posição no país
+714|Vitórias ranqueadas
+715|Partidas ranqueadas
+716|Queijo total
+717|Insígnias anteriores
+718|Ainda sem insígnias anteriores: jogue {0} ranqueadas numa semana e ganhe a primeira na segunda-feira
+719|Exibido ao conectar ao servidor de ranking
+720|{0}º de {1}
+721|{0} pts
+722|Mudar nome
+723|Digite um novo nome
+724|OK
+725|O servidor de ranking ainda não está no ar; não dá para mudar o nome
+726|Verificando…
+727|Nome alterado para "{0}"
+728|Não foi possível conectar ao servidor de ranking. Tente mais tarde
+729|Denunciado, obrigado! Nomes denunciados por muitos jogadores são redefinidos
+730|Jogue 3 partidas online antes de denunciar
+731|A denúncia não foi enviada. Tente mais tarde
+732|O nome precisa ter pelo menos 2 caracteres
+733|O nome pode ter no máximo 16 caracteres
+734|O nome tem caracteres não permitidos
+735|O nome tem conteúdo ofensivo ou sensível. Escolha outro
+736|Esse nome acabou de ser banido por denúncias. Escolha outro
+737|Você está mudando de nome com muita frequência. Tente mais tarde
+738|Esse nome não pode ser usado
+739|{0} · {1}

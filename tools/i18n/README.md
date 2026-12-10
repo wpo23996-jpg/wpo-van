@@ -7,6 +7,7 @@
 - 带数字/名字的字：用 `"第 %d 波" % n` 这种格式化写法最好；拼接也行（`"难度：" + 名字`），
   但要在 keys.json 里加一条模板（`难度：%s`）。`%s` 拿到的中文会再翻译一次。
 - 字体：用 `ZtLang.font()`（当前语言的字体链）。不要自己 load 站酷快乐体，否则外语缺字。
+- 繁中、日、韩字体是裁剪过的（只留译文用字和常用字）。加完译文跑 `python3 tools/i18n/subset_fonts.py --check`，报缺字就按脚本说明用原版字体重新裁剪。
 - 不想被翻译的字（玩家名字、语言名）：`node.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED`。
 - 外语一般比中文长：ZtLang 会自动把放不下的 Label/Button 缩小字号（最小 55%），排版请按中文排，别把字框卡得太死。
 

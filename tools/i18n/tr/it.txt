@@ -664,3 +664,77 @@
 663|Singapore
 664|Tokyo · Giappone
 665|Seattle · USA
+666|Liv.{0} ({1}/{2} XP)
+667|Liv.{0} sblocca: Chef mecha
+668|Classifica
+669|Profilo giocatore
+670|2–16 caratteri. Niente nomi politici, sessuali, offensivi o che imitano quelli ufficiali
+671|Dom
+672|Lun
+673|Mar
+674|Mer
+675|Gio
+676|Ven
+677|Sab
+678|{2} {1}/{0} {3}:{4}
+679|Settimana del {1}/{0}
+680|{0} g {1} h
+681|{0} h {1} min
+682|Classificata
+683|Formaggio settimanale
+684|Mondo
+685|Il mio paese
+686|Posizione
+687|Distintivo di rango
+688|Punti rango
+689|Formaggio questa settimana
+690|Connessione al server delle classifiche…
+691|Il server delle classifiche non è ancora attivo: classifica mondiale non disponibile
+692|I distintivi vengono assegnati ogni settimana: {0} (tra {1}) · Gioca {2} partite classificate questa settimana per partecipare · Le partite contro l'IA non contano
+693|Formaggio vinto online questa settimana (vittoria 90, pareggio 40, sconfitta 15, +5 per ogni formaggio raccolto in Scontro di formaggio) · Si azzera {0}
+694|Server delle classifiche irraggiungibile. Riprova più tardi
+695|Ancora nessuno. Gioca una partita online per entrare!
+696|Nessuno ha ancora vinto formaggio questa settimana
+697|Gioca una partita online per entrare in classifica
+698|Ancora niente formaggio questa settimana
+699|La tua posizione appare quando sei online
+700|Server delle classifiche irraggiungibile
+701|Rinomina
+702|Segnala nome
+703|Distintivo della settimana
+704|Visibile fino a {0}
+705|Ancora nessun distintivo di rango
+706|Prossima assegnazione {0}
+707|Classificate questa settimana: {0}/{1}. Ci sei!
+708|Classificate questa settimana: {0}/{1}
+709|Miglior punteggio rango
+710|Posizione mondiale
+711|{0}º
+712|Non in classifica
+713|Posizione nazionale
+714|Vittorie classificate
+715|Partite classificate
+716|Formaggio totale
+717|Distintivi passati
+718|Ancora nessun distintivo passato: gioca {0} classificate in una settimana e ricevi il primo lunedì
+719|Visibile dopo la connessione al server delle classifiche
+720|{0}º su {1}
+721|{0} pt
+722|Cambia nome
+723|Inserisci un nuovo nome
+724|OK
+725|Il server delle classifiche non è ancora attivo: non puoi cambiare nome
+726|Verifica…
+727|Nome cambiato in «{0}»
+728|Server delle classifiche irraggiungibile. Riprova più tardi
+729|Segnalato, grazie! I nomi segnalati da molti giocatori vengono reimpostati
+730|Gioca 3 partite online prima di segnalare
+731|La segnalazione non è partita. Riprova più tardi
+732|Il nome deve avere almeno 2 caratteri
+733|Il nome può avere al massimo 16 caratteri
+734|Il nome contiene caratteri non ammessi
+735|Il nome contiene contenuti volgari o sensibili. Scegline un altro
+736|Questo nome è appena stato bloccato per segnalazioni. Scegline un altro
+737|Cambi nome troppo spesso. Riprova più tardi
+738|Questo nome non può essere usato
+739|{0} · {1}

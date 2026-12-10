@@ -309,6 +309,7 @@ func _text_w(f: Font, s: String, fs: int) -> float:
 
 
 func _enter_tree() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # VS 开场会暂停整棵树，缩字也要照常跑
 	get_tree().node_added.connect(_on_node_added)
 	var want := ""
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():

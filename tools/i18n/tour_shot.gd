@@ -2,7 +2,7 @@ extends SceneTree
 # 多语言自查：一次启动依次切到大厅各页和弹窗并截图（配合 --lang=xx 用）。
 # 步骤：页面名；#弹窗名；!region 服务器地区；!match 开始匹配（之后用 =1 =2 … 只等着拍，匹配成功会换到战斗场景）
 #   godot --path . --resolution 1280x720 --fixed-fps 30 --script res://tools/i18n/tour_shot.gd -- --lang=en --nosplash --shot-dir=/tmp/x
-var STEPS: Array = ["home", "modes", "pass", "shop", "workshop", "#settings", "#lang", "#wardrobe", "#team", "#evo_news", "#evo_dex", "#help", "#friends", "#club", "#chat", "#levels"]
+var STEPS: Array = ["home", "modes", "pass", "shop", "workshop", "#settings", "#lang", "#wardrobe", "#team", "#evo_news", "#evo_dex", "#help", "#friends", "#club", "#chat", "#levels", "!board", "!profile", "!region", "!match", "=1", "=2", "=3", "=4", "=5", "=6", "=7", "=8", "=9", "=10"]
 var out_dir: String = "/tmp"
 var n: int = 0
 var i: int = 0
@@ -32,6 +32,10 @@ func _process(_dt: float) -> bool:
 	if ph == 0:
 		if st.begins_with("="):
 			pass   # 只等着拍（匹配进行中）
+		elif st == "!board" or st == "!profile":
+			m.call("_close")
+			m.call("_show_page", "home", true)
+			m.get("rank_ui").call("open_board" if st == "!board" else "open_profile")
 		elif st == "!region":
 			m.call("_close")
 			m.call("_show_page", "home", true)
@@ -39,6 +43,8 @@ func _process(_dt: float) -> bool:
 		elif st == "!match":
 			if m.get("net_ui") != null and m.get("net_ui").has_method("_close_region"):
 				m.get("net_ui").call("_close_region")
+			if m.get("rank_ui") != null and m.get("rank_ui").has_method("close"):
+				m.get("rank_ui").call("close")
 			m.call("_close")
 			m.call("_show_page", "home", true)
 			m.call("_matchmaking")

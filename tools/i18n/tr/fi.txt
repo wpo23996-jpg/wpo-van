@@ -664,3 +664,77 @@
 663|Singapore
 664|Tokio · Japani
 665|Seattle · Yhdysvallat
+666|Taso {0} ({1}/{2} XP)
+667|Taso {0} avaa: Mecha-kokki
+668|Tulostaulu
+669|Pelaajaprofiili
+670|2–16 merkkiä. Ei poliittisia, seksuaalisia, loukkaavia tai virallisiksi tekeytyviä nimiä
+671|su
+672|ma
+673|ti
+674|ke
+675|to
+676|pe
+677|la
+678|{2} {1}.{0}. {3}:{4}
+679|Viikko alkaen {1}.{0}.
+680|{0} pv {1} t
+681|{0} t {1} min
+682|Ranked
+683|Viikon juusto
+684|Maailma
+685|Oma maa
+686|Sija
+687|Tasomerkki
+688|Rankipisteet
+689|Juusto tällä viikolla
+690|Yhdistetään tulospalvelimeen…
+691|Tulospalvelin ei ole vielä käytössä, joten maailman tulostaulua ei näy
+692|Tasomerkit jaetaan viikoittain: {0} (vielä {1}) · Pelaa tällä viikolla {2} ranked-ottelua osallistuaksesi · Tekoälyottelut eivät lasketa
+693|Tällä viikolla verkko-otteluista saatu juusto (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta Juustokahakassa poimitusta) · Nollautuu {0}
+694|Tulospalvelimeen ei saada yhteyttä. Yritä myöhemmin uudelleen
+695|Täällä ei ole vielä ketään. Pelaa yksi verkko-ottelu päästäksesi listalle!
+696|Kukaan ei ole vielä saanut juustoa tällä viikolla
+697|Pelaa yksi verkko-ottelu päästäksesi listalle
+698|Ei vielä juustoa tällä viikolla
+699|Sijoituksesi näkyy, kun olet verkossa
+700|Tulospalvelimeen ei saada yhteyttä
+701|Nimeä uudelleen
+702|Ilmoita nimestä
+703|Viikon merkki
+704|Näkyvissä {0} asti
+705|Ei vielä tasomerkkiä
+706|Seuraava jako {0}
+707|Ranked-ottelut tällä viikolla: {0}/{1}. Riittää!
+708|Ranked-ottelut tällä viikolla: {0}/{1}
+709|Parhaat rankipisteet
+710|Maailmansija
+711|{0}.
+712|Ei sijoitusta
+713|Maan sija
+714|Ranked-voitot
+715|Ranked-ottelut
+716|Juusto yhteensä
+717|Aiemmat tasomerkit
+718|Ei vielä aiempia merkkejä: pelaa {0} ranked-ottelua viikossa, niin saat ensimmäisen maanantaina
+719|Näkyy, kun tulospalvelin on yhdistetty
+720|{0}. / {1}
+721|{0} p
+722|Vaihda nimi
+723|Kirjoita uusi nimi
+724|OK
+725|Tulospalvelin ei ole vielä käytössä, joten nimeä ei voi vaihtaa
+726|Tarkistetaan…
+727|Nimi vaihdettu: ”{0}”
+728|Tulospalvelimeen ei saada yhteyttä. Yritä myöhemmin uudelleen
+729|Ilmoitettu, kiitos! Monen ilmoittamat nimet nollataan
+730|Pelaa 3 verkko-ottelua ennen kuin voit ilmoittaa
+731|Ilmoitus ei lähtenyt. Yritä myöhemmin uudelleen
+732|Nimessä on oltava vähintään 2 merkkiä
+733|Nimessä voi olla enintään 16 merkkiä
+734|Nimessä on kiellettyjä merkkejä
+735|Nimessä on rumaa tai arkaluonteista sisältöä. Valitse toinen
+736|Tämä nimi estettiin juuri ilmoitusten takia. Valitse toinen
+737|Vaihdat nimeä liian usein. Yritä myöhemmin uudelleen
+738|Tätä nimeä ei voi käyttää
+739|{0} · {1}

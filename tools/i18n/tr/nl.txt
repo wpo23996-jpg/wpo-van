@@ -664,3 +664,77 @@
 663|Singapore
 664|Tokio · Japan
 665|Seattle · VS
+666|Lv.{0} ({1}/{2} XP)
+667|Lv.{0} ontgrendelt: Mecha-chef
+668|Ranglijst
+669|Spelersprofiel
+670|2–16 tekens. Geen politieke, seksuele, beledigende of officieel lijkende namen
+671|zo
+672|ma
+673|di
+674|wo
+675|do
+676|vr
+677|za
+678|{2} {1}-{0} {3}:{4}
+679|Week van {1}-{0}
+680|{0} d {1} u
+681|{0} u {1} min
+682|Ranked
+683|Kaas van de week
+684|Wereld
+685|Mijn land
+686|Plaats
+687|Rangbadge
+688|Rangpunten
+689|Kaas deze week
+690|Verbinden met de ranglijstserver…
+691|De ranglijstserver is nog niet online; de wereldranglijst is niet beschikbaar
+692|Rangbadges worden wekelijks uitgereikt: {0} (over {1}) · Speel deze week {2} ranked potjes om mee te doen · Potjes tegen AI tellen niet
+693|Kaas verdiend in online potjes deze week (winst 90, gelijk 40, verlies 15, +5 per opgepakte kaas in Kaasgevecht) · Reset {0}
+694|Ranglijstserver niet bereikbaar. Probeer het later opnieuw
+695|Nog niemand hier. Speel een online potje om erop te komen!
+696|Deze week heeft nog niemand kaas verdiend
+697|Speel een online potje om in de ranglijst te komen
+698|Deze week nog geen kaas
+699|Je plaats verschijnt zodra je online bent
+700|Ranglijstserver niet bereikbaar
+701|Hernoemen
+702|Naam melden
+703|Badge van de week
+704|Zichtbaar tot {0}
+705|Nog geen rangbadge
+706|Volgende uitreiking {0}
+707|Ranked potjes deze week: {0}/{1}. Gehaald!
+708|Ranked potjes deze week: {0}/{1}
+709|Beste rangpunten
+710|Wereldplaats
+711|#{0}
+712|Niet gerangschikt
+713|Landelijke plaats
+714|Ranked overwinningen
+715|Ranked potjes
+716|Kaas totaal
+717|Eerdere rangbadges
+718|Nog geen eerdere badges: speel {0} ranked potjes in een week en krijg maandag je eerste
+719|Zichtbaar na verbinding met de ranglijstserver
+720|#{0} van {1}
+721|{0} ptn
+722|Naam wijzigen
+723|Voer een nieuwe naam in
+724|OK
+725|De ranglijstserver is nog niet online; hernoemen kan nog niet
+726|Controleren…
+727|Naam gewijzigd in '{0}'
+728|Ranglijstserver niet bereikbaar. Probeer het later opnieuw
+729|Gemeld, bedankt! Namen die vaak gemeld worden, worden gereset
+730|Speel eerst 3 online potjes voordat je meldt
+731|Melding niet verstuurd. Probeer het later opnieuw
+732|De naam moet minstens 2 tekens hebben
+733|De naam mag maximaal 16 tekens hebben
+734|De naam bevat tekens die niet zijn toegestaan
+735|De naam bevat grove of gevoelige inhoud. Kies een andere
+736|Deze naam is net geblokkeerd na meldingen. Kies een andere
+737|Je wijzigt je naam te vaak. Probeer het later opnieuw
+738|Deze naam kan niet worden gebruikt
+739|{0} · {1}

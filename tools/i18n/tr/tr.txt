@@ -664,3 +664,77 @@
 663|Singapur
 664|Tokyo · Japonya
 665|Seattle · ABD
+666|Sv.{0} ({1}/{2} XP)
+667|Sv.{0} açar: Mekanik Şef
+668|Sıralama
+669|Oyuncu Profili
+670|2–16 karakter. Siyasi, cinsel, hakaret içeren veya resmî gibi görünen isimler kullanılamaz
+671|Paz
+672|Pzt
+673|Sal
+674|Çar
+675|Per
+676|Cum
+677|Cmt
+678|{1}.{0} {2} {3}:{4}
+679|{1}.{0} haftası
+680|{0} g {1} sa
+681|{0} sa {1} dk
+682|Dereceli
+683|Haftalık Peynir
+684|Dünya
+685|Ülkem
+686|Sıra
+687|Rütbe Rozeti
+688|Rütbe Puanı
+689|Bu Haftaki Peynir
+690|Sıralama sunucusuna bağlanılıyor…
+691|Sıralama sunucusu henüz açılmadı, dünya sıralaması görüntülenemiyor
+692|Rütbe rozetleri her hafta verilir: {0} ({1} kaldı) · Katılmak için bu hafta {2} dereceli maç oyna · Yapay zekâ maçları sayılmaz
+693|Bu hafta çevrimiçi maçlarda kazanılan peynir (galibiyet 90, beraberlik 40, mağlubiyet 15, Peynir Kapışması'nda alınan her peynir +5) · {0} sıfırlanır
+694|Sıralama sunucusuna ulaşılamıyor. Sonra tekrar dene
+695|Burada henüz kimse yok. Listeye girmek için bir çevrimiçi maç oyna!
+696|Bu hafta henüz kimse peynir kazanmadı
+697|Sıralamaya girmek için bir çevrimiçi maç oyna
+698|Bu hafta henüz peynir yok
+699|Sıran çevrimiçi olunca görünür
+700|Sıralama sunucusuna ulaşılamıyor
+701|Ad değiştir
+702|Adı bildir
+703|Haftanın Rozeti
+704|{0} tarihine kadar görünür
+705|Henüz rütbe rozeti yok
+706|Sonraki dağıtım {0}
+707|Bu hafta dereceli maç: {0}/{1}. Tamam!
+708|Bu hafta dereceli maç: {0}/{1}
+709|En Yüksek Rütbe Puanı
+710|Dünya Sırası
+711|{0}.
+712|Sıralamada değil
+713|Ülke Sırası
+714|Dereceli Galibiyet
+715|Dereceli Maç
+716|Toplam Peynir
+717|Geçmiş Rütbe Rozetleri
+718|Henüz geçmiş rozet yok: bir haftada {0} dereceli maç oyna, ilkini pazartesi al
+719|Sıralama sunucusuna bağlanınca görünür
+720|{1} kişiden {0}.
+721|{0} puan
+722|Adı Değiştir
+723|Yeni ad gir
+724|Tamam
+725|Sıralama sunucusu henüz açılmadı, ad değiştirilemiyor
+726|Kontrol ediliyor…
+727|Ad "{0}" olarak değiştirildi
+728|Sıralama sunucusuna ulaşılamıyor. Sonra tekrar dene
+729|Bildirildi, teşekkürler! Çok bildirilen adlar sıfırlanır
+730|Bildirmek için önce 3 çevrimiçi maç oyna
+731|Bildirim gönderilemedi. Sonra tekrar dene
+732|Ad en az 2 karakter olmalı
+733|Ad en fazla 16 karakter olabilir
+734|Adda izin verilmeyen karakterler var
+735|Adda kaba veya hassas içerik var. Başka bir ad seç
+736|Bu ad bildirimler yüzünden az önce yasaklandı. Başka bir ad seç
+737|Adını çok sık değiştiriyorsun. Sonra tekrar dene
+738|Bu ad kullanılamaz
+739|{0} · {1}

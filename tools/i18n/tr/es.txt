@@ -664,3 +664,77 @@
 663|Singapur
 664|Tokio · Japón
 665|Seattle · EE. UU.
+666|Nv.{0} ({1}/{2} XP)
+667|Nv.{0} desbloquea: Chef meca
+668|Clasificación
+669|Perfil del jugador
+670|2–16 caracteres. Sin nombres políticos, sexuales, ofensivos ni que imiten a los oficiales
+671|Dom
+672|Lun
+673|Mar
+674|Mié
+675|Jue
+676|Vie
+677|Sáb
+678|{2} {1}/{0} {3}:{4}
+679|Semana del {1}/{0}
+680|{0} d {1} h
+681|{0} h {1} min
+682|Clasificatoria
+683|Queso semanal
+684|Global
+685|Mi país
+686|Puesto
+687|Insignia de rango
+688|Puntos de rango
+689|Queso esta semana
+690|Conectando con el servidor de clasificación…
+691|El servidor de clasificación aún no está activo; la clasificación global no está disponible
+692|Las insignias se otorgan cada semana: {0} (en {1}) · Juega {2} partidas clasificatorias esta semana para participar · Las partidas contra IA no cuentan
+693|Queso ganado online esta semana (victoria 90, empate 40, derrota 15, +5 por queso recogido en Batalla de queso) · Se reinicia {0}
+694|No se puede conectar con el servidor de clasificación. Inténtalo más tarde
+695|Aún no hay nadie. ¡Juega una partida online para aparecer!
+696|Nadie ha ganado queso esta semana
+697|Juega una partida online para clasificarte
+698|Aún sin queso esta semana
+699|Tu puesto aparece cuando estés conectado
+700|Servidor de clasificación no disponible
+701|Cambiar nombre
+702|Denunciar nombre
+703|Insignia de la semana
+704|Visible hasta {0}
+705|Aún no tienes insignia de rango
+706|Próxima entrega {0}
+707|Clasificatorias esta semana: {0}/{1}. ¡Listo!
+708|Clasificatorias esta semana: {0}/{1}
+709|Mejores puntos de rango
+710|Puesto global
+711|N.º {0}
+712|Sin clasificar
+713|Puesto nacional
+714|Victorias clasificatorias
+715|Partidas clasificatorias
+716|Queso total
+717|Insignias anteriores
+718|Aún no tienes insignias anteriores: juega {0} clasificatorias en una semana y recibe la primera el lunes
+719|Se muestra al conectar con el servidor de clasificación
+720|N.º {0} de {1}
+721|{0} pts
+722|Cambiar nombre
+723|Escribe un nombre nuevo
+724|Aceptar
+725|El servidor de clasificación aún no está activo; no puedes cambiar el nombre
+726|Comprobando…
+727|Nombre cambiado a «{0}»
+728|No se puede conectar con el servidor de clasificación. Inténtalo más tarde
+729|¡Denunciado, gracias! Los nombres denunciados por muchos jugadores se restablecen
+730|Juega 3 partidas online antes de denunciar
+731|La denuncia no se envió. Inténtalo más tarde
+732|El nombre debe tener al menos 2 caracteres
+733|El nombre puede tener como máximo 16 caracteres
+734|El nombre tiene caracteres no permitidos
+735|El nombre tiene contenido grosero o sensible. Prueba otro
+736|Ese nombre acaba de ser bloqueado por denuncias. Prueba otro
+737|Cambias de nombre demasiado seguido. Inténtalo más tarde
+738|Ese nombre no se puede usar
+739|{0} · {1}

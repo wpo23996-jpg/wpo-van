@@ -664,3 +664,77 @@
 663|Singapura
 664|Tokyo · Jepun
 665|Seattle · AS
+666|Lv.{0} ({1}/{2} XP)
+667|Lv.{0} membuka: Cef Mecha
+668|Papan Kedudukan
+669|Profil Pemain
+670|2–16 aksara. Tiada nama berunsur politik, seksual, kesat atau meniru pihak rasmi
+671|Ahd
+672|Isn
+673|Sel
+674|Rab
+675|Kha
+676|Jum
+677|Sab
+678|{2} {1}/{0} {3}:{4}
+679|Minggu {1}/{0}
+680|{0} h {1} j
+681|{0} j {1} m
+682|Kedudukan
+683|Keju Mingguan
+684|Global
+685|Negara Saya
+686|Kedudukan
+687|Lencana Kedudukan
+688|Mata Kedudukan
+689|Keju Minggu Ini
+690|Menyambung ke pelayan kedudukan…
+691|Pelayan kedudukan belum dibuka, papan global belum boleh dilihat
+692|Lencana diberi setiap minggu: {0} ({1} lagi) · Main {2} perlawanan kedudukan minggu ini untuk layak · Lawan AI tidak dikira
+693|Keju daripada perlawanan dalam talian minggu ini (menang 90, seri 40, kalah 15, +5 setiap keju dikutip dalam Rebut Keju) · Ditetapkan semula {0}
+694|Tidak dapat menyambung ke pelayan kedudukan. Cuba lagi nanti
+695|Belum ada sesiapa. Main satu perlawanan dalam talian untuk masuk!
+696|Belum ada yang dapat keju minggu ini
+697|Main satu perlawanan dalam talian untuk masuk kedudukan
+698|Belum ada keju minggu ini
+699|Kedudukan anda dipaparkan apabila dalam talian
+700|Tidak dapat menyambung ke pelayan kedudukan
+701|Tukar nama
+702|Laporkan nama
+703|Lencana Minggu Ini
+704|Dipaparkan hingga {0}
+705|Belum ada lencana kedudukan
+706|Pemberian seterusnya {0}
+707|Perlawanan kedudukan minggu ini: {0}/{1}. Cukup!
+708|Perlawanan kedudukan minggu ini: {0}/{1}
+709|Mata Kedudukan Tertinggi
+710|Kedudukan Global
+711|#{0}
+712|Tiada kedudukan
+713|Kedudukan Negara
+714|Kemenangan Kedudukan
+715|Jumlah Perlawanan Kedudukan
+716|Jumlah Keju
+717|Lencana Terdahulu
+718|Belum ada lencana terdahulu: main {0} perlawanan kedudukan dalam seminggu, dapatkan yang pertama pada hari Isnin
+719|Dipaparkan selepas bersambung ke pelayan kedudukan
+720|#{0} daripada {1}
+721|{0} mata
+722|Tukar Nama
+723|Masukkan nama baharu
+724|OK
+725|Pelayan kedudukan belum dibuka, nama belum boleh ditukar
+726|Menyemak…
+727|Nama ditukar kepada "{0}"
+728|Tidak dapat menyambung ke pelayan kedudukan. Cuba lagi nanti
+729|Sudah dilaporkan, terima kasih! Nama yang dilaporkan ramai pemain akan ditetapkan semula
+730|Main 3 perlawanan dalam talian dahulu sebelum melapor
+731|Laporan tidak dihantar. Cuba lagi nanti
+732|Nama mesti sekurang-kurangnya 2 aksara
+733|Nama paling banyak 16 aksara
+734|Nama mengandungi aksara yang tidak dibenarkan
+735|Nama mengandungi kandungan kesat atau sensitif. Cuba yang lain
+736|Nama ini baru disekat kerana laporan. Cuba yang lain
+737|Terlalu kerap tukar nama. Cuba lagi nanti
+738|Nama ini tidak boleh digunakan
+739|{0} · {1}

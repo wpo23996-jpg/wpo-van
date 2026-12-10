@@ -665,4 +665,76 @@
 664|Tokyo · Japan
 665|Seattle · USA
 666|Lv.{0} ({1}/{2} XP)
-667|Lv.{0} unlocks: Star Mech Chef
+667|Lv.{0} unlocks: Mecha Chef
+668|Leaderboard
+669|Player Profile
+670|2–16 characters. No political, sexual, abusive or fake-official names
+671|Sun
+672|Mon
+673|Tue
+674|Wed
+675|Thu
+676|Fri
+677|Sat
+678|{2} {0}/{1} {3}:{4}
+679|Week of {0}/{1}
+680|{0}d {1}h
+681|{0}h {1}m
+682|Ranked
+683|Weekly Cheese
+684|Global
+685|My Country
+686|Rank
+687|Tier Badge
+688|Rank Points
+689|Cheese This Week
+690|Connecting to the ranking server…
+691|The ranking server isn't live yet, so the global board isn't available
+692|Tier badges are awarded weekly: {0} (in {1}) · Play {2} ranked matches this week to qualify · Bot matches don't count
+693|Cheese earned in online matches this week (win 90, draw 40, loss 15, +5 per cheese picked up in Cheese Clash) · Resets {0}
+694|Can't reach the ranking server. Try again later
+695|No one on this board yet. Play an online match to get on it!
+696|No one has earned cheese this week
+697|Play an online match to get ranked
+698|No cheese this week yet
+699|Your rank appears once you're online
+700|Can't reach the ranking server
+701|Rename
+702|Report name
+703|This Week's Badge
+704|Shown until {0}
+705|No tier badge yet
+706|Next award {0}
+707|Ranked matches this week: {0}/{1}. You qualify!
+708|Ranked matches this week: {0}/{1}
+709|Best Rank Points
+710|Global Rank
+711|#{0}
+712|Unranked
+713|Country Rank
+714|Ranked Wins
+715|Ranked Matches
+716|Total Cheese
+717|Past Tier Badges
+718|No past badges yet: play {0} ranked matches in a week and get your first one at Monday's award
+719|Shown once connected to the ranking server
+720|#{0} of {1}
+721|{0} pts
+722|Change Name
+723|Enter a new name
+724|OK
+725|The ranking server isn't live yet, so you can't rename
+726|Checking…
+727|Name changed to "{0}"
+728|Can't reach the ranking server. Try again later
+729|Reported, thanks! Names reported by many players get reset
+730|Play 3 online matches before reporting
+731|Report didn't go through. Try again later
+732|Name must be at least 2 characters
+733|Name can be at most 16 characters
+734|Name contains characters that aren't allowed
+735|Name contains rude or sensitive content. Try another
+736|That name was just banned after reports. Try another
+737|You're changing names too often. Try again later
+738|That name can't be used
+739|{0} · {1}

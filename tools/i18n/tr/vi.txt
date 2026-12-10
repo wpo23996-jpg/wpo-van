@@ -664,3 +664,77 @@
 663|Singapore
 664|Tokyo · Nhật Bản
 665|Seattle · Mỹ
+666|Cấp {0} ({1}/{2} XP)
+667|Cấp {0} mở: Đầu bếp Mecha
+668|Bảng xếp hạng
+669|Hồ sơ người chơi
+670|2–16 ký tự. Không dùng tên nhạy cảm chính trị, tình dục, xúc phạm hoặc giả mạo chính thức
+671|CN
+672|T2
+673|T3
+674|T4
+675|T5
+676|T6
+677|T7
+678|{2} {1}/{0} {3}:{4}
+679|Tuần {1}/{0}
+680|{0} ngày {1} giờ
+681|{0} giờ {1} phút
+682|Xếp hạng
+683|Phô mai tuần
+684|Toàn cầu
+685|Nước tôi
+686|Hạng
+687|Huy hiệu hạng
+688|Điểm hạng
+689|Phô mai tuần này
+690|Đang kết nối máy chủ xếp hạng…
+691|Máy chủ xếp hạng chưa mở, tạm thời chưa xem được bảng toàn cầu
+692|Huy hiệu hạng trao mỗi tuần: {0} (còn {1}) · Đánh đủ {2} trận xếp hạng tuần này mới được xét · Trận đấu AI không tính
+693|Phô mai nhận từ trận trực tuyến tuần này (thắng 90, hòa 40, thua 15, Tranh phô mai mỗi miếng nhặt được +5) · Làm mới {0}
+694|Không kết nối được máy chủ xếp hạng, thử lại sau nhé
+695|Bảng này chưa có ai. Đánh một trận trực tuyến là lên bảng!
+696|Tuần này chưa ai nhận được phô mai
+697|Đánh một trận trực tuyến là lên bảng
+698|Tuần này chưa có phô mai
+699|Kết nối mạng để hiện hạng của bạn
+700|Không kết nối được máy chủ xếp hạng
+701|Đổi tên
+702|Báo cáo tên
+703|Huy hiệu tuần này
+704|Hiển thị đến {0}
+705|Chưa có huy hiệu hạng
+706|Lần trao tiếp theo {0}
+707|Tuần này đã đánh {0}/{1} trận xếp hạng, đủ rồi!
+708|Tuần này đã đánh {0}/{1} trận xếp hạng
+709|Điểm hạng cao nhất
+710|Hạng toàn cầu
+711|Hạng {0}
+712|Chưa lên bảng
+713|Hạng quốc gia
+714|Trận thắng xếp hạng
+715|Tổng trận xếp hạng
+716|Tổng phô mai
+717|Huy hiệu hạng trước đây
+718|Chưa có huy hiệu trước đây: mỗi tuần đánh đủ {0} trận xếp hạng, thứ Hai trao là có cái đầu tiên
+719|Hiển thị sau khi kết nối máy chủ xếp hạng
+720|Hạng {0}/{1}
+721|{0} điểm
+722|Đổi tên
+723|Nhập tên mới
+724|OK
+725|Máy chủ xếp hạng chưa mở, tạm thời chưa đổi tên được
+726|Đang kiểm tra…
+727|Đã đổi tên thành "{0}"
+728|Không kết nối được máy chủ xếp hạng, đổi lại sau nhé
+729|Đã báo cáo, cảm ơn! Tên bị nhiều người báo cáo sẽ bị đặt lại
+730|Đánh đủ 3 trận trực tuyến mới báo cáo được
+731|Báo cáo chưa gửi được, thử lại sau nhé
+732|Tên phải có ít nhất 2 ký tự
+733|Tên tối đa 16 ký tự
+734|Tên có ký tự không được dùng
+735|Tên có nội dung thô tục hoặc nhạy cảm, đổi tên khác nhé
+736|Tên này vừa bị khóa do bị báo cáo, đổi tên khác nhé
+737|Đổi tên quá thường xuyên, đợi một lát rồi đổi
+738|Tên này không dùng được
+739|{0} · {1}

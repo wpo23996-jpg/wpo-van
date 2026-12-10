@@ -664,3 +664,77 @@
 663|Singapura
 664|Tokyo · Jepang
 665|Seattle · AS
+666|Lv.{0} ({1}/{2} XP)
+667|Lv.{0} membuka: Koki Mecha
+668|Papan Peringkat
+669|Profil Pemain
+670|2–16 karakter. Tanpa nama berbau politik, seksual, kasar, atau meniru akun resmi
+671|Min
+672|Sen
+673|Sel
+674|Rab
+675|Kam
+676|Jum
+677|Sab
+678|{2} {1}/{0} {3}.{4}
+679|Minggu {1}/{0}
+680|{0} h {1} j
+681|{0} j {1} m
+682|Peringkat
+683|Keju Mingguan
+684|Global
+685|Negaraku
+686|Posisi
+687|Lencana Peringkat
+688|Poin Peringkat
+689|Keju Minggu Ini
+690|Menghubungkan ke server peringkat…
+691|Server peringkat belum aktif, jadi papan global belum bisa dilihat
+692|Lencana dibagikan tiap minggu: {0} ({1} lagi) · Main {2} pertandingan peringkat minggu ini untuk ikut · Lawan AI tidak dihitung
+693|Keju dari pertandingan online minggu ini (menang 90, seri 40, kalah 15, +5 tiap keju yang diambil di Rebut Keju) · Direset {0}
+694|Tidak bisa terhubung ke server peringkat. Coba lagi nanti
+695|Belum ada siapa pun. Main satu pertandingan online untuk masuk!
+696|Belum ada yang dapat keju minggu ini
+697|Main satu pertandingan online untuk masuk peringkat
+698|Belum ada keju minggu ini
+699|Posisimu muncul saat online
+700|Tidak bisa terhubung ke server peringkat
+701|Ganti nama
+702|Laporkan nama
+703|Lencana Minggu Ini
+704|Tampil sampai {0}
+705|Belum punya lencana peringkat
+706|Pembagian berikutnya {0}
+707|Pertandingan peringkat minggu ini: {0}/{1}. Cukup!
+708|Pertandingan peringkat minggu ini: {0}/{1}
+709|Poin Peringkat Tertinggi
+710|Peringkat Global
+711|#{0}
+712|Belum masuk
+713|Peringkat Negara
+714|Menang Peringkat
+715|Total Pertandingan Peringkat
+716|Total Keju
+717|Lencana Sebelumnya
+718|Belum ada lencana sebelumnya: main {0} pertandingan peringkat dalam seminggu, dapatkan yang pertama hari Senin
+719|Tampil setelah terhubung ke server peringkat
+720|#{0} dari {1}
+721|{0} poin
+722|Ganti Nama
+723|Masukkan nama baru
+724|OK
+725|Server peringkat belum aktif, nama belum bisa diganti
+726|Memeriksa…
+727|Nama diganti jadi "{0}"
+728|Tidak bisa terhubung ke server peringkat. Coba lagi nanti
+729|Sudah dilaporkan, terima kasih! Nama yang dilaporkan banyak pemain akan direset
+730|Main 3 pertandingan online dulu sebelum melapor
+731|Laporan gagal terkirim. Coba lagi nanti
+732|Nama minimal 2 karakter
+733|Nama maksimal 16 karakter
+734|Nama berisi karakter yang tidak diizinkan
+735|Nama berisi konten kasar atau sensitif. Coba yang lain
+736|Nama ini baru saja diblokir karena laporan. Coba yang lain
+737|Terlalu sering ganti nama. Coba lagi nanti
+738|Nama ini tidak bisa dipakai
+739|{0} · {1}

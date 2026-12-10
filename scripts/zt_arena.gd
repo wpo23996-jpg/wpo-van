@@ -5460,8 +5460,8 @@ func _draw_hud() -> void:
 			var kb: float = get_viewport().get_visible_rect().size.y / 720.0
 			var fs: int = int(13.0 * kb)   # 照参考影片：别人头顶的名字和血条都很小，不抢人物
 			var np2 := Vector2(bp.x - 90.0 * kb, bp.y - 6.0 * kb)
-			hud.draw_string_outline(font, np2, String(b["name"]), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, int(5.0 * kb), Color(0.06, 0.07, 0.16))
-			hud.draw_string(font, np2, String(b["name"]), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, Color(1.0, 0.62, 0.58) if foe_b else Color(0.70, 0.86, 1.0))
+			hud.draw_string_outline(font, np2, ZtLang.t(String(b["name"])), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, int(5.0 * kb), Color(0.06, 0.07, 0.16))
+			hud.draw_string(font, np2, ZtLang.t(String(b["name"])), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, Color(1.0, 0.62, 0.58) if foe_b else Color(0.70, 0.86, 1.0))
 			_hp_num(bp, int(maxf(0.0, float(b["hp"])) * HP_SHOW * 100.0 / BOT_HP * 1.72), kb)
 			_lv_badge(bp, 80.0, int(b.get("lv", 1)), kb * 0.8, -1.0, foe_b)   # 牌缩小到 0.8，条宽按 64 / 0.8 换算
 	if not bots.is_empty() and mode == "cheese":

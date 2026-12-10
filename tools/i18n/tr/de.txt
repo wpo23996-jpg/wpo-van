@@ -664,3 +664,77 @@
 663|Singapur
 664|Tokio · Japan
 665|Seattle · USA
+666|Lv.{0} ({1}/{2} XP)
+667|Lv.{0} schaltet frei: Mecha-Koch
+668|Rangliste
+669|Spielerprofil
+670|2–16 Zeichen. Keine politischen, sexuellen, beleidigenden oder offiziell wirkenden Namen
+671|So
+672|Mo
+673|Di
+674|Mi
+675|Do
+676|Fr
+677|Sa
+678|{2} {1}.{0}. {3}:{4}
+679|Woche ab {1}.{0}.
+680|{0} T {1} Std.
+681|{0} Std. {1} Min.
+682|Ranked
+683|Käse der Woche
+684|Weltweit
+685|Mein Land
+686|Platz
+687|Rangabzeichen
+688|Rangpunkte
+689|Käse diese Woche
+690|Verbinde mit dem Ranglisten-Server…
+691|Der Ranglisten-Server ist noch nicht online, die Weltrangliste ist nicht verfügbar
+692|Rangabzeichen werden wöchentlich vergeben: {0} (in {1}) · Spiele diese Woche {2} Ranked-Matches, um teilzunehmen · KI-Matches zählen nicht
+693|Diese Woche online verdienter Käse (Sieg 90, Remis 40, Niederlage 15, +5 pro Käse im Käse-Kampf) · Zurückgesetzt {0}
+694|Ranglisten-Server nicht erreichbar. Versuch es später nochmal
+695|Noch niemand hier. Spiel ein Online-Match, um reinzukommen!
+696|Diese Woche hat noch niemand Käse verdient
+697|Spiel ein Online-Match, um gelistet zu werden
+698|Diese Woche noch kein Käse
+699|Dein Platz erscheint, sobald du online bist
+700|Ranglisten-Server nicht erreichbar
+701|Umbenennen
+702|Namen melden
+703|Abzeichen der Woche
+704|Angezeigt bis {0}
+705|Noch kein Rangabzeichen
+706|Nächste Vergabe {0}
+707|Ranked-Matches diese Woche: {0}/{1}, geschafft!
+708|Ranked-Matches diese Woche: {0}/{1}
+709|Beste Rangpunkte
+710|Weltrang
+711|Platz {0}
+712|Nicht gelistet
+713|Landesrang
+714|Ranked-Siege
+715|Ranked-Matches
+716|Käse insgesamt
+717|Frühere Rangabzeichen
+718|Noch keine früheren Abzeichen: Spiele {0} Ranked-Matches in einer Woche, dann gibt's am Montag das erste
+719|Wird angezeigt, sobald der Ranglisten-Server verbunden ist
+720|Platz {0} von {1}
+721|{0} Pkt.
+722|Namen ändern
+723|Neuen Namen eingeben
+724|OK
+725|Der Ranglisten-Server ist noch nicht online, Umbenennen geht noch nicht
+726|Wird geprüft…
+727|Name geändert in „{0}“
+728|Ranglisten-Server nicht erreichbar. Versuch es später nochmal
+729|Gemeldet, danke! Oft gemeldete Namen werden zurückgesetzt
+730|Spiel erst 3 Online-Matches, dann kannst du melden
+731|Meldung nicht gesendet. Versuch es später nochmal
+732|Der Name braucht mindestens 2 Zeichen
+733|Der Name darf höchstens 16 Zeichen haben
+734|Der Name enthält unzulässige Zeichen
+735|Der Name enthält Unanständiges oder Heikles. Nimm einen anderen
+736|Dieser Name wurde gerade nach Meldungen gesperrt. Nimm einen anderen
+737|Du änderst den Namen zu oft. Versuch es später nochmal
+738|Dieser Name ist nicht erlaubt
+739|{0} · {1}

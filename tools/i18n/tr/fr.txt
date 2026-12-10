@@ -664,3 +664,77 @@
 663|Singapour
 664|Tokyo · Japon
 665|Seattle · États-Unis
+666|Niv.{0} ({1}/{2} XP)
+667|Niv.{0} débloque : Chef méca
+668|Classement
+669|Profil du joueur
+670|2 à 16 caractères. Pas de nom politique, sexuel, injurieux ou se faisant passer pour officiel
+671|Dim.
+672|Lun.
+673|Mar.
+674|Mer.
+675|Jeu.
+676|Ven.
+677|Sam.
+678|{2} {1}/{0} {3}:{4}
+679|Semaine du {1}/{0}
+680|{0} j {1} h
+681|{0} h {1} min
+682|Classé
+683|Fromage de la semaine
+684|Monde
+685|Mon pays
+686|Rang
+687|Badge de rang
+688|Points de rang
+689|Fromage cette semaine
+690|Connexion au serveur de classement…
+691|Le serveur de classement n'est pas encore ouvert : classement mondial indisponible
+692|Badges attribués chaque semaine : {0} (dans {1}) · Jouez {2} parties classées cette semaine pour participer · Les parties contre l'IA ne comptent pas
+693|Fromage gagné en ligne cette semaine (victoire 90, nul 40, défaite 15, +5 par fromage ramassé au Choc du fromage) · Remise à zéro {0}
+694|Serveur de classement injoignable. Réessayez plus tard
+695|Personne encore. Jouez une partie en ligne pour y figurer !
+696|Personne n'a encore gagné de fromage cette semaine
+697|Jouez une partie en ligne pour être classé
+698|Pas encore de fromage cette semaine
+699|Votre rang s'affiche une fois en ligne
+700|Serveur de classement injoignable
+701|Renommer
+702|Signaler le nom
+703|Badge de la semaine
+704|Affiché jusqu'au {0}
+705|Pas encore de badge de rang
+706|Prochaine attribution {0}
+707|Parties classées cette semaine : {0}/{1}, c'est bon !
+708|Parties classées cette semaine : {0}/{1}
+709|Meilleurs points de rang
+710|Rang mondial
+711|{0}e
+712|Non classé
+713|Rang national
+714|Victoires classées
+715|Parties classées
+716|Fromage total
+717|Anciens badges
+718|Aucun ancien badge : jouez {0} parties classées dans la semaine pour obtenir le premier lundi
+719|Affiché une fois connecté au serveur de classement
+720|{0}e sur {1}
+721|{0} pts
+722|Changer de nom
+723|Saisissez un nouveau nom
+724|OK
+725|Le serveur de classement n'est pas encore ouvert : impossible de changer de nom
+726|Vérification…
+727|Nom changé en « {0} »
+728|Serveur de classement injoignable. Réessayez plus tard
+729|Signalé, merci ! Les noms signalés par plusieurs joueurs sont réinitialisés
+730|Jouez 3 parties en ligne avant de signaler
+731|Le signalement n'est pas parti. Réessayez plus tard
+732|Le nom doit faire au moins 2 caractères
+733|Le nom fait au maximum 16 caractères
+734|Le nom contient des caractères interdits
+735|Le nom contient un contenu grossier ou sensible. Choisissez-en un autre
+736|Ce nom vient d'être banni suite à des signalements. Choisissez-en un autre
+737|Vous changez de nom trop souvent. Réessayez plus tard
+738|Ce nom ne peut pas être utilisé
+739|{0} · {1}
