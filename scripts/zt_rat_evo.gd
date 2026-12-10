@@ -19,7 +19,7 @@ const SAMPLE_GOLD: int = 15         # 每个进化样本结算时多给的奶酪
 # skill / weak 是给玩家看的一句话（新物种卡、以后的小报和图鉴都用这一份）
 const KINDS: Dictionary = {
 	"wet": {"name": "湿毛鼠", "skill": "浑身湿透，火烧只吃三成伤害", "weak": "怕拍打：锅拍和肉丸砸中伤害翻倍", "acc": ""},
-	"lid": {"name": "锅盖鼠", "skill": "举着锅盖，正面挡住远程弹道", "weak": "绕到侧后打，近身一拍就拍飞锅盖", "acc": "evo_lid"},
+	"lid": {"name": "锅盖鼠", "skill": "头扣锅盖，正面挡住远程弹道", "weak": "绕到侧后打，近身一拍就拍飞锅盖", "acc": "evo_lid"},
 	"dig": {"name": "打洞鼠", "skill": "钻进地下绕开炮塔，从侧面冒出来", "weak": "冒头前地上鼓土包，出洞会晕 1 秒", "acc": "evo_helmet_miner"},
 	"stack": {"name": "叠罗汉鼠", "skill": "四只叠成一摞，被范围攻击打中就散开", "weak": "叠着走得慢，单体攻击伤害多 50%", "acc": ""},
 	"deliv": {"name": "外卖鼠", "skill": "不理人，直冲奶酪台偷走 3 块就跑", "weak": "血少，被蜂蜜粘住就跑不动", "acc": "evo_helmet_deliv"},
@@ -32,7 +32,7 @@ const ORDER: Array = ["wet", "lid", "dig", "stack", "deliv", "cap", "fake", "pli
 # 配件挂在老鼠骨架的 head 骨上。数值是骨架空间（老鼠模型原始单位，鼻子朝 +Z，身高约 0.41）里的中心、宽度、朝向（度）
 # 用 tools/zt_evo_show.gd 渲染核对过
 const ACC_FIT: Dictionary = {
-	"evo_lid": {"at": Vector3(0.0, 0.27, 0.52), "w": 0.30, "rot": Vector3(90.0, 0.0, 0.0)},
+	"evo_lid": {"at": Vector3(0.0, 0.44, 0.35), "w": 0.27, "rot": Vector3(20.0, 0.0, 0.0)},
 	"evo_helmet_miner": {"at": Vector3(0.0, 0.40, 0.32), "w": 0.26, "rot": Vector3(-8.0, -90.0, 0.0)},
 	"evo_helmet_deliv": {"at": Vector3(0.0, 0.41, 0.32), "w": 0.25, "rot": Vector3(-8.0, 0.0, 0.0)},
 	"evo_bottlecap": {"at": Vector3(0.0, 0.385, 0.32), "w": 0.22, "rot": Vector3(-8.0, 0.0, 0.0)},
@@ -1088,11 +1088,10 @@ static func _portrait(port: SubViewport, kind: String) -> Node3D:
 			e2.position = Vector3(0, 0.62 + 0.58 * float(i), -0.08 * float(i % 2))
 			e2.rotation_degrees.y = [12.0, -16.0, 6.0][i]
 		cam.look_at_from_position(Vector3(2.0, 2.1, 5.4), Vector3(0, 1.3, 0.3))
-	# 锅盖鼠正面会被锅盖整个挡住：转成侧身，露出脸和举着的锅盖
-	var yaw0: float = -62.0 if kind == "lid" else (24.0 if kind == "deliv" else 8.0)
+	var yaw0: float = 24.0 if kind == "deliv" else 8.0
 	if kind != "stack":
 		# 鼠头在模型里约 (0, 0.8, 0.7)，跟着身体转角算出头的位置，镜头在它斜前方稍高处，框住头、耳朵和头上的配件
-		var head: Vector3 = Vector3(0.0, 0.70, 0.74).rotated(Vector3.UP, deg_to_rad(yaw0 + 7.0))
+		var head: Vector3 = Vector3(0.0, 0.78 if kind == "lid" else 0.70, 0.74).rotated(Vector3.UP, deg_to_rad(yaw0 + 7.0))
 		cam.look_at_from_position(head + Vector3(0.95, 0.38, 2.2), head)
 	holder.rotation_degrees.y = yaw0
 	var tw := holder.create_tween().set_loops()
