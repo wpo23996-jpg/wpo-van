@@ -906,3 +906,19 @@
 905|Lahjoimme Rottakuninkaan! Se lähtee vastustajien perään
 906|Rottakuningas kääntyi meitä vastaan! Ruoki juustoa ja voita se takaisin
 907|Vastustajat lahjoivat Rottakuninkaan! Ruoki juustoa ja voita se takaisin
+908|Vaihtokeitto
+909|Juustofutis · Roiskaise vaihtokeittoa vastustajaan ja ohjaa hänen kehoaan 8 s
+910|Roiski vaihtokeittoa ja ohjaa vastustajaa. Ensimmäinen 2 maaliin voittaa!
+911|Osu vastustajaan, vaihda kehoa!
+912|Kentälle ilmestyi kulho vaihtokeittoa!
+913|Sait vaihtokeiton!
+914|Vaihtokeitto! Napauta hyökkäystä, osu vastustajaan ja vaihda kehoa 8 s
+915|Ohi
+916|Osui! Ohjaat pelaajan {0} kehoa 8 s
+917|Sinuun osui! Ohjaat pelaajan {0} kehoa 8 s
+918|VAIHTO!
+919|{0} ja {1} vaihtoivat kehoa!
+920|Aika loppui, vaihdettu takaisin!
+921|Ohjaat {0}
+922|Vastustaja ohjaa {0}
+923|Vaihdettu {0}

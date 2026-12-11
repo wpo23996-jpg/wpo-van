@@ -906,3 +906,19 @@
 905|Abbiamo corrotto il Re Ratto! Va contro i nemici
 906|Il Re Ratto ci si è rivoltato contro! Dagli formaggio per riprendertelo
 907|I nemici hanno corrotto il Re Ratto! Dagli formaggio per riprendertelo
+908|Zuppa scambia-corpi
+909|Calcio al formaggio · Colpisci un avversario con la zuppa e guida il suo corpo per 8 s
+910|Lancia la zuppa per guidare un avversario. Vince chi segna 2 gol!
+911|Colpisci un avversario, scambia i corpi!
+912|È comparsa una ciotola di zuppa scambia-corpi!
+913|Zuppa presa!
+914|Zuppa presa! Tocca attacco per colpire un avversario e scambiare i corpi per 8 s
+915|Mancato
+916|Colpito! Guidi il corpo di {0} per 8 s
+917|Sei stato colpito! Guidi il corpo di {0} per 8 s
+918|SCAMBIO!
+919|{0} e {1} si sono scambiati il corpo!
+920|Tempo scaduto, corpi riscambiati!
+921|Lo guidi tu {0}
+922|Lo guida l'avversario {0}
+923|Scambiato {0}

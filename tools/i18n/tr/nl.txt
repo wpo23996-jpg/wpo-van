@@ -906,3 +906,19 @@
 905|We hebben de Rattenkoning omgekocht! Hij gaat op de vijand af
 906|De Rattenkoning keert zich tegen ons! Voer kaas om hem terug te winnen
 907|De vijand heeft de Rattenkoning omgekocht! Voer kaas om hem terug te winnen
+908|Wisselsoep
+909|Kaasvoetbal · Raak een tegenstander met wisselsoep en bestuur 8 s zijn lijf
+910|Gooi wisselsoep en bestuur een tegenstander. Wie eerst 2 keer scoort, wint!
+911|Raak een tegenstander, wissel van lijf!
+912|Er is een kom wisselsoep verschenen!
+913|Wisselsoep gepakt!
+914|Wisselsoep! Tik aanval om een tegenstander te raken en 8 s te wisselen
+915|Mis
+916|Raak! Je bestuurt 8 s het lijf van {0}
+917|Je bent geraakt! Je bestuurt 8 s het lijf van {0}
+918|WISSEL!
+919|{0} en {1} zijn van lijf gewisseld!
+920|Tijd om, teruggewisseld!
+921|Jij bestuurt {0}
+922|Tegenstander bestuurt {0}
+923|Gewisseld {0}

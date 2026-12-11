@@ -42,7 +42,7 @@ func _init(arena: Node) -> void:
 func setup() -> void:
 	show = a.fat_show >= 0.0
 	if show:
-		next_t = 3.0
+		next_t = 5.0
 	sc = Vector2i(a.score_p, a.score_e)
 
 
@@ -99,6 +99,10 @@ func has_soup(u: Dictionary) -> bool:
 
 func frame(dt: float) -> void:
 	anim_t += dt
+	if show and int(stat["hit"]) == 0 and a.ball_holder.is_empty():
+		# 录屏演示：第一次换身前主厨不去碰球（要演“泼中对方持球人、开着他带球进门”）
+		a.ball_kicker = a.chef
+		a.ball_lock = maxf(float(a.ball_lock), 0.05)
 	if a.score_p != sc.x or a.score_e != sc.y:
 		# 有人进球：全场回开球位，换身全部提前结束
 		if not pb.is_empty() and a.score_p > sc.x:
@@ -144,8 +148,8 @@ func _spawn_bowl() -> void:
 	bowl_pos.y = 0.0
 	bowl_on = true
 	if bowl_node == null:
-		bowl_node = _bowl_model(0.62)
-		bowl_ring = a._ring(Color(SOUP_COL.r, SOUP_COL.g, SOUP_COL.b, 0.9), 0.72, 0.12)
+		bowl_node = _bowl_model(0.55)
+		bowl_ring = a._ring(Color(SOUP_COL.r, SOUP_COL.g, SOUP_COL.b, 0.95), 0.95, 0.18)
 		a.add_child(bowl_ring)
 	bowl_node.visible = true
 	bowl_ring.visible = true
@@ -158,7 +162,7 @@ func _spawn_bowl() -> void:
 	a._sfx("coin")
 	a._say("场上出现了一碗换身汤！")
 	if a.demo:
-		print("ZTSWAP bowl pos=", bowl_pos.snapped(Vector3(0.1, 0.1, 0.1)), " t=", snappedf(a.clock, 0.1))
+		print("ZTSWAP bowl pos=", bowl_pos.snapped(Vector3(0.1, 0.1, 0.1)), " node=", bowl_node != null, " chef=", (a.chef["pos"] as Vector3).snapped(Vector3(0.1, 0.1, 0.1)), " t=", snappedf(a.clock, 0.1))
 
 
 func _bowl_model(h: float) -> Node3D:
@@ -318,7 +322,7 @@ func start_pair(ta: Dictionary, tb: Dictionary) -> void:
 			a._say("泼中了！你在开 %s 的身体，8 秒" % String(pb["name"]))
 		else:
 			a._say("被泼中了！你在开 %s 的身体，8 秒" % String(pb["name"]))
-		a._big_banner("换身！", SOUP_COL, 104.0, 104)
+		a._big_banner("换身！", SOUP_COL, 170.0, 96)
 	else:
 		ta["team"] = 1 - int(ta["team"])
 		tb["team"] = 1 - int(tb["team"])
@@ -555,7 +559,7 @@ func _view(_dt: float) -> void:
 		var k: float = 1.0 + 0.12 * sin(anim_t * 6.0)
 		bowl_ring.scale = Vector3(k, 0.2, k)
 	if not holder.is_empty() and hold_node != null:
-		hold_node.position = (holder["pos"] as Vector3) + Vector3(0.0, a._hero_h() * 0.94 + 0.55 + 0.06 * sin(anim_t * 5.0), 0.0)
+		hold_node.position = (holder["pos"] as Vector3) + Vector3(0.0, a._hero_h() * 0.28 + 2.75 + 0.06 * sin(anim_t * 5.0), 0.0)
 		hold_node.rotation.y = anim_t * 2.0
 	for p in pairs:
 		var left: int = int(ceil(float(p["t"])))
@@ -563,7 +567,7 @@ func _view(_dt: float) -> void:
 		for i in 2:
 			var u: Dictionary = ps[i]
 			var tag: Label3D = p["tags"][i]
-			tag.position = (u["pos"] as Vector3) + Vector3(0.0, a._hero_h() * 0.28 + 2.35, 0.0)
+			tag.position = (u["pos"] as Vector3) + Vector3(0.0, a._hero_h() * 0.28 + 3.75, 0.0)
 			var t: int = team_of(u)
 			if is_pb(u):
 				tag.text = "你在开 %d" % left
@@ -651,8 +655,8 @@ func net_frame(sw: Dictionary, units: Dictionary, mate: int, dt: float) -> void:
 			bowl_pos = sw["pos"]
 			bowl_on = true
 			if bowl_node == null:
-				bowl_node = _bowl_model(0.62)
-				bowl_ring = a._ring(Color(SOUP_COL.r, SOUP_COL.g, SOUP_COL.b, 0.9), 0.72, 0.12)
+				bowl_node = _bowl_model(0.55)
+				bowl_ring = a._ring(Color(SOUP_COL.r, SOUP_COL.g, SOUP_COL.b, 0.95), 0.95, 0.18)
 				a.add_child(bowl_ring)
 			bowl_node.visible = true
 			bowl_ring.visible = true
@@ -759,7 +763,7 @@ func net_event(d: Dictionary, units: Dictionary) -> void:
 			if is_same(ua, a.chef) or is_same(ub, a.chef):
 				var o: Dictionary = ub if is_same(ua, a.chef) else ua
 				a._say(("泼中了！你在开 %s 的身体，8 秒" if is_same(ua, a.chef) else "被泼中了！你在开 %s 的身体，8 秒") % String(o.get("name", "?")))
-				a._big_banner("换身！", SOUP_COL, 104.0, 104)
+				a._big_banner("换身！", SOUP_COL, 170.0, 96)
 			elif not ua.is_empty() and not ub.is_empty():
 				a._say("%s 和 %s 换身了！" % [String(ua.get("name", "?")), String(ub.get("name", "?"))])
 		K.EV_END:

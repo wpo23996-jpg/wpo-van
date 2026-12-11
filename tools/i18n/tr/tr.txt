@@ -906,3 +906,19 @@
 905|Fare Kralı'na rüşvet verdik! Rakibin peşinde
 906|Fare Kralı bize döndü! Geri almak için peynir ver
 907|Rakip Fare Kralı'na rüşvet verdi! Geri almak için peynir ver
+908|Beden Değiştirme Çorbası
+909|Peynir Futbolu · Rakibe çorba sıçrat, 8 sn onun bedenini yönet
+910|Çorbayı sıçrat, rakibi yönet. İlk 2 golü atan kazanır!
+911|Rakibi vur, bedenleri değiş!
+912|Bir kase değiştirme çorbası belirdi!
+913|Çorbayı aldın!
+914|Çorba sende! Saldırıya dokun, rakibe sıçrat ve 8 sn beden değiştir
+915|Iskaladın
+916|İsabet! 8 sn {0} bedenini yönetiyorsun
+917|Sıçratıldın! 8 sn {0} bedenini yönetiyorsun
+918|DEĞİŞ!
+919|{0} ile {1} beden değiştirdi!
+920|Süre doldu, geri değiştiniz!
+921|Sen yönetiyorsun {0}
+922|Rakip yönetiyor {0}
+923|Değişti {0}

@@ -906,3 +906,19 @@
 905|Subornamos o Rei Rato! Ele vai atrás do rival
 906|O Rei Rato virou contra nós! Dê queijo para recuperá-lo
 907|O rival subornou o Rei Rato! Dê queijo para recuperá-lo
+908|Sopa da troca
+909|Futebol de queijo · Acerte um rival com a sopa da troca e controle o corpo dele por 8 s
+910|Jogue a sopa da troca e controle um rival. Quem fizer 2 gols vence!
+911|Acerte um rival, troque de corpo!
+912|Apareceu uma tigela de sopa da troca!
+913|Pegou a sopa da troca!
+914|Pegou a sopa! Toque em atacar para acertar um rival e trocar de corpo por 8 s
+915|Errou
+916|Acertou! Você controla o corpo de {0} por 8 s
+917|Você foi atingido! Controla o corpo de {0} por 8 s
+918|TROCA!
+919|{0} e {1} trocaram de corpo!
+920|Tempo esgotado, voltaram ao normal!
+921|Você controla {0}
+922|Rival controla {0}
+923|Trocado {0}

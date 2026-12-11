@@ -906,3 +906,19 @@
 905|Kita sogok Raja Tikus! Ia kejar lawan
 906|Raja Tikus berpaling tadah! Beri keju untuk rampas semula
 907|Lawan sogok Raja Tikus! Beri keju untuk rampas semula
+908|Sup Tukar Badan
+909|Bola Sepak Keju · Simbah lawan dengan Sup Tukar Badan dan kawal badannya 8 saat
+910|Simbah sup untuk kawal badan lawan. Pertama 2 gol menang!
+911|Simbah lawan, tukar badan!
+912|Semangkuk Sup Tukar Badan muncul!
+913|Dapat Sup Tukar Badan!
+914|Dapat sup! Ketik serang untuk simbah lawan dan tukar badan 8 saat
+915|Tersasar
+916|Kena! Kamu kawal badan {0} selama 8 saat
+917|Kamu disimbah! Kamu kawal badan {0} selama 8 saat
+918|TUKAR!
+919|{0} dan {1} bertukar badan!
+920|Masa tamat, kembali ke badan asal!
+921|Kamu kawal {0}
+922|Lawan kawal {0}
+923|Bertukar {0}

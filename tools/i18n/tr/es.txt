@@ -906,3 +906,19 @@
 905|¡Sobornamos al Rey Rata! Va a por el rival
 906|¡El Rey Rata se volvió contra nosotros! Dale queso para recuperarlo
 907|¡El rival sobornó al Rey Rata! Dale queso para recuperarlo
+908|Sopa de cambio
+909|Fútbol de queso · Salpica a un rival con sopa de cambio y controla su cuerpo 8 s
+910|¡Lanza la sopa de cambio y controla a un rival! ¡Gana quien marque 2 goles!
+911|¡Salpica a un rival y cambia de cuerpo!
+912|¡Apareció un tazón de sopa de cambio!
+913|¡Tienes sopa de cambio!
+914|¡Sopa de cambio! Toca atacar para salpicar a un rival y cambiar de cuerpo 8 s
+915|Fallaste
+916|¡Acertaste! Controlas el cuerpo de {0} 8 s
+917|¡Te salpicaron! Controlas el cuerpo de {0} 8 s
+918|¡CAMBIO!
+919|¡{0} y {1} cambiaron de cuerpo!
+920|¡Se acabó el tiempo, volvieron a cambiar!
+921|Lo controlas {0}
+922|Lo controla el rival {0}
+923|Cambiado {0}

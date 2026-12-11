@@ -906,3 +906,19 @@
 905|Wir haben den Rattenkönig bestochen! Er geht auf die Gegner los
 906|Der Rattenkönig ist übergelaufen! Füttere Käse, um ihn zurückzuholen
 907|Die Gegner haben den Rattenkönig bestochen! Füttere Käse, um ihn zurückzuholen
+908|Tauschsuppe
+909|Käsefußball · Triff einen Gegner mit Tauschsuppe und steuere 8 s seinen Körper
+910|Tauschsuppe werfen, Gegner steuern. Wer zuerst 2 Tore schießt, gewinnt!
+911|Gegner treffen, Körper tauschen!
+912|Eine Schüssel Tauschsuppe ist aufgetaucht!
+913|Tauschsuppe geholt!
+914|Tauschsuppe! Tippe Angriff, triff einen Gegner und tausche 8 s die Körper
+915|Daneben
+916|Treffer! Du steuerst 8 s den Körper von {0}
+917|Erwischt! Du steuerst 8 s den Körper von {0}
+918|TAUSCH!
+919|{0} und {1} haben die Körper getauscht!
+920|Zeit um, zurückgetauscht!
+921|Du steuerst {0}
+922|Gegner steuert {0}
+923|Getauscht {0}

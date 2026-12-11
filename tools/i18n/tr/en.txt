@@ -906,3 +906,19 @@
 905|We bribed the Rat King! It's going after the enemy
 906|The Rat King turned on us! Feed it cheese to win it back
 907|The enemy bribed the Rat King! Feed it cheese to win it back
+908|Swap Soup
+909|Cheese Soccer · Splash a foe with Swap Soup and drive their body for 8s
+910|Splash Swap Soup to drive a foe's body. First to 2 goals wins!
+911|Splash a foe, swap bodies!
+912|A bowl of Swap Soup appeared!
+913|Got Swap Soup!
+914|Got Swap Soup! Tap attack to splash a foe and swap bodies for 8s
+915|Missed
+916|Hit! You're driving {0}'s body for 8s
+917|You got splashed! You're driving {0}'s body for 8s
+918|SWAP!
+919|{0} and {1} swapped bodies!
+920|Time's up, swapped back!
+921|You drive {0}
+922|Foe drives {0}
+923|Swapped {0}

@@ -906,3 +906,19 @@
 905|On a soudoyé le Roi Rat ! Il fonce sur l'ennemi
 906|Le Roi Rat s'est retourné contre nous ! Donne du fromage pour le récupérer
 907|L'ennemi a soudoyé le Roi Rat ! Donne du fromage pour le récupérer
+908|Soupe d'échange
+909|Foot fromage · Asperge un adversaire de soupe d'échange et contrôle son corps 8 s
+910|Lance la soupe d'échange pour contrôler un adversaire. 2 buts pour gagner !
+911|Asperge un adversaire, échange vos corps !
+912|Un bol de soupe d'échange est apparu !
+913|Soupe d'échange récupérée !
+914|Soupe d'échange ! Touche attaque pour asperger un adversaire et échanger 8 s
+915|Raté
+916|Touché ! Tu contrôles le corps de {0} pendant 8 s
+917|Tu t'es fait asperger ! Tu contrôles le corps de {0} pendant 8 s
+918|ÉCHANGE !
+919|{0} et {1} ont échangé leurs corps !
+920|Temps écoulé, retour à la normale !
+921|Tu pilotes {0}
+922|L'adversaire pilote {0}
+923|Échangé {0}

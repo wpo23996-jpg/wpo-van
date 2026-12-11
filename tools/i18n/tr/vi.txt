@@ -906,3 +906,19 @@
 905|Ta đã mua chuộc Vua Chuột! Nó đi cắn đối thủ
 906|Vua Chuột trở mặt lao về phía ta! Mau cho phô mai giành lại
 907|Đối thủ đã mua chuộc Vua Chuột! Mau cho phô mai giành lại
+908|Súp hoán đổi
+909|Bóng đá phô mai · Hắt súp hoán đổi trúng đối thủ, điều khiển cơ thể họ 8 giây
+910|Hắt súp để điều khiển đối thủ. Ai ghi 2 bàn trước thắng!
+911|Hắt trúng đối thủ, đổi thân xác!
+912|Một bát súp hoán đổi xuất hiện!
+913|Lấy được súp hoán đổi!
+914|Có súp! Chạm tấn công để hắt vào đối thủ, trúng thì hoán đổi 8 giây
+915|Trượt rồi
+916|Trúng! Bạn đang điều khiển cơ thể {0} trong 8 giây
+917|Bạn bị hắt trúng! Đang điều khiển cơ thể {0} trong 8 giây
+918|HOÁN ĐỔI!
+919|{0} và {1} đã hoán đổi thân xác!
+920|Hết giờ, đã đổi lại!
+921|Bạn điều khiển {0}
+922|Đối thủ điều khiển {0}
+923|Hoán đổi {0}
