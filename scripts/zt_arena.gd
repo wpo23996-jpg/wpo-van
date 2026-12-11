@@ -1599,12 +1599,23 @@ func _c3_polish(root: Node, file: String) -> void:
 			continue
 		for si in mi.mesh.get_surface_count():
 			var m0: Material = mi.get_active_material(si)
-			if m0 is StandardMaterial3D and not jtheme.is_empty() and file.get_file() == "block_bush.glb" and (m0 as StandardMaterial3D).albedo_texture != null:
+			if m0 is StandardMaterial3D and not jtheme.is_empty() and file.get_file() in ["block_bush.glb", "jelly_bush.glb"] and (m0 as StandardMaterial3D).albedo_texture != null:
 				mi.set_surface_override_material(si, _candy_bush_mat((m0 as StandardMaterial3D).albedo_texture))
 			elif m0 is StandardMaterial3D:
 				var m: StandardMaterial3D = m0.duplicate()
 				m.albedo_color = Color(m.albedo_color.r * 1.05, m.albedo_color.g * 1.05, m.albedo_color.b * 1.05, m.albedo_color.a)
 				_c3_grade(m, file)
+				if file.begins_with(JellyMap.DIR):
+					# 用户用 TRELLIS 做的果冻件：贴图本身是亮的糖果色，但这套战斗灯光会把模型压暗成暗红/土黄。
+					# 用贴图自发一点光把暗面托起来（像糖果透光），再加一圈边缘光，颜色接近参考图
+					m.roughness = 0.55
+					m.emission_enabled = true
+					m.emission = Color(1, 1, 1)
+					m.emission_texture = m.albedo_texture
+					m.emission_energy_multiplier = 0.26
+					m.rim_enabled = true
+					m.rim = 0.35
+					m.rim_tint = 0.7
 				mi.set_surface_override_material(si, m)
 
 
@@ -2470,7 +2481,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var isl_f: String = _c3_file("c3_island.glb", "block_island.glb")
 		if not jtheme.is_empty():
 			isl_f = JellyMap.file("pudding_bar", isl_f)
-		var piv := _c3_model(holder, isl_f, Vector3(len_x, 1.75, 1.70), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
+		var piv := _c3_model(holder, isl_f, Vector3(len_x, 1.45 if isl_f.begins_with(JellyMap.DIR) else 1.75, 1.70), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
 		if piv != null:
 			_lod_bias(piv, C3_BLOCK_LOD_BIAS)
 			if jtheme.is_empty() or not JellyMap.has_own("pudding_bar"):
@@ -2482,7 +2493,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var a: Node3D = null
 		if not jtheme.is_empty() and JellyMap.file("jelly_cube", "") != "":
 			# 果冻主题：木箱换成果冻方块（没有正式模型时临时用蛋糕；蛋糕是圆的，按一格宽、到胸口高放）
-			a = _c3_model(holder, JellyMap.cube(jtheme, cr_f), Vector3(1.72, 1.40 if not JellyMap.has_own("jelly_cube") else 1.72, 1.72), Vector3.ZERO, float(hsh % 60))
+			a = _c3_model(holder, JellyMap.cube(jtheme, cr_f), Vector3(1.72, 1.40, 1.72), Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))   # 正式果冻方块是方的，摆正（用户要整齐）
 		else:
 			a = _c3_model(holder, cr_f, Vector3(1.72, 1.72, 1.72), Vector3(0.0, 0.0, 0.0), 0.0)
 		# 核对影片：影片里是一格一只大木箱，没有旁边的小木箱
@@ -2500,7 +2511,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var b2: Node3D = null
 		if not jtheme.is_empty():
 			# 果冻主题：大果冻方块上叠一只小果冻（临时：蛋糕上放纸杯蛋糕）
-			a2 = _c3_model(holder, JellyMap.cube(jtheme, st_f), Vector3(1.4, 1.1, 1.4), Vector3.ZERO, float(hsh % 60))
+			a2 = _c3_model(holder, JellyMap.cube(jtheme, st_f), Vector3(1.4, 1.1, 1.4), Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))
 			b2 = _c3_model(holder, JellyMap.file("jelly_cube_small", st_f), Vector3(0.0, 0.9, 0.0), Vector3(0.0, 1.1, 0.0), 20.0)
 		else:
 			a2 = _c3_model(holder, st_f, Vector3(1.3, 1.3, 1.3), Vector3(0.0, 0.0, 0.0), 0.0)
