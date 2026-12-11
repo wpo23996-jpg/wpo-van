@@ -1599,11 +1599,42 @@ func _c3_polish(root: Node, file: String) -> void:
 			continue
 		for si in mi.mesh.get_surface_count():
 			var m0: Material = mi.get_active_material(si)
-			if m0 is StandardMaterial3D:
+			if m0 is StandardMaterial3D and not jtheme.is_empty() and file.get_file() == "block_bush.glb" and (m0 as StandardMaterial3D).albedo_texture != null:
+				mi.set_surface_override_material(si, _candy_bush_mat((m0 as StandardMaterial3D).albedo_texture))
+			elif m0 is StandardMaterial3D:
 				var m: StandardMaterial3D = m0.duplicate()
 				m.albedo_color = Color(m.albedo_color.r * 1.05, m.albedo_color.g * 1.05, m.albedo_color.b * 1.05, m.albedo_color.a)
 				_c3_grade(m, file)
 				mi.set_surface_override_material(si, m)
+
+
+var _cbush_mats: Dictionary = {}
+func _candy_bush_mat(tex: Texture2D) -> ShaderMaterial:
+	# 果冻主题：叶子草丛按贴图明暗重新上色成棉花糖色（只换颜色，形状、碰撞、隐身不变）
+	if _cbush_mats.has(tex):
+		return _cbush_mats[tex]
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform vec4 c_hi : source_color;
+uniform vec4 c_lo : source_color;
+void fragment() {
+	vec4 t = texture(tex, UV);
+	float l = smoothstep(0.04, 0.50, dot(t.rgb, vec3(0.30, 0.59, 0.11)));
+	ALBEDO = mix(c_lo.rgb, c_hi.rgb, l);
+	ROUGHNESS = 0.48;
+	SPECULAR = 0.45;
+	RIM = 0.35;
+	RIM_TINT = 0.6;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("tex", tex)
+	mat.set_shader_parameter("c_hi", jtheme["bush_hi"])
+	mat.set_shader_parameter("c_lo", jtheme["bush_lo"])
+	_cbush_mats[tex] = mat
+	return mat
 
 
 func _deco_commit() -> void:

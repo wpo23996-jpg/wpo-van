@@ -73,6 +73,9 @@ static func theme(map_key: String) -> Dictionary:
 			"c3brick": CREAM, "c3brick_d": acc.darkened(0.12)},
 		"island_top": m[5], "island_side": Color(1.00, 0.96, 0.86),
 		"bush": Color(0.80, 1.40, 1.15),   # 草丛调成薄荷糖绿（正式果冻生菜丛到了就不走这里）
+		# 草丛重新上色成棉花糖色（亮/暗两端），绿底图换粉，其余图换薄荷，和地砖拉开
+		"bush_hi": Color(1.00, 0.84, 0.93) if acc.g > acc.r else Color(0.80, 1.00, 0.91),
+		"bush_lo": Color(0.92, 0.46, 0.68) if acc.g > acc.r else Color(0.32, 0.74, 0.64),
 		"key": map_key,
 	}
 
