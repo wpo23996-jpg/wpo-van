@@ -2367,8 +2367,9 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 		holder.set_meta("sway_node", b_inst)
 		return holder
 	# 果冻主题：场中金锅换成金色布丁（assets/zt/jelly_map/pudding_pot.glb，没有就还是金锅；只换外观）
-	var own_pud: bool = not jtheme.is_empty() and JellyMap.has_own("pudding_pot")
-	var ps: PackedScene = _scene(JellyMap.file("pudding_pot", "") if own_pud else (_c3_file("c3_pot.glb", "soup_pot.glb") if _c3() else "soup_pot.glb"))
+	var own_pud: bool = not jtheme.is_empty() and JellyMap.has_own("pudding_pot")   # 正式模型：不再上金色
+	var pud_f: String = "" if jtheme.is_empty() else JellyMap.file("pudding_pot", "")   # 临时布丁也走金色上色
+	var ps: PackedScene = _scene(pud_f if pud_f != "" else (_c3_file("c3_pot.glb", "soup_pot.glb") if _c3() else "soup_pot.glb"))
 	if ps != null:
 		var inst: Node3D = ps.instantiate()
 		holder.add_child(inst)
@@ -2450,7 +2451,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var a: Node3D = null
 		if not jtheme.is_empty() and JellyMap.file("jelly_cube", "") != "":
 			# 果冻主题：木箱换成果冻方块（没有正式模型时临时用蛋糕；蛋糕是圆的，按一格宽、到胸口高放）
-			a = _c3_model(holder, JellyMap.file("jelly_cube", cr_f), Vector3(1.72, 1.40 if not JellyMap.has_own("jelly_cube") else 1.72, 1.72), Vector3.ZERO, float(hsh % 60))
+			a = _c3_model(holder, JellyMap.cube(jtheme, cr_f), Vector3(1.72, 1.40 if not JellyMap.has_own("jelly_cube") else 1.72, 1.72), Vector3.ZERO, float(hsh % 60))
 		else:
 			a = _c3_model(holder, cr_f, Vector3(1.72, 1.72, 1.72), Vector3(0.0, 0.0, 0.0), 0.0)
 		# 核对影片：影片里是一格一只大木箱，没有旁边的小木箱
@@ -2468,7 +2469,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var b2: Node3D = null
 		if not jtheme.is_empty():
 			# 果冻主题：大果冻方块上叠一只小果冻（临时：蛋糕上放纸杯蛋糕）
-			a2 = _c3_model(holder, JellyMap.file("jelly_cube", st_f), Vector3(1.4, 1.1, 1.4), Vector3.ZERO, float(hsh % 60))
+			a2 = _c3_model(holder, JellyMap.cube(jtheme, st_f), Vector3(1.4, 1.1, 1.4), Vector3.ZERO, float(hsh % 60))
 			b2 = _c3_model(holder, JellyMap.file("jelly_cube_small", st_f), Vector3(0.0, 0.9, 0.0), Vector3(0.0, 1.1, 0.0), 20.0)
 		else:
 			a2 = _c3_model(holder, st_f, Vector3(1.3, 1.3, 1.3), Vector3(0.0, 0.0, 0.0), 0.0)
@@ -2796,7 +2797,7 @@ func _build_map() -> void:
 
 func _cheese_mesh(parent: Node3D, size: float) -> Node3D:
 	# 果冻主题：糖果争霸、收买鼠王里的拾取物换成糖果（assets/zt/jelly_map/candy_pickup.glb，没有就还是奶酪块）
-	var own_candy: bool = not jtheme.is_empty() and mode == "cheese" and JellyMap.has_own("candy_pickup")
+	var own_candy: bool = not jtheme.is_empty() and mode == "cheese" and JellyMap.file("candy_pickup", "") != ""
 	var ps: PackedScene = _scene(JellyMap.file("candy_pickup", "cheese_gem.glb") if own_candy else "cheese_gem.glb")
 	if ps != null:
 		var inst: Node3D = ps.instantiate()

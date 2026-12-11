@@ -59,7 +59,7 @@
 - 文件取自 GitHub 上的第三方原样拷贝（Kenney 官网不在本环境网络白名单），SHA-256 c7a6b5f2…71396c 与原包 Git LFS 记录一致
 - 用途：果冻大乱炖 / 足球里被打倒变成的布丁（临时，正式模型放 assets/zt/pudding.glb 自动替换）
 
-## Kenney Food Kit 2.0 — 地图果冻主题的临时甜品（assets/zt/kenney/*.glb，cake、cake-birthday、cupcake、sundae、donut、donut-sprinkles、ice-cream-cup、strawberry、waffle、cookie-chocolate 共 10 个）
-- 作者 Kenney（www.kenney.nl），许可 CC0 1.0，可商用、无需署名。和上面的布丁同一个包、共用 kenney/Textures/colormap.png（哈希一致）。
-- 取自 GitHub 上的第三方原样拷贝（lopa-ok/Gearbound 的 models/Kitchen/GLB format），下载的 28 个文件的 SHA-256 都和 series-ai/jam-ready-assets 里官方包的 Git LFS 记录逐一核对一致。
-- 用途（scripts/zt_jelly_map.gd）：木箱临时换成 cake.glb、叠箱上的小箱换 cupcake.glb、三面台面摆甜品。用户的正式模型放 assets/zt/jelly_map/<槽位>.glb 后自动替换。
+## 地图果冻主题的临时甜品（assets/zt/tt/，scripts/zt_jelly_map.gd 用）
+- Tiny Treats - Baked Goods（Isa Lousberg，CC0）：cake_strawberry、cake_chocolate、cake_birthday、cupcake、donut_pink、donut_chocolate、cinnamon_roll、cake_strawberry_slic、waffle_stacked、cake_birthday_slice（.glb，原文件改名去掉编号）。来源 https://poly.pizza/bundle/Baked-Goods-gzJE55OWCR ，由用户用另一个 AI 逐个下载后转来；poly.pizza 标注 CC0。
+- Tiny Treats - Bakery Interior 1.1 FREE（Isa Lousberg，CC0，包内 License.txt 原文见 tt/License_TinyTreats_BakeryInterior_CC0.txt）：macaron_yellow/pink/blue、pastry_stand_A/B_decorated、cookie_jar、cream_puff（.gltf + .bin + tiny_treats_texture_1.png，原样）。来源 https://tinytreats.itch.io/bakery-interior
+- 用途：木箱临时换蛋糕（按图换口味）、叠箱顶纸杯蛋糕、糖果争霸拾取物临时用黄马卡龙、守卫战奶酪台临时用甜品展示架、三面台面摆甜品。场中金锅临时用上面的 Kenney 布丁（代码上金色）。用户的正式模型放 assets/zt/jelly_map/<槽位>.glb 后自动替换。

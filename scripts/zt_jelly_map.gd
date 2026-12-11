@@ -14,11 +14,19 @@ const DIR: String = "jelly_map/"   # 相对 A
 
 # 槽位 -> 临时顶替的现成模型（相对 assets/zt/，空 = 没有合适的，继续用原模型并调色）
 const INTERIM: Dictionary = {
-	"jelly_cube": "kenney/cake.glb",          # 木箱 → 果冻方块（临时：草莓奶油蛋糕）
-	"jelly_cube_small": "kenney/cupcake.glb", # 叠箱上面那只小箱 → 小果冻（临时：纸杯蛋糕）
-	"pudding_bar": "",                                         # 长条岛台 → 布丁长条（临时：原岛台调成草莓奶油色）
-	"jelly_bush": "",                                          # 草丛 → 果冻生菜丛（临时：原草丛调成青柠果冻绿）
+	"jelly_cube": "tt/cake_strawberry.glb",          # 木箱 → 果冻方块（临时：Tiny Treats 蛋糕，按图换口味，见 CAKE）
+	"jelly_cube_small": "tt/cupcake.glb",             # 叠箱上面那只小箱 → 小软糖（临时：纸杯蛋糕）
+	"pudding_bar": "",                                 # 长条岛台 → 布丁长条（临时：原岛台调成果冻上层 + 奶油底）
+	"jelly_bush": "",                                  # 草丛 → 果冻生菜丛（临时：原草丛调色）
+	"candy_pickup": "tt/macaron_yellow.gltf",         # 糖果争霸拾取物 → 糖果（临时：黄色马卡龙，保持和原来奶酪一样的黄色好认）
+	"pudding_pot": "kenney/pudding.glb",              # 场中金锅 → 金色布丁（临时：Kenney 布丁，代码照旧上金色）
+	"jelly_altar": "tt/pastry_stand_B_decorated.gltf", # 守卫战奶酪台 → 布丁台（临时：甜品展示架）
+	"jelly_ball": "",                                  # 足球 → 果冻球（没有合适的圆球甜品，先不换）
 }
+# 木箱位置的蛋糕口味（临时素材时按图换，和地砖色拉开）
+const CAKE: Dictionary = {"焦糖后巷": "tt/cake_chocolate.glb", "炙热烤箱场": "tt/cake_chocolate.glb", "鼠王巢穴": "tt/cake_chocolate.glb",
+	"金汤大厅": "tt/cake_birthday.glb", "面点工坊": "tt/cake_birthday.glb", "香料市集": "tt/cake_birthday.glb"}
+
 
 # 每张地图一个主题，键是 zt_arena.gd STAGE_NAMES 里的原名（显示名已由界面线程改成果冻名，见注释）。
 # [果冻名, 地砖果冻色, 柜身, 柜门, 顶线, 岛台顶层果冻色]；岛台顶层要和地砖色拉开（暖色图用巧克力/草莓色），不然岛台融进地里；墙、墙砖、矮墙底边由地砖色推出来
@@ -44,15 +52,12 @@ const CREAM: Color = Color(1.00, 0.97, 0.91)
 const CREAM2: Color = Color(0.99, 0.95, 0.88)
 
 
-# 三面台面上的摆设（换掉锅、刀、砧板）：Kenney Food Kit 甜品，[文件, x 或 "L"/"R"+z, 高度, 转角]
-# 位置沿用原来的摆设点，都在可走范围之外，不参与碰撞
+# 三面台面上的摆设（换掉锅、刀、砧板）：Tiny Treats 甜品（CC0），[文件, 高度]；位置沿用原来的摆设点，都在可走范围之外
 const DRESS: Array = [
-	["kenney/cake-birthday.glb", 0.62], ["kenney/sundae.glb", 0.70],
-	["kenney/donut-sprinkles.glb", 0.22], ["kenney/cupcake.glb", 0.42],
-	["kenney/cake.glb", 0.50], ["kenney/ice-cream-cup.glb", 0.40],
-	["kenney/pudding.glb", 0.40], ["kenney/strawberry.glb", 0.34],
-	["kenney/donut.glb", 0.22], ["kenney/cupcake.glb", 0.42],
-	["kenney/waffle.glb", 0.12], ["kenney/cookie-chocolate.glb", 0.10],
+	["tt/cake_birthday.glb", 0.50], ["tt/pastry_stand_A_decorated.gltf", 0.40], ["tt/donut_pink.glb", 0.22],
+	["tt/cupcake.glb", 0.42], ["tt/cookie_jar.gltf", 0.55], ["tt/macaron_pink.gltf", 0.22],
+	["tt/cinnamon_roll.glb", 0.30], ["tt/cake_strawberry_slic.glb", 0.34], ["tt/waffle_stacked.glb", 0.24],
+	["tt/cream_puff.gltf", 0.30], ["tt/donut_chocolate.glb", 0.22], ["tt/macaron_blue.gltf", 0.22],
 ]
 
 
@@ -67,7 +72,8 @@ static func theme(map_key: String) -> Dictionary:
 			"c3cab": m[2], "c3door": m[3], "c3top": CREAM, "c3handle": Color(1.00, 0.79, 0.24),
 			"c3brick": CREAM, "c3brick_d": acc.darkened(0.12)},
 		"island_top": m[5], "island_side": Color(1.00, 0.96, 0.86),
-		"bush": Color(0.95, 1.45, 0.85),
+		"bush": Color(0.80, 1.40, 1.15),   # 草丛调成薄荷糖绿（正式果冻生菜丛到了就不走这里）
+		"key": map_key,
 	}
 
 
@@ -80,6 +86,16 @@ static func file(slot: String, fallback: String) -> String:
 	if tmp != "" and ResourceLoader.exists(A + tmp):
 		return tmp
 	return fallback
+
+
+# 木箱：正式果冻方块 > 这张图的蛋糕口味 > 通用临时蛋糕
+static func cube(t: Dictionary, fallback: String) -> String:
+	if has_own("jelly_cube"):
+		return DIR + "jelly_cube.glb"
+	var c: String = String(CAKE.get(String(t.get("key", "")), ""))
+	if c != "" and ResourceLoader.exists(A + c):
+		return c
+	return file("jelly_cube", fallback)
 
 
 static func has_own(slot: String) -> bool:
