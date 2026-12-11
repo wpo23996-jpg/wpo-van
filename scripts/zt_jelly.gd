@@ -1487,6 +1487,8 @@ func _pud_up(e: Dictionary) -> void:
 	a._fx_parts("smoke", (u["pos"] as Vector3) + Vector3(0, 0.5, 0), 6, 3.0, 1.1, 0.45, 1.0, 180.0, 0.3)
 	a._pop((u["pos"] as Vector3) + Vector3(0, 2.2, 0), "复活了！", Color(0.6, 1.0, 0.6), true)
 	a._sfx_k("jellyBoing", -6.0 if me else -12.0)
+	if a.demo:
+		print("ZTPUD up who=", _who(u), " t=", snappedf(float(a.clock), 0.1), " at=", (u["pos"] as Vector3).snapped(Vector3.ONE * 0.1), " vis=", node.visible)
 
 
 func pud_clear() -> void:
