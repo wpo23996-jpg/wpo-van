@@ -912,6 +912,7 @@ func _swap_model(b: Dictionary, def: Dictionary) -> void:
 	if turn == null:
 		return
 	var inst: Node3D = ZtHero.spawn(def) if not def.is_empty() else null
+	ZtHero.battle_head(inst, def)   # 甜品大头英雄：战斗里头缩小，和他自己屏幕上一样
 	if inst == null:
 		def = {}
 		var consts: Dictionary = (arena.get_script() as Script).get_script_constant_map()
