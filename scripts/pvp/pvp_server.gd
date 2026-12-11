@@ -22,6 +22,8 @@ var port: int = 24680
 var fill_wait: float = 8.0
 var quit_after: int = 0           # 测试用：结束这么多局后退出
 var log_path: String = ""
+var status_path: String = ""      # --status=文件：每 5 秒写一次正在打的局数和连着的人数（自动更新据此等空闲再重启）
+var status_t: float = 0.0
 var wire: W
 var acc: float = 0.0
 var last_t: float = 0.0
@@ -72,6 +74,8 @@ func _ready() -> void:
 			quit_after = int(a.substr(21))
 		elif a.begins_with("--log="):
 			log_path = a.substr(6)
+		elif a.begins_with("--status="):
+			status_path = a.substr(9)
 		elif a.begins_with("--rtt-extra="):
 			rtt_extra_ms = float(a.substr(12))
 		elif a.begins_with("--rank="):
@@ -154,6 +158,25 @@ func _process(_dt: float) -> void:
 	if acc > R.DT * 5.0:
 		acc = 0.0
 	_rank_pump(_dt)
+	if status_path != "":
+		status_t -= _dt
+		if status_t <= 0.0:
+			status_t = 5.0
+			_write_status()
+
+
+# 给自动更新看的：没打完的局数、连着的手机数（先写临时文件再改名，读的一方不会读到半截）
+func _write_status() -> void:
+	var live: int = 0
+	for mid in matches:
+		if (matches[mid] as M).phase != M.PH_END:
+			live += 1
+	var f := FileAccess.open(status_path + ".tmp", FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string("matches=%d\npeers=%d\nready=%d\nt=%d\n" % [live, peers.size(), 1 if layouts_ready else 0, int(Time.get_unix_time_from_system())])
+	f.close()
+	DirAccess.rename_absolute(status_path + ".tmp", status_path)
 
 
 func _peer(id: int, nm: String = "") -> Dictionary:

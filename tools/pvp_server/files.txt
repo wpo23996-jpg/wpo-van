@@ -1,0 +1,24 @@
+# 联机服务器要下载的文件（仓库里的路径，一行一个）。服务器加了新脚本就加在这里；自动更新和一键安装都读这个清单。
+scripts/pvp/pvp_main.gd
+scripts/pvp/pvp_server.gd
+scripts/pvp/pvp_match.gd
+scripts/pvp/pvp_rules.gd
+scripts/pvp/pvp_wire.gd
+scripts/pvp/pvp_layout.gd
+scripts/pvp/pvp_client.gd
+scripts/pvp/zt_skill.gd
+scripts/pvp/zt_fat.gd
+scripts/pvp/zt_stew_k.gd
+scripts/pvp/pvp_stew.gd
+scripts/pvp/zt_brew_k.gd
+scripts/pvp/pvp_brew.gd
+scripts/pvp/zt_king_k.gd
+scripts/pvp/pvp_king.gd
+scripts/pvp/zt_swap_k.gd
+scripts/pvp/pvp_swap.gd
+scripts/pvp/pvp_rank_wire.gd
+scripts/pvp/pvp_rank_server.gd
+scripts/pvp/pvp_name_filter.gd
+scripts/pvp/name_block.dat
+scripts/pvp/pvp_layouts.txt
+zt_pvp.tscn

@@ -171,6 +171,13 @@ func _process(dt: float) -> void:
 	if tick_t >= 5.0:
 		tick_t = 0.0
 		_settle_if_due()
+		# 自动更新要重启排位中心时先放一个 .quit 文件：这里把数据存盘再退出（systemd 会用新版本拉起来），不丢最近 10 秒的变化
+		if FileAccess.file_exists(dir + "/.quit"):
+			DirAccess.remove_absolute(dir + "/.quit")
+			_save()
+			print("RANK_SERVER saved and quitting for update")
+			get_tree().quit(0)
+			return
 	if dirty and save_t >= 10.0:
 		save_t = 0.0
 		_save()
