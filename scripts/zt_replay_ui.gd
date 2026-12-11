@@ -1,4 +1,5 @@
 extends CanvasLayer
+const JellyPress = preload("res://scripts/zt_jelly_press.gd")
 # 回放时盖在战斗画面上的播放条（战斗场景看到 Engine meta zt_replay 才挂上）：
 #   右上「返回」+「回放」标签；底部正中：播放/暂停、倍速（1x → 2x → 4x → 0.5x）、可拖动的进度条、时间；
 #   放完弹出「回放结束」：重看 / 返回战绩。
@@ -106,11 +107,9 @@ func _button(txt: String, icon: String, size: Vector2, col: Color, txt_col: Colo
 		b.add_theme_stylebox_override(st2, _box(col, 6, Color(0.03, 0.04, 0.08), 3, 5))
 	_set_face(b, txt, icon)
 	b.button_down.connect(func() -> void:
-		var tw := b.create_tween()
-		tw.tween_property(b, "scale", Vector2(0.9, 0.9), 0.06))
+		JellyPress.press(b))
 	b.button_up.connect(func() -> void:
-		var tw := b.create_tween()
-		tw.tween_property(b, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		JellyPress.release(b)
 		a.call("_sfx", "click"))
 	b.pressed.connect(cb)
 	return b

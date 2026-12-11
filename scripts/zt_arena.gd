@@ -1,4 +1,5 @@
 extends Node3D
+const JellyPress = preload("res://scripts/zt_jelly_press.gd")
 # The bright block-built battlefield. One scene, two ways to play:
 #   guard  - rats run from their holes to the cheese store; build turrets on the marked pads and fight beside them
 #   cheese - a golden pot in the middle throws out cheese; hold ten pieces through a countdown while poison fog closes in
@@ -5854,11 +5855,10 @@ func _build_hud() -> void:
 
 
 func _squash(b: Control, down: bool) -> void:
-	var tw := b.create_tween()
 	if down:
-		tw.tween_property(b, "scale", Vector2(0.9, 0.9), 0.06)
+		JellyPress.press(b)
 	else:
-		tw.tween_property(b, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		JellyPress.release(b)
 		_sfx("click")
 
 

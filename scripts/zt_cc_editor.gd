@@ -1,4 +1,5 @@
 extends Control
+const JellyPress = preload("res://scripts/zt_jelly_press.gd")
 # 捏角色界面（试做）：左边是 3D 角色（可拖动旋转、可试动作），右边按类别挑零件和颜色。
 # 保存后写 user://zt_cc_hero.json，并把大厅存档的出战主角设成它（id = cc_player），回到大厅就是这个角色。
 # 零件和规则都在 scripts/zt_cc.gd；缩略图是用真实模型渲染的 assets/zt/cc/thumbs/<类别>_<id>.png（tools/cc/cc_thumbs.gd 生成）。
@@ -174,12 +175,8 @@ func _btn(text: String, size: Vector2, col: Color, font_size: int, skew: float =
 
 func _juicy(b: Control) -> void:
 	if b is BaseButton:
-		(b as BaseButton).button_down.connect(func():
-			b.pivot_offset = b.size * 0.5
-			b.create_tween().tween_property(b, "scale", Vector2(0.9, 0.9), 0.06))
-		(b as BaseButton).button_up.connect(func():
-			b.pivot_offset = b.size * 0.5
-			b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+		(b as BaseButton).button_down.connect(func(): JellyPress.press(b))
+		(b as BaseButton).button_up.connect(func(): JellyPress.release(b))
 
 
 # ---------- 左边：3D 角色

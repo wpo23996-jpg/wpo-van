@@ -1,4 +1,5 @@
 extends Node3D
+const JellyPress = preload("res://scripts/zt_jelly_press.gd")
 # 灶台乱斗 第1关「前厅入门竞技场」: the painted arena from the asset pack is the floor, rats follow its road
 # from the skull gate to the golden gate, the chef runs freely and swings the pan, turrets are built beside the road.
 const Outfit = preload("res://scripts/zt_skin.gd")
@@ -1879,15 +1880,11 @@ func _press_fx(b: BaseButton) -> void:
 
 
 func _btn_down(b: Control) -> void:
-	b.pivot_offset = b.size * 0.5
-	var tw := b.create_tween()
-	tw.tween_property(b, "scale", Vector2(0.9, 0.9), 0.06)
+	JellyPress.press(b)
 
 
 func _btn_up(b: Control) -> void:
-	b.pivot_offset = b.size * 0.5
-	var tw := b.create_tween()
-	tw.tween_property(b, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	JellyPress.release(b)
 	_sfx("click")
 
 

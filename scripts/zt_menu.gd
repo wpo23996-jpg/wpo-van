@@ -3,6 +3,7 @@ extends Control
 # the pieces tools/cut_ui_art.py cuts out of them. Everything the player keeps lives in user://zt_save.cfg.
 const NAMES: Array = ["前厅入门竞技场", "烈焰烧烤竞技场", "食材加工工坊", "冰霜冷库竞技场", "中央料理竞技场", "地下酒窖迷宫", "焦糖甜品熔炉", "机械传送厨房", "终极御膳大殿", "首领挑战：鼠王角斗场", "中央抢奶酪 + 跨服偷袭", "主厨自由颠勺（厨神反击）", "无尽鼠潮 + 全球榜冲分"]
 const Outfit = preload("res://scripts/zt_skin.gd")
+const JellyPress = preload("res://scripts/zt_jelly_press.gd")
 const LOBBY: String = "res://assets/zt/ui/lobby/"
 const ARENA_NAMES: Dictionary = {
 	"guard": ["前厅备餐台", "烧烤后巷", "冷库通道", "面点工坊", "海鲜档口", "深夜总厨房"],
@@ -318,9 +319,7 @@ func bind_juicy_button(b: BaseButton) -> void:
 
 
 func _btn_down(b: Control) -> void:
-	b.pivot_offset = b.size * 0.5
-	var tw := b.create_tween()
-	tw.tween_property(b, "scale", Vector2(0.9, 0.9), 0.06)
+	JellyPress.press(b)
 	# a wash of white over the button while it is held
 	if b is Button and not b.has_node("glint"):
 		var glint := Panel.new()
@@ -332,9 +331,7 @@ func _btn_down(b: Control) -> void:
 
 
 func _btn_up(b: Control) -> void:
-	b.pivot_offset = b.size * 0.5
-	var tw := b.create_tween()
-	tw.tween_property(b, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	JellyPress.release(b)
 	if b.has_node("glint"):
 		var glint: Node = b.get_node("glint")
 		b.remove_child(glint)
@@ -1822,12 +1819,10 @@ func _vtap(g: Control, cb: Callable) -> Button:
 
 
 func _press_scale(n: Control, down: bool) -> void:
-	n.pivot_offset = n.size * 0.5
-	var tw := n.create_tween()
 	if down:
-		tw.tween_property(n, "scale", Vector2(0.9, 0.9), 0.06)
+		JellyPress.press(n)
 	else:
-		tw.tween_property(n, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		JellyPress.release(n)
 		_sparks(get_global_mouse_position())
 		_sfx("click")
 
@@ -2059,11 +2054,7 @@ func _tap_ripple(at: Vector2, col: Color = Color(1.0, 0.92, 0.36, 0.95)) -> void
 func _bounce_ctrl(n: Control) -> void:
 	if n == null or not is_instance_valid(n):
 		return
-	n.pivot_offset = n.size * 0.5
-	var tw := n.create_tween()
-	tw.tween_property(n, "scale", Vector2(0.88, 0.88), 0.06).set_ease(Tween.EASE_OUT)
-	tw.tween_property(n, "scale", Vector2(1.07, 1.07), 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(n, "scale", Vector2.ONE, 0.09).set_ease(Tween.EASE_IN_OUT)
+	JellyPress.wobble(n)
 
 
 func _start_battle() -> void:
@@ -4393,11 +4384,9 @@ func _open(name_: String) -> void:
 	veil.visible = true
 	veil.modulate.a = 0.0
 	var card: Control = veil.get_child(0)
-	card.scale = Vector2(0.8, 0.8)
 	var tw := create_tween()
-	tw.set_parallel(true)
 	tw.tween_property(veil, "modulate:a", 1.0, 0.14)
-	tw.tween_property(card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	JellyPress.pop_in(card)
 	if name_ == "levels":
 		_stagger(level_grid.get_children(), 0.08)
 	elif name_ == "wardrobe":
