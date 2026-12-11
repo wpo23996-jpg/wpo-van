@@ -27,7 +27,7 @@
 26|Gelé-spark
 27|Action-tårnforsvar · Hold ut 5 bølger
 28|Godtekamp · giftskyen krymper, samle 10
-29|Kjøkkenbane · Slå osteballen med pannen i ovnsmålet
+29|Kjøkkenbane · Slå geléballen med pannen i ovnsmålet
 30|Kampanje
 31|Ni kjøkken helt til keiserhallen
 32|Bossutfordring
@@ -119,13 +119,13 @@
 118|Kjør!
 119|Samarbeid for 4: forsvar komfyren og slå rottene tilbake!
 120|Kapp 10 godterier og hold dem for å vinne!
-121|Spark osteballen i motstanderens mål!
+121|Spark geléballen i motstanderens mål!
 122|Kamp!
 123|Kart · {0}
 124|Varmer pannene… 0%
 125|Samarbeid for 4: forsvar komfyren, slå rottene tilbake!
 126|Spesialbrett
-127|Stopp rottene fra å stjele osten!
+127|Stopp rottene fra å gnage på den store puddingen!
 128|Slå og scor, knus den røde ovnen!
 129|Ekstrembrett
 130|Solo · Forsvar brett 6
@@ -191,7 +191,7 @@
 190|Låst
 191|Fullfør brett {0} først
 192|Spillguide
-193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten stjeler ost; mister du alle 20, taper du\n· Knus kasser for ost; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med kjøttboller: klissfelle\n· 1–3 stjerner etter gjenværende ost; flere stjerner, flere belønninger\n· Bruk ost i verkstedet for å oppgradere tårn for godt
+193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten gnager pudding; mister du alle 20, taper du\n· Knus kasser for ost; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med kjøttboller: klissfelle\n· 1–3 stjerner etter gjenværende pudding; flere stjerner, flere belønninger\n· Bruk ost i verkstedet for å oppgradere tårn for godt
 194|Kokkedrakter
 195|Lag
 196|Sett sammen selv\nfrisyre, klær, hatt\nvåpen, farger
@@ -253,7 +253,7 @@
 252|Honningverkstedet
 253|Nattkantina
 254|En runde!
-255|Vokt osten!
+255|Vokt puddingbordet!
 256|Jeg lager lag
 257|Takk!
 258|Bra spilt!
@@ -262,7 +262,7 @@
 261|Angrep!
 262|Ble nettopp ferdig, vent litt
 263|Hvilken Galskap kom du til i Forsvar i dag?
-264|Overlat osten til meg
+264|Overlat puddingbordet til meg
 265|Jeg åpner et rom
 266|Mine venner {0}
 267|Pokaler {0}  ·  På nett (KI)
@@ -621,7 +621,7 @@
 620|En jordhaug viser hvor den kommer opp; svimmel 1 s
 621|Fire rotter i en stabel; områdeangrep sprer dem
 622|Trege i stabel; enkeltmålangrep +50 % skade
-623|Overser deg, løper til osten, stjeler 3 og stikker
+623|Overser deg, løper til puddingbordet, gnager 3 og stikker
 624|Lite liv; honning holder den fast
 625|Korkhjelm: heltens 3 første slag gjør halv skade
 626|Svak mot tårn og områdeangrep: +50 % skade

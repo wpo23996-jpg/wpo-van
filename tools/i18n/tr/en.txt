@@ -27,7 +27,7 @@
 26|Jiggle Kick
 27|Action Tower Defense · Build towers, survive 5 waves
 28|Candy Brawl · Shrinking fog, collect 10
-29|Kitchen Pitch · Swing the pan to smash the cheese ball into the oven goal
+29|Kitchen Pitch · Swing the pan to smash the jelly ball into the oven goal
 30|Campaign
 31|Nine kitchens, all the way to the Imperial Hall
 32|Boss Challenge
@@ -119,13 +119,13 @@
 118|Go!
 119|4-player co-op: guard the stove and beat back the rats!
 120|Grab 10 candies and hold on to win!
-121|Kick the cheese ball into the enemy goal!
+121|Kick the jelly ball into the enemy goal!
 122|Fight!
 123|Map · {0}
 124|Heating the pans… 0%
 125|4-player co-op: guard the stove, beat back the rats!
 126|Special Stage
-127|Stop the rats stealing the cheese!
+127|Stop the rats nibbling the big pudding!
 128|Swing to score, blast the red oven!
 129|Extreme Stage
 130|Solo · Defense Stage 6
@@ -191,7 +191,7 @@
 190|Locked
 191|Clear stage {0} first
 192|Game Guide
-193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate steal cheese; lose all 20 and you lose\n· Break crates for cheese; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on cheese left; more stars, more rewards\n· Spend cheese in the Workshop to permanently upgrade towers
+193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate nibble the pudding; lose all 20 and you lose\n· Break crates for cheese; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on pudding left; more stars, more rewards\n· Spend cheese in the Workshop to permanently upgrade towers
 194|Chef Skins
 195|Create
 196|Mix your own\nhair, outfit, hat\nweapon, colors
@@ -253,7 +253,7 @@
 252|Honey Works
 253|Midnight Diner
 254|Let's play!
-255|Guard the cheese!
+255|Guard the pudding stand!
 256|I'll start a party
 257|Thanks!
 258|Nice game!
@@ -262,7 +262,7 @@
 261|Charge!
 262|Just finished a match, give me a sec
 263|Which Insane level did you reach in Defense today?
-264|Leave the cheese to me
+264|Leave the pudding stand to me
 265|I'll open a room
 266|My Friends {0}
 267|Trophies {0}  ·  Online (AI)
@@ -621,7 +621,7 @@
 620|A dirt mound shows where it will surface; stunned 1s on exit
 621|Four rats in a stack; area attacks scatter them
 622|Slow while stacked; single-target hits deal 50% more
-623|Ignores you, dashes to the cheese, steals 3 and runs
+623|Ignores you, dashes to the pudding stand, nibbles 3 and runs
 624|Low health; honey stops it in its tracks
 625|Bottle-cap helmet: first three hero hits deal half damage
 626|Weak to towers and area attacks: takes 50% more

@@ -27,7 +27,7 @@
 26|Frappe Gelée
 27|Tower defense d'action · Tiens 5 vagues de rats
 28|Bagarre de bonbons · brouillard qui se resserre, récolte 10
-29|Terrain cuisine · Frappe la balle de fromage dans le four
+29|Terrain cuisine · Frappe la balle en gelée dans le four
 30|Campagne
 31|Neuf cuisines jusqu'au palais impérial
 32|Défi de boss
@@ -119,13 +119,13 @@
 118|C'est parti !
 119|Coop à 4 : protège le fourneau et repousse les rats !
 120|Attrape 10 bonbons et tiens bon pour gagner !
-121|Envoie la balle de fromage dans le but adverse !
+121|Envoie la balle en gelée dans le but adverse !
 122|Au combat !
 123|Carte · {0}
 124|On chauffe les poêles… 0%
 125|Coop à 4 : protège le fourneau, repousse les rats !
 126|Niveau spécial
-127|Empêche les rats de voler le fromage !
+127|Empêche les rats de grignoter le gros flan !
 128|Frappe et marque, détruis le four rouge !
 129|Niveau extrême
 130|Solo · Défense niveau 6
@@ -191,7 +191,7 @@
 190|Verrouillé
 191|Termine d'abord le niveau {0}
 192|Guide du jeu
-193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée volent du fromage ; perds les 20 et c'est fini\n· Casse les caisses pour du fromage ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux boulettes : piège collant\n· 1 à 3 étoiles selon le fromage restant ; plus d'étoiles, plus de récompenses\n· Le fromage améliore les tours pour de bon à l'atelier
+193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée grignotent le flan ; perds les 20 et c'est fini\n· Casse les caisses pour du fromage ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux boulettes : piège collant\n· 1 à 3 étoiles selon le flan restant ; plus d'étoiles, plus de récompenses\n· Le fromage améliore les tours pour de bon à l'atelier
 194|Tenues du chef
 195|Créer
 196|Compose ton style\ncoiffure, tenue, chapeau\narme, couleurs
@@ -253,7 +253,7 @@
 252|Atelier du miel
 253|Cantine de minuit
 254|On joue !
-255|Protégez le fromage !
+255|Protégez le stand à flan !
 256|Je lance un groupe
 257|Merci !
 258|Bien joué !
@@ -262,7 +262,7 @@
 261|À l'attaque !
 262|Je viens de finir, attends un peu
 263|Tu en es à quel Fou en Défense aujourd'hui ?
-264|Je m'occupe du fromage
+264|Je m'occupe du stand à flan
 265|J'ouvre un salon
 266|Mes amis {0}
 267|Trophées {0}  ·  En ligne (IA)
@@ -621,7 +621,7 @@
 620|Une butte de terre annonce sa sortie ; étourdi 1 s en sortant
 621|Quatre rats empilés ; les attaques de zone les dispersent
 622|Lents une fois empilés ; attaques ciblées +50 % de dégâts
-623|Vous ignore, fonce au fromage, en vole 3 et s'enfuit
+623|Vous ignore, fonce au stand à flan, en grignote 3 et s'enfuit
 624|Peu de vie ; le miel l'immobilise
 625|Casque capsule : les 3 premiers coups du héros font moitié moins
 626|Faible face aux tourelles et zones : +50 % de dégâts

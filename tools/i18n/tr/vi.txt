@@ -27,7 +27,7 @@
 26|Cú sút Thạch
 27|Thủ thành hành động · Xây tháp, giữ 5 đợt chuột
 28|Loạn đấu kẹo · sương độc thu hẹp, gom đủ 10
-29|Sân bếp · Vung chảo đánh bóng phô mai vào khung lò
+29|Sân bếp · Vung chảo đánh bóng thạch vào khung lò
 30|Chiến dịch
 31|Chín gian bếp, đánh thẳng tới Đại điện
 32|Thử thách Trùm
@@ -119,13 +119,13 @@
 118|Xuất phát!
 119|Hợp tác 4 người, giữ bếp lò, đẩy lùi bầy chuột!
 120|Giành 10 viên kẹo và giữ để thắng!
-121|Sút bóng phô mai vào khung thành đối phương!
+121|Sút bóng thạch vào khung thành đối phương!
 122|Khai chiến!
 123|Bản đồ · {0}
 124|Đang làm nóng chảo… 0%
 125|Hợp tác 4 người, giữ bếp lò, đẩy lùi chuột!
 126|Màn đặc biệt
-127|Ngăn chuột khuân phô mai đi!
+127|Ngăn chuột gặm bánh flan khổng lồ!
 128|Vung chảo sút bóng, phá tan lò đỏ!
 129|Màn cực hạn
 130|Đơn · Thủ thành màn 6
@@ -191,7 +191,7 @@
 190|Chưa mở
 191|Qua màn {0} trước
 192|Hướng dẫn
-193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ trộm phô mai, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy phô mai; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo phô mai còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng phô mai ở xưởng để nâng tháp vĩnh viễn
+193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy phô mai; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng phô mai ở xưởng để nâng tháp vĩnh viễn
 194|Trang phục đầu bếp
 195|Tạo nhân vật
 196|Tự phối\ntóc, áo, mũ\nvũ khí, màu
@@ -253,7 +253,7 @@
 252|Xưởng Mật ong
 253|Quán Nửa đêm
 254|Làm một ván nào!
-255|Giữ bàn phô mai!
+255|Giữ bàn bánh flan!
 256|Mình lập đội
 257|Cảm ơn!
 258|Đánh hay lắm!
@@ -262,7 +262,7 @@
 261|Xông lên!
 262|Mình vừa xong một ván, đợi chút
 263|Hôm nay thủ thành tới Điên mấy rồi?
-264|Bàn phô mai để mình lo
+264|Bàn bánh flan để mình lo
 265|Mình mở phòng
 266|Bạn bè {0}
 267|Cúp {0}  ·  Trực tuyến (AI)
@@ -621,7 +621,7 @@
 620|Đất phồng lên trước khi chui ra; ra khỏi hang bị choáng 1 giây
 621|Bốn con chồng lên nhau, trúng đòn diện rộng là tản ra
 622|Chồng nhau đi chậm; đòn đơn mục tiêu +50% sát thương
-623|Phớt lờ bạn, lao tới bàn phô mai, trộm 3 miếng rồi chạy
+623|Phớt lờ bạn, lao tới bàn bánh flan, gặm 3 miếng rồi chạy
 624|Máu ít; dính mật ong là không chạy được
 625|Mũ nắp chai: 3 đòn đầu của anh hùng chỉ gây nửa sát thương
 626|Yếu trước tháp và đòn diện rộng: +50% sát thương

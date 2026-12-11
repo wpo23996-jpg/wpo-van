@@ -27,7 +27,7 @@
 26|Hyytelöpotku
 27|Toimintatornipuolustus · Kestä 5 aaltoa
 28|Karkkikahakka · kutistuva myrkkysumu, kerää 10
-29|Keittiökenttä · Lyö juustopallo pannulla uunimaaliin
+29|Keittiökenttä · Lyö hyytelöpallo pannulla uunimaaliin
 30|Kampanja
 31|Yhdeksän keittiötä keisarilliseen saliin asti
 32|Pomotaistelu
@@ -119,13 +119,13 @@
 118|Menoksi!
 119|4 pelaajan yhteistyö: puolusta liettä ja torju rotat!
 120|Nappaa 10 karkkia ja pidä ne voittaaksesi!
-121|Potkaise juustopallo vastustajan maaliin!
+121|Potkaise hyytelöpallo vastustajan maaliin!
 122|Taisteluun!
 123|Kartta · {0}
 124|Pannut lämpenevät… 0%
 125|4 pelaajan yhteistyö: puolusta liettä, torju rotat!
 126|Erikoistaso
-127|Estä rottia viemästä juustoa!
+127|Estä rottia nakertamasta isoa vanukasta!
 128|Lyö ja tee maali, murskaa punainen uuni!
 129|Äärimmäinen taso
 130|Yksin · Puolustus taso 6
@@ -191,7 +191,7 @@
 190|Lukittu
 191|Läpäise ensin taso {0}
 192|Peliopas
-193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat varastavat juustoa; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi juustoa; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan juuston mukaan; enemmän tähtiä, enemmän palkintoja\n· Juustolla päivität torneja pysyvästi pajassa
+193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi juustoa; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Juustolla päivität torneja pysyvästi pajassa
 194|Kokkiasut
 195|Luo
 196|Yhdistele itse\nkampaus, asu, hattu\nase, värit
@@ -253,7 +253,7 @@
 252|Hunajapaja
 253|Keskiyön ruokala
 254|Pelataan!
-255|Suojelkaa juustoa!
+255|Suojelkaa vanukastelinettä!
 256|Teen ryhmän
 257|Kiitos!
 258|Hyvä peli!
@@ -262,7 +262,7 @@
 261|Hyökkäykseen!
 262|Juuri päättyi peli, odota hetki
 263|Mihin Hulluuteen pääsit tänään Puolustuksessa?
-264|Juusto on minun vastuullani
+264|Vanukasteline on minun vastuullani
 265|Avaan huoneen
 266|Kaverini {0}
 267|Pokaalit {0}  ·  Verkossa (tekoäly)
@@ -621,7 +621,7 @@
 620|Multakasa näyttää, mistä se nousee; tainnuksissa 1 s
 621|Neljä rottaa pinossa; aluehyökkäykset hajottavat ne
 622|Pinossa hitaita; yhteen kohteeseen iskut +50 % vahinkoa
-623|Ei välitä sinusta, ryntää juustolle, vie 3 ja pakenee
+623|Ei välitä sinusta, ryntää vanukastelineelle, nakertaa 3 ja pakenee
 624|Vähän elämää; hunaja pysäyttää sen
 625|Korkkikypärä: sankarin 3 ensimmäistä iskua tekevät puolet
 626|Heikko torneille ja aluehyökkäyksille: +50 % vahinkoa

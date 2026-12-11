@@ -27,7 +27,7 @@
 26|Calcio Gelatina
 27|Tower defense d'azione · Resisti a 5 ondate
 28|Rissa di caramelle · nebbia che si stringe, raccogline 10
-29|Campo cucina · Colpisci la palla di formaggio nel forno
+29|Campo cucina · Colpisci la palla di gelatina nel forno
 30|Campagna
 31|Nove cucine fino alla sala imperiale
 32|Sfida boss
@@ -119,13 +119,13 @@
 118|Via!
 119|Coop a 4: difendi i fornelli e respingi i ratti!
 120|Prendi 10 caramelle e resisti per vincere!
-121|Calcia la palla di formaggio nella porta avversaria!
+121|Calcia la palla di gelatina nella porta avversaria!
 122|Combatti!
 123|Mappa · {0}
 124|Scaldiamo le padelle… 0%
 125|Coop a 4: difendi i fornelli, respingi i ratti!
 126|Livello speciale
-127|Impedisci ai ratti di rubare il formaggio!
+127|Impedisci ai ratti di rosicchiare il grande budino!
 128|Colpisci e segna, distruggi il forno rosso!
 129|Livello estremo
 130|Solo · Difesa livello 6
@@ -191,7 +191,7 @@
 190|Bloccato
 191|Completa prima il livello {0}
 192|Guida al gioco
-193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rubano formaggio; persi tutti e 20 hai perso\n· Rompi le casse per il formaggio; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le polpette: trappola appiccicosa\n· Da 1 a 3 stelle in base al formaggio rimasto; più stelle, più premi\n· Usa il formaggio in officina per potenziare le torri per sempre
+193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rosicchiano il budino; persi tutti e 20 hai perso\n· Rompi le casse per il formaggio; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le polpette: trappola appiccicosa\n· Da 1 a 3 stelle in base al budino rimasto; più stelle, più premi\n· Usa il formaggio in officina per potenziare le torri per sempre
 194|Skin dello chef
 195|Crea
 196|Combina a piacere\ncapelli, abiti, cappello\narma, colori
@@ -253,7 +253,7 @@
 252|Officina del miele
 253|Mensa di mezzanotte
 254|Facciamo una partita!
-255|Difendete il formaggio!
+255|Difendete il banco del budino!
 256|Creo io il gruppo
 257|Grazie!
 258|Bella partita!
@@ -262,7 +262,7 @@
 261|All'attacco!
 262|Ho appena finito, aspettami un attimo
 263|A che Follia sei arrivato oggi in Difesa?
-264|Al formaggio ci penso io
+264|Al banco del budino ci penso io
 265|Apro una stanza
 266|I miei amici {0}
 267|Trofei {0}  ·  Online (IA)
@@ -621,7 +621,7 @@
 620|Un mucchietto di terra indica dove sbuca; stordito 1 s all'uscita
 621|Quattro ratti impilati; gli attacchi ad area li sparpagliano
 622|Lenti quando impilati; attacchi a bersaglio singolo +50% danni
-623|Ti ignora, corre al formaggio, ne ruba 3 e scappa
+623|Ti ignora, corre al banco del budino, ne rosicchia 3 e scappa
 624|Poca vita; il miele lo blocca
 625|Elmo tappo: i primi 3 colpi dell'eroe fanno metà danno
 626|Debole contro torrette e area: +50% danni

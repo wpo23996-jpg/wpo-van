@@ -27,7 +27,7 @@
 26|Tendangan Jeli
 27|Tower defense aksi · Tahan 5 gelombang
 28|Pergaduhan Gula-gula · kabus mengecil, kumpul 10
-29|Lapangan dapur · Pukul bola keju ke gawang oven
+29|Lapangan dapur · Pukul bola jeli ke gawang oven
 30|Kampanye
 31|Sembilan dapur sampai ke aula kekaisaran
 32|Tantangan Bos
@@ -119,13 +119,13 @@
 118|Ayo!
 119|Co-op 4 pemain: jaga kompor dan usir tikus!
 120|Rebut 10 gula-gula dan bertahan untuk menang!
-121|Tendang bola keju ke gawang lawan!
+121|Tendang bola jeli ke gawang lawan!
 122|Berlawan!
 123|Peta · {0}
 124|Memanaskan kuali… 0%
 125|Co-op 4 pemain: jaga kompor, usir tikus!
 126|Tahap Spesial
-127|Jangan biarkan tikus mencuri keju!
+127|Jangan biarkan tikus menggigit puding besar!
 128|Pukul dan cetak gol, hancurkan oven merah!
 129|Tahap Ekstrem
 130|Solo · Pertahanan tahap 6
@@ -191,7 +191,7 @@
 190|Terkunci
 191|Tamatkan tahap {0} dulu
 192|Panduan Permainan
-193|· Geser kiri untuk bergerak, ketik kuali di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas mencuri keju; habis 20, anda kalah\n· Pecahkan peti untuk keju; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar bebola daging: jebakan lengket\n· 1–3 bintang sesuai sisa keju; makin banyak bintang, makin banyak hadiah\n· Pakai keju di bengkel untuk meningkatkan menara selamanya
+193|· Geser kiri untuk bergerak, ketik kuali di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas menggigit puding; habis 20, anda kalah\n· Pecahkan peti untuk keju; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar bebola daging: jebakan lengket\n· 1–3 bintang mengikut baki puding; makin banyak bintang, makin banyak hadiah\n· Pakai keju di bengkel untuk meningkatkan menara selamanya
 194|Kostum Cef
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
@@ -253,7 +253,7 @@
 252|Bengkel Madu
 253|Kantin Tengah Malam
 254|Jom main!
-255|Jaga kejunya!
+255|Jaga meja puding!
 256|Saya buat pasukan
 257|Terima kasih!
 258|Hebat!
@@ -262,7 +262,7 @@
 261|Serang!
 262|Baru selesai main, tunggu sebentar
 263|Hari ini sampai Gila berapa di Pertahanan?
-264|Keju serahkan padaku
+264|Meja puding serahkan kepada saya
 265|Saya buka room
 266|Temanku {0}
 267|Trofi {0}  ·  Dalam Talian (AI)
@@ -621,7 +621,7 @@
 620|Busut tanah menunjukkan tempat ia keluar; pengsan 1 saat
 621|Empat tikus bertindih; serangan kawasan menyuraikan mereka
 622|Perlahan ketika bertindih; serangan sasaran tunggal +50% kerosakan
-623|Abaikan anda, lari ke keju, curi 3 dan lari
+623|Abaikan anda, lari ke meja puding, gigit 3 dan lari
 624|Darah sedikit; madu membuatnya melekat
 625|Topi keledar penutup botol: 3 pukulan pertama wira hanya separuh kerosakan
 626|Lemah terhadap menara dan kawasan: +50% kerosakan

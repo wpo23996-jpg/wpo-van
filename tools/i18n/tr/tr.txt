@@ -27,7 +27,7 @@
 26|Jöle Vuruşu
 27|Aksiyon Kule Savunması · 5 dalgaya dayan
 28|Şeker Kapışması · daralan zehirli sis, 10 topla
-29|Mutfak Sahası · Peynir topunu tavayla fırın kalesine vur
+29|Mutfak Sahası · Jöle topunu tavayla fırın kalesine vur
 30|Ana Sefer
 31|Dokuz mutfak, imparatorluk salonuna kadar
 32|Boss Mücadelesi
@@ -119,13 +119,13 @@
 118|Hadi!
 119|4 kişilik ortak: ocağı koru, fareleri püskürt!
 120|10 şekeri kap ve elinde tut, kazan!
-121|Peynir topunu rakip kaleye at!
+121|Jöle topunu rakip kaleye at!
 122|Savaş!
 123|Harita · {0}
 124|Tavalar ısınıyor… %0
 125|4 kişilik ortak: ocağı koru, fareleri püskürt!
 126|Özel Bölüm
-127|Farelerin peyniri çalmasını engelle!
+127|Farelerin dev pudingi kemirmesini engelle!
 128|Vur, gol at, kırmızı fırını parçala!
 129|Ekstrem Bölüm
 130|Tek · Savunma bölüm 6
@@ -191,7 +191,7 @@
 190|Kilitli
 191|Önce bölüm {0}'i bitir
 192|Oyun Rehberi
-193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Altın kapıya ulaşan fareler peynir çalar; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca peynir çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, köfteyle vur: yapışkan tuzak\n· Kalan peynire göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede peynirle kuleleri kalıcı olarak yükselt
+193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Altın kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca peynir çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, köfteyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede peynirle kuleleri kalıcı olarak yükselt
 194|Şef Görünümleri
 195|Oluştur
 196|Kendin birleştir\nsaç, kıyafet, şapka\nsilah, renkler
@@ -253,7 +253,7 @@
 252|Bal Atölyesi
 253|Gece Lokantası
 254|Bir el atalım!
-255|Peyniri koruyun!
+255|Puding tezgâhını koruyun!
 256|Grubu ben kurarım
 257|Teşekkürler!
 258|İyi oyundu!
@@ -262,7 +262,7 @@
 261|Saldırın!
 262|Bir maç bitirdim, biraz bekle
 263|Bugün Savunma'da kaçıncı Çılgın'a geldin?
-264|Peynir bende
+264|Puding tezgâhı bende
 265|Bir oda açıyorum
 266|Arkadaşlarım {0}
 267|Kupa {0}  ·  Çevrimiçi (YZ)
@@ -621,7 +621,7 @@
 620|Çıkacağı yerde toprak kabarır; çıkınca 1 sn sersemler
 621|Dört fare üst üste; alan saldırıları onları dağıtır
 622|Üst üsteyken yavaş; tek hedef saldırıları %50 fazla hasar
-623|Seni umursamaz, peynire koşar, 3 tane çalıp kaçar
+623|Seni umursamaz, puding tezgâhına koşar, 3 tane kemirip kaçar
 624|Canı az; bal onu yapıştırır
 625|Kapak kask: kahramanın ilk 3 vuruşu yarım hasar verir
 626|Kulelere ve alan saldırılarına zayıf: %50 fazla hasar

@@ -27,7 +27,7 @@
 26|Wiebeltrap
 27|Actie-torenverdediging · Houd 5 golven stand
 28|Snoepgevecht · krimpende gifmist, verzamel 10
-29|Keukenveld · Mep de kaasbal met de pan in de ovengoal
+29|Keukenveld · Mep de geleibal met de pan in de ovengoal
 30|Campagne
 31|Negen keukens tot aan de keizerlijke zaal
 32|Bossgevecht
@@ -119,13 +119,13 @@
 118|Gaan!
 119|Co-op met 4: verdedig het fornuis en sla de ratten terug!
 120|Pak 10 snoepjes en houd vol om te winnen!
-121|Schop de kaasbal in het doel van de tegenstander!
+121|Schop de geleibal in het doel van de tegenstander!
 122|Vechten!
 123|Kaart · {0}
 124|Pannen opwarmen… 0%
 125|Co-op met 4: verdedig het fornuis, sla de ratten terug!
 126|Speciaal level
-127|Hou de ratten weg van de kaas!
+127|Hou de ratten weg van de grote pudding!
 128|Mep en scoor, sloop de rode oven!
 129|Extreem level
 130|Solo · Verdediging level 6
@@ -191,7 +191,7 @@
 190|Vergrendeld
 191|Haal eerst level {0}
 192|Spelgids
-193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort stelen kaas; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor kaas; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met gehaktballen: plakval\n· 1–3 sterren op basis van resterende kaas; meer sterren, meer beloning\n· Gebruik kaas in de werkplaats om torens blijvend te upgraden
+193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort knagen pudding weg; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor kaas; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met gehaktballen: plakval\n· 1–3 sterren op basis van resterende pudding; meer sterren, meer beloning\n· Gebruik kaas in de werkplaats om torens blijvend te upgraden
 194|Chef-skins
 195|Maken
 196|Stel zelf samen\nhaar, kleding, hoed\nwapen, kleuren
@@ -253,7 +253,7 @@
 252|Honingwerkplaats
 253|Nachtkantine
 254|Potje spelen!
-255|Bescherm de kaas!
+255|Bescherm de puddingtafel!
 256|Ik maak een team
 257|Bedankt!
 258|Goed gespeeld!
@@ -262,7 +262,7 @@
 261|Aanvallen!
 262|Net klaar, wacht even
 263|Tot welke Waanzin kwam jij vandaag in Verdediging?
-264|Laat de kaas maar aan mij over
+264|Laat de puddingtafel maar aan mij over
 265|Ik open een kamer
 266|Mijn vrienden {0}
 267|Trofeeën {0}  ·  Online (AI)
@@ -621,7 +621,7 @@
 620|Een bergje aarde toont waar hij opduikt; 1 s verdoofd
 621|Vier ratten gestapeld; gebiedsaanvallen jagen ze uiteen
 622|Gestapeld traag; aanvallen op één doel +50% schade
-623|Negeert je, rent naar de kaas, steelt er 3 en vlucht
+623|Negeert je, rent naar de puddingtafel, knaagt er 3 weg en vlucht
 624|Weinig leven; honing houdt hem vast
 625|Doppenhelm: de eerste 3 heldenklappen doen halve schade
 626|Zwak tegen torens en gebiedsaanvallen: +50% schade
