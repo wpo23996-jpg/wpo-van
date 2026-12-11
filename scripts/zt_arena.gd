@@ -3478,6 +3478,8 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool, quiet: bool 
 	elif not atk_src.is_empty():
 		atk_src["dmg"] = float(atk_src.get("dmg", 0.0)) + dmg
 	r["push"] = push
+	if jelly != null:
+		jelly.hit(r, dmg, push, by_chef, float(r["hp"]) <= 0.0 and not r["dead"])   # 老鼠挨打也果冻弹；打死时弹飞翻肚皮
 	if _c3() and by_chef:
 		_pop_dmg(r["pos"] + Vector3(0, 1.6, 0), "-" + str(int(dmg * (HP_SHOW if not bots.is_empty() else 1.0))))
 		_hit_star(r["pos"] + Vector3(0.0, 0.8, 0.0) - push.normalized() * 0.3, 1.7 if dmg < 60.0 else 2.2)
@@ -3489,10 +3491,11 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool, quiet: bool 
 		# squash, stretch, settle
 		var body: Node3D = r["inst"]
 		var full: Vector3 = r["full"]
-		var sq := body.create_tween()
-		sq.tween_property(body, "scale", Vector3(full.x * 1.4, full.y * 0.55, full.z * 1.4), 0.04)
-		sq.tween_property(body, "scale", Vector3(full.x * 0.85, full.y * 1.25, full.z * 0.85), 0.07)
-		sq.tween_property(body, "scale", full, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if jelly == null:   # 果冻开着时压扁回弹由 zt_jelly.gd 的身体弹簧做，这里不再叠一层
+			var sq := body.create_tween()
+			sq.tween_property(body, "scale", Vector3(full.x * 1.4, full.y * 0.55, full.z * 1.4), 0.04)
+			sq.tween_property(body, "scale", Vector3(full.x * 0.85, full.y * 1.25, full.z * 0.85), 0.07)
+			sq.tween_property(body, "scale", full, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if flash_mat == null:
 			flash_mat = StandardMaterial3D.new()
 			flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -3529,11 +3532,11 @@ func _hurt(r: Dictionary, dmg: float, push: Vector3, by_chef: bool, quiet: bool 
 			for i in int(r["carry"]):
 				_drop_cheese(r["pos"], r["pos"] + Vector3(randf_range(-1.2, 1.2), 0, randf_range(-1.2, 1.2)))
 		var an: AnimationPlayer = r["anim"]
-		if an != null and an.has_animation("die"):
+		if jelly == null and an != null and an.has_animation("die"):
 			an.play("die", 0.05)
 		var node: Node3D = r["node"]
 		var tw := node.create_tween()
-		tw.tween_interval(0.35)
+		tw.tween_interval(0.35 if jelly == null else 1.0)   # 果冻：先弹飞翻肚皮再缩没
 		tw.tween_property(node, "scale", Vector3.ONE * 0.05, 0.2)
 		tw.tween_callback(node.queue_free)
 
@@ -3888,10 +3891,14 @@ func _rats(dt: float) -> void:
 	if mode == "cheese" and flow_t <= 0.0:
 		flow_t = 0.4
 		_flow()
+	if jelly != null:
+		jelly.tick_dead(dt)   # 打死的老鼠离开列表后还要把弹飞演完
 	for r in rats.duplicate():
 		if r["dead"]:
 			rats.erase(r)
 			continue
+		if jelly != null and jelly.frame(r, dt):
+			continue   # 果冻：被打瘫了
 		r["slow"] = maxf(0.0, float(r["slow"]) - dt)
 		r["bite"] = maxf(0.0, float(r["bite"]) - dt)
 		if evo != null and evo.tick(r, dt):
@@ -3991,7 +3998,7 @@ func _rats(dt: float) -> void:
 				r_an.speed_scale = 1.0
 			r["node"].position = pos
 			r["turn"].rotation = Vector3(0.0, r["yaw"], 0.0)
-			r["turn"].scale = Vector3.ONE
+			r["turn"].scale = jelly.body_scale(r, dt) if jelly != null else Vector3.ONE
 		else:
 			r["node"].position = pos + Vector3(0.0, r_hop * 0.13, 0.0)
 			r["turn"].rotation = Vector3(0.10 + cos(r_ph) * 0.09, r["yaw"], sin(r_ph) * 0.22)
@@ -5184,8 +5191,40 @@ func _pop_heal(p: Vector3, txt: String) -> void:
 	tw.tween_callback(l.queue_free)
 
 
+var dmg_pops: Array = []   # 还在飘的伤害数字 {l, tw, p, v, t}：同一处连着出的合成一个，不叠成一串
+
+
 func _pop_dmg(p: Vector3, txt: String) -> void:
 	# 红色粗描边伤害数字：弹出后上飘淡出
+	# 混战不乱（用户 2026-12-11）：0.7 秒内 1.3 米内又出伤害数字，就加到原来那个上（数字变大、重新弹一下），
+	# 以前几下连打叠成 "-5414706540" 这样一长串看不清
+	var val: int = int(txt.trim_prefix("-")) if txt.begins_with("-") and txt.trim_prefix("-").is_valid_int() else -1
+	if val >= 0 and not (jelly != null and not jelly.crowd_on):   # --jellyraw 录对比时保持旧样子
+		for dp in dmg_pops.duplicate():
+			if not is_instance_valid(dp["l"]) or clock - float(dp["t"]) > 0.7:
+				dmg_pops.erase(dp)
+				continue
+			var dd: Vector3 = (dp["p"] as Vector3) - p
+			dd.y = 0.0
+			if dd.length() < 1.3:
+				var ml: Label3D = dp["l"]
+				dp["v"] = int(dp["v"]) + val
+				dp["t"] = clock
+				ml.text = "-" + str(int(dp["v"]))
+				if dp["tw"] != null and (dp["tw"] as Tween).is_valid():
+					(dp["tw"] as Tween).kill()
+				ml.modulate.a = 1.0
+				ml.outline_modulate.a = 1.0
+				ml.scale = Vector3.ONE * 0.9
+				var mt := create_tween()
+				mt.tween_property(ml, "scale", Vector3.ONE * 1.35, 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				mt.tween_property(ml, "scale", Vector3.ONE * 1.1, 0.08)
+				mt.tween_property(ml, "position:y", ml.position.y + 0.25, 0.60)
+				mt.tween_property(ml, "modulate:a", 0.0, 0.28).set_ease(Tween.EASE_IN)
+				mt.parallel().tween_property(ml, "outline_modulate:a", 0.0, 0.28).set_ease(Tween.EASE_IN)
+				mt.tween_callback(ml.queue_free)
+				dp["tw"] = mt
+				return
 	var l := Label3D.new()
 	l.text = txt
 	l.font = font
@@ -5208,6 +5247,8 @@ func _pop_dmg(p: Vector3, txt: String) -> void:
 	tw.tween_property(l, "modulate:a", 0.0, 0.28).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.28).set_ease(Tween.EASE_IN)
 	tw.tween_callback(l.queue_free)
+	if val >= 0:
+		dmg_pops.append({"l": l, "tw": tw, "p": p, "v": val, "t": clock})
 
 
 func _ko_badge(p: Vector3) -> void:
@@ -5875,7 +5916,23 @@ func _hp_num(bp: Vector2, v: int, k: float) -> void:
 
 
 # 把对手下锅：汤圆（含被扛着的）头顶不画名字血条（人物已藏起来换成汤圆壳，0 血的条叠在扛人的人头上很乱）
+func _jelly_pips(c: Vector2, n: int, total: int, k: float) -> void:
+	# 果冻"软化"格子（照调研建议：打瘫要有看得见的进度，不是看不出规律）：还差几下被打瘫。没挨打时不画，免得头顶更挤
+	if n <= 0:
+		return
+	var w: float = 9.0 * k
+	var gap: float = 3.0 * k
+	var x0: float = c.x - (w * float(total) + gap * float(total - 1)) * 0.5
+	for i in total:
+		var r := Rect2(x0 + (w + gap) * float(i), c.y, w, 5.0 * k)
+		var on: bool = i < n
+		var col: Color = Color(1.0, 0.45, 0.72) if n < total - 1 else Color(1.0, 0.30, 0.45)   # 差一下时变深，提醒"再打一下就瘫"
+		hud.draw_style_box(_flat(col if on else Color(0.10, 0.12, 0.22, 0.85), int(2.0 * k), Color(0.05, 0.05, 0.12), int(maxf(1.0, 1.5 * k))), r)
+
+
 func _stew_hide_bar(b: Dictionary) -> bool:
+	if jelly != null and jelly.crowd_on and not is_same(b, chef) and jelly.flopping(b):
+		return true   # 混战不乱：被打瘫躺着的人头顶不画名字和血条（自己的条照画）
 	if stew == null:
 		return false
 	if net != null:
@@ -5925,7 +5982,7 @@ func _draw_hud() -> void:
 	var ins4: Vector4 = _ins()
 	# bars over heads, drawn flat so they stay crisp
 	for r in rats:
-		if not r["dead"] and not bool(r.get("under", false)):
+		if not r["dead"] and not bool(r.get("under", false)) and not (jelly != null and jelly.crowd_on and jelly.flopping(r)):
 			# 进化鼠：茧和叠罗汉更高，血条跟着抬高；钻在地下时不画
 			var ev_up: float = 2.0 if String(r.get("evo", "")) == "cocoon" else (1.9 if int(r.get("stack", 0)) > 1 else 0.0)
 			_bar(r["pos"] + Vector3(0, (((RAT_V2_H + 1.0) if ResourceLoader.exists(A + RAT_V2) else (C3_RAT_H + 1.0)) if _c3() else 1.85) + ev_up, 0), 66.0, float(r["hp"]) / float(r["max"]), Color(0.95, 0.25, 0.25))
@@ -5955,6 +6012,8 @@ func _draw_hud() -> void:
 			hud.draw_string(font, np2, ZtLang.t(String(b["name"])), HORIZONTAL_ALIGNMENT_CENTER, 180.0 * kb, fs, Color(1.0, 0.62, 0.58) if foe_b else Color(0.70, 0.86, 1.0))
 			_hp_num(bp, int(maxf(0.0, float(b["hp"])) * HP_SHOW * 100.0 / BOT_HP * 1.72), kb)
 			_lv_badge(bp, 80.0, int(b.get("lv", 1)), kb * 0.8, -1.0, foe_b)   # 牌缩小到 0.8，条宽按 64 / 0.8 换算
+			if jelly != null:
+				_jelly_pips(Vector2(bp.x, bp.y + 12.0 * kb), jelly.stacks(b), int(jelly.K["STACKS"]), kb)
 	if stew != null:
 		_stew_bars()
 	if brew != null:
@@ -5974,6 +6033,9 @@ func _draw_hud() -> void:
 			_lv_badge(p, 92.0, lv, get_viewport().get_visible_rect().size.y / 720.0, 1.0 if lv >= LV_MAX else xp / float(LV_NEED[lv]), false)
 		if not bots.is_empty():
 			_hp_num(p, int(maxf(0.0, float(chef["hp"])) * HP_SHOW), get_viewport().get_visible_rect().size.y / 720.0)
+		if jelly != null and _c3():
+			var kj: float = get_viewport().get_visible_rect().size.y / 720.0
+			_jelly_pips(Vector2(p.x, p.y + 40.0 * kj), jelly.stacks(chef), int(jelly.K["STACKS"]), kj)
 		for i in 3:
 			if _c3():
 				var k2: float = get_viewport().get_visible_rect().size.y / 720.0
@@ -7122,7 +7184,7 @@ func _bots(dt: float) -> void:
 		var cg: Vector3 = pos - chef["pos"]
 		cg.y = 0.0
 		var gap_c: float = _fat_gap(b, chef)
-		if float(chef.get("down", 0.0)) <= 0.0 and cg.length() < gap_c:
+		if float(chef.get("down", 0.0)) <= 0.0 and not chef.has("fl") and cg.length() < gap_c:
 			var cn: Vector3 = cg.normalized() if cg.length() > 0.001 else Vector3(1, 0, 0).rotated(Vector3.UP, float(b["idx"]) * 2.1 + float(b["team"]))
 			var ov: float = minf(gap_c - cg.length(), 0.3)
 			_fat_bump(b, chef, -cn)
@@ -7130,7 +7192,7 @@ func _bots(dt: float) -> void:
 			pos += cn * ov * 0.7
 			chef["pos"] = _push_out(chef["pos"] - cn * ov * 0.3, 0.6)
 		for o in bots:
-			if not is_same(o, b) and float(o["down"]) <= 0.0:
+			if not is_same(o, b) and float(o["down"]) <= 0.0 and not o.has("fl"):
 				var gap: Vector3 = pos - o["pos"]
 				gap.y = 0.0
 				var gap_o: float = _fat_gap(b, o)

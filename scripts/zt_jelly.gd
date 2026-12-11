@@ -30,6 +30,13 @@ const K: Dictionary = {
 	"DMG_K": 1.25,        # 瘫着挨打的伤害倍数
 	"WALL_DMG": 0.08,     # 撞墙掉最大血量的比例（速度够快才算）
 	"BOWL_DMG": 0.10,     # 撞到队友，队友掉最大血量的比例
+	"RAT_STACKS": 3,      # 老鼠攒几层被打瘫（老鼠血少，不用重击规则，不然一碰就飞）
+	# 混战不乱（用户 2026-12-11：一堆人打起来会很乱）
+	"CAP": 2,             # 一个人周围 CAP_R 米内最多同时有几个"被打瘫"的身体；满了就只晃不瘫（玩家打出来的和击倒不受限）
+	"CAP_R": 6.0,
+	"CROWD_N": 4,         # 身边 CROWD_R 米内站着这么多人算混战
+	"CROWD_R": 4.0,
+	"CROWD_K": 0.5,       # 混战里和玩家无关的挨打，晃动幅度乘这个
 }
 
 const BONES = preload("res://scripts/zt_jelly_bones.gd")
@@ -71,12 +78,64 @@ func _mod(u: Dictionary):
 	return m
 
 
+var crowd_on: bool = not OS.get_cmdline_user_args().has("--jellyraw")   # 测试用：--jellyraw 关掉"混战不乱"那几条，录对比
+var dead: Array = []   # 打死的老鼠：已经离开 rats 列表，还要把弹飞演完
+
+
+func is_rat(u: Dictionary) -> bool:
+	return u.has("max") and not u.has("team")
+
+
 func _maxhp(u: Dictionary) -> float:
+	if is_rat(u):
+		return float(u["max"])
 	return 100.0 if is_same(u, a.chef) else float(a.BOT_HP)
 
 
 func _team(u: Dictionary) -> int:
+	if is_rat(u):
+		return 9
 	return 0 if is_same(u, a.chef) else int(u.get("team", 0))
+
+
+func _all() -> Array:
+	var out: Array = []
+	if not a.chef.is_empty():
+		out.append(a.chef)
+	out.append_array(a.bots)
+	if "rats" in a:
+		out.append_array(a.rats)
+	return out
+
+
+func _crowd(pos: Vector3) -> int:
+	var n: int = 0
+	for o in _all():
+		if float(o.get("down", 0.0)) <= 0.0 and not bool(o.get("dead", false)) and not o.has("fl") and (o["pos"] as Vector3).distance_to(pos) < float(K["CROWD_R"]):
+			n += 1
+	return n
+
+
+func _flops_near(pos: Vector3) -> int:
+	var n: int = 0
+	for o in _all():
+		if o.has("fl") and (o["pos"] as Vector3).distance_to(pos) < float(K["CAP_R"]):
+			n += 1
+	for o in dead:
+		if o.has("fl") and (o["pos"] as Vector3).distance_to(pos) < float(K["CAP_R"]):
+			n += 1
+	return n
+
+
+func tick_dead(dt: float) -> void:
+	for u in dead.duplicate():
+		var node = u.get("node")
+		if node == null or not is_instance_valid(node) or not u.has("fl"):
+			dead.erase(u)
+			continue
+		if not bool(u.get("dead", false)):
+			continue   # 没真死（进化鼠复活之类）：还在 rats 列表里，由那边每帧调
+		frame(u, dt)
 
 
 func flopping(u: Dictionary) -> bool:
@@ -95,10 +154,17 @@ func hit(u: Dictionary, dmg: float, push: Vector3, by_chef: bool, ko: bool = fal
 	if push.length() < 0.01:
 		push = Vector3(randf_range(-1, 1), 0.0, randf_range(-1, 1))
 	var pd: Vector3 = push.normalized()
+	# 混战不乱：身边挤着一堆人时，和玩家无关的挨打（不是玩家打的、挨打的也不是玩家）晃小一点，玩家打出来的照样晃满
+	var mine: bool = by_chef or is_same(u, a.chef)
+	var amp: float = 1.0 if mine or not crowd_on or _crowd(u["pos"]) < int(K["CROWD_N"]) else float(K["CROWD_K"])
 	if m != null:
-		m.kick(pd, 4.0 + 14.0 * frac)
-	u["jqv"] = float(u.get("jqv", 0.0)) - (2.6 + 9.0 * frac)   # 整个人压扁一下
+		m.kick(pd, (4.0 + 14.0 * frac) * amp)
+	u["jqv"] = float(u.get("jqv", 0.0)) - (2.6 + 9.0 * frac) * amp   # 整个人压扁一下
 	var now: float = float(a.clock)
+	if ko and is_rat(u) and not dead.has(u):
+		dead.append(u)
+	if is_rat(u) and String(u.get("evo", "")) != "" and not ko:
+		return   # 进化鼠（结茧、钻地、叠罗汉）有自己的状态，只晃不瘫，免得打乱它们的计时
 	if u.has("fl"):
 		var fl: Dictionary = u["fl"]
 		if String(fl["ph"]) == "lie" and int(fl["jug"]) < int(K["JUGGLE"]):
@@ -109,7 +175,8 @@ func hit(u: Dictionary, dmg: float, push: Vector3, by_chef: bool, ko: bool = fal
 			fl["v"] = (fl["v"] as Vector3) + pd * 1.8
 			fl["bn"] = 1
 		return
-	var heavy: bool = frac >= float(K["HEAVY"])
+	var rat: bool = is_rat(u)
+	var heavy: bool = frac >= float(K["HEAVY"]) and not rat
 	if not ko and not heavy and float(u.get("jguard", 0.0)) > 0.0:
 		return
 	if now - float(u.get("jlast", -99.0)) <= float(K["WINDOW"]):
@@ -117,7 +184,14 @@ func hit(u: Dictionary, dmg: float, push: Vector3, by_chef: bool, ko: bool = fal
 	else:
 		u["jst"] = 1
 	u["jlast"] = now
-	if ko or heavy or int(u["jst"]) >= int(K["STACKS"]):
+	var need: int = int(K["RAT_STACKS"] if rat else K["STACKS"])
+	if ko or heavy or int(u["jst"]) >= need:
+		if crowd_on and not ko and not mine and _flops_near(u["pos"]) >= int(K["CAP"]):
+			# 名额满了：这一下只晃不瘫，层数停在差一下的位置
+			u["jst"] = need - 1
+			if m != null:
+				m.wobble(4.0)
+			return
 		flop(u, pd, heavy or ko, by_chef)
 
 
@@ -130,15 +204,21 @@ func stacks(u: Dictionary) -> int:
 func flop(u: Dictionary, pd: Vector3, heavy: bool, by_chef: bool) -> void:
 	u["jst"] = 0
 	var yaw: float = atan2(-pd.x, -pd.z)   # 脸朝打来的方向，往后仰着飞出去
+	if is_rat(u):
+		yaw = float(u.get("yaw", yaw))   # 老鼠四脚着地：不转身，侧翻成肚皮朝天
 	u["fl"] = {"ph": "fly", "t": 0.0, "v": pd * float(K["V_HEAVY"] if heavy else K["V"]), "vy": float(K["VY_HEAVY"] if heavy else K["VY"]),
 		"y": 0.0, "bn": 0, "jug": 0, "yaw": yaw, "pitch": 0.0, "spin": -11.0 if heavy else 0.0, "lie": float(K["LIE"]),
-		"by_chef": by_chef, "src": a.atk_src, "bowled": [], "wall_t": 0.0}
+		"by_chef": by_chef, "src": a.atk_src, "bowled": [], "wall_t": 0.0, "quad": is_rat(u)}
+	if is_rat(u):
+		u["fl"]["v"] = (u["fl"]["v"] as Vector3) * 0.75
+		u["fl"]["vy"] = float(u["fl"]["vy"]) * 0.8
 	var m = _mod(u)
 	if m != null:
 		m.kick(pd, 9.0 if heavy else 6.0)
 	u["push"] = Vector3.ZERO
 	if String(a.mode) == "soccer" and is_same(a.ball_holder, u):
 		a._ball_drop()   # 足球：被打瘫，球脱手
+	_pop_cheese(u, pd)
 	if is_same(u, a.chef):
 		u["vel"] = Vector3.ZERO
 		u["state"] = "idle"
@@ -146,9 +226,27 @@ func flop(u: Dictionary, pd: Vector3, heavy: bool, by_chef: bool) -> void:
 	if an != null and an.has_animation("hit"):
 		an.speed_scale = 0.6
 		an.play("hit", 0.08)
-	a._sfx_k("impactSoft_heavy", -6.0)
+	elif an != null and an.has_animation("idle"):
+		an.speed_scale = 0.5
+		an.play("idle", 0.1)
+	a._sfx_k("impactSoft_heavy", -6.0 if by_chef or is_same(u, a.chef) else -11.0)
 	if a.demo:
 		print("ZTJELLY flop who=", "chef" if is_same(u, a.chef) else String(u.get("name", "?")), " heavy=", heavy, " t=", snappedf(float(a.clock), 0.1), " f=", Engine.get_process_frames(), " bones=", m.bone_count() if m != null else -1)
+
+
+func _pop_cheese(u: Dictionary, pd: Vector3) -> void:
+	# 奶酪争霸：被打瘫（没被打空血）时身上弹出 1 块奶酪，往飞出去的方向落（调研建议：弹飞要服务于抢目标）
+	if String(a.mode) != "cheese" or a.bots.is_empty() or is_rat(u) or a.stew != null or a.brew != null:
+		return
+	if int(u.get("carry", 0)) <= 0 or float(u.get("hp", 1.0)) <= 0.0:
+		return
+	u["carry"] = int(u["carry"]) - 1
+	if is_same(u, a.chef) or _team(u) == 0:
+		a.held = maxi(0, int(a.held) - 1)
+	else:
+		a.held_e = maxi(0, int(a.held_e) - 1)
+	var at: Vector3 = u["pos"]
+	a._drop_cheese(at, a._push_out(at + pd * 2.2 + Vector3(randf_range(-0.6, 0.6), 0.0, randf_range(-0.6, 0.6)), 0.5))
 
 
 func reset(u: Dictionary) -> void:
@@ -193,6 +291,8 @@ func frame(u: Dictionary, dt: float) -> bool:
 	fl["t"] = float(fl["t"]) + dt
 	var ph: String = fl["ph"]
 	var lie_p: float = -1.42   # 躺平（往后仰）
+	if bool(fl.get("quad", false)):
+		lie_p = 2.9   # 四脚的老鼠：侧翻成肚皮朝天，四脚朝天
 	if ph == "fly":
 		var v: Vector3 = fl["v"]
 		fl["vy"] = float(fl["vy"]) - float(K["G"]) * dt
@@ -253,7 +353,7 @@ func frame(u: Dictionary, dt: float) -> bool:
 			if m != null:
 				m.wobble(3.0)
 			u["jqv"] = float(u.get("jqv", 0.0)) + 2.0
-		if float(u.get("down", 0.0)) <= 0.0 and float(fl["t"]) >= float(fl["lie"]):
+		if float(u.get("down", 0.0)) <= 0.0 and not bool(u.get("dead", false)) and float(fl["t"]) >= float(fl["lie"]):
 			fl["ph"] = "up"
 			fl["t"] = 0.0
 			fl["p0"] = float(fl["pitch"])
@@ -280,12 +380,15 @@ func frame(u: Dictionary, dt: float) -> bool:
 	var yaw: float = float(fl["yaw"])
 	u["yaw"] = yaw
 	u["yaw_show"] = yaw
+	var quad: bool = bool(fl.get("quad", false))
 	var lift: float = float(u.get("jh", 1.6)) * 0.17 * absf(sin(float(fl["pitch"])))   # 躺下时身体厚度的一半，别陷进地里
+	if quad:
+		lift = float(u.get("jh", 0.8)) * 0.5 * (1.0 - cos(float(fl["pitch"])))   # 翻过来时整个身子在脚上面
 	# 躺下时转轴在脚底，头会伸到身后一个身长远：把转轴往脚那边挪半个身长，让身体中心落在原位置
-	var off: Vector3 = _body_off(u, fl)
+	var off: Vector3 = Vector3.ZERO if quad else _body_off(u, fl)
 	node.position = Vector3(pos.x + off.x, float(fl["y"]) + lift, pos.z + off.z)
-	var sc: Vector3 = body_scale(u, dt) * a._fat_size(u, dt) * (a.brew.size_k(u) if a.brew != null else 1.0)
-	turn.rotation = Vector3(float(fl["pitch"]), yaw, 0.0)
+	var sc: Vector3 = body_scale(u, dt) * (a._fat_size(u, dt) if not is_rat(u) else Vector3.ONE) * (a.brew.size_k(u) if a.brew != null and not is_rat(u) else 1.0)
+	turn.rotation = Vector3(0.0, yaw, float(fl["pitch"])) if quad else Vector3(float(fl["pitch"]), yaw, 0.0)
 	turn.scale = sc
 	turn.position = Vector3.ZERO
 	return true
@@ -293,6 +396,8 @@ func frame(u: Dictionary, dt: float) -> bool:
 
 func _lie_r(u: Dictionary, fl: Dictionary) -> float:
 	# 撞墙判定半径：站着 0.55 米；躺平时身体中心离墙至少半个身长
+	if bool(fl.get("quad", false)):
+		return 0.55
 	return maxf(0.55, float(u.get("jh", 1.6)) * 0.48 * absf(sin(float(fl["pitch"]))))
 
 
@@ -315,6 +420,9 @@ func _side_hurt(u: Dictionary, dmg: float, push: Vector3, fl: Dictionary) -> voi
 	a.atk_src = fl["src"] if fl["src"] is Dictionary else {}
 	if is_same(u, a.chef):
 		a._chef_hurt(dmg)
+	elif is_rat(u):
+		if not bool(u.get("dead", false)):
+			a._hurt(u, dmg, push * 2.0, bool(fl["by_chef"]), true)
 	elif float(u.get("down", 0.0)) <= 0.0:
 		a._bot_hurt(u, dmg, push * 2.0, bool(fl["by_chef"]))
 	a.atk_src = keep
@@ -325,14 +433,14 @@ func _bowl(u: Dictionary, fl: Dictionary, pos: Vector3) -> void:
 	if v.length() < 2.6:
 		return
 	var team: int = _team(u)
+	if crowd_on and not (fl["bowled"] as Array).is_empty():
+		return   # 混战不乱：一次弹飞最多撞倒一个，不连环撞
 	var others: Array = []
-	if not is_same(u, a.chef) and team == 0 and not a.chef.is_empty():
-		others.append(a.chef)
-	for o in a.bots:
-		if not is_same(o, u) and int(o["team"]) == team:
+	for o in _all():
+		if not is_same(o, u) and _team(o) == team:
 			others.append(o)
 	for o in others:
-		if (fl["bowled"] as Array).has(o) or o.has("fl") or float(o.get("down", 0.0)) > 0.0:
+		if (fl["bowled"] as Array).has(o) or o.has("fl") or float(o.get("down", 0.0)) > 0.0 or bool(o.get("dead", false)):
 			continue
 		var d: Vector3 = (o["pos"] as Vector3) - pos
 		d.y = 0.0
@@ -343,3 +451,5 @@ func _bowl(u: Dictionary, fl: Dictionary, pos: Vector3) -> void:
 			_side_hurt(o, _maxhp(o) * float(K["BOWL_DMG"]), dir, fl)
 			fl["v"] = v * 0.6
 			a._sfx_k("impactSoft_heavy", -6.0)
+			if crowd_on:
+				break

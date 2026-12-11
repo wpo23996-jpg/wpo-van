@@ -12,6 +12,7 @@ class FakeArena extends Node3D:
 	var BOT_HP: float = 120.0
 	var demo: bool = true
 	var brew = null
+	var stew = null
 	var atk_buf: float = 0.0
 	var mode: String = "cheese"
 	var ball_holder: Dictionary = {}
