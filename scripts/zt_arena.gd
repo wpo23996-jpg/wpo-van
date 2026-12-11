@@ -359,6 +359,7 @@ var count_t: float = -1.0
 var match_t: float = 150.0
 var pot_t: float = 2.0
 var rat_t: float = 4.0
+const CHEESE_RATS := false   # 奶酪争霸场边小怪老鼠（服务器 pvp_match.gd 同名常量要一起改）
 var safe_r: float = 13.8
 var fog: MeshInstance3D
 var fog_mat: ShaderMaterial
@@ -4839,7 +4840,8 @@ func _cheese_rules(dt: float) -> void:
 		if is_instance_valid(ch["node"]) and not ch["fly"]:
 			ch["node"].rotation.y += dt * 2.0
 	rat_t -= dt
-	if rat_t <= 0.0 and rats.size() < 5 + stage:
+	# 用户 2026-12-12：奶酪争霸先不刷小怪老鼠（太乱）。改回 true 即恢复；守卫战不受影响
+	if CHEESE_RATS and rat_t <= 0.0 and rats.size() < 5 + stage:
 		rat_t = maxf(2.2, 4.5 - clock * 0.02)
 		# from a random edge, inside the fog line when it has closed in
 		var ang: float = randf() * TAU

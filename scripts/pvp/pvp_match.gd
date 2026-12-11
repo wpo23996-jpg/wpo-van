@@ -111,6 +111,7 @@ var hold_team: int = -1
 var hold_left: float = 0.0
 var pot_t: float = 3.0
 var rat_t: float = 4.0
+const CHEESE_RATS := false   # 用户 2026-12-12：奶酪争霸先不刷小怪老鼠（单机 zt_arena.gd 同名常量要一起改）
 var reset_t: float = 0.0       # 足球进球后的停顿
 var lives: int = LIVES
 var lives_max: int = LIVES
@@ -867,7 +868,7 @@ func _cheese_rules() -> void:
 			return
 	# 场边钻出老鼠（和单机一样：越往后越密，最多 5 + 关卡号 只）
 	rat_t -= R.DT
-	if rat_t <= 0.0 and rats.size() < 5 + stage:
+	if CHEESE_RATS and rat_t <= 0.0 and rats.size() < 5 + stage:
 		rat_t = maxf(2.2, 4.5 - clock * 0.02)
 		var ang: float = rng.randf() * TAU
 		var rad: float = minf(safe_r - 0.5, 15.0)
