@@ -17,6 +17,7 @@ const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」（和单机 zt_arena、手机预测共用数字）
 const KING = preload("res://scripts/pvp/pvp_king.gd")   # 新玩法「收买鼠王」（模式 id ratking：mode 按 cheese 跑，rule == "ratking"）
+const SWAP = preload("res://scripts/pvp/pvp_swap.gd")   # 新玩法「换身汤」（模式 id swap：mode 按 soccer 跑，rule == "swap"）
 const STEW = preload("res://scripts/pvp/pvp_stew.gd")   # 新玩法「把对手下锅」（mode == "stew"）
 const BREW = preload("res://scripts/pvp/pvp_brew.gd")   # 新玩法「大锅换规则」（mode == "brew"）
 
@@ -69,6 +70,7 @@ var mode: String = "cheese"
 var mode_id: String = "cheese"   # 排队和发给手机的模式名（新玩法 ratking 在这里 mode = cheese、rule = ratking）
 var rule: String = ""
 var king: Dictionary = {}        # 收买鼠王的状态（pvp_king.gd）
+var swap: Dictionary = {}        # 换身汤的状态（pvp_swap.gd）
 var stage: int = 1
 var lay: Dictionary = {}
 var size: int = 6
@@ -155,8 +157,8 @@ func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Ar
 	id = match_id
 	diff = maxi(1, difficulty)
 	mode_id = m
-	mode = "cheese" if m == "ratking" else m
-	rule = "ratking" if m == "ratking" else ""
+	mode = "cheese" if m == "ratking" else ("soccer" if m == "swap" else m)
+	rule = m if (m == "ratking" or m == "swap") else ""
 	stage = st
 	lay = L.copy(layout)
 	size = 4 if mode == "guard" else 6
@@ -180,6 +182,8 @@ func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Ar
 		crate_hp[c] = 3
 	if mode == "soccer":
 		time_left = MATCH_TIME
+		if rule == "swap":
+			SWAP.setup(self)
 	elif mode == "guard":
 		time_left = 0.0
 		gd = guard_diff(diff)
@@ -308,7 +312,9 @@ func step() -> void:
 	var swings: Array = []
 	for p in players:
 		var s: int = int(p["slot"])
-		var inp: Dictionary = _next_input(s)
+		var inp: Dictionary = SWAP.input_for(self, s) if rule == "swap" else _next_input(s)   # 换身汤：身体吃对面灵魂的输入
+		if rule == "swap":
+			inp = SWAP.filter_input(self, p, inp)   # 拿着汤按攻击 = 泼汤
 		if mode == "stew":
 			inp = STEW.filter_input(self, p, inp)
 		elif rule == "ratking" and bool(inp.get("tap", false)):
@@ -346,6 +352,8 @@ func step() -> void:
 				KING.rules(self)
 		"soccer":
 			_soccer_rules()
+			if rule == "swap":
+				SWAP.rules(self)
 		"guard":
 			_guard_rules()
 		"stew":
@@ -1497,7 +1505,10 @@ func _bot_input(slot: int) -> Dictionary:
 		mv = mv.normalized()
 	mv *= lerpf(0.86, 1.0, clampf((k - 0.5) / 0.6, 0.0, 1.0))
 	var ult_ok: bool = aim_at != Vector3.INF and pos.distance_to(aim_at) < R.ULT_RADIUS
-	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "tap": stew_tap or king_tap, "view": float(tick)}
+	var out: Dictionary = {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "tap": stew_tap or king_tap, "view": float(tick)}
+	if rule == "swap":
+		out = SWAP.bot_mod(self, me, out)   # 换身汤：去捡汤、拿着汤找人泼
+	return out
 
 
 # 奶酪争霸人机的打法（照单机 zt_arena._cheese_plan）：返回 {goal, engage(敌人多近才打), chase(要不要追过去), prey(要盯的人，可选)}
@@ -1623,6 +1634,8 @@ func _nearest_cheese(pos: Vector3) -> Dictionary:
 func _finish(win: int) -> void:
 	if phase == PH_END:
 		return
+	if rule == "swap":
+		SWAP.end_all(self)   # 换身汤：结算前全部换回，队伍按原样算
 	phase = PH_END
 	phase_t = 0.0
 	winner = win
@@ -1718,4 +1731,6 @@ func snapshot_body() -> PackedByteArray:
 		b.put_u8(int(t["lv"]))
 	if rule == "ratking":
 		KING.put_snap(self, b)   # 收买鼠王：快照末尾多鼠王的位置、雇主、两队喂数
+	if rule == "swap":
+		SWAP.put_snap(self, b)   # 换身汤：汤碗、拿汤的人、飞行中的汤、换身中的两人
 	return b.data_array

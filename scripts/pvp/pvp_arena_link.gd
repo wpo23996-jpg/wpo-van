@@ -52,6 +52,7 @@ var stew_taps: int = 0             # 把对手下锅：已经发给服务器的�
 var king_on: bool = false          # 收买鼠王（服务器模式 ratking；这里 mode 按 cheese 走，鼠王另画）
 var king_taps: int = 0             # 收买鼠王：已经发给服务器的「喂鼠王」次数
 var king_pos: Vector3 = Vector3.INF
+var swap_on: bool = false          # 换身汤（服务器模式 swap；这里 mode 按 soccer 走，汤碗和换身另画）
 
 
 func attach(a: Node) -> void:
@@ -77,6 +78,9 @@ func attach(a: Node) -> void:
 	king_on = mode == "ratking"
 	if king_on:
 		mode = "cheese"   # 奶酪争霸的显示（奶酪、比分、毒雾、老鼠）原样用
+	swap_on = mode == "swap"
+	if swap_on:
+		mode = "soccer"   # 奶酪足球的显示（球、比分、进球演出）原样用
 	my_slot = int(info.get("slot", 0))
 	my_team = 0 if mode == "guard" else (0 if my_slot < 3 else 1)
 	# 座位和场景里人物的对应：我方其他人按座位号依次对应队友，对方依次对应对手
@@ -183,13 +187,16 @@ func _rewire_buttons() -> void:
 
 # pvp_client 每一步来要操作：读 zt_arena 的双摇杆（_input 已经把触摸、键盘写进 joy / atk_buf / atk_dir / want_ult）
 func _input_for(me: Dictionary) -> Dictionary:
+	if swap_on and _ctl_slot() != my_slot:
+		me = client.render.get(_ctl_slot(), me)   # 换身汤：按我正在开的那个身体判断能不能出手、往哪瞄
 	var joy: Vector2 = arena.get("joy")
 	if mode == "soccer" and float(arena.get("goal_show_t")) > 0.0:
 		joy = Vector2.ZERO   # 进球演出时自己也站着（服务器这 2 秒也不结算出手）
 	var out: Dictionary = {"mx": joy.x, "mz": joy.y, "aim": float(me.get("yaw", 0.0)), "atk": false, "ult": false}
 	var atk_buf: float = arena.get("atk_buf")
 	# 0.12 秒输入缓冲：按下后 0.12 秒内只要能出手就出（和单机一样）
-	if atk_buf > 0.0 and float(me.get("cd", 0.0)) <= 0.0 and float(me.get("ammo", 0.0)) >= 1.0 and float(me.get("down", 0.0)) <= 0.0:
+	var soup: bool = swap_on and arena.get("swap") != null and arena.get("swap").has_soup(arena.get("chef")) and _ctl_slot() == my_slot
+	if atk_buf > 0.0 and float(me.get("cd", 0.0)) <= 0.0 and (float(me.get("ammo", 0.0)) >= 1.0 or soup) and float(me.get("down", 0.0)) <= 0.0:
 		arena.set("atk_buf", 0.0)
 		var dir: Vector3 = arena.get("atk_dir")
 		if dir.length() < 0.1:
@@ -229,14 +236,14 @@ func _auto_aim(me: Dictionary) -> Vector3:
 	# 轻点攻击：自动瞄最近的敌人或老鼠（8.5 米内），没有就朝面前
 	var pos: Vector3 = me["pos"]
 	# 足球带球时没拉摇杆：朝对方球门踢（和单机地上的白色踢球线一致）
-	if mode == "soccer" and int(client.world.get("ball_holder", -1)) == my_slot:
+	if mode == "soccer" and int(client.world.get("ball_holder", -1)) == _ctl_slot():
 		var gx: float = R.half_w(client.lay) * (1.0 if my_team == 0 else -1.0)
 		return Vector3(gx, 0, 0) - pos
 	var best: Vector3 = Vector3.INF
 	var bd: float = 8.5
 	for s in client.render:
 		var rs: Dictionary = client.render[s]
-		if int(s) == my_slot or bool(rs["down"]) or _team_of(int(s)) == my_team or bool(rs.get("hid", false)):
+		if int(s) == _ctl_slot() or bool(rs["down"]) or _team_of(int(s)) == my_team or bool(rs.get("hid", false)):
 			continue
 		var d: float = pos.distance_to(rs["pos"])
 		if d < bd:
@@ -254,6 +261,8 @@ func _auto_aim(me: Dictionary) -> Vector3:
 
 
 func _team_of(s: int) -> int:
+	if swap_on and client.render.has(s):
+		return int(client.render[s]["team"])   # 换身汤：换身中的两个人队伍互换（控制跟着灵魂走），按服务器给的
 	return 0 if mode == "guard" else (0 if s < 3 else 1)
 
 
@@ -289,6 +298,8 @@ func frame(dt: float, real: float) -> void:
 		_hud_values(w)
 		if king_on:
 			_king_frame(w, dt)
+		if swap_on:
+			_swap_frame(w, dt)
 	arena.call("_camera", real)
 	arena.call("_hud_text")
 	if not replay:
@@ -615,6 +626,8 @@ func _others(dt: float) -> void:
 		b["carry"] = int(rs["carry"])
 		b["k"] = int(rs["kos"])
 		b["d"] = int(rs["deaths"])
+		if swap_on:
+			b["team"] = _local_team(s)   # 换身汤：换身中队伍互换（头顶血条、脚下圈颜色跟着变）
 		var down: bool = bool(rs["down"])
 		if mode == "stew" and _stew_vis(s, rs, node, pos):
 			continue
@@ -1206,6 +1219,9 @@ func _on_event(kind: int, d: Dictionary) -> void:
 				br.net_ev(d, Callable(self, "_brew_unit"), Callable(self, "_brew_team"), Callable(self, "_slot_name"), my_slot)
 		W.EV_KING:
 			_king_event(d)
+		W.EV_SWAP:
+			if arena.get("swap") != null:
+				arena.get("swap").net_event(d, _swap_units())
 		W.EV_HLOB:
 			# 英雄投掷（服务器算落点和伤害，这里画高抛和落地爆炸）
 			var kh: Dictionary = _kit(int(d["slot"]))
@@ -1257,6 +1273,28 @@ func _stew_vis(s: int, rs: Dictionary, holder: Node3D, pos: Vector3) -> bool:
 			stew.wobble(sh, false, clock + float(s) * 0.7)
 			stew.net_bars.erase(s)
 	return true
+
+
+# 换身汤：我现在开的是哪个座位的身体（没换身 = 自己）
+func _ctl_slot() -> int:
+	var mt: Variant = client.get("swap_mate")
+	return int(mt) if mt != null and int(mt) >= 0 else my_slot
+
+
+func _swap_units() -> Dictionary:
+	var u: Dictionary = {my_slot: arena.get("chef")}
+	for s in slot_bot:
+		u[s] = slot_bot[s]
+	return u
+
+
+# 换身汤：服务器快照里的汤碗、换身 -> 画面（zt_swap.net_frame，和单机同一套画法）
+func _swap_frame(w: Dictionary, dt: float) -> void:
+	var sw: Variant = arena.get("swap")
+	if sw == null or not w.has("swap"):
+		return
+	var mt: Variant = client.get("swap_mate")
+	sw.net_frame(w["swap"], _swap_units(), int(mt) if mt != null else -1, dt)
 
 
 # 收买鼠王：服务器快照里的鼠王 -> 画面（zt_ratking 的 view_*，单机同一套画法）。队伍换成本机视角（0 = 我方）

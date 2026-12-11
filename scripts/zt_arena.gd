@@ -14,6 +14,8 @@ const BREW = preload("res://scripts/zt_brew.gd")   # 新玩法「大锅换规则
 var brew = null
 const KING = preload("res://scripts/zt_ratking.gd")   # 新玩法「收买鼠王」（rule == "ratking"）
 var king = null
+const SWAP = preload("res://scripts/zt_swap.gd")   # 新玩法「换身汤」（rule == "swap"，mode 仍是 soccer）
+var swap = null
 const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」的数字（单机、服务器、手机预测共用）
 var fat_doors: Dictionary = {}   # 越吃越胖：窄门格（胖子会卡住）
 var fat_show: float = -1.0   # 测试录屏用（--show=fat）：主厨直接带 8 块奶酪，走去挤窄门、再去撞人
@@ -740,7 +742,7 @@ func _ready() -> void:
 			demo_idle = true
 		elif a.begins_with("--rule="):
 			rule = a.substr(7)
-		elif a == "--show=fat" or a == "--show=stew" or a == "--show=king" or a == "--show=brew":
+		elif a == "--show=fat" or a == "--show=stew" or a == "--show=king" or a == "--show=brew" or a == "--show=swap":
 			fat_show = 0.0   # 录屏演示（越吃越胖 / 下锅共用这个开关）
 		elif a.begins_with("--endat="):
 			end_at = float(a.substr(8))
@@ -837,6 +839,9 @@ func _ready() -> void:
 			soccer_t = 210.0
 	if mode == "soccer":
 		_setup_soccer()
+	if rule == "swap" and mode == "soccer" and not bots.is_empty():
+		swap = SWAP.new(self)
+		swap.setup()
 	if rule == "stew" and mode == "cheese" and not bots.is_empty():
 		stew = STEW.new(self)
 		stew.setup()
@@ -3032,9 +3037,15 @@ func _process(dt: float) -> void:
 	if demo:
 		_demo(dt)
 	_keys()
+	if swap != null:
+		swap.pre_chef(dt)   # 换身汤：主厨的身体被对面开着时，临时换成对面的输入
 	_chef(dt)
+	if swap != null:
+		swap.post_chef(dt)
 	_allies(dt)
 	_bots(dt)
+	if swap != null:
+		swap.frame(dt)
 	_grass_tick()
 	_bolts(dt)
 	hit_tag = ""
@@ -3056,7 +3067,7 @@ func _process(dt: float) -> void:
 	report_t -= dt
 	if demo and report_t <= 0.0:
 		report_t = 5.0
-		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1), " fat=", fat_stat, (" stew=" + str(stew.stat)) if stew != null else "", (" king=" + str(king.stat) + " fed=" + str(king.fed) + " own=" + str(king.owner)) if king != null else "", (" brew=" + str(brew.stat) + " held=" + str(held) + "/" + str(held_e) + " eff=" + String(brew.eff) + " dishes=" + str(brew.dish_log)) if brew != null else "")
+		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1), " fat=", fat_stat, (" stew=" + str(stew.stat)) if stew != null else "", (" king=" + str(king.stat) + " fed=" + str(king.fed) + " own=" + str(king.owner)) if king != null else "", (" swap=" + str(swap.stat)) if swap != null else "", (" brew=" + str(brew.stat) + " held=" + str(held) + "/" + str(held_e) + " eff=" + String(brew.eff) + " dishes=" + str(brew.dish_log)) if brew != null else "")
 	if limit > 0.0 and clock >= limit:
 		print("ZTARENA limit reached")
 		get_tree().quit()
@@ -3080,7 +3091,7 @@ func _camera(real: float) -> void:
 		cam_focus_t -= real
 		want = _cam_clamp(cam_focus_p)
 	elif c3_follow:
-		want = _cam_clamp(chef["pos"])
+		want = _cam_clamp(swap.cam_pos() if swap != null else chef["pos"])   # 换身汤：镜头跟玩家正在开的身体
 	cam_at = cam_at.lerp(want, minf(1.0, real * (3.2 if follow else (4.0 if c3_follow else 6.5))))
 	var off := Vector3.ZERO
 	if shake > 0.005:
@@ -3213,6 +3224,8 @@ func _chef(dt: float) -> void:
 	var carrying: bool = mode == "soccer" and is_same(ball_holder, chef)
 	if stew != null and stew.chef_lift(dt, atk_buf > 0.0 or aim_id != -1):
 		atk_buf = 0.0   # 把对手下锅：旁边有敌方汤圆时按住攻击键是“扛”，扛着人不能出手
+	if swap != null and atk_buf > 0.0 and chef["state"] != "attack" and swap.chef_throw():
+		atk_buf = 0.0   # 换身汤：拿着汤（没持球）时按攻击 = 泼汤
 	if atk_buf > 0.0 and chef["state"] != "attack" and (float(chef["ammo"]) >= 1.0 or carrying):
 		atk_buf = 0.0
 		if not carrying:
@@ -6253,6 +6266,8 @@ func _demo(_dt: float) -> void:
 		return
 	if king != null and king.demo(_dt):
 		return
+	if swap != null and swap.demo(_dt):
+		return
 	if fat_show >= 0.0 and mode == "cheese" and not fat_doors.is_empty():
 		_fat_show_demo(_dt)
 		return
@@ -6932,6 +6947,8 @@ func _bots(dt: float) -> void:
 			continue
 		if stew != null and stew.bot_frame(b, dt):
 			continue
+		if swap != null and swap.drive(b, dt):
+			continue   # 换身汤：这个身体现在由玩家开
 		b["cd"] = maxf(0.0, float(b["cd"]) - dt)
 		b["safe"] = maxf(0.0, float(b["safe"]) - dt)
 		_regen(b, BOT_HP, dt)
@@ -6951,6 +6968,12 @@ func _bots(dt: float) -> void:
 			goal = plan["goal"]
 			stop_r = float(plan.get("stop", 0.5))
 			hunt_b = bool(plan.get("hunt", false))
+		if swap != null:
+			var sp: Dictionary = swap.bot_plan(b)
+			if not sp.is_empty():
+				goal = sp["goal"]   # 换身汤：去捡汤 / 拿着汤去找人泼
+				stop_r = float(sp.get("stop", 0.5))
+				hunt_b = true
 		var b_carry: bool = (mode == "soccer" and is_same(ball_holder, b)) or (stew != null and stew.carrying(b))
 		var foe: Dictionary = _soccer_foe(b) if mode == "soccer" and not b_carry else _bot_foe(b, 5.0 if mode == "guard" else (2.6 if mode == "soccer" else float(plan.get("engage", 3.2))))
 		if foe.is_empty() and (goal - pos).length() < 3.0 and not hunt_b and not (mode == "soccer" and goal.distance_to(ball_pos) < 1.6):

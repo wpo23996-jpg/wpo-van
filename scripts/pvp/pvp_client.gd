@@ -18,6 +18,7 @@ signal lobby_cancelled()             # 队长或队友取消了排队
 
 const R = preload("res://scripts/pvp/pvp_rules.gd")
 const KING_SV = preload("res://scripts/pvp/pvp_king.gd")
+const SWAP_SV = preload("res://scripts/pvp/pvp_swap.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const INTERP_TICKS: float = 3.0
@@ -86,6 +87,7 @@ var last_rt: float = 0.0
 var server_buf: int = 0
 var world: Dictionary = {}          # 最新一张快照里的模式数据（比分、倒计时、生命、波次、金币…）
 var render: Dictionary = {}         # slot -> 当前显示状态
+var swap_mate: int = -1             # 换身汤：我正在开的身体（换身中 = 对面那人的座位；没换身 = -1）。换身期间本机不预测自己，按快照显示
 var rats_r: Dictionary = {}         # id -> 当前显示状态
 var cheeses_r: Array = []
 var ball_r: Vector3 = Vector3.ZERO
@@ -708,7 +710,9 @@ func _local_tick() -> void:
 	prev_pos = me["pos"]
 	me["hold"] = int(world.get("ball_holder", -1)) == slot   # 足球持球时普攻=踢球，不耗弹药（和服务器一致）
 	_brew_pred()
-	var kind: int = R.step_player(lay, me, inp)
+	var kind: int = 0
+	if swap_mate < 0:
+		kind = R.step_player(lay, me, inp)
 	pending.append(inp)
 	pred_hist[seq] = me["pos"]
 	if (me["kv"] as Vector3).length() > 0.01:
@@ -928,6 +932,17 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 	w["ball_v"] = ballv
 	if String(info.get("mode", "")) == "ratking" and b.get_available_bytes() > 0:
 		w["king"] = KING_SV.get_snap(b)   # 收买鼠王：快照末尾的鼠王
+	if String(info.get("mode", "")) == "swap" and b.get_available_bytes() > 0:
+		w["swap"] = SWAP_SV.get_snap(b)   # 换身汤：快照末尾的汤碗、换身中的两人
+		var mate_was: int = swap_mate
+		swap_mate = -1
+		for pr in (w["swap"]["pairs"] as Array):
+			if int(pr["a"]) == slot:
+				swap_mate = int(pr["b"])
+			elif int(pr["b"]) == slot:
+				swap_mate = int(pr["a"])
+		if mate_was >= 0 and swap_mate < 0:
+			pending.clear()   # 刚换回：换身期间发的操作是开对面身体的，不拿来重放到自己身上
 	world = w
 	cheeses_r = cs
 	turrets_r = ts
@@ -973,6 +988,17 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 	me = srv.duplicate()
 	me["fat"] = _base_mode() == "cheese"   # 越吃越胖：预测和服务器同样按奶酪变慢
 	var still: Array = []
+	if swap_mate >= 0:
+		# 换身汤：我的操作在开对面的身体，自己的身体由对面的灵魂开——都按服务器显示，不预测
+		for inp in pending:
+			if int(inp["seq"]) > ack:
+				still.append(inp)
+		pending = still
+		pred_hist.clear()
+		knock_seqs.clear()
+		prev_pos = me["pos"]
+		vis_off = Vector3.ZERO
+		return
 	if not lay.is_empty():
 		for inp in pending:
 			if int(inp["seq"]) > ack:
@@ -1089,6 +1115,8 @@ func _on_event(b: StreamPeerBuffer) -> void:
 				brew_owner = int(d["owner"])
 		W.EV_KING:
 			d = {"k": b.get_u8(), "a": b.get_u8(), "b": b.get_u8()}
+		W.EV_SWAP:
+			d = {"k": b.get_u8(), "a": b.get_u8(), "b": b.get_u8()}
 		W.EV_HLOB:
 			d = {"slot": b.get_u8(), "from": W.get_pos(b), "to": W.get_pos(b), "dur": b.get_float()}
 	m_events[kind] = int(m_events.get(kind, 0)) + 1
@@ -1130,7 +1158,8 @@ func _snap_pair(rt: float) -> Array:
 func _render(dt: float, alpha: float) -> void:
 	vis_off = vis_off * exp(-dt * 14.0)
 	var my_pos: Vector3 = prev_pos.lerp(me["pos"], alpha) + vis_off
-	render[slot] = {"slot": slot, "team": me["team"], "pos": my_pos, "yaw": me["yaw"], "hp": me["hp"], "down": float(me["down"]) > 0.0,
+	if swap_mate < 0:
+		render[slot] = {"slot": slot, "team": me["team"], "pos": my_pos, "yaw": me["yaw"], "hp": me["hp"], "down": float(me["down"]) > 0.0,
 		"moving": me["moving"], "atk_n": me["atk_n"], "ammo": me["ammo"], "ult": me["ult"], "ult_n": me["ult_n"], "carry": me["carry"], "ai": false,
 		"dump_on": bool(me.get("dump_on", false)), "carried": bool(me.get("carried", false)), "carrying": bool(me.get("carrying", false)),
 		"esc": int(me.get("esc", 0))}
@@ -1154,7 +1183,7 @@ func _render(dt: float, alpha: float) -> void:
 		b = pair[1]
 		f = clampf((rt - float(a["tick"])) / maxf(1.0, float(b["tick"]) - float(a["tick"])), 0.0, 1.0)
 	for s in (b["players"] as Dictionary):
-		if int(s) == slot:
+		if int(s) == slot and swap_mate < 0:
 			continue
 		var pb: Dictionary = b["players"][s]
 		var pa: Dictionary = (a["players"] as Dictionary).get(s, pb)
@@ -1260,4 +1289,4 @@ static func _avg(arr: Array) -> float:
 # 新玩法里地图和规则底子是哪个老模式（收买鼠王 = 奶酪争霸 + 鼠王，越吃越胖、捡奶酪的预测都照奶酪争霸）
 func _base_mode() -> String:
 	var md: String = String(info.get("mode", ""))
-	return "cheese" if md == "ratking" else md
+	return "cheese" if md == "ratking" else ("soccer" if md == "swap" else md)

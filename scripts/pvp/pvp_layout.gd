@@ -9,7 +9,7 @@ const STAGES: Dictionary = {"cheese": 1, "soccer": 1, "guard": 1, "stew": 1, "br
 # 新玩法模式 = 基础模式的地图 + 玩法规则（和 zt_menu.ARENA_BASE 一致）：stew 把对手下锅 = 奶酪争霸大地图，中间没金锅、两队各一口锅
 const BASE: Dictionary = {"stew": "cheese", "brew": "cheese"}   # brew 大锅换规则 = 奶酪争霸大地图，中间金锅换成大锅
 # 地图和基础模式完全一样的新玩法：不另烤，直接用基础模式那张（ratking 收买鼠王 = 奶酪争霸大地图原样，鼠王不占格）
-const SAME_MAP: Dictionary = {"ratking": "cheese"}
+const SAME_MAP: Dictionary = {"ratking": "cheese", "swap": "soccer"}
 
 
 static func stages(mode: String) -> int:

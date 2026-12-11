@@ -26,9 +26,9 @@ const T_PROFILE: int = 19    # 手机 -> 服务器（版本 5 起）：版本、
 # 规则：协议只做加法（新字节只往末尾加，旧的不改不删）；加了新模式就把 PROTO 加 1，并在 MODE_VER 写上它要的最低版本。
 # 3 = 加了 brew（大锅换规则）；4 = 加了 ratking（收买鼠王）
 # 5 = 按英雄区分攻击（T_PROFILE、MATCHED 末尾服务器版本 + 每个座位的 kit、EV_HLOB、操作末尾多 1 字节投掷距离 aimk）
-const PROTO: int = 5
+const PROTO: int = 6   # 6 = 加了 swap（换身汤）
 const MIN_VER: int = 1                      # 服务器还接受的最低版本：低于它连匹配和组队都不让，提示「请更新游戏」
-const MODE_VER: Dictionary = {"stew": 2, "brew": 3, "ratking": 4}    # 模式 -> 最低版本；没写的模式（cheese / soccer / guard）= 1，旧包也能玩
+const MODE_VER: Dictionary = {"stew": 2, "brew": 3, "ratking": 4, "swap": 6}    # 模式 -> 最低版本；没写的模式（cheese / soccer / guard）= 1，旧包也能玩
 
 const EV_HIT: int = 1
 const EV_KO: int = 2
@@ -57,6 +57,7 @@ const EV_RATBITE: int = 25   # 守卫战老鼠咬了一口（编号、0=咬人 1
 const EV_HLOB: int = 40      # 英雄投掷（版本 5；27–29 已被新玩法占用）：座位、起点、落点、飞行时间；落地伤害服务器算，走 EV_HIT
 const EV_STEW: int = 26      # 把对手下锅：kind(0 变汤圆 1 扛起 2 挣脱 3 掉下 4 下锅 5 复活)、座位 a、座位 b(255=无)、位置
 const EV_KING: int = 27      # 收买鼠王：kind(0 喂 a=座位 b=队伍；1 倒戈 a=新雇主 b=原雇主(255=没人)；2 咬人 a=被咬座位)
+const EV_SWAP: int = 29      # 换身汤：k(0 泼出 a=座位 b=方向/256；1 换身开始 a b；2 换回 a b；3 没泼中 a；4 捡到 a)，255 = 没有
 const EV_BREW: int = 28      # 大锅换规则（按约定占 28；27=鼠王 29=换身汤）：格式见 scripts/pvp/zt_brew_k.gd（read_ev）
 const EV_LOB: int = 24       # 蜂蜜罐/肉丸投石机抛出一发（炮塔位、种类、落点、飞行时间）；落地效果由服务器结算
 
