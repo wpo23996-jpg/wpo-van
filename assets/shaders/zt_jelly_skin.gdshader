@@ -10,6 +10,7 @@ uniform float heat : hint_range(0.0, 1.0) = 0.0;
 uniform float cold : hint_range(0.0, 1.0) = 0.0;
 uniform float frozen : hint_range(0.0, 1.0) = 0.0;
 uniform float gloss : hint_range(0.0, 1.0) = 1.0;
+uniform float melt : hint_range(0.0, 1.0) = 0.0;   // 果冻大乱炖：倒下化成一滩果冻
 
 void fragment() {
 	vec3 n = normalize(NORMAL);
@@ -42,6 +43,12 @@ void fragment() {
 	float ice_a = cold * (0.20 + fres * 0.40) + frozen * (0.50 + fres * 0.35 + spec * 0.4);
 	col = mix(col, ice_col, clamp(ice_a / max(a + ice_a, 0.001), 0.0, 1.0));
 	a += ice_a;
+
+	// 化成一滩果冻：整个人罩一层半透明的粉果冻，边缘和高光更亮（软糖感）
+	vec3 jel_col = mix(vec3(1.0, 0.50, 0.72), vec3(1.0, 0.86, 0.93), fres * 0.6 + spec);
+	float jel_a = melt * (0.16 + fres * 0.30 + spec * 0.40);   // 外面还罩一滩果冻（zt_jelly_blob），身上只淡淡一层
+	col = mix(col, jel_col, clamp(jel_a / max(a + jel_a, 0.001), 0.0, 1.0));
+	a += jel_a;
 
 	ALBEDO = col;
 	ALPHA = clamp(a, 0.0, 0.9);

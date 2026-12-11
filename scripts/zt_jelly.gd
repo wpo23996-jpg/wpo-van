@@ -66,7 +66,11 @@ const K: Dictionary = {
 	"STEP_DMG": 0.04,     # 踩对手的身体：对手掉的血
 	"WAKE": 0.35,         # 踩队友的身体：队友早起来多久
 	# 果冻大乱炖（下锅升级，用户 2026-12-12 选为主推）
-	"STEW_LIE": 2.4,      # 被打瘫（没空血）躺多久：这段时间里对手站旁边按住攻击 0.5 秒就能扛走
+	"STEW_LIE": 2.4,
+	"MELT_W": 0.45,       # 化成一滩：往两边摊开多少
+	"MELT_FLAT": 0.6,     # 化成一滩：压薄多少（0.6 = 只剩 40% 厚）
+	"BLOB_D": 1.0,        # 罩在身上那滩果冻的直径（× 身高；身体方向再 ×1.35）
+	"BLOB_H": 0.42,       # 那滩果冻的高度（× 身高）      # 被打瘫（没空血）躺多久：这段时间里对手站旁边按住攻击 0.5 秒就能扛走
 }
 
 const BONES = preload("res://scripts/zt_jelly_bones.gd")
@@ -318,6 +322,7 @@ func reset(u: Dictionary) -> void:
 	u["jst"] = 0
 	u["jq"] = 0.0
 	u["jqv"] = 0.0
+	u["jmelt"] = 0.0
 	var m = _mod(u)
 	if m != null:
 		m.limp = 0.0
@@ -357,6 +362,9 @@ func frame(u: Dictionary, dt: float) -> bool:
 		if not u.has("fl"):
 			_low_quiver(u, dt)
 	if not u.has("fl"):
+		if float(u.get("jmelt", 0.0)) > 0.0 or u.has("jblob"):
+			u["jmelt"] = 0.0
+			_blob(u, Vector3.ZERO)   # 起身 / 重置后把那滩果冻收起来
 		return false
 	var fl: Dictionary = u["fl"]
 	var m = _mod(u)
@@ -457,7 +465,8 @@ func frame(u: Dictionary, dt: float) -> bool:
 	u["yaw"] = yaw
 	u["yaw_show"] = yaw
 	var quad: bool = bool(fl.get("quad", false))
-	var lift: float = float(u.get("jh", 1.6)) * 0.17 * absf(sin(float(fl["pitch"])))   # 躺下时身体厚度的一半，别陷进地里
+	var mz: Vector3 = _melt_scale(u, fl, dt)   # 果冻大乱炖：躺下化成一滩晃动的果冻
+	var lift: float = float(u.get("jh", 1.6)) * 0.17 * absf(sin(float(fl["pitch"]))) * mz.z   # 躺下时身体厚度的一半，别陷进地里
 	if quad:
 		lift = float(u.get("jh", 0.8)) * 0.5 * (1.0 - cos(float(fl["pitch"])))   # 翻过来时整个身子在脚上面
 	# 躺下时转轴在脚底，头会伸到身后一个身长远：把转轴往脚那边挪半个身长，让身体中心落在原位置
@@ -465,9 +474,74 @@ func frame(u: Dictionary, dt: float) -> bool:
 	node.position = Vector3(pos.x + off.x, float(fl["y"]) + lift, pos.z + off.z)
 	var sc: Vector3 = body_scale(u, dt) * (a._fat_size(u, dt) if not is_rat(u) else Vector3.ONE) * (a.brew.size_k(u) if a.brew != null and not is_rat(u) else 1.0)
 	turn.rotation = Vector3(0.0, yaw, float(fl["pitch"])) if quad else Vector3(float(fl["pitch"]), yaw, 0.0)
-	turn.scale = sc
+	turn.scale = sc * mz
+	_blob(u, Vector3(pos.x, float(fl["y"]), pos.z))
 	turn.position = Vector3.ZERO
 	return true
+
+
+func _melt_scale(u: Dictionary, fl: Dictionary, dt: float) -> Vector3:
+	# 果冻大乱炖（用户 2026-12-12）：自己或对手被打倒后化成一滩摇摇晃晃的果冻，起身时再弹回人形。
+	# 不换模型：躺平的身体（模型本地 Z 是胸口朝向，躺下后朝天）压薄、往两边摊开，再一直慢慢晃；果冻皮加一层透粉光泽
+	var want: float = 0.0
+	if a.stew != null and mix_on and not bool(fl.get("quad", false)):
+		var ph: String = fl["ph"]
+		if ph == "lie" or (ph == "fly" and int(fl["bn"]) >= 1) or not (u.get("carried_by", {}) as Dictionary).is_empty():
+			want = 1.0
+	var mk: float = float(u.get("jmelt", 0.0))
+	mk = lerpf(mk, want, 1.0 - exp(-dt * (5.0 if want > mk else 9.0)))
+	if mk < 0.002 and want == 0.0:
+		mk = 0.0
+	u["jmelt"] = mk
+	if mk <= 0.0:
+		return Vector3.ONE
+	var t: float = float(a.clock) + float(u.get("slot", 0)) * 0.7
+	var w: float = (sin(t * 6.3) * 0.07 + sin(t * 10.1 + 1.3) * 0.035) * mk   # 一直慢慢晃，两个频率叠起来不像机器
+	u["jml"] = float(u.get("jml", 0.0)) - dt
+	if float(u["jml"]) <= 0.0 and want > 0.0:
+		u["jml"] = 0.7
+		var m = _mod(u)
+		if m != null:
+			m.wobble(1.6)   # 骨骼也跟着晃
+	u["jmw"] = w
+	return Vector3(1.0 + float(K["MELT_W"]) * mk + w, 1.0 - 0.12 * mk - w * 0.5, 1.0 - float(K["MELT_FLAT"]) * mk - w * 1.2)
+
+
+func _blob(u: Dictionary, center: Vector3) -> void:
+	# 身体外面罩一滩半透明果冻（扁扁的、跟着晃），一眼看出"化成果冻了"；光压扁身体看着只是个躺平的人（逐帧看到）
+	var mk: float = melt(u)
+	var b: MeshInstance3D = u.get("jblob")
+	if mk < 0.04:
+		if b != null and is_instance_valid(b):
+			b.visible = false
+		return
+	if b == null or not is_instance_valid(b):
+		b = MeshInstance3D.new()
+		var sp := SphereMesh.new()
+		sp.radius = 0.5
+		sp.height = 1.0
+		sp.radial_segments = 24
+		sp.rings = 12
+		b.mesh = sp
+		var sm := ShaderMaterial.new()
+		sm.shader = BLOB
+		b.material_override = sm
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		b.top_level = true
+		(u["node"] as Node3D).add_child(b)
+		u["jblob"] = b
+	b.visible = true
+	var jh: float = float(u.get("jh", 1.6))
+	var w: float = float(u.get("jmw", 0.0))
+	var d: float = jh * float(K["BLOB_D"]) * (0.55 + 0.45 * mk)
+	b.global_position = center
+	b.global_rotation = Vector3(0.0, float(u.get("yaw_show", 0.0)), 0.0)
+	b.scale = Vector3(d * (1.0 + w), jh * float(K["BLOB_H"]) * mk * (1.0 - w * 1.5), d * 1.35 * (1.0 - w * 0.6))
+	(b.material_override as ShaderMaterial).set_shader_parameter("amount", mk)
+
+
+func melt(u: Dictionary) -> float:
+	return float(u.get("jmelt", 0.0))
 
 
 func _lie_r(u: Dictionary, fl: Dictionary) -> float:
@@ -535,6 +609,7 @@ func _bowl(u: Dictionary, fl: Dictionary, pos: Vector3) -> void:
 # --nomix 关掉这一轮的三样（录对比用）
 
 const SKIN = preload("res://assets/shaders/zt_jelly_skin.gdshader")
+const BLOB = preload("res://assets/shaders/zt_jelly_blob.gdshader")
 const PICK_FILES: Dictionary = {"hot": "chili_a.glb", "cold": "cc/w/Gem_Small.glb"}   # 冰沙暂时借宝石模型罩一层冰（缺正式的冰块道具模型，已列给用户）
 
 var mix_on: bool = not OS.get_cmdline_user_args().has("--nomix")
@@ -720,6 +795,10 @@ func _skin_tick(u: Dictionary, dt: float) -> void:
 	var he_s: float = lerpf(float(u.get("sk_he", 0.0)), float(heat(u)) / float(K["HEAT_MAX"]), k)
 	var co_s: float = lerpf(float(u.get("sk_co", 0.0)), float(cold(u)) / float(K["COLD_N"]), k)
 	var fr_s: float = lerpf(float(u.get("sk_fr", 0.0)), 1.0 if u.has("ice") else 0.0, 1.0 - exp(-dt * 16.0))
+	var me_s: float = melt(u)
+	if absf(me_s - float(u.get("sk_me", -1.0))) > 0.002:
+		sm.set_shader_parameter("melt", me_s)
+	u["sk_me"] = me_s
 	if absf(hp_s - float(u.get("sk_hp", -1.0))) > 0.002:
 		sm.set_shader_parameter("hp", hp_s)
 	if absf(he_s - float(u.get("sk_he", -1.0))) > 0.002:
@@ -1218,9 +1297,10 @@ func _carried_frame(u: Dictionary, dt: float) -> bool:
 	# 身体中心对准扛人的人头顶（和躺地上一样把转轴挪半个身长）
 	node.position = pos + Vector3(0.0, h, 0.0) + _body_off(u, fl)
 	turn.rotation = Vector3(float(fl["pitch"]), yaw, sin(float(a.clock) * 9.0) * 0.18)
-	turn.scale = body_scale(u, dt) * a._fat_size(u, dt)
+	turn.scale = body_scale(u, dt) * a._fat_size(u, dt) * _melt_scale(u, fl, dt)
 	turn.position = Vector3.ZERO
 	node.visible = true
+	_blob(u, pos + Vector3(0.0, h - float(u.get("jh", 1.6)) * 0.12, 0.0))
 	if a.demo and OS.get_cmdline_user_args().has("--jdbg") and Engine.get_process_frames() % 30 == 0:
 		print("ZTDBG carried ", _who(u), " node=", node.global_position.snapped(Vector3.ONE * 0.01), " carrier=", (c["pos"] as Vector3).snapped(Vector3.ONE * 0.01), " vis=", node.is_visible_in_tree(), " pitch=", snappedf(float(fl["pitch"]), 0.01))
 	return true
