@@ -22,11 +22,11 @@
 21|Cheese Cellar
 22|Green Kitchen
 23|Hot Oven Field
-24|Stove Defense
-25|Cheese Clash
-26|Cheese Soccer
+24|Custard Keep
+25|Candy Hoard
+26|Jiggle Kick
 27|Action Tower Defense · Build towers, survive 5 waves
-28|Cheese Brawl · Shrinking fog, collect 10
+28|Candy Hoard · Shrinking fog, collect 10
 29|Kitchen Pitch · Swing the pan to smash the cheese ball into the oven goal
 30|Campaign
 31|Nine kitchens, all the way to the Imperial Hall
@@ -130,7 +130,7 @@
 129|Extreme Stage
 130|Solo · Defense Stage 6
 131|Solo · Defense Stage 5
-132|Tower Defense · Kitchen Defense Campaign (6 stages)
+132|Tower Defense · Custard Keep Campaign (6 stages)
 133|Start Defense!
 134|Normal
 135|Hard
@@ -160,7 +160,7 @@
 159|Final Reward +45
 160|Lv.30 unlocks: Mecha Chef
 161|Daily Quests
-162|Defeat 15 rats in Stove Defense
+162|Defeat 15 rats in Custard Keep
 163|Collect 50 cheese in total
 164|Place 4 defense towers
 165|Activate Deluxe
@@ -301,7 +301,7 @@
 300|Send
 301|Online isn't live yet: they're AI and reply automatically
 302|Honey plus chili triggers a Caramel Sear crit!
-303|Cheese Clash: grab 10 cheese and hold on to win.
+303|Candy Hoard: grab 10 cheese and hold on to win.
 304|Get knocked out and you drop your cheese. Be careful.
 305|Save your Super until it's full and turn the tide.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Intel
 592|Rat King Dossier
 593|Issue {0}
-594|Evolved rats in Stove Defense this week
+594|Evolved rats in Custard Keep this week
 595|Rat Index
 596|No intel for this page yet
 597|Not fought yet
 598|Defeated: {0}
 599|Trick
 600|Weakness
-601|Found in: Stove Defense
+601|Found in: Custard Keep
 602|???
 603|NOW
 604|Evolution Samples
-605|Not met yet.\nRun into it in Stove Defense to unlock this page.
-606|Appears in Stove Defense this week
+605|Not met yet.\nRun into it in Custard Keep to unlock this page.
+606|Appears in Custard Keep this week
 607|Soggy Rat
 608|Pot-Lid Rat
 609|Digger Rat
@@ -691,7 +691,7 @@
 690|Connecting to the ranking server…
 691|The ranking server isn't live yet, so the global board isn't available
 692|Tier badges are awarded weekly: {0} (in {1}) · Play {2} ranked matches this week to qualify · Bot matches don't count
-693|Cheese earned in online matches this week (win 90, draw 40, loss 15, +5 per cheese picked up in Cheese Clash) · Resets {0}
+693|Cheese earned in online matches this week (win 90, draw 40, loss 15, +5 per cheese picked up in Candy Hoard) · Resets {0}
 694|Can't reach the ranking server. Try again later
 695|No one on this board yet. Play an online match to get on it!
 696|No one has earned cheese this week
@@ -810,7 +810,7 @@
 809|Highlights finished
 810|Watch Again
 811|Full Replay
-812|Into the Pot
+812|Jelly Stew
 813|KO into a dumpling · carry it to your pot, first to 5 wins
 814|Turn foes into dumplings and carry them to your pot! 5 in the pot wins
 815|Dumpling them, pot them!
@@ -841,7 +841,7 @@
 840|Cook it in the pot to see what it does
 841|World First
 842|Nobody yet
-843|Pot Rules
+843|Mix-Up Pot
 844|Toss food in the pot · Each dish changes the rules · First to 5 dishes wins
 845|Toss food into the pot to cook dishes. First to 5 dishes wins!
 846|Toss food, change the rules!
@@ -906,8 +906,8 @@
 905|We bribed the Rat King! It's going after the enemy
 906|The Rat King turned on us! Feed it cheese to win it back
 907|The enemy bribed the Rat King! Feed it cheese to win it back
-908|Swap Soup
-909|Cheese Soccer · Splash a foe with Swap Soup and drive their body for 8s
+908|Swap Jelly
+909|Jiggle Kick · Splash a foe with Swap Soup and drive their body for 8s
 910|Splash Swap Soup to drive a foe's body. First to 2 goals wins!
 911|Splash a foe, swap bodies!
 912|A bowl of Swap Soup appeared!
