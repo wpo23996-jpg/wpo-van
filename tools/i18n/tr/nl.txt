@@ -8,33 +8,33 @@
 7|Mechanische keuken
 8|Grote keizerlijke zaal
 9|Bossgevecht: arena van de Rattenkoning
-10|Kaas pakken + overvallen
-11|Vrije chef (de chef slaat terug)
+10|Pak het snoep + invallen
+11|Vrije chef (De Snoepmeester slaat terug)
 12|Eindeloze rattenzwerm + wereldranglijst
-13|Uitgiftebalie
-14|Grillsteeg
-15|Koelcelgang
-16|Bakkerij
-17|Viskraam
-18|Middernachtkeuken
-19|Gouden soepzaal
-20|Specerijenmarkt
-21|Kaaskelder
-22|Groene keuken
-23|Hete-ovenveld
-24|Fornuisverdediging
-25|Kaasclash
-26|Kaasvoetbal
+13|Dessertbalie
+14|Karamelsteeg
+15|IJskluis
+16|Taartbakkerij
+17|Frisdrankkade
+18|Middernachtsnoepfabriek
+19|Gouden Puddinghal
+20|Snoepmarkt
+21|Gummykelder
+22|Matchaveld
+23|Lavataart-arena
+24|Puddingburcht
+25|Snoepschat
+26|Wiebeltrap
 27|Actie-torenverdediging · Houd 5 golven stand
-28|Kaasknokpartij · Krimpende mist, verzamel 10
-29|Keukenveld · Mep de kaasbal met de pan in de ovengoal
+28|Snoepgevecht · krimpende gifmist, verzamel 10
+29|Keukenveld · Mep de geleibal met de pan in de ovengoal
 30|Campagne
 31|Negen keukens tot aan de keizerlijke zaal
 32|Bossgevecht
 33|Arena van de Rattenkoning, drie golven beslissen
-34|Kaasroof
-35|Pak de kaas in het midden, pas op voor overvallen
-36|De chef slaat terug
+34|Pak het snoep
+35|Pak het snoep in het midden, let op invallen
+36|De Snoepmeester slaat terug
 37|Geen torens, alleen de chef en een pan
 38|Eindeloze zwerm
 39|Geen einde. Hoeveel golven hou je vol?
@@ -43,7 +43,7 @@
 42|Honingpot
 43|Klassieke witte chef
 44|Wit koksbuis · Zilverzwarte wok
-45|Gouden chef
+45|Gouden Banketbakker
 46|Gouden wok en sjaal · Sterrenaura
 47|Vlammende chef
 48|Karmozijn gewaad · Brandende wok
@@ -63,7 +63,7 @@
 62|Honingvertraging plus pepervuur geeft een karamel-voltreffer!
 63|Gehaktballen op brandende ratten = 'wokexplosie' met groter bereik
 64|Gehaktballen op ratten met honing laten een plakval achter
-65|Breek kratten voor kaas. Olievaten ontploffen
+65|Sla kratten kapot voor snoep. Olievaten ontploffen
 66|Torens kun je twee keer upgraden; op max veranderen ze van uiterlijk
 67|Dempen
 68|Geluid
@@ -72,10 +72,10 @@
 71|Eigen personage
 72|300 edelstenen
 73|Kies gevecht
-74|Chefpas
+74|Geleipas
 75|Torenwerkplaats
-76|Chefwinkel
-77|Leerling-chef
+76|Geleiwinkel
+77|Leerling-banketbakker
 78|Ranglijst komt binnenkort
 79|Vrienden
 80|Club
@@ -118,14 +118,14 @@
 117|Ik
 118|Gaan!
 119|Co-op met 4: verdedig het fornuis en sla de ratten terug!
-120|Verzamel 10 kaas en houd vol om te winnen!
-121|Schop de kaasbal in het doel van de tegenstander!
+120|Pak 10 snoepjes en houd vol om te winnen!
+121|Schop de geleibal in het doel van de tegenstander!
 122|Vechten!
 123|Kaart · {0}
 124|Pannen opwarmen… 0%
 125|Co-op met 4: verdedig het fornuis, sla de ratten terug!
 126|Speciaal level
-127|Hou de ratten weg van de kaas!
+127|Hou de ratten weg van de grote pudding!
 128|Mep en scoor, sloop de rode oven!
 129|Extreem level
 130|Solo · Verdediging level 6
@@ -143,11 +143,11 @@
 142|Level {0}
 143|Haal het vorige level om te ontgrendelen
 144|Torenverdediging · Level {0} {1}  |  5 golven · Peper-/honingtorens
-145|2 kisten (300 kaas)
+145|2 kisten (300 munten)
 146|50 edelstenen
 147|Verrassingsdoos
-148|100 kaas
-149|150 kaas
+148|100 munten
+149|150 munten
 150|10 edelstenen
 151|Koksmuts (pas-XP +100)
 152|Opgehaald
@@ -160,14 +160,14 @@
 159|Eindbeloning +45
 160|Lv.30 ontgrendelt: Mecha-chef
 161|Dagopdrachten
-162|Versla 15 ratten in Fornuisverdediging
-163|Verzamel in totaal 50 kaas
+162|Versla 15 ratten in Puddingburcht
+163|Raap in totaal 50 snoepjes op
 164|Plaats 4 verdedigingstorens
 165|Deluxe activeren
 166|Deluxe actief, resterend: 14 dagen
 167|Deluxe-pas geactiveerd!
 168|Activeer Deluxe om op te halen
-169|Verrassingsdoos: 400 kaas
+169|Verrassingsdoos: 400 munten
 170|Verrassingsdoos: 30 edelstenen
 171|Verrassingsdoos: pas-XP +150
 172|Gekregen: {0}
@@ -191,7 +191,7 @@
 190|Vergrendeld
 191|Haal eerst level {0}
 192|Spelgids
-193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort stelen kaas; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor kaas; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met gehaktballen: plakval\n· 1–3 sterren op basis van resterende kaas; meer sterren, meer beloning\n· Gebruik kaas in de werkplaats om torens blijvend te upgraden
+193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort knagen pudding weg; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor snoep; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met gehaktballen: plakval\n· 1–3 sterren op basis van resterende pudding; meer sterren, meer beloning\n· Gebruik munten in de werkplaats om torens blijvend te upgraden
 194|Chef-skins
 195|Maken
 196|Stel zelf samen\nhaar, kleding, hoed\nwapen, kleuren
@@ -199,7 +199,7 @@
 198|In gevecht
 199|Kiezen
 200|{0} edelstenen
-201|Kaas +100
+201|Munten +100
 202|Te weinig edelstenen
 203|Held gewisseld
 204|Nieuwe skin aan
@@ -215,24 +215,24 @@
 214|Max. level
 215|Upgrade met punten ×{0}
 216|Upgrade ({0}      )
-217|Te weinig kaas. Speel een level of kijk in de winkel
+217|Niet genoeg munten. Speel een level of kijk in de winkel
 218|Geüpgraded! Werkt vanaf het volgende gevecht
 219|Dagdeal
-220|300 edelstenen + 500 kaas
+220|300 edelstenen + 500 munten
 221|Vandaag gekocht
 222|¥12  70% KORTING
-223|Dagelijkse gratis kaas
+223|Dagelijkse gratis munten
 224|Kom morgen terug
 225|Gratis ophalen
 226|60 edelstenen
 227|980 edelstenen
-228|1000 kaas
-229|3000 kaas
+228|1000 munten
+229|3000 munten
 230|Edelstenen · Test
-231|Kaas & dozen
-232|Legendarische skins · Kaas · Punten
+231|Munten & dozen
+232|Legendarische skins · Munten · Punten
 233|Te weinig edelstenen. Vul hierboven aan
-234|Kaas +{0}
+234|Munten +{0}
 235|Testbetaling
 236|Bèta-testbetaling: er wordt geen echt geld afgeschreven, alles komt meteen binnen.\nWordt vóór de release vervangen door App Store-aankopen.
 237|Annuleren
@@ -241,10 +241,10 @@
 240|Edelstenen +{0} ontvangen
 241|Legendarische chef-skin
 242|Toren-upgradepunten
-243|Een berg kaas
+243|Een berg munten
 244|{0} · Toegevoegd aan chef-skins
 245|×{0} · Gratis upgrade in de torenwerkplaats
-246|+{0} kaas
+246|+{0} munten
 247|Pakken
 248|Pannen opwarmen… {0}%
 249|Wokalliantie
@@ -253,7 +253,7 @@
 252|Honingwerkplaats
 253|Nachtkantine
 254|Potje spelen!
-255|Bescherm de kaas!
+255|Bescherm de puddingtafel!
 256|Ik maak een team
 257|Bedankt!
 258|Goed gespeeld!
@@ -262,7 +262,7 @@
 261|Aanvallen!
 262|Net klaar, wacht even
 263|Tot welke Waanzin kwam jij vandaag in Verdediging?
-264|Laat de kaas maar aan mij over
+264|Laat de puddingtafel maar aan mij over
 265|Ik open een kamer
 266|Mijn vrienden {0}
 267|Trofeeën {0}  ·  Online (AI)
@@ -290,7 +290,7 @@
 289|Leden {0}/30  ·  Clubtrofeeën {1}
 290|Clubchat
 291|Club verlaten
-292|Ik (leerling-chef)
+292|Ik (Leerling-banketbakker)
 293|Trofeeën {0}  ·  Leider
 294|Trofeeën {0}  ·  Lid (AI)
 295|Online is nog niet live: clubleden zijn AI-chefs, alleen op dit apparaat bewaard
@@ -301,18 +301,18 @@
 300|Versturen
 301|Online is nog niet live: dit is een AI die automatisch antwoordt
 302|Honing plus peper geeft een karamel-voltreffer!
-303|Kaasclash: verzamel 10 kaas en houd vol om te winnen.
-304|Ga je knock-out, dan laat je je kaas vallen. Pas op.
+303|Snoepschat: pak 10 snoepjes en houd vol om te winnen.
+304|Ga je neer, dan verlies je je snoep. Wees voorzichtig.
 305|Spaar je super tot hij vol is en draai het spel om.
 306|Stove Brawl
 307|Start!
 308|Moeilijkheid: {0} · {1} rattenholen · {2} golven
 309|Grote vlammenzwaai
-310|Knock-out! {0} kaas verloren, over 3 s terug
+310|Neergehaald! {0} snoepjes verloren, terug over 3 s
 311|Golf {0} komt eraan!
-312|Te weinig kaasmunten. Versla ratten om meer te verdienen
+312|Niet genoeg snoep. Versla ratten om meer te verdienen
 313|Toren lv{0}
-314|Te weinig kaasmunten. Versla ratten en breek kratten
+314|Niet genoeg snoep. Versla ratten en sla kratten kapot
 315|10 kaas! Houd {0} s vol
 316|Tegenstanders hebben 10 kaas! Sla ze knock-out
 317|Pepervlam  60
@@ -321,7 +321,7 @@
 320|Golf {0}/{1}
 321|Volgende golf: 0:{0}
 322|Ratten over: {0}
-323|Kaasmunten {0}
+323|Snoep {0}
 324|Houd {0} s vol!
 325|   Tegenstander nog {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|'{0}' gehaald!
 330|'{0}' mislukt
 331|Gehouden {0}/{1} · {2} verjaagd
-332|Kaas {0} · {1} verjaagd
+332|Snoep {0} · {1} afgeslagen
 333|Opnieuw
 334|{0} sloeg {1} knock-out
 335|Jij
@@ -537,7 +537,7 @@
 536|Verlenging: volgende goal wint!
 537|{0} verbinding kwijt, AI neemt over
 538|{0} is terug
-539|Chef{0}
+539|Gelei{0}
 540|Testserver
 541|Offline · tegen AI
 542|Verbinden…
@@ -592,19 +592,19 @@
 591|Info
 592|Rattenkoning-dossier
 593|Editie {0}
-594|Geëvolueerde ratten in Fornuisverdediging deze week
+594|Geëvolueerde ratten in Puddingburcht deze week
 595|Rattendex
 596|Nog geen info voor deze pagina
 597|Nog niet tegengekomen
 598|Verslagen: {0}
 599|Kunstje
 600|Zwakte
-601|Te vinden in: Fornuisverdediging
+601|Te vinden in: Puddingburcht
 602|???
 603|WEEK
 604|Evolutiestalen
-605|Nog niet ontmoet.\nKom hem tegen in Fornuisverdediging om deze pagina te ontgrendelen.
-606|Deze week in Fornuisverdediging
+605|Nog niet ontmoet.\nKom hem tegen in Puddingburcht om deze pagina te ontgrendelen.
+606|Deze week in Puddingburcht
 607|Natte rat
 608|Dekselrat
 609|Graafrat
@@ -621,7 +621,7 @@
 620|Een bergje aarde toont waar hij opduikt; 1 s verdoofd
 621|Vier ratten gestapeld; gebiedsaanvallen jagen ze uiteen
 622|Gestapeld traag; aanvallen op één doel +50% schade
-623|Negeert je, rent naar de kaas, steelt er 3 en vlucht
+623|Negeert je, rent naar de puddingtafel, knaagt er 3 weg en vlucht
 624|Weinig leven; honing houdt hem vast
 625|Doppenhelm: de eerste 3 heldenklappen doen halve schade
 626|Zwak tegen torens en gebiedsaanvallen: +50% schade
@@ -681,22 +681,22 @@
 680|{0} d {1} u
 681|{0} u {1} min
 682|Ranked
-683|Kaas van de week
+683|Munten van de week
 684|Wereld
 685|Mijn land
 686|Plaats
 687|Rangbadge
 688|Rangpunten
-689|Kaas deze week
+689|Munten deze week
 690|Verbinden met de ranglijstserver…
 691|De ranglijstserver is nog niet online; de wereldranglijst is niet beschikbaar
 692|Rangbadges worden wekelijks uitgereikt: {0} (over {1}) · Speel deze week {2} ranked potjes om mee te doen · Potjes tegen AI tellen niet
-693|Kaas verdiend in online potjes deze week (winst 90, gelijk 40, verlies 15, +5 per opgepakte kaas in Kaasgevecht) · Reset {0}
+693|Munten verdiend in online potjes deze week (winst 90, gelijk 40, verlies 15, +5 per opgepakt snoepje in Snoepschat) · Reset {0}
 694|Ranglijstserver niet bereikbaar. Probeer het later opnieuw
 695|Nog niemand hier. Speel een online potje om erop te komen!
-696|Deze week heeft nog niemand kaas verdiend
+696|Niemand heeft deze week munten verdiend
 697|Speel een online potje om in de ranglijst te komen
-698|Deze week nog geen kaas
+698|Nog geen munten deze week
 699|Je plaats verschijnt zodra je online bent
 700|Ranglijstserver niet bereikbaar
 701|Hernoemen
@@ -714,7 +714,7 @@
 713|Landelijke plaats
 714|Ranked overwinningen
 715|Ranked potjes
-716|Kaas totaal
+716|Totaal munten
 717|Eerdere rangbadges
 718|Nog geen eerdere badges: speel {0} ranked potjes in een week en krijg maandag je eerste
 719|Zichtbaar na verbinding met de ranglijstserver
@@ -767,8 +767,8 @@
 766|Rangpunten {0}
 767|Volgende uitreiking {0} (over {1})
 768|Deze week {0}/{1}
-769|Upgraden {0} kaas
-770|Niet genoeg kaas
+769|Upgrade {0} munten
+770|Niet genoeg munten
 771|Level {0}! Aanval en HP +{1}%
 772|Code van 7 tekens
 773|De teamcode heeft 7 tekens
@@ -793,7 +793,7 @@
 792|{0} min geleden
 793|{0} u geleden
 794|{0} d geleden
-795|Kaas {0} : {1}
+795|Snoep {0} : {1}
 796|Geen herhaling
 797|Hoogtepunten {0}
 798|Hoogtepunt {0}/{1}
@@ -802,7 +802,7 @@
 801|Dubbele KO
 802|{0} ratten opgeruimd
 803|Mooie KO
-804|{0} kazen op rij
+804|{0} snoepjes gepakt
 805|Teamgoal
 806|Supermoment
 807|Mooi moment
@@ -810,29 +810,29 @@
 809|Hoogtepunten afgelopen
 810|Opnieuw kijken
 811|Volledige herhaling
-812|In de Pan
-813|Sla tot knoedel · draag naar je eigen pan, eerst bij 5 wint
-814|Sla tegenstanders tot knoedels en draag ze naar je pan! 5 in de pan wint
-815|Knoedel ze, in de pan!
-816|Knoedel!
-817|Je bent een knoedel! Dragen ze je weg, dan word je gekookt — tik als een gek om los te komen
+812|Gelei-stoofpot
+813|KO tot pudding · breng hem naar je bord, wie eerst 5 heeft wint
+814|Maak tegenstanders tot pudding en breng ze naar je bord! 5 op het bord wint
+815|Pudding ervan, op het bord!
+816|Pudding geworden!
+817|Je bent een pudding! Dragen ze je weg, dan beland je op het bord – tik als een gek om los te komen
 818|Losgebroken!
 819|Laten vallen!
 820|Opgetild!
 821|Je wordt weggedragen! Tik als een gek om los te komen
 822|Wriemel!
 823|Weer overeind!
-824|Gelijkspel! Verlenging: het volgende team dat iemand in de pan stopt wint
-825|In de pan! +1
-826|{0} stopte {1} in de pan!
-827|{0} in de pan
+824|Gelijk! Verlenging: het volgende team dat iemand opdient wint
+825|Op het bord! +1
+826|{0} diende {1} op!
+827|{0} opgediend
 828|Verlenging
 829|Werk de game bij
 830|Een teamgenoot moet de game bijwerken
 831|Werk de game bij om deze modus met je team te spelen
 832|Spartel
 833|Tik snel om los te komen! {0}%
-834|{0} op rij in de pan
+834|{0} op rij opgediend
 835|Recepten
 836|De eerste speler ter wereld die dit gerecht online kookt, staat voor altijd in het receptenboek
 837|De ranglijstserver is nog niet open, wereldprimeurs zijn niet zichtbaar
@@ -841,7 +841,7 @@
 840|Kook het in de pot om het effect te zien
 841|Wereldprimeur
 842|Nog niemand
-843|Pot vol regels
+843|Mengelmoespot
 844|Gooi ingrediënten in de pot · Elk gerecht verandert de regels · Eerst 5 wint
 845|Gooi ingrediënten in de pot om te koken. Wie eerst 5 gerechten maakt, wint!
 846|Gooi eten, verander de regels!
@@ -894,9 +894,9 @@
 893|Regels weer normaal
 894|Hol van de Rattenkoning
 895|Koop de Rattenkoning om
-896|Kaasgevecht · voer de Rattenkoning zodat hij de vijand bijt, hoogste bod wint
-897|Geef kaas om de Rattenkoning in te huren, houd er 10 om te winnen!
-898|Huur de Rattenkoning met kaas!
+896|Snoepgevecht · voer de Rattenkoning snoep zodat hij de tegenstander bijt, hoogste bod wint
+897|Voer snoep aan de Rattenkoning, houd er 10 om te winnen!
+898|Huur de Rattenkoning in met snoep!
 899|Voeren
 900|Rattenkoning  {0} : {1}
 901|Gevoerd +1
@@ -904,15 +904,15 @@
 903|Omgekocht!
 904|De Rattenkoning is overgelopen! Nu bijt hij de vijand
 905|We hebben de Rattenkoning omgekocht! Hij gaat op de vijand af
-906|De Rattenkoning keert zich tegen ons! Voer kaas om hem terug te winnen
-907|De vijand heeft de Rattenkoning omgekocht! Voer kaas om hem terug te winnen
-908|Wisselsoep
-909|Kaasvoetbal · Raak een tegenstander met wisselsoep en bestuur 8 s zijn lijf
-910|Gooi wisselsoep en bestuur een tegenstander. Wie eerst 2 keer scoort, wint!
+906|De Rattenkoning keert zich tegen ons! Voer hem snoep om hem terug te winnen
+907|De tegenstander heeft de Rattenkoning omgekocht! Voer hem snoep om hem terug te winnen
+908|Wisselgelei
+909|Wiebeltrap · Raak een tegenstander met wisselgelei en bestuur 8 s zijn lijf
+910|Gooi wisselgelei en bestuur een tegenstander. Wie eerst 2 keer scoort, wint!
 911|Raak een tegenstander, wissel van lijf!
-912|Er is een kom wisselsoep verschenen!
-913|Wisselsoep gepakt!
-914|Wisselsoep! Tik aanval om een tegenstander te raken en 8 s te wisselen
+912|Er is wisselgelei verschenen!
+913|Wisselgelei gepakt!
+914|Wisselgelei! Tik aanval om een tegenstander te raken en 8 s te wisselen
 915|Mis
 916|Raak! Je bestuurt 8 s het lijf van {0}
 917|Je bent geraakt! Je bestuurt 8 s het lijf van {0}
@@ -927,12 +927,30 @@
 926|{0} gerechten op rij
 927|Gerecht gemaakt
 928|Rattenkoning omgekocht
-929|Wisselsoep-treffer
+929|Wisselgelei-treffer
 930|Jelly Rumble
 931|Jelly Rumble V1 bèta
 932|Ik speel Jelly Rumble! Kom mee knokken!
 933|Vul mijn uitnodigingscode #{0} in bij Maken → Uitgelichte bundels. Na je eerste potje krijgen we allebei de Sterrenheld-bundel.
-934|Jelly Stew: draag uitgeschakelde tegenstanders naar je pan. Wie het eerst 5 erin heeft, wint!
+934|Gelei-stoofpot: maak neergehaalde tegenstanders tot pudding en breng ze naar je bord. Wie eerst 5 heeft, wint!
 935|Verstop je in de struiken om onzichtbaar te worden. Tegenstanders zien je alleen van dichtbij.
 936|Blijf even uit het gevecht en je gezondheid vult zich weer aan.
 937|Wacht tot je Super vol is en laat ze dan allemaal wiebelen!
+938|Graphics
+939|Grafische kwaliteit
+940|Auto
+941|Vloeiend
+942|Gebalanceerd
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Zuinigst met batterij, geen haperingen. Ideaal voor oudere telefoons.
+947|Scherp en vloeiend. Stabiel op de meeste telefoons.
+948|Native HD-beeld, zachte schaduwen, anti-aliasing.
+949|Scherpst: 4x anti-aliasing, ultraschaduwen, fijnste modellen. Kost meer batterij.
+950|Kiest de beste kwaliteit voor je telefoon en verlaagt die als een potje hapert. Nu: {0}
+951|3D-beeld {0}p · Menu's en tekst altijd in native HD
+952|Framerate
+953|{0} FPS
+954|Een hogere framerate is vloeiender, maar kost meer batterij en wordt warmer.
+955|Terug naar instellingen

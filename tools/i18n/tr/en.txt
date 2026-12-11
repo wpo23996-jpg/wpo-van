@@ -8,33 +8,33 @@
 7|Conveyor Kitchen
 8|Grand Imperial Hall
 9|Boss Challenge: Rat King Arena
-10|Grab the Cheese + Raids
-11|Chef Freestyle (Chef Strikes Back)
+10|Grab the Candy + Raids
+11|Chef Freestyle (Candy Master Strikes Back)
 12|Endless Rat Swarm + Global Ranking
-13|Front Prep Counter
-14|Grill Back Alley
-15|Cold Storage Hall
-16|Bakery Workshop
-17|Seafood Stall
-18|Midnight Kitchen
-19|Golden Soup Hall
-20|Spice Market
-21|Cheese Cellar
-22|Green Kitchen
-23|Hot Oven Field
-24|Stove Defense
-25|Cheese Clash
-26|Cheese Soccer
+13|Dessert Counter
+14|Caramel Alley
+15|Ice Cream Vault
+16|Cake Bakery
+17|Soda Docks
+18|Midnight Candy Factory
+19|Golden Pudding Hall
+20|Candy Market
+21|Gummy Cellar
+22|Matcha Pitch
+23|Lava Cake Arena
+24|Custard Keep
+25|Candy Hoard
+26|Jiggle Kick
 27|Action Tower Defense · Build towers, survive 5 waves
-28|Cheese Brawl · Shrinking fog, collect 10
-29|Kitchen Pitch · Swing the pan to smash the cheese ball into the oven goal
+28|Candy Brawl · Shrinking fog, collect 10
+29|Kitchen Pitch · Swing the pan to smash the jelly ball into the oven goal
 30|Campaign
 31|Nine kitchens, all the way to the Imperial Hall
 32|Boss Challenge
 33|Rat King Arena, three waves decide it
-34|Grab the Cheese
-35|Grab the cheese in the middle, watch for raids
-36|Chef Strikes Back
+34|Grab the Candy
+35|Grab the candy in the middle, watch for raids
+36|Candy Master Strikes Back
 37|No towers, just the chef and a pan
 38|Endless Swarm
 39|No end in sight. How many waves can you last?
@@ -43,7 +43,7 @@
 42|Honey Pot
 43|Classic White Chef
 44|White chef coat · Silver-black wok
-45|Golden Chef
+45|Golden Confectioner
 46|Golden wok and scarf · Starlight aura
 47|Blazing Chef
 48|Crimson robe · Wok on fire
@@ -63,7 +63,7 @@
 62|Honey slow plus chili fire triggers a Caramel Sear crit!
 63|Meatballs on burning rats cause a "Sizzle Blast" with bigger splash
 64|Hit honey-slowed rats with meatballs to leave a Sticky Trap
-65|Break crates for cheese. Oil barrels explode when hit
+65|Break crates for candy. Oil barrels explode when hit
 66|Towers upgrade twice and change look when maxed
 67|Mute
 68|Sound
@@ -72,10 +72,10 @@
 71|Custom Character
 72|300 Gems
 73|Choose Battle
-74|Chef Pass
+74|Jelly Pass
 75|Tower Workshop
-76|Chef Shop
-77|Rookie Chef
+76|Jelly Shop
+77|Rookie Confectioner
 78|Leaderboard coming soon
 79|Friends
 80|Club
@@ -118,19 +118,19 @@
 117|Me
 118|Go!
 119|4-player co-op: guard the stove and beat back the rats!
-120|Grab 10 cheese and hold on to win!
-121|Kick the cheese ball into the enemy goal!
+120|Grab 10 candies and hold on to win!
+121|Kick the jelly ball into the enemy goal!
 122|Fight!
 123|Map · {0}
 124|Heating the pans… 0%
 125|4-player co-op: guard the stove, beat back the rats!
 126|Special Stage
-127|Stop the rats stealing the cheese!
+127|Stop the rats nibbling the big pudding!
 128|Swing to score, blast the red oven!
 129|Extreme Stage
 130|Solo · Defense Stage 6
 131|Solo · Defense Stage 5
-132|Tower Defense · Kitchen Defense Campaign (6 stages)
+132|Tower Defense · Custard Keep Campaign (6 stages)
 133|Start Defense!
 134|Normal
 135|Hard
@@ -143,11 +143,11 @@
 142|Stage {0}
 143|Clear the previous stage to unlock
 144|Tower Defense · Stage {0} {1}  |  5 waves · Chili/Honey towers
-145|2 chests (300 cheese)
+145|2 chests (300 coins)
 146|50 Gems
 147|Flip Box
-148|100 Cheese
-149|150 Cheese
+148|100 Coins
+149|150 Coins
 150|10 Gems
 151|Chef Hat (Pass XP +100)
 152|Claimed
@@ -160,14 +160,14 @@
 159|Final Reward +45
 160|Lv.30 unlocks: Mecha Chef
 161|Daily Quests
-162|Defeat 15 rats in Stove Defense
-163|Collect 50 cheese in total
+162|Defeat 15 rats in Custard Keep
+163|Pick up 50 candies in total
 164|Place 4 defense towers
 165|Activate Deluxe
 166|Deluxe active, time left: 14 days
 167|Deluxe Pass activated!
 168|Activate Deluxe to claim
-169|Flip Box: 400 cheese
+169|Flip Box: 400 coins
 170|Flip Box: 30 gems
 171|Flip Box: Pass XP +150
 172|Got: {0}
@@ -191,7 +191,7 @@
 190|Locked
 191|Clear stage {0} first
 192|Game Guide
-193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate steal cheese; lose all 20 and you lose\n· Break crates for cheese; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on cheese left; more stars, more rewards\n· Spend cheese in the Workshop to permanently upgrade towers
+193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate nibble the pudding; lose all 20 and you lose\n· Break crates for candy; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on pudding left; more stars, more rewards\n· Spend coins in the Workshop to permanently upgrade towers
 194|Chef Skins
 195|Create
 196|Mix your own\nhair, outfit, hat\nweapon, colors
@@ -199,7 +199,7 @@
 198|In Battle
 199|Select
 200|{0} Gems
-201|Cheese +100
+201|Coins +100
 202|Not enough gems
 203|Hero switched
 204|New skin equipped
@@ -215,24 +215,24 @@
 214|Max Level
 215|Upgrade Points ×{0}
 216|Upgrade ({0}      )
-217|Not enough cheese. Play a stage or check the shop
+217|Not enough coins. Play a stage or check the shop
 218|Upgraded! Takes effect next battle
 219|Daily Deal Box
-220|300 Gems + 500 Cheese
+220|300 Gems + 500 Coins
 221|Bought today
 222|¥12  70% OFF
-223|Daily Free Cheese
+223|Daily Free Coins
 224|Come back tomorrow
 225|Claim free
 226|60 Gems
 227|980 Gems
-228|1000 Cheese
-229|3000 Cheese
+228|1000 Coins
+229|3000 Coins
 230|Gem Top-up · Test
-231|Cheese & Boxes
-232|Legendary skins · Cheese · Upgrade points
+231|Coins & Boxes
+232|Legendary skins · Coins · Upgrade points
 233|Not enough gems. Top up above
-234|Cheese +{0}
+234|Coins +{0}
 235|Test Payment
 236|Beta test payment: no real money is charged, items arrive right away.\nWill be replaced by App Store purchases before release.
 237|Cancel
@@ -241,10 +241,10 @@
 240|Gems +{0} received
 241|Legendary Chef Skin
 242|Tower Upgrade Points
-243|A pile of cheese
+243|A pile of coins
 244|{0} · Added to Chef Skins
 245|×{0} · Free upgrade in the Tower Workshop
-246|+{0} Cheese
+246|+{0} Coins
 247|Collect
 248|Heating the pans… {0}%
 249|Wok Alliance
@@ -253,7 +253,7 @@
 252|Honey Works
 253|Midnight Diner
 254|Let's play!
-255|Guard the cheese!
+255|Guard the pudding stand!
 256|I'll start a party
 257|Thanks!
 258|Nice game!
@@ -262,7 +262,7 @@
 261|Charge!
 262|Just finished a match, give me a sec
 263|Which Insane level did you reach in Defense today?
-264|Leave the cheese to me
+264|Leave the pudding stand to me
 265|I'll open a room
 266|My Friends {0}
 267|Trophies {0}  ·  Online (AI)
@@ -290,7 +290,7 @@
 289|Members {0}/30  ·  Club trophies {1}
 290|Club Chat
 291|Leave Club
-292|Me (Rookie Chef)
+292|Me (Rookie Confectioner)
 293|Trophies {0}  ·  Leader
 294|Trophies {0}  ·  Member (AI)
 295|Online isn't live yet: club members are AI chefs stored on this device
@@ -301,18 +301,18 @@
 300|Send
 301|Online isn't live yet: they're AI and reply automatically
 302|Honey plus chili triggers a Caramel Sear crit!
-303|Cheese Clash: grab 10 cheese and hold on to win.
-304|Get knocked out and you drop your cheese. Be careful.
+303|Candy Hoard: grab 10 candies and hold on to win.
+304|Get knocked out and you drop your candy. Be careful.
 305|Save your Super until it's full and turn the tide.
 306|Stove Brawl
 307|Start!
 308|Difficulty: {0} · {1} rat holes · {2} waves
 309|Blazing Flip
-310|Knocked out! Dropped {0} cheese, back in 3s
+310|Knocked out! Dropped {0} candy, back in 3s
 311|Wave {0} incoming!
-312|Not enough cheese coins. Defeat rats to earn more
+312|Not enough candy. Defeat rats to earn more
 313|Tower Lv{0}
-314|Not enough cheese coins. Defeat rats and break crates to earn more
+314|Not enough candy. Defeat rats and break crates to earn more
 315|10 cheese! Hold on for {0}s
 316|Enemies have 10 cheese! Knock them out
 317|Chili Flamer  60
@@ -321,7 +321,7 @@
 320|Wave {0}/{1}
 321|Next wave: 0:{0}
 322|Rats left: {0}
-323|Cheese coins {0}
+323|Candy {0}
 324|Hold on {0}s!
 325|   Enemy needs {0}s
 326|SUPER
@@ -330,7 +330,7 @@
 329|"{0}" complete!
 330|"{0}" failed
 331|Held {0}/{1} · Repelled {2}
-332|Cheese {0} · Repelled {1}
+332|Candy {0} · Repelled {1}
 333|Play Again
 334|{0} knocked out {1}
 335|You
@@ -537,7 +537,7 @@
 536|Overtime: next goal wins!
 537|{0} disconnected, AI is filling in
 538|{0} is back
-539|Chef{0}
+539|Jelly{0}
 540|Test Server
 541|Offline · vs AI
 542|Connecting…
@@ -592,19 +592,19 @@
 591|Intel
 592|Rat King Dossier
 593|Issue {0}
-594|Evolved rats in Stove Defense this week
+594|Evolved rats in Custard Keep this week
 595|Rat Index
 596|No intel for this page yet
 597|Not fought yet
 598|Defeated: {0}
 599|Trick
 600|Weakness
-601|Found in: Stove Defense
+601|Found in: Custard Keep
 602|???
 603|NOW
 604|Evolution Samples
-605|Not met yet.\nRun into it in Stove Defense to unlock this page.
-606|Appears in Stove Defense this week
+605|Not met yet.\nRun into it in Custard Keep to unlock this page.
+606|Appears in Custard Keep this week
 607|Soggy Rat
 608|Pot-Lid Rat
 609|Digger Rat
@@ -621,7 +621,7 @@
 620|A dirt mound shows where it will surface; stunned 1s on exit
 621|Four rats in a stack; area attacks scatter them
 622|Slow while stacked; single-target hits deal 50% more
-623|Ignores you, dashes to the cheese, steals 3 and runs
+623|Ignores you, dashes to the pudding stand, nibbles 3 and runs
 624|Low health; honey stops it in its tracks
 625|Bottle-cap helmet: first three hero hits deal half damage
 626|Weak to towers and area attacks: takes 50% more
@@ -681,22 +681,22 @@
 680|{0}d {1}h
 681|{0}h {1}m
 682|Ranked
-683|Weekly Cheese
+683|Weekly Coins
 684|Global
 685|My Country
 686|Rank
 687|Tier Badge
 688|Rank Points
-689|Cheese This Week
+689|Coins This Week
 690|Connecting to the ranking server…
 691|The ranking server isn't live yet, so the global board isn't available
 692|Tier badges are awarded weekly: {0} (in {1}) · Play {2} ranked matches this week to qualify · Bot matches don't count
-693|Cheese earned in online matches this week (win 90, draw 40, loss 15, +5 per cheese picked up in Cheese Clash) · Resets {0}
+693|Coins earned in online matches this week (win 90, draw 40, loss 15, +5 per candy picked up in Candy Hoard) · Resets {0}
 694|Can't reach the ranking server. Try again later
 695|No one on this board yet. Play an online match to get on it!
-696|No one has earned cheese this week
+696|No one has earned coins this week
 697|Play an online match to get ranked
-698|No cheese this week yet
+698|No coins this week yet
 699|Your rank appears once you're online
 700|Can't reach the ranking server
 701|Rename
@@ -714,7 +714,7 @@
 713|Country Rank
 714|Ranked Wins
 715|Ranked Matches
-716|Total Cheese
+716|Total Coins
 717|Past Tier Badges
 718|No past badges yet: play {0} ranked matches in a week and get your first one at Monday's award
 719|Shown once connected to the ranking server
@@ -767,8 +767,8 @@
 766|Rank Points {0}
 767|Next payout {0} (in {1})
 768|This week {0}/{1}
-769|Upgrade {0} Cheese
-770|Not enough Cheese
+769|Upgrade {0} Coins
+770|Not enough Coins
 771|Level {0}! Attack and HP +{1}%
 772|7-character code
 773|Team code must be 7 characters
@@ -793,7 +793,7 @@
 792|{0} min ago
 793|{0} h ago
 794|{0} d ago
-795|Cheese {0} : {1}
+795|Candy {0} : {1}
 796|No replay
 797|Highlights {0}
 798|Highlight {0}/{1}
@@ -802,7 +802,7 @@
 801|Double KO
 802|Cleared {0} Rats
 803|Nice KO
-804|Grabbed {0} Cheese
+804|Grabbed {0} Candy
 805|Team Goal
 806|Super Time
 807|Great Moment
@@ -810,29 +810,29 @@
 809|Highlights finished
 810|Watch Again
 811|Full Replay
-812|Into the Pot
-813|KO into a dumpling · carry it to your pot, first to 5 wins
-814|Turn foes into dumplings and carry them to your pot! 5 in the pot wins
-815|Dumpling them, pot them!
-816|Dumplinged!
-817|You're a dumpling! If they carry you off, they'll cook you — tap like crazy to break free
+812|Jelly Stew
+813|KO into a pudding · carry it to your plate, first to 5 wins
+814|Turn foes into puddings and carry them to your plate! 5 on the plate wins
+815|Pudding them, plate them!
+816|Puddinged!
+817|You're a pudding! If they carry you off, you're dessert — tap like crazy to break free
 818|Broke free!
 819|Dropped!
 820|Picked up!
 821|You're being carried off! Tap like crazy to break free
 822|Wriggle!
 823|Back up!
-824|Tied! Overtime: next team to pot someone wins
-825|In the pot! +1
-826|{0} put {1} in the pot!
-827|{0} potted
+824|Tied! Overtime: next team to plate someone wins
+825|On the plate! +1
+826|{0} plated {1}!
+827|{0} plated
 828|Overtime
 829|Please update the game
 830|A teammate needs to update the game
 831|Update the game to play this mode with your team
 832|Struggle
 833|Tap fast to break free! {0}%
-834|Stewed {0} in a row
+834|Plated {0} in a row
 835|Recipes
 836|The first player in the world to cook this dish online gets their name on the recipe book forever
 837|The ranked server isn't open yet, so world firsts can't be shown
@@ -841,7 +841,7 @@
 840|Cook it in the pot to see what it does
 841|World First
 842|Nobody yet
-843|Pot Rules
+843|Mix-Up Pot
 844|Toss food in the pot · Each dish changes the rules · First to 5 dishes wins
 845|Toss food into the pot to cook dishes. First to 5 dishes wins!
 846|Toss food, change the rules!
@@ -894,9 +894,9 @@
 893|Rules back to normal
 894|Rat King's Lair
 895|Bribe the Rat King
-896|Cheese brawl · feed the Rat King to hire it against the foe, highest bid wins
-897|Feed cheese to hire the Rat King, hold 10 to win!
-898|Hire the Rat King with cheese!
+896|Candy brawl · feed the Rat King candy to hire it against the foe, highest bid wins
+897|Feed candy to hire the Rat King, hold 10 to win!
+898|Hire the Rat King with candy!
 899|Feed
 900|Rat King  {0} : {1}
 901|Fed +1
@@ -904,15 +904,15 @@
 903|Bribed!
 904|The Rat King switched sides! Now it bites the enemy
 905|We bribed the Rat King! It's going after the enemy
-906|The Rat King turned on us! Feed it cheese to win it back
-907|The enemy bribed the Rat King! Feed it cheese to win it back
-908|Swap Soup
-909|Cheese Soccer · Splash a foe with Swap Soup and drive their body for 8s
-910|Splash Swap Soup to drive a foe's body. First to 2 goals wins!
+906|The Rat King turned on us! Feed it candy to win it back
+907|The enemy bribed the Rat King! Feed it candy to win it back
+908|Swap Jelly
+909|Jiggle Kick · Hit a foe with Swap Jelly and drive their body for 8s
+910|Throw Swap Jelly to drive a foe's body. First to 2 goals wins!
 911|Splash a foe, swap bodies!
-912|A bowl of Swap Soup appeared!
-913|Got Swap Soup!
-914|Got Swap Soup! Tap attack to splash a foe and swap bodies for 8s
+912|A Swap Jelly appeared!
+913|Got Swap Jelly!
+914|Got Swap Jelly! Tap attack to throw it at a foe and swap bodies for 8s
 915|Missed
 916|Hit! You're driving {0}'s body for 8s
 917|You got splashed! You're driving {0}'s body for 8s
@@ -927,12 +927,30 @@
 926|Served {0} dishes in a row
 927|Cooked a dish
 928|Bribed the Rat King
-929|Swap Soup hit
+929|Swap Jelly hit
 930|Jelly Rumble
 931|Jelly Rumble V1 Beta
 932|I'm playing Jelly Rumble! Come wobble and brawl with me!
 933|Enter my invite code #{0} under Create → Featured Bundles. After your first match, we both get the Star Hero Bundle.
-934|Jelly Stew: carry knocked-out foes to your pot. First to pot 5 wins!
+934|Jelly Stew: turn knocked-out foes into puddings and carry them to your plate. First to 5 wins!
 935|Hide in bushes to turn invisible. Foes only spot you up close.
 936|Stay out of the fight for a bit and your health refills.
 937|Save your Super until it's full, then send foes wobbling!
+938|Graphics
+939|Graphics Quality
+940|Auto
+941|Smooth
+942|Balanced
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Lowest battery use, no lag. Best for older phones.
+947|Sharp and smooth. Steady on most phones.
+948|Native HD picture, soft shadows, anti-aliasing.
+949|Sharpest: 4x anti-aliasing, ultra shadows, finest models. Uses more battery.
+950|Picks the best quality for your phone and lowers it if a match starts to lag. Now: {0}
+951|3D view {0}p · Menus and text always in native HD
+952|Frame Rate
+953|{0} FPS
+954|Higher frame rates feel smoother but use more battery and run warmer.
+955|Back to Settings

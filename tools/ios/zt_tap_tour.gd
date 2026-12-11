@@ -240,7 +240,7 @@ func _do(st: String) -> void:
 			if sc != null and sc.has_method(parts[0]):
 				var args: Array = []
 				for q in parts.slice(1):
-					args.append(q)
+					args.append(true if q == "true" else (false if q == "false" else q))
 				sc.callv(parts[0], args)
 				_log("call " + arg)
 			else:

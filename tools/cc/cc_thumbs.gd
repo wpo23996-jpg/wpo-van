@@ -15,7 +15,7 @@ func _initialize() -> void:
 	for s in OS.get_cmdline_user_args():
 		if s.begins_with("--only="): only = s.substr(7)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	var base: Dictionary = {"head": "Rogue", "body": "Rogue", "legs": "Rogue", "hat": "none", "face": "none", "back": "none", "weapon": "none", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}
+	var base: Dictionary = {"head": "J_cherry", "body": "Rogue", "legs": "Rogue", "hat": "none", "face": "none", "back": "none", "weapon": "none", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}
 	for cat in ["head", "body", "legs", "hat", "face", "back", "weapon", "offhand"]:
 		if only != "" and only != cat: continue
 		for o in ZtCC.options(cat):
@@ -29,7 +29,7 @@ func _initialize() -> void:
 			if cat == "hat": c["head"] = "Knight" if id != "Clown_Hat" else "Clown"
 			if cat == "face": c["head"] = "Knight"
 			# [类别, id, 配置, 镜头方位角, 仰角, 距离, 看的高度]
-			var cam_p: Array = {"head": [15.0, 4.0, 3.0, 1.45], "body": [15.0, 6.0, 3.6, 0.95], "legs": [20.0, -6.0, 2.0, 0.24],
+			var cam_p: Array = {"head": [15.0, 4.0, 3.4, 1.55], "body": [15.0, 6.0, 3.6, 0.95], "legs": [20.0, -6.0, 2.0, 0.24],
 				"hat": [20.0, 6.0, 3.0, 1.5], "face": [15.0, 4.0, 2.4, 1.35], "back": [160.0, 10.0, 4.4, 0.95]}.get(cat, [0.0, 0.0, 3.0, 0.0])
 			jobs.append([cat, id, c, cam_p])
 	# 推荐搭配：全身像（带武器）

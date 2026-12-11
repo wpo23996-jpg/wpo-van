@@ -882,8 +882,21 @@ func _apply_looks() -> void:
 func _look_def(lk: Dictionary, nm: String) -> Dictionary:
 	var hid: String = String(lk.get("hero", ""))
 	if hid == "cc_player":
-		var cc: Dictionary = lk.get("cc", {})
-		return load("res://scripts/zt_cc.gd").make_def(cc, nm) if not cc.is_empty() else {}
+		var cc: Dictionary = (lk.get("cc", {}) as Dictionary).duplicate()
+		if cc.is_empty():
+			return {}
+		var ccs: GDScript = load("res://scripts/zt_cc.gd")
+		# 对面是旧版本包：还是人头 / 收起的零件，照本机存档的换法换成果冻头（不按本机解锁情况改别人的套装）
+		var base: Dictionary = ccs.default_cfg()
+		for k in ccs.CFG_KEYS:
+			if ccs.JELLY_HIDE.has(String(cc.get(k, ""))):
+				cc[k] = base[k]
+		if ccs.dessert_row(String(cc.get("head", ""))).is_empty():
+			cc["head"] = base["head"]
+		cc["face"] = "none"
+		if not ccs.hat_ok(String(cc.get("head", "")), String(cc.get("hat", "none"))):
+			cc["hat"] = "none"
+		return ccs.make_def(cc, nm)
 	if hid == "":
 		return {}
 	for hp in (arena.get_script() as Script).get_script_constant_map().get("HERO_DEFS", []):

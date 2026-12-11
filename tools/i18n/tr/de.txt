@@ -8,33 +8,33 @@
 7|Mechanische Fließbandküche
 8|Großer Kaiserpalast
 9|Bosskampf: Arena des Rattenkönigs
-10|Käse schnappen + Überfälle
-11|Freier Koch (Der Koch schlägt zurück)
+10|Bonbons schnappen + Überfälle
+11|Freestyle-Koch (Bonbonmeister schlägt zurück)
 12|Endlose Rattenflut + Weltrangliste
-13|Ausgabetheke
-14|Grill-Hinterhof
-15|Kühlhausgang
-16|Backstube
-17|Fischstand
-18|Mitternachtsküche
-19|Goldsuppen-Halle
-20|Gewürzmarkt
-21|Käsekeller
-22|Grüne Küche
-23|Heißofen-Feld
-24|Herdverteidigung
-25|Käse-Clash
-26|Käsefußball
+13|Dessert-Theke
+14|Karamellgasse
+15|Eiscreme-Tresor
+16|Kuchenbackstube
+17|Limo-Hafen
+18|Mitternachts-Bonbonfabrik
+19|Goldene Puddinghalle
+20|Bonbonmarkt
+21|Gummibärchen-Keller
+22|Matcha-Platz
+23|Lavakuchen-Arena
+24|Puddingfestung
+25|Bonbon-Beute
+26|Wackel-Kick
 27|Action-Tower-Defense · 5 Wellen mit Türmen halten
-28|Käse-Keilerei · Giftnebel schrumpft, sammle 10
-29|Küchenplatz · Schlag den Käseball mit der Pfanne ins Ofentor
+28|Bonbon-Keilerei · Giftnebel schrumpft, sammle 10
+29|Küchenplatz · Schlag den Wackelball mit der Pfanne ins Ofentor
 30|Kampagne
 31|Neun Küchen bis zum Kaiserpalast
 32|Bosskampf
 33|Arena des Rattenkönigs, drei Wellen entscheiden
-34|Käseraub
-35|Schnapp dir den Käse in der Mitte, Vorsicht vor Überfällen
-36|Der Koch schlägt zurück
+34|Bonbons schnappen
+35|Schnapp dir die Bonbons in der Mitte, Vorsicht vor Überfällen
+36|Bonbonmeister schlägt zurück
 37|Keine Türme, nur Koch und Pfanne
 38|Endlose Flut
 39|Kein Ende. Wie viele Wellen hältst du durch?
@@ -43,7 +43,7 @@
 42|Honigtopf
 43|Klassischer weißer Koch
 44|Weiße Kochjacke · Silberschwarzer Wok
-45|Goldener Koch
+45|Goldener Konditor
 46|Goldener Wok und Schal · Sternenaura
 47|Flammenkoch
 48|Purpurrobe · Brennender Wok
@@ -63,7 +63,7 @@
 62|Honig-Verlangsamung plus Chili-Feuer löst Karamell-Kritisch aus!
 63|Fleischbällchen auf brennende Ratten = „Wok-Explosion“ mit mehr Fläche
 64|Fleischbällchen auf honiglangsame Ratten hinterlassen eine Klebefalle
-65|Kisten zerschlagen gibt Käse. Ölfässer explodieren
+65|Kisten zerschlagen gibt Bonbons. Ölfässer explodieren
 66|Türme lassen sich zweimal verbessern und ändern dann ihr Aussehen
 67|Stumm
 68|Ton
@@ -72,10 +72,10 @@
 71|Eigener Charakter
 72|300 Edelsteine
 73|Kampf wählen
-74|Kochpass
+74|Wackelpass
 75|Turmwerkstatt
-76|Koch-Shop
-77|Kochlehrling
+76|Wackel-Shop
+77|Konditor-Neuling
 78|Rangliste bald verfügbar
 79|Freunde
 80|Club
@@ -118,14 +118,14 @@
 117|Ich
 118|Los!
 119|4er-Koop: Verteidige den Herd und schlag die Ratten zurück!
-120|Sammle 10 Käse und halte durch, um zu gewinnen!
-121|Schieß den Käseball ins gegnerische Tor!
+120|Schnapp dir 10 Bonbons und halte sie, um zu gewinnen!
+121|Schieß den Wackelball ins gegnerische Tor!
 122|Kampf!
 123|Karte · {0}
 124|Pfannen heizen… 0%
 125|4er-Koop: Herd verteidigen, Ratten zurückschlagen!
 126|Sonderlevel
-127|Halte die Ratten vom Käse fern!
+127|Halte die Ratten vom großen Pudding fern!
 128|Schwing und triff, zerstör den roten Ofen!
 129|Extremlevel
 130|Solo · Verteidigung Level 6
@@ -143,11 +143,11 @@
 142|Level {0}
 143|Vorheriges Level abschließen zum Freischalten
 144|Tower-Defense · Level {0} {1}  |  5 Wellen · Chili-/Honigtürme
-145|2 Truhen (300 Käse)
+145|2 Truhen (300 Münzen)
 146|50 Edelsteine
 147|Wunderbox
-148|100 Käse
-149|150 Käse
+148|100 Münzen
+149|150 Münzen
 150|10 Edelsteine
 151|Kochmütze (Pass-EP +100)
 152|Abgeholt
@@ -160,14 +160,14 @@
 159|Endbelohnung +45
 160|Lv.30 schaltet frei: Mecha-Koch
 161|Tagesaufgaben
-162|Besiege 15 Ratten in der Herdverteidigung
-163|Sammle insgesamt 50 Käse
+162|Besiege 15 Ratten in der Puddingfestung
+163|Sammle insgesamt 50 Bonbons
 164|Platziere 4 Verteidigungstürme
 165|Deluxe aktivieren
 166|Deluxe aktiv, Restzeit: 14 Tage
 167|Deluxe-Pass aktiviert!
 168|Erst Deluxe aktivieren
-169|Wunderbox: 400 Käse
+169|Wunderbox: 400 Münzen
 170|Wunderbox: 30 Edelsteine
 171|Wunderbox: Pass-EP +150
 172|Erhalten: {0}
@@ -191,7 +191,7 @@
 190|Gesperrt
 191|Erst Level {0} abschließen
 192|Spielanleitung
-193|· Links ziehen zum Bewegen, rechts auf die Pfanne tippen zum Schlagen\n· Auf freien Boden tippen für einen Turm, auf einen Turm zum Verbessern oder Abbauen\n· Ratten am goldenen Tor stehlen Käse; sind alle 20 weg, verlierst du\n· Kisten zerschlagen gibt Käse; Ölfässer explodieren\n· Mit Honig verlangsamen, mit Chili anzünden: Karamell-Röstung\n· Mit Honig verlangsamen, mit Fleischbällchen treffen: Klebefalle\n· 1–3 Sterne je nach übrigem Käse; mehr Sterne, mehr Belohnung\n· Käse verbessert Türme dauerhaft in der Werkstatt
+193|· Links ziehen zum Bewegen, rechts auf die Pfanne tippen zum Schlagen\n· Auf freien Boden tippen für einen Turm, auf einen Turm zum Verbessern oder Abbauen\n· Ratten am goldenen Tor knabbern Pudding weg; sind alle 20 weg, verlierst du\n· Kisten zerschlagen gibt Bonbons; Ölfässer explodieren\n· Mit Honig verlangsamen, mit Chili anzünden: Karamell-Röstung\n· Mit Honig verlangsamen, mit Fleischbällchen treffen: Klebefalle\n· 1–3 Sterne je nach übrigem Pudding; mehr Sterne, mehr Belohnung\n· Münzen verbessern Türme dauerhaft in der Werkstatt
 194|Koch-Skins
 195|Erstellen
 196|Selbst kombinieren\nFrisur, Kleidung, Hut\nWaffe, Farben
@@ -199,7 +199,7 @@
 198|Im Einsatz
 199|Auswählen
 200|{0} Edelsteine
-201|Käse +100
+201|Münzen +100
 202|Zu wenig Edelsteine
 203|Held gewechselt
 204|Neuer Skin angelegt
@@ -215,24 +215,24 @@
 214|Max. Level
 215|Mit Punkten verbessern ×{0}
 216|Verbessern ({0}      )
-217|Zu wenig Käse. Spiel ein Level oder schau im Shop
+217|Zu wenig Münzen. Spiel ein Level oder schau im Shop
 218|Verbessert! Ab dem nächsten Kampf aktiv
 219|Tagesangebot
-220|300 Edelsteine + 500 Käse
+220|300 Edelsteine + 500 Münzen
 221|Heute gekauft
 222|¥12  70 % RABATT
-223|Täglicher Gratis-Käse
+223|Tägliche Gratis-Münzen
 224|Morgen wieder
 225|Gratis holen
 226|60 Edelsteine
 227|980 Edelsteine
-228|1000 Käse
-229|3000 Käse
+228|1000 Münzen
+229|3000 Münzen
 230|Edelsteine · Test
-231|Käse & Boxen
-232|Legendäre Skins · Käse · Punkte
+231|Münzen & Boxen
+232|Legendäre Skins · Münzen · Punkte
 233|Zu wenig Edelsteine. Oben aufladen
-234|Käse +{0}
+234|Münzen +{0}
 235|Testzahlung
 236|Beta-Testzahlung: Es wird kein echtes Geld abgebucht, alles kommt sofort an.\nVor dem Release durch App-Store-Käufe ersetzt.
 237|Abbrechen
@@ -241,10 +241,10 @@
 240|Edelsteine +{0} erhalten
 241|Legendärer Koch-Skin
 242|Turm-Verbesserungspunkte
-243|Ein Haufen Käse
+243|Ein Haufen Münzen
 244|{0} · Zu den Koch-Skins hinzugefügt
 245|×{0} · Gratis-Upgrade in der Turmwerkstatt
-246|+{0} Käse
+246|+{0} Münzen
 247|Einsammeln
 248|Pfannen heizen… {0}%
 249|Wok-Allianz
@@ -253,7 +253,7 @@
 252|Honigwerkstatt
 253|Nachtküche
 254|Eine Runde!
-255|Haltet den Käse!
+255|Haltet den Puddingstand!
 256|Ich mach ein Team
 257|Danke!
 258|Gut gespielt!
@@ -262,7 +262,7 @@
 261|Angriff!
 262|Gerade fertig, kurz warten
 263|Bis zu welchem Wahnsinn hast du es heute geschafft?
-264|Den Käse übernehme ich
+264|Den Puddingstand übernehme ich
 265|Ich mach einen Raum auf
 266|Meine Freunde {0}
 267|Trophäen {0}  ·  Online (KI)
@@ -290,7 +290,7 @@
 289|Mitglieder {0}/30  ·  Clubtrophäen {1}
 290|Club-Chat
 291|Club verlassen
-292|Ich (Kochlehrling)
+292|Ich (Konditor-Neuling)
 293|Trophäen {0}  ·  Anführer
 294|Trophäen {0}  ·  Mitglied (KI)
 295|Online noch nicht live: Clubmitglieder sind KI-Köche, nur auf diesem Gerät gespeichert
@@ -301,18 +301,18 @@
 300|Senden
 301|Online noch nicht live: Das ist eine KI und antwortet automatisch
 302|Honig plus Chili löst Karamell-Kritisch aus!
-303|Käse-Clash: Sammle 10 Käse und halte durch, um zu gewinnen.
-304|Wirst du umgehauen, verlierst du deinen Käse. Vorsicht.
+303|Bonbon-Beute: Schnapp dir 10 Bonbons und halte sie, um zu gewinnen.
+304|Wirst du umgehauen, verlierst du deine Bonbons. Vorsicht!
 305|Spar dein Super auf, bis es voll ist, und dreh das Spiel.
 306|Stove Brawl
 307|Start!
 308|Schwierigkeit: {0} · {1} Rattenlöcher · {2} Wellen
 309|Flammen-Wurf
-310|K.O.! {0} Käse verloren, in 3 s zurück
+310|Umgehauen! {0} Bonbons verloren, zurück in 3 s
 311|Welle {0} kommt!
-312|Zu wenig Käsemünzen. Besiege Ratten, um mehr zu verdienen
+312|Zu wenig Bonbons. Besiege Ratten, um mehr zu verdienen
 313|Turm Lv{0}
-314|Zu wenig Käsemünzen. Besiege Ratten und zerschlag Kisten
+314|Zu wenig Bonbons. Besiege Ratten und zerschlag Kisten
 315|10 Käse! Halte {0} s durch
 316|Gegner hat 10 Käse! Hau sie um
 317|Chili-Flamme  60
@@ -321,7 +321,7 @@
 320|Welle {0}/{1}
 321|Nächste Welle: 0:{0}
 322|Ratten übrig: {0}
-323|Käsemünzen {0}
+323|Bonbons {0}
 324|Halte {0} s durch!
 325|   Gegner braucht {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|„{0}“ geschafft!
 330|„{0}“ gescheitert
 331|Gehalten {0}/{1} · {2} abgewehrt
-332|Käse {0} · {1} abgewehrt
+332|Bonbons {0} · {1} abgewehrt
 333|Nochmal
 334|{0} hat {1} umgehauen
 335|Du
@@ -537,7 +537,7 @@
 536|Verlängerung: Das nächste Tor entscheidet!
 537|{0} getrennt, KI springt ein
 538|{0} ist zurück
-539|Koch{0}
+539|Wackel{0}
 540|Testserver
 541|Offline · gegen KI
 542|Verbinde…
@@ -592,19 +592,19 @@
 591|Infos
 592|Rattenkönig-Akte
 593|Ausgabe {0}
-594|Evolutionsratten in der Herdverteidigung diese Woche
+594|Evolutionsratten in der Puddingfestung diese Woche
 595|Rattenlexikon
 596|Für diese Seite gibt es noch keine Infos
 597|Noch nicht bekämpft
 598|Besiegt: {0}
 599|Trick
 600|Schwäche
-601|Fundort: Herdverteidigung
+601|Fundort: Puddingfestung
 602|???
 603|WOCHE
 604|Evolutionsproben
-605|Noch nicht getroffen.\nBegegne ihr in der Herdverteidigung, um diese Seite freizuschalten.
-606|Diese Woche in der Herdverteidigung
+605|Noch nicht getroffen.\nBegegne ihr in der Puddingfestung, um diese Seite freizuschalten.
+606|Diese Woche in der Puddingfestung
 607|Nassratte
 608|Deckelratte
 609|Buddelratte
@@ -621,7 +621,7 @@
 620|Ein Erdhügel zeigt, wo sie auftaucht; danach 1 s betäubt
 621|Vier Ratten gestapelt; Flächenangriffe sprengen sie auseinander
 622|Gestapelt langsam; Einzelziel-Angriffe +50 % Schaden
-623|Ignoriert dich, rennt zum Käse, klaut 3 und flieht
+623|Ignoriert dich, rennt zum Puddingstand, knabbert 3 weg und flieht
 624|Wenig Leben; Honig hält sie fest
 625|Kronkorkenhelm: die ersten 3 Heldentreffer machen halben Schaden
 626|Schwach gegen Türme und Flächenschaden: +50 %
@@ -681,22 +681,22 @@
 680|{0} T {1} Std.
 681|{0} Std. {1} Min.
 682|Ranked
-683|Käse der Woche
+683|Münzen der Woche
 684|Weltweit
 685|Mein Land
 686|Platz
 687|Rangabzeichen
 688|Rangpunkte
-689|Käse diese Woche
+689|Münzen diese Woche
 690|Verbinde mit dem Ranglisten-Server…
 691|Der Ranglisten-Server ist noch nicht online, die Weltrangliste ist nicht verfügbar
 692|Rangabzeichen werden wöchentlich vergeben: {0} (in {1}) · Spiele diese Woche {2} Ranked-Matches, um teilzunehmen · KI-Matches zählen nicht
-693|Diese Woche online verdienter Käse (Sieg 90, Remis 40, Niederlage 15, +5 pro Käse im Käse-Kampf) · Zurückgesetzt {0}
+693|Diese Woche online verdiente Münzen (Sieg 90, Remis 40, Niederlage 15, +5 pro Bonbon in Bonbon-Beute) · Zurückgesetzt {0}
 694|Ranglisten-Server nicht erreichbar. Versuch es später nochmal
 695|Noch niemand hier. Spiel ein Online-Match, um reinzukommen!
-696|Diese Woche hat noch niemand Käse verdient
+696|Diese Woche hat noch niemand Münzen verdient
 697|Spiel ein Online-Match, um gelistet zu werden
-698|Diese Woche noch kein Käse
+698|Diese Woche noch keine Münzen
 699|Dein Platz erscheint, sobald du online bist
 700|Ranglisten-Server nicht erreichbar
 701|Umbenennen
@@ -714,7 +714,7 @@
 713|Landesrang
 714|Ranked-Siege
 715|Ranked-Matches
-716|Käse insgesamt
+716|Münzen insgesamt
 717|Frühere Rangabzeichen
 718|Noch keine früheren Abzeichen: Spiele {0} Ranked-Matches in einer Woche, dann gibt's am Montag das erste
 719|Wird angezeigt, sobald der Ranglisten-Server verbunden ist
@@ -767,8 +767,8 @@
 766|Rangpunkte {0}
 767|Nächste Wertung {0} (in {1})
 768|Diese Woche {0}/{1}
-769|Aufwerten {0} Käse
-770|Nicht genug Käse
+769|Aufwerten {0} Münzen
+770|Nicht genug Münzen
 771|Stufe {0}! Angriff und LP +{1}%
 772|7-stelliger Code
 773|Der Teamcode hat 7 Zeichen
@@ -793,7 +793,7 @@
 792|vor {0} Min.
 793|vor {0} Std.
 794|vor {0} Tagen
-795|Käse {0} : {1}
+795|Bonbons {0} : {1}
 796|Keine Wiederholung
 797|Highlights {0}
 798|Highlight {0}/{1}
@@ -802,7 +802,7 @@
 801|Doppel-K.o.
 802|{0} Ratten erledigt
 803|Starker K.o.
-804|{0} Käse geschnappt
+804|{0} Bonbons geschnappt
 805|Teamtor
 806|Super-Moment
 807|Toller Moment
@@ -810,29 +810,29 @@
 809|Highlights beendet
 810|Nochmal ansehen
 811|Ganze Wiederholung
-812|Ab in den Topf
-813|Zum Knödel hauen · in den eigenen Topf tragen, wer zuerst 5 hat, gewinnt
-814|Hau Gegner zu Knödeln und trag sie in deinen Topf! 5 im Topf gewinnen
-815|Knödel machen, ab in den Topf!
-816|Zum Knödel!
-817|Du bist ein Knödel! Tragen sie dich weg, landest du im Topf — tipp wie wild, um dich zu befreien
+812|Wackelpudding-Eintopf
+813|K.o. zum Pudding · trag ihn zu deinem Teller, wer zuerst 5 hat, gewinnt
+814|Mach Gegner zu Pudding und trag sie zu deinem Teller! 5 auf dem Teller gewinnen
+815|Pudding draus, ab auf den Teller!
+816|Zu Pudding gemacht!
+817|Du bist ein Pudding! Tragen sie dich weg, landest du auf dem Teller – tippe wie wild, um dich zu befreien
 818|Befreit!
 819|Fallen gelassen!
 820|Geschultert!
 821|Du wirst weggetragen! Tipp wie wild, um dich zu befreien
 822|Zappel!
 823|Wieder da!
-824|Gleichstand! Verlängerung: Wer als Nächstes jemanden in den Topf bringt, gewinnt
-825|Im Topf! +1
-826|{0} hat {1} in den Topf gesteckt!
-827|{0} im Topf
+824|Gleichstand! Verlängerung: Wer als Nächstes jemanden auf den Teller bringt, gewinnt
+825|Auf dem Teller! +1
+826|{0} hat {1} auf den Teller gebracht!
+827|{0} auf dem Teller
 828|Verlängerung
 829|Bitte aktualisiere das Spiel
 830|Ein Teammitglied muss das Spiel aktualisieren
 831|Aktualisiere das Spiel, um diesen Modus mit deinem Team zu spielen
 832|Zappeln
 833|Schnell tippen zum Befreien! {0}%
-834|{0}× in den Topf
+834|{0} in Folge auf den Teller
 835|Rezepte
 836|Wer online als Erster auf der Welt dieses Gericht kocht, steht für immer im Rezeptbuch
 837|Der Ranglisten-Server ist noch nicht offen, Weltpremieren sind nicht sichtbar
@@ -841,7 +841,7 @@
 840|Koche es im Topf, um die Wirkung zu sehen
 841|Weltpremiere
 842|Noch niemand
-843|Topf-Regeln
+843|Mischmasch-Topf
 844|Zutaten in den Topf werfen · Jedes Gericht ändert die Regeln · Wer zuerst 5 hat, gewinnt
 845|Wirf Zutaten in den Topf und koche Gerichte. Wer zuerst 5 hat, gewinnt!
 846|Zutaten werfen, Regeln ändern!
@@ -894,9 +894,9 @@
 893|Regeln wieder normal
 894|Rattenkönigs Bau
 895|Rattenkönig bestechen
-896|Käse-Rauferei · füttere den Rattenkönig, damit er die Gegner beißt – Höchstgebot gewinnt
-897|Füttere Käse, heuere den Rattenkönig an – halte 10 zum Sieg!
-898|Heuer den Rattenkönig mit Käse an!
+896|Bonbon-Keilerei · Füttere den Rattenkönig mit Bonbons, damit er den Gegner beißt – wer mehr bietet, gewinnt
+897|Füttere Bonbons, heuere den Rattenkönig an – halte 10 zum Sieg!
+898|Heuere den Rattenkönig mit Bonbons an!
 899|Füttern
 900|Rattenkönig  {0} : {1}
 901|Gefüttert +1
@@ -904,15 +904,15 @@
 903|Bestochen!
 904|Der Rattenkönig hat die Seite gewechselt! Jetzt beißt er die Gegner
 905|Wir haben den Rattenkönig bestochen! Er geht auf die Gegner los
-906|Der Rattenkönig ist übergelaufen! Füttere Käse, um ihn zurückzuholen
-907|Die Gegner haben den Rattenkönig bestochen! Füttere Käse, um ihn zurückzuholen
-908|Tauschsuppe
-909|Käsefußball · Triff einen Gegner mit Tauschsuppe und steuere 8 s seinen Körper
-910|Tauschsuppe werfen, Gegner steuern. Wer zuerst 2 Tore schießt, gewinnt!
+906|Der Rattenkönig hat die Seiten gewechselt! Füttere ihn mit Bonbons, um ihn zurückzuholen
+907|Der Gegner hat den Rattenkönig bestochen! Füttere ihn mit Bonbons, um ihn zurückzuholen
+908|Tausch-Wackelpudding
+909|Wackel-Kick · Triff einen Gegner mit Tausch-Wackelpudding und steuere 8 s seinen Körper
+910|Tausch-Wackelpudding werfen, Gegner steuern. Wer zuerst 2 Tore schießt, gewinnt!
 911|Gegner treffen, Körper tauschen!
-912|Eine Schüssel Tauschsuppe ist aufgetaucht!
-913|Tauschsuppe geholt!
-914|Tauschsuppe! Tippe Angriff, triff einen Gegner und tausche 8 s die Körper
+912|Ein Tausch-Wackelpudding ist aufgetaucht!
+913|Tausch-Wackelpudding geholt!
+914|Tausch-Wackelpudding! Tippe Angriff, triff einen Gegner und tausche 8 s die Körper
 915|Daneben
 916|Treffer! Du steuerst 8 s den Körper von {0}
 917|Erwischt! Du steuerst 8 s den Körper von {0}
@@ -927,12 +927,30 @@
 926|{0} Gerichte in Folge
 927|Gericht gekocht
 928|Rattenkönig bestochen
-929|Tauschsuppe-Treffer
+929|Tausch-Treffer
 930|Jelly Rumble
 931|Jelly Rumble V1 Beta
 932|Ich spiele Jelly Rumble! Komm und wackel-prügel mit!
 933|Gib meinen Einladungscode #{0} unter Erstellen → Top-Bundles ein. Nach deinem ersten Match bekommen wir beide das Sternenheld-Bundle.
-934|Jelly Stew: Trag besiegte Gegner zu deinem Topf. Wer zuerst 5 reinwirft, gewinnt!
+934|Wackelpudding-Eintopf: Mach besiegte Gegner zu Pudding und trag sie zu deinem Teller. Wer zuerst 5 hat, gewinnt!
 935|Versteck dich im Gebüsch und werde unsichtbar. Gegner sehen dich nur aus der Nähe.
 936|Halte dich kurz aus dem Kampf raus, dann füllt sich deine Gesundheit wieder auf.
 937|Spar dir das Super, bis es voll ist – dann bringst du alle zum Wackeln!
+938|Grafik
+939|Grafikqualität
+940|Auto
+941|Flüssig
+942|Ausgewogen
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Spart am meisten Akku, kein Ruckeln. Ideal für ältere Handys.
+947|Scharf und flüssig. Stabil auf den meisten Handys.
+948|Native HD-Grafik, weiche Schatten, Kantenglättung.
+949|Am schärfsten: 4x Kantenglättung, Ultra-Schatten, feinste Modelle. Braucht mehr Akku.
+950|Wählt die beste Qualität für dein Handy und senkt sie, wenn ein Match ruckelt. Jetzt: {0}
+951|3D-Ansicht {0}p · Menüs und Text immer in nativem HD
+952|Bildrate
+953|{0} FPS
+954|Höhere Bildraten sind flüssiger, brauchen aber mehr Akku und machen das Handy wärmer.
+955|Zurück zu Einstellungen

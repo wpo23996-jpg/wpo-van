@@ -78,15 +78,16 @@ static func panel(kind: String, state: String = "normal") -> StyleBox:
 	var sb := StyleBoxTexture.new()
 	sb.texture = t
 	if kind == "dark":
-		sb.texture_margin_left = 30
-		sb.texture_margin_right = 30
-		sb.texture_margin_top = 92   # 顶上那条浅紫标题栏整条保留
-		sb.texture_margin_bottom = 36
+		# 基准图第二版：深面板没有标题栏；左上留住高光块，底下留住厚度带和影子
+		sb.texture_margin_left = 56
+		sb.texture_margin_right = 44
+		sb.texture_margin_top = 56
+		sb.texture_margin_bottom = 72
 	else:
-		sb.texture_margin_left = 30
-		sb.texture_margin_right = 30
-		sb.texture_margin_top = 30
-		sb.texture_margin_bottom = 36
+		sb.texture_margin_left = 56
+		sb.texture_margin_right = 44
+		sb.texture_margin_top = 56
+		sb.texture_margin_bottom = 72
 	sb.content_margin_left = 12
 	sb.content_margin_right = 12
 	sb.content_margin_top = 6

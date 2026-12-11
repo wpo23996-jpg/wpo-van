@@ -11,8 +11,9 @@ const SLATE := Color(0.24, 0.27, 0.37)
 const PANEL := Color(0.12, 0.17, 0.32)
 const THUMBS: String = "res://assets/zt/cc/thumbs/"
 const MENU_SAVE: String = "user://zt_save.cfg"
-const TABS: Array = [["preset", "推荐"], ["head", "脸和发型"], ["body", "上衣"], ["legs", "裤子鞋"], ["hat", "帽子"],
-	["face", "眼镜面罩"], ["back", "背饰"], ["weapon", "武器"], ["offhand", "盾"], ["color", "颜色"]]
+# 果冻主题：头全换成甜品头，照人头做的帽子、眼镜面罩戴不上，先收起这两页（零件还在，以后有甜品头饰再放出来）
+const TABS: Array = [["preset", "推荐"], ["head", "甜品头"], ["body", "上衣"], ["legs", "裤子鞋"], ["back", "背饰"],
+	["weapon", "武器"], ["offhand", "盾"], ["color", "颜色"]]
 const MOTIONS: Array = [["lobby_idle", "待机"], ["walk", "走"], ["run", "跑"], ["attack", "攻击"], ["cheer", "欢呼"], ["hit", "受击"]]
 
 var font: Font
@@ -553,7 +554,8 @@ func _pick(cat: String, id: String, blocked: bool) -> void:
 
 
 func _fill_colors() -> void:
-	for row in [["outfit", "衣服主色", ZtCC.OUTFIT_COLORS], ["hair", "头发 / 胡子", ZtCC.HAIR_COLORS], ["skin", "皮肤", ZtCC.SKIN_COLORS]]:
+	# 果冻主题：头是甜品，没有头发；手不用人类肤色（1–5 号是人类肤色，不给选，0 = 跟头一个颜色）
+	for row in [["outfit", "衣服主色", ZtCC.OUTFIT_COLORS], ["skin", "手的颜色", ZtCC.SKIN_COLORS]]:
 		var box := Control.new()
 		box.custom_minimum_size = Vector2(680, 148)
 		grid.add_child(box)
@@ -561,19 +563,23 @@ func _fill_colors() -> void:
 		l.position = Vector2(4, 0)
 		box.add_child(l)
 		var cols: Array = row[2]
+		var slot: int = -1
 		for i in cols.size():
+			if String(row[0]) == "skin" and i >= 1 and i <= 5:
+				continue
+			slot += 1
 			var on: bool = int(cfg.get(row[0], 0)) == i
 			var b := Button.new()
 			b.focus_mode = Control.FOCUS_NONE
 			b.size = Vector2(62, 62)
-			b.position = Vector2(4 + (i % 10) * 68, 40 + (i / 10) * 52)
-			if i >= 10:
+			b.position = Vector2(4 + (slot % 10) * 68, 40 + (slot / 10) * 52)
+			if slot >= 10:
 				box.custom_minimum_size.y = 200
 			var c: Color = cols[i] if cols[i] != null else Color(0.5, 0.55, 0.65)
 			for st in ["normal", "hover", "pressed", "focus"]:
 				b.add_theme_stylebox_override(st, _box(c, 31, YELLOW if on else INK, 6 if on else 4, 0))
 			if cols[i] == null:
-				var t := _label("原色", 15, Color(1, 1, 1), 5)
+				var t := _label("跟头" if String(row[0]) == "skin" else "原色", 15, Color(1, 1, 1), 5)
 				t.size = Vector2(62, 62)
 				t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -597,7 +603,9 @@ func _random() -> void:
 		var o: Array = _free_options(cat)
 		c[cat] = String(o[randi() % o.size()][0])
 	# 帽子、眼镜、盾一半概率不戴，看起来不会太花
-	for cat in ["hat", "face", "offhand"]:
+	c["hat"] = "none"
+	c["face"] = "none"
+	for cat in ["offhand"]:
 		var o: Array = _free_options(cat)
 		c[cat] = String(o[randi() % o.size()][0]) if randf() < 0.5 else "none"
 	if not ZtCC.hat_ok(String(c["head"]), String(c["hat"])):

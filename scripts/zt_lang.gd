@@ -404,13 +404,13 @@ func _apply(code: String) -> void:
 		_tr = null
 	locale = code
 	var table: Dictionary = {}
-	if code != "zh_CN":
+	if true:   # 简体中文也读：zh_CN.json 只有改了显示的几条（模式果冻主题新名），其余照原文
 		var path := DIR + code + ".json"
 		if FileAccess.file_exists(path):
 			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if d is Dictionary and d.get("t") is Dictionary:
 				table = d["t"]
-	if code != "zh_CN" or _rec_path != "":
+	if code != "zh_CN" or _rec_path != "" or not table.is_empty():
 		_tr = ZtTranslation.new()
 		_tr.rec_path = _rec_path
 		_tr.setup(_srv_locale(code), table)

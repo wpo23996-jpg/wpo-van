@@ -8,33 +8,33 @@
 7|Cuisine mécanique
 8|Grand palais impérial
 9|Défi de boss : arène du Roi Rat
-10|Course au fromage + raids
-11|Chef en liberté (la riposte du chef)
+10|Attrape les bonbons + raids
+11|Chef libre (Le Maître Confiseur contre-attaque)
 12|Vague de rats sans fin + classement mondial
-13|Comptoir d'entrée
-14|Ruelle du gril
-15|Couloir frigorifique
-16|Atelier pâtisserie
-17|Étal de fruits de mer
-18|Cuisine de minuit
-19|Salle du bouillon d'or
-20|Marché aux épices
-21|Cave à fromage
-22|Cuisine verte
-23|Terrain du four brûlant
-24|Défense du fourneau
-25|Choc du fromage
-26|Foot fromage
+13|Comptoir à Desserts
+14|Ruelle Caramel
+15|Chambre à Glaces
+16|Pâtisserie
+17|Quai Soda
+18|Confiserie de Minuit
+19|Salle du Flan Doré
+20|Marché aux Bonbons
+21|Cave à Gommes
+22|Terrain Matcha
+23|Arène Fondant
+24|Fort Flan
+25|Trésor de Bonbons
+26|Frappe Gelée
 27|Tower defense d'action · Tiens 5 vagues de rats
-28|Bagarre fromagère · Brouillard qui rétrécit, récolte 10
-29|Terrain cuisine · Frappe la balle de fromage dans le four
+28|Bagarre de bonbons · brouillard qui se resserre, récolte 10
+29|Terrain cuisine · Frappe la balle en gelée dans le four
 30|Campagne
 31|Neuf cuisines jusqu'au palais impérial
 32|Défi de boss
 33|Arène du Roi Rat, trois vagues décisives
-34|Vol de fromage
-35|Prends le fromage au centre, gare aux raids
-36|La riposte du chef
+34|Attrape les bonbons
+35|Attrape les bonbons au centre, gare aux raids
+36|Le Maître Confiseur contre-attaque
 37|Pas de tours, juste le chef et sa poêle
 38|Vagues sans fin
 39|Pas de fin. Combien de vagues tiendras-tu ?
@@ -43,7 +43,7 @@
 42|Pot de miel
 43|Chef blanc classique
 44|Veste blanche · Wok argent et noir
-45|Chef doré
+45|Confiseur doré
 46|Wok et écharpe dorés · Aura étoilée
 47|Chef ardent
 48|Tenue cramoisie · Wok en feu
@@ -63,7 +63,7 @@
 62|Miel + feu de piment = coup critique Caramel grillé !
 63|Une boulette sur un rat en feu = « Sauté explosif », zone plus grande
 64|Boulette sur un rat ralenti au miel = piège collant
-65|Casse les caisses pour du fromage. Les barils d'huile explosent
+65|Casse les caisses pour des bonbons. Les barils d'huile explosent
 66|Les tours s'améliorent deux fois et changent d'aspect au max
 67|Muet
 68|Son
@@ -72,10 +72,10 @@
 71|Perso perso
 72|300 gemmes
 73|Choisir le combat
-74|Pass du chef
+74|Pass Gelée
 75|Atelier des tours
-76|Boutique du chef
-77|Chef apprenti
+76|Boutique Gelée
+77|Apprenti confiseur
 78|Classement bientôt
 79|Amis
 80|Club
@@ -118,14 +118,14 @@
 117|Moi
 118|C'est parti !
 119|Coop à 4 : protège le fourneau et repousse les rats !
-120|Récolte 10 fromages et tiens bon pour gagner !
-121|Envoie la balle de fromage dans le but adverse !
+120|Attrape 10 bonbons et tiens bon pour gagner !
+121|Envoie la balle en gelée dans le but adverse !
 122|Au combat !
 123|Carte · {0}
 124|On chauffe les poêles… 0%
 125|Coop à 4 : protège le fourneau, repousse les rats !
 126|Niveau spécial
-127|Empêche les rats de voler le fromage !
+127|Empêche les rats de grignoter le gros flan !
 128|Frappe et marque, détruis le four rouge !
 129|Niveau extrême
 130|Solo · Défense niveau 6
@@ -143,11 +143,11 @@
 142|Niveau {0}
 143|Termine le niveau précédent pour débloquer
 144|Tower defense · Niveau {0} {1}  |  5 vagues · Tours piment/miel
-145|2 coffres (300 fromages)
+145|2 coffres (300 pièces)
 146|50 gemmes
 147|Boîte surprise
-148|100 fromages
-149|150 fromages
+148|100 pièces
+149|150 pièces
 150|10 gemmes
 151|Toque (XP du pass +100)
 152|Récupéré
@@ -160,14 +160,14 @@
 159|Récompense finale +45
 160|Niv.30 débloque : Chef méca
 161|Quêtes du jour
-162|Vaincs 15 rats en Défense du fourneau
-163|Récolte 50 fromages au total
+162|Vaincs 15 rats en Fort Flan
+163|Ramasse 50 bonbons au total
 164|Place 4 tours de défense
 165|Activer Deluxe
 166|Deluxe actif, temps restant : 14 j
 167|Pass Deluxe activé !
 168|Active Deluxe pour récupérer
-169|Boîte surprise : 400 fromages
+169|Boîte surprise : 400 pièces
 170|Boîte surprise : 30 gemmes
 171|Boîte surprise : XP du pass +150
 172|Obtenu : {0}
@@ -191,7 +191,7 @@
 190|Verrouillé
 191|Termine d'abord le niveau {0}
 192|Guide du jeu
-193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée volent du fromage ; perds les 20 et c'est fini\n· Casse les caisses pour du fromage ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux boulettes : piège collant\n· 1 à 3 étoiles selon le fromage restant ; plus d'étoiles, plus de récompenses\n· Le fromage améliore les tours pour de bon à l'atelier
+193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée grignotent le flan ; perds les 20 et c'est fini\n· Casse les caisses pour des bonbons ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux boulettes : piège collant\n· 1 à 3 étoiles selon le flan restant ; plus d'étoiles, plus de récompenses\n· Les pièces améliorent les tours pour de bon à l'atelier
 194|Tenues du chef
 195|Créer
 196|Compose ton style\ncoiffure, tenue, chapeau\narme, couleurs
@@ -199,7 +199,7 @@
 198|En combat
 199|Choisir
 200|{0} gemmes
-201|Fromage +100
+201|Pièces +100
 202|Pas assez de gemmes
 203|Héros changé
 204|Nouvelle tenue équipée
@@ -215,24 +215,24 @@
 214|Niveau max
 215|Améliorer avec points ×{0}
 216|Améliorer ({0}      )
-217|Pas assez de fromage. Joue un niveau ou passe à la boutique
+217|Pas assez de pièces. Joue un niveau ou passe à la boutique
 218|Amélioré ! Actif au prochain combat
 219|Coffret du jour
-220|300 gemmes + 500 fromages
+220|300 gemmes + 500 pièces
 221|Acheté aujourd'hui
 222|¥12  -70 %
-223|Fromage gratuit du jour
+223|Pièces gratuites du jour
 224|Reviens demain
 225|Gratuit
 226|60 gemmes
 227|980 gemmes
-228|1000 fromages
-229|3000 fromages
+228|1000 pièces
+229|3000 pièces
 230|Gemmes · Test
-231|Fromage et boîtes
-232|Tenues légendaires · Fromage · Points
+231|Pièces et boîtes
+232|Skins légendaires · Pièces · Points
 233|Pas assez de gemmes. Recharge ci-dessus
-234|Fromage +{0}
+234|Pièces +{0}
 235|Paiement test
 236|Paiement de test : aucun vrai débit, tout arrive aussitôt.\nSera remplacé par les achats App Store avant la sortie.
 237|Annuler
@@ -241,10 +241,10 @@
 240|Gemmes +{0} reçues
 241|Tenue de chef légendaire
 242|Points d'amélioration
-243|Un tas de fromage
+243|Un tas de pièces
 244|{0} · Ajouté aux tenues
 245|×{0} · Amélioration gratuite à l'atelier
-246|+{0} fromages
+246|+{0} pièces
 247|Récupérer
 248|On chauffe les poêles… {0}%
 249|Alliance du wok
@@ -253,7 +253,7 @@
 252|Atelier du miel
 253|Cantine de minuit
 254|On joue !
-255|Protégez le fromage !
+255|Protégez le stand à flan !
 256|Je lance un groupe
 257|Merci !
 258|Bien joué !
@@ -262,7 +262,7 @@
 261|À l'attaque !
 262|Je viens de finir, attends un peu
 263|Tu en es à quel Fou en Défense aujourd'hui ?
-264|Je m'occupe du fromage
+264|Je m'occupe du stand à flan
 265|J'ouvre un salon
 266|Mes amis {0}
 267|Trophées {0}  ·  En ligne (IA)
@@ -290,7 +290,7 @@
 289|Membres {0}/30  ·  Trophées du club {1}
 290|Chat du club
 291|Quitter le club
-292|Moi (chef apprenti)
+292|Moi (Apprenti confiseur)
 293|Trophées {0}  ·  Chef d'équipe
 294|Trophées {0}  ·  Membre (IA)
 295|Le jeu en ligne arrive : les membres sont des chefs IA, enregistrés sur cet appareil
@@ -301,18 +301,18 @@
 300|Envoyer
 301|Le jeu en ligne arrive : c'est une IA qui répond toute seule
 302|Miel + piment = critique Caramel grillé !
-303|Choc du fromage : récolte 10 fromages et tiens bon pour gagner.
-304|Mis K.O., tu lâches ton fromage. Prudence.
+303|Trésor de Bonbons : attrape 10 bonbons et tiens bon pour gagner.
+304|Si tu es mis K.O., tu lâches tes bonbons. Prudence.
 305|Garde ton super jusqu'à ce qu'il soit plein pour renverser la partie.
 306|Stove Brawl
 307|Go !
 308|Difficulté : {0} · {1} trous · {2} vagues
 309|Grand sauté ardent
-310|K.O. ! {0} fromages perdus, retour dans 3 s
+310|K.O. ! {0} bonbons perdus, retour dans 3 s
 311|Vague {0} en approche !
-312|Pas assez de pièces fromage. Bats des rats pour en gagner
+312|Pas assez de bonbons. Bats des rats pour en gagner
 313|Tour niv.{0}
-314|Pas assez de pièces fromage. Bats des rats et casse des caisses
+314|Pas assez de bonbons. Bats des rats et casse des caisses
 315|10 fromages ! Tiens {0} s
 316|L'adversaire a 10 fromages ! Mets-les K.O.
 317|Lance-piment  60
@@ -321,7 +321,7 @@
 320|Vague {0}/{1}
 321|Vague suivante : 0:{0}
 322|Rats restants : {0}
-323|Pièces fromage {0}
+323|Bonbons {0}
 324|Tiens {0} s !
 325|   Adversaire : {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|« {0} » réussi !
 330|« {0} » échoué
 331|Tenu {0}/{1} · {2} repoussés
-332|Fromage {0} · {1} repoussés
+332|Bonbons {0} · {1} repoussés
 333|Rejouer
 334|{0} a mis K.O. {1}
 335|Toi
@@ -537,7 +537,7 @@
 536|Prolongation : le prochain but gagne !
 537|{0} déconnecté, l'IA prend le relais
 538|{0} est de retour
-539|Chef{0}
+539|Gelée{0}
 540|Serveur de test
 541|Hors ligne · contre IA
 542|Connexion…
@@ -592,19 +592,19 @@
 591|Infos
 592|Dossier du Roi des rats
 593|Numéro {0}
-594|Rats évolués en Défense du fourneau cette semaine
+594|Rats évolués en Fort Flan cette semaine
 595|Ratodex
 596|Pas encore d'infos pour cette page
 597|Jamais affronté
 598|Vaincus : {0}
 599|Talent
 600|Point faible
-601|Lieu : Défense du fourneau
+601|Lieu : Fort Flan
 602|???
 603|SEMAINE
 604|Échantillons d'évolution
-605|Jamais croisé.\nRencontrez-le en Défense du fourneau pour débloquer cette page.
-606|En Défense du fourneau cette semaine
+605|Jamais croisé.\nRencontrez-le en Fort Flan pour débloquer cette page.
+606|En Fort Flan cette semaine
 607|Rat trempé
 608|Rat couvercle
 609|Rat fouisseur
@@ -621,7 +621,7 @@
 620|Une butte de terre annonce sa sortie ; étourdi 1 s en sortant
 621|Quatre rats empilés ; les attaques de zone les dispersent
 622|Lents une fois empilés ; attaques ciblées +50 % de dégâts
-623|Vous ignore, fonce au fromage, en vole 3 et s'enfuit
+623|Vous ignore, fonce au stand à flan, en grignote 3 et s'enfuit
 624|Peu de vie ; le miel l'immobilise
 625|Casque capsule : les 3 premiers coups du héros font moitié moins
 626|Faible face aux tourelles et zones : +50 % de dégâts
@@ -681,22 +681,22 @@
 680|{0} j {1} h
 681|{0} h {1} min
 682|Classé
-683|Fromage de la semaine
+683|Pièces de la semaine
 684|Monde
 685|Mon pays
 686|Rang
 687|Badge de rang
 688|Points de rang
-689|Fromage cette semaine
+689|Pièces cette semaine
 690|Connexion au serveur de classement…
 691|Le serveur de classement n'est pas encore ouvert : classement mondial indisponible
 692|Badges attribués chaque semaine : {0} (dans {1}) · Jouez {2} parties classées cette semaine pour participer · Les parties contre l'IA ne comptent pas
-693|Fromage gagné en ligne cette semaine (victoire 90, nul 40, défaite 15, +5 par fromage ramassé au Choc du fromage) · Remise à zéro {0}
+693|Pièces gagnées en ligne cette semaine (victoire 90, nul 40, défaite 15, +5 par bonbon ramassé dans Trésor de Bonbons) · Réinitialisé {0}
 694|Serveur de classement injoignable. Réessayez plus tard
 695|Personne encore. Jouez une partie en ligne pour y figurer !
-696|Personne n'a encore gagné de fromage cette semaine
+696|Personne n'a encore gagné de pièces cette semaine
 697|Jouez une partie en ligne pour être classé
-698|Pas encore de fromage cette semaine
+698|Pas encore de pièces cette semaine
 699|Votre rang s'affiche une fois en ligne
 700|Serveur de classement injoignable
 701|Renommer
@@ -714,7 +714,7 @@
 713|Rang national
 714|Victoires classées
 715|Parties classées
-716|Fromage total
+716|Pièces au total
 717|Anciens badges
 718|Aucun ancien badge : jouez {0} parties classées dans la semaine pour obtenir le premier lundi
 719|Affiché une fois connecté au serveur de classement
@@ -767,8 +767,8 @@
 766|Points de rang {0}
 767|Prochain bilan {0} (dans {1})
 768|Cette semaine {0}/{1}
-769|Améliorer {0} fromage
-770|Pas assez de fromage
+769|Améliorer {0} pièces
+770|Pas assez de pièces
 771|Niveau {0} ! Attaque et PV +{1}%
 772|Code à 7 caractères
 773|Le code d'équipe fait 7 caractères
@@ -793,7 +793,7 @@
 792|il y a {0} min
 793|il y a {0} h
 794|il y a {0} j
-795|Fromage {0} : {1}
+795|Bonbons {0} : {1}
 796|Pas de rediffusion
 797|Temps forts {0}
 798|Temps fort {0}/{1}
@@ -802,7 +802,7 @@
 801|Double KO
 802|{0} rats balayés
 803|Joli KO
-804|{0} fromages d'affilée
+804|{0} bonbons attrapés
 805|But d'équipe
 806|Moment super
 807|Grand moment
@@ -810,29 +810,29 @@
 809|Temps forts terminés
 810|Revoir
 811|Rediffusion complète
-812|À la Marmite
-813|Transforme-le en boulette · porte-le à ta marmite, le premier à 5 gagne
-814|Transforme les adversaires en boulettes et porte-les à ta marmite ! 5 dans la marmite pour gagner
-815|En boulette, à la marmite !
-816|En boulette !
-817|Tu es une boulette ! S'ils t'emportent, tu finis à la marmite — tapote vite pour te libérer
+812|Ragoût de Gelée
+813|K.O. en flan · porte-le à ton assiette, le premier à 5 gagne
+814|Transforme les adversaires en flans et porte-les à ton assiette ! 5 dans l'assiette pour gagner
+815|En flan, à l'assiette !
+816|Transformé en flan !
+817|Tu es un flan ! S'ils t'emportent, tu finis dans l'assiette : tape comme un fou pour t'échapper
 818|Libéré !
 819|Lâché !
 820|Soulevé !
 821|On t'emporte ! Tapote vite pour te libérer
 822|Gigote !
 823|Debout !
-824|Égalité ! Prolongation : la prochaine équipe qui met quelqu'un à la marmite gagne
-825|À la marmite ! +1
-826|{0} a mis {1} à la marmite !
-827|{0} à la marmite
+824|Égalité ! Prolongation : la prochaine équipe qui sert quelqu'un gagne
+825|Servi ! +1
+826|{0} a servi {1} !
+827|{0} servis
 828|Prolongation
 829|Mets le jeu à jour
 830|Un coéquipier doit mettre le jeu à jour
 831|Mets le jeu à jour pour jouer à ce mode avec ton équipe
 832|Débats-toi
 833|Tape vite pour te libérer ! {0}%
-834|{0} à la marmite d'affilée
+834|{0} servis d'affilée
 835|Recettes
 836|Le premier joueur au monde à cuisiner ce plat en ligne a son nom dans le livre de recettes pour toujours
 837|Le serveur classé n'est pas encore ouvert, les premières mondiales sont invisibles
@@ -841,7 +841,7 @@
 840|Cuisine-le dans la marmite pour voir son effet
 841|Première mondiale
 842|Personne pour l'instant
-843|Marmite à règles
+843|Marmite Mélange
 844|Jette des aliments dans la marmite · Chaque plat change les règles · 5 plats pour gagner
 845|Jette des aliments dans la marmite pour cuisiner. Le premier à 5 plats gagne !
 846|Jette, cuisine, change les règles !
@@ -894,9 +894,9 @@
 893|Règles revenues à la normale
 894|Repaire du Roi Rat
 895|Soudoie le Roi Rat
-896|Bagarre au fromage · nourris le Roi Rat pour qu'il morde l'ennemi, le plus offrant l'emporte
-897|Donne du fromage pour engager le Roi Rat, garde-en 10 pour gagner !
-898|Engage le Roi Rat avec du fromage !
+896|Bagarre de bonbons · nourris le Roi Rat de bonbons pour qu'il morde l'adversaire, le plus offrant gagne
+897|Nourris le Roi Rat de bonbons, garde-en 10 pour gagner !
+898|Engage le Roi Rat avec des bonbons !
 899|Nourrir
 900|Roi Rat  {0} : {1}
 901|Nourri +1
@@ -904,15 +904,15 @@
 903|Soudoyé !
 904|Le Roi Rat a changé de camp ! Il mord maintenant l'ennemi
 905|On a soudoyé le Roi Rat ! Il fonce sur l'ennemi
-906|Le Roi Rat s'est retourné contre nous ! Donne du fromage pour le récupérer
-907|L'ennemi a soudoyé le Roi Rat ! Donne du fromage pour le récupérer
-908|Soupe d'échange
-909|Foot fromage · Asperge un adversaire de soupe d'échange et contrôle son corps 8 s
-910|Lance la soupe d'échange pour contrôler un adversaire. 2 buts pour gagner !
+906|Le Roi Rat nous a trahis ! Donne-lui des bonbons pour le récupérer
+907|L'adversaire a soudoyé le Roi Rat ! Donne-lui des bonbons pour le récupérer
+908|Gelée d'échange
+909|Frappe Gelée · Lance la gelée d'échange sur un adversaire et contrôle son corps 8 s
+910|Lance la gelée d'échange pour contrôler un adversaire. 2 buts pour gagner !
 911|Asperge un adversaire, échange vos corps !
-912|Un bol de soupe d'échange est apparu !
-913|Soupe d'échange récupérée !
-914|Soupe d'échange ! Touche attaque pour asperger un adversaire et échanger 8 s
+912|Une gelée d'échange est apparue !
+913|Gelée d'échange récupérée !
+914|Gelée d'échange ! Touche attaque pour la lancer et échanger 8 s
 915|Raté
 916|Touché ! Tu contrôles le corps de {0} pendant 8 s
 917|Tu t'es fait asperger ! Tu contrôles le corps de {0} pendant 8 s
@@ -927,12 +927,30 @@
 926|{0} plats d'affilée
 927|Plat cuisiné
 928|Roi des rats soudoyé
-929|Soupe d'échange réussie
+929|Gelée d'échange réussie
 930|Jelly Rumble
 931|Jelly Rumble V1 bêta
 932|Je joue à Jelly Rumble ! Viens te bagarrer avec moi !
 933|Entre mon code d'invitation #{0} dans Créer → Packs à la une. Après ton premier match, on reçoit tous les deux le pack Héros stellaire.
-934|Jelly Stew : porte les adversaires K.O. jusqu'à ta marmite. Le premier à 5 gagne !
+934|Ragoût de Gelée : transforme les adversaires K.O. en flans et porte-les à ton assiette. Le premier à 5 gagne !
 935|Cache-toi dans les buissons pour devenir invisible. On ne te voit que de près.
 936|Reste un moment hors du combat et ta santé se recharge.
 937|Garde ton Super jusqu'à ce qu'il soit plein, puis fais trembloter tes adversaires !
+938|Graphismes
+939|Qualité graphique
+940|Auto
+941|Fluide
+942|Équilibré
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Économise la batterie, sans saccades. Idéal pour les anciens téléphones.
+947|Net et fluide. Stable sur la plupart des téléphones.
+948|Image HD native, ombres douces, anticrénelage.
+949|Le plus net : anticrénelage 4x, ombres ultra, modèles les plus fins. Consomme plus de batterie.
+950|Choisit la meilleure qualité pour ton téléphone et la baisse si la partie ralentit. Actuel : {0}
+951|Vue 3D {0}p · Menus et textes toujours en HD native
+952|Images/s
+953|{0} IPS
+954|Plus d'images par seconde, c'est plus fluide, mais ça consomme plus et chauffe davantage.
+955|Retour aux paramètres

@@ -8,33 +8,33 @@
 7|Mekaaninen keittiö
 8|Suuri keisarillinen sali
 9|Pomotaistelu: Rottakuninkaan areena
-10|Juustoryöstö + yllätyshyökkäykset
-11|Vapaa kokki (kokin vastaisku)
+10|Nappaa karkit + ryöstöt
+11|Vapaa kokki (Karkkimestarin vastaisku)
 12|Loputon rottalauma + maailmanlista
-13|Aulan tiski
-14|Grillikuja
-15|Kylmiön käytävä
-16|Leipomo
-17|Kalakoju
-18|Keskiyön keittiö
-19|Kultaisen keiton sali
-20|Maustetori
-21|Juustokellari
-22|Vihreä keittiö
-23|Kuuman uunin kenttä
-24|Lieden puolustus
-25|Juustokahakka
-26|Juustojalkapallo
+13|Jälkiruokatiski
+14|Karamellikuja
+15|Jäätelöholvi
+16|Kakkuleipomo
+17|Limusiinilaituri
+18|Keskiyön karkkitehdas
+19|Kultainen vanukassali
+20|Karkkitori
+21|Kumikarkkikellari
+22|Matcha-kenttä
+23|Laavakakkuareena
+24|Vanukaslinna
+25|Karkkiaarre
+26|Hyytelöpotku
 27|Toimintatornipuolustus · Kestä 5 aaltoa
-28|Juustorähinä · Kutistuva sumu, kerää 10
-29|Keittiökenttä · Lyö juustopallo pannulla uunimaaliin
+28|Karkkikahakka · kutistuva myrkkysumu, kerää 10
+29|Keittiökenttä · Lyö hyytelöpallo pannulla uunimaaliin
 30|Kampanja
 31|Yhdeksän keittiötä keisarilliseen saliin asti
 32|Pomotaistelu
 33|Rottakuninkaan areena, kolme aaltoa ratkaisee
-34|Juustoryöstö
-35|Nappaa juusto keskeltä, varo yllätyksiä
-36|Kokin vastaisku
+34|Nappaa karkit
+35|Nappaa karkit keskeltä, varo ryöstöjä
+36|Karkkimestarin vastaisku
 37|Ei torneja, vain kokki ja pannu
 38|Loputon lauma
 39|Ei loppua. Montako aaltoa kestät?
@@ -43,7 +43,7 @@
 42|Hunajapurkki
 43|Klassinen valkoinen kokki
 44|Valkoinen kokintakki · Hopeamusta wokki
-45|Kultainen kokki
+45|Kultainen kondiittori
 46|Kultainen wokki ja huivi · Tähtiaura
 47|Liekkikokki
 48|Purppurainen asu · Palava wokki
@@ -63,7 +63,7 @@
 62|Hunajan hidastus ja chilin tuli laukaisevat karamellikriittisen!
 63|Lihapulla palavaan rottaan = ”wokkiräjähdys”, isompi alue
 64|Lihapulla hunajan hidastamaan rottaan jättää tahmeansa
-65|Riko laatikoita saadaksesi juustoa. Öljytynnyrit räjähtävät
+65|Riko laatikoita saadaksesi karkkia. Öljytynnyrit räjähtävät
 66|Tornit voi päivittää kahdesti, ja maksimissa ulkonäkö muuttuu
 67|Mykistä
 68|Ääni
@@ -72,10 +72,10 @@
 71|Itse tehty hahmo
 72|300 jalokiveä
 73|Valitse taistelu
-74|Kokkipassi
+74|Hyytelöpassi
 75|Tornipaja
-76|Kokkikauppa
-77|Harjoittelijakokki
+76|Hyytelökauppa
+77|Kondiittorinalku
 78|Tulostaulu tulossa pian
 79|Kaverit
 80|Klubi
@@ -118,14 +118,14 @@
 117|Minä
 118|Menoksi!
 119|4 pelaajan yhteistyö: puolusta liettä ja torju rotat!
-120|Kerää 10 juustoa ja pidä ne voittaaksesi!
-121|Potkaise juustopallo vastustajan maaliin!
+120|Nappaa 10 karkkia ja pidä ne voittaaksesi!
+121|Potkaise hyytelöpallo vastustajan maaliin!
 122|Taisteluun!
 123|Kartta · {0}
 124|Pannut lämpenevät… 0%
 125|4 pelaajan yhteistyö: puolusta liettä, torju rotat!
 126|Erikoistaso
-127|Estä rottia viemästä juustoa!
+127|Estä rottia nakertamasta isoa vanukasta!
 128|Lyö ja tee maali, murskaa punainen uuni!
 129|Äärimmäinen taso
 130|Yksin · Puolustus taso 6
@@ -143,11 +143,11 @@
 142|Taso {0}
 143|Läpäise edellinen taso avataksesi
 144|Tornipuolustus · Taso {0} {1}  |  5 aaltoa · Chili-/hunajatornit
-145|2 arkkua (300 juustoa)
+145|2 arkkua (300 kolikkoa)
 146|50 jalokiveä
 147|Yllätyslaatikko
-148|100 juustoa
-149|150 juustoa
+148|100 kolikkoa
+149|150 kolikkoa
 150|10 jalokiveä
 151|Kokinhattu (passin XP +100)
 152|Lunastettu
@@ -160,14 +160,14 @@
 159|Loppupalkinto +45
 160|Taso 30 avaa: Mecha-kokki
 161|Päivän tehtävät
-162|Voita 15 rottaa Lieden puolustuksessa
-163|Kerää yhteensä 50 juustoa
+162|Voita 15 rottaa tilassa Vanukaslinna
+163|Kerää yhteensä 50 karkkia
 164|Aseta 4 puolustustornia
 165|Aktivoi Deluxe
 166|Deluxe aktiivinen, aikaa jäljellä: 14 pv
 167|Deluxe-passi aktivoitu!
 168|Aktivoi Deluxe lunastaaksesi
-169|Yllätyslaatikko: 400 juustoa
+169|Yllätyslaatikko: 400 kolikkoa
 170|Yllätyslaatikko: 30 jalokiveä
 171|Yllätyslaatikko: passin XP +150
 172|Saatu: {0}
@@ -191,7 +191,7 @@
 190|Lukittu
 191|Läpäise ensin taso {0}
 192|Peliopas
-193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat varastavat juustoa; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi juustoa; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan juuston mukaan; enemmän tähtiä, enemmän palkintoja\n· Juustolla päivität torneja pysyvästi pajassa
+193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi karkkia; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Kolikoilla päivität torneja pysyvästi pajassa
 194|Kokkiasut
 195|Luo
 196|Yhdistele itse\nkampaus, asu, hattu\nase, värit
@@ -199,7 +199,7 @@
 198|Taistelussa
 199|Valitse
 200|{0} jalokiveä
-201|Juusto +100
+201|Kolikot +100
 202|Ei tarpeeksi jalokiviä
 203|Sankari vaihdettu
 204|Uusi asu päällä
@@ -215,24 +215,24 @@
 214|Maksimitaso
 215|Päivitä pisteillä ×{0}
 216|Päivitä ({0}      )
-217|Ei tarpeeksi juustoa. Pelaa taso tai katso kauppa
+217|Kolikot eivät riitä. Pelaa taso tai katso kauppaa
 218|Päivitetty! Voimassa seuraavasta taistelusta
 219|Päivän tarjous
-220|300 jalokiveä + 500 juustoa
+220|300 jalokiveä + 500 kolikkoa
 221|Ostettu tänään
 222|¥12  -70 %
-223|Päivän ilmainen juusto
+223|Päivän ilmaiset kolikot
 224|Tule huomenna
 225|Lunasta ilmaiseksi
 226|60 jalokiveä
 227|980 jalokiveä
-228|1000 juustoa
-229|3000 juustoa
+228|1000 kolikkoa
+229|3000 kolikkoa
 230|Jalokivet · Testi
-231|Juusto ja laatikot
-232|Legendaariset asut · Juusto · Pisteet
+231|Kolikot ja laatikot
+232|Legendaariset asut · Kolikot · Pisteet
 233|Ei tarpeeksi jalokiviä. Lataa yllä
-234|Juusto +{0}
+234|Kolikot +{0}
 235|Testimaksu
 236|Beetan testimaksu: oikeaa rahaa ei veloiteta, kaikki tulee heti.\nKorvataan App Store -ostoilla ennen julkaisua.
 237|Peruuta
@@ -241,10 +241,10 @@
 240|Jalokivet +{0} saatu
 241|Legendaarinen kokkiasu
 242|Tornien päivityspisteet
-243|Kasa juustoa
+243|Kasa kolikoita
 244|{0} · Lisätty kokkiasuihin
 245|×{0} · Ilmainen päivitys tornipajassa
-246|+{0} juustoa
+246|+{0} kolikkoa
 247|Ota
 248|Pannut lämpenevät… {0}%
 249|Wokkiliitto
@@ -253,7 +253,7 @@
 252|Hunajapaja
 253|Keskiyön ruokala
 254|Pelataan!
-255|Suojelkaa juustoa!
+255|Suojelkaa vanukastelinettä!
 256|Teen ryhmän
 257|Kiitos!
 258|Hyvä peli!
@@ -262,7 +262,7 @@
 261|Hyökkäykseen!
 262|Juuri päättyi peli, odota hetki
 263|Mihin Hulluuteen pääsit tänään Puolustuksessa?
-264|Juusto on minun vastuullani
+264|Vanukasteline on minun vastuullani
 265|Avaan huoneen
 266|Kaverini {0}
 267|Pokaalit {0}  ·  Verkossa (tekoäly)
@@ -290,7 +290,7 @@
 289|Jäsenet {0}/30  ·  Klubin pokaalit {1}
 290|Klubichat
 291|Eroa klubista
-292|Minä (harjoittelijakokki)
+292|Minä (Kondiittorinalku)
 293|Pokaalit {0}  ·  Johtaja
 294|Pokaalit {0}  ·  Jäsen (tekoäly)
 295|Verkkopeli ei ole vielä auki: jäsenet ovat tekoälykokkeja, tallennettu vain tälle laitteelle
@@ -301,18 +301,18 @@
 300|Lähetä
 301|Verkkopeli ei ole vielä auki: tämä on tekoäly, joka vastaa itse
 302|Hunaja ja chili laukaisevat karamellikriittisen!
-303|Juustokahakka: kerää 10 juustoa ja pidä ne voittaaksesi.
-304|Tyrmättynä pudotat juustosi. Ole varovainen.
+303|Karkkiaarre: nappaa 10 karkkia ja pidä ne voittaaksesi.
+304|Kaatuessa pudotat karkkisi. Ole varovainen.
 305|Säästä superisi, kunnes se on täynnä, ja käännä peli.
 306|Stove Brawl
 307|Alku!
 308|Vaikeus: {0} · {1} rotanreikää · {2} aaltoa
 309|Suuri liekkiheitto
-310|Tyrmätty! Pudotit {0} juustoa, palaat 3 s päästä
+310|Kaaduit! Pudotit {0} karkkia, takaisin 3 s päästä
 311|Aalto {0} tulee!
-312|Ei tarpeeksi juustokolikoita. Voita rottia ansaitaksesi
+312|Karkit eivät riitä. Voita rottia ansaitaksesi lisää
 313|Torni taso {0}
-314|Ei tarpeeksi juustokolikoita. Voita rottia ja riko laatikoita
+314|Karkit eivät riitä. Voita rottia ja riko laatikoita
 315|10 juustoa! Kestä {0} s
 316|Vastustajilla on 10 juustoa! Tyrmää heidät
 317|Chililiekki  60
@@ -321,7 +321,7 @@
 320|Aalto {0}/{1}
 321|Seuraava aalto: 0:{0}
 322|Rottia jäljellä: {0}
-323|Juustokolikot {0}
+323|Karkit {0}
 324|Kestä {0} s!
 325|   Vastustaja: {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|”{0}” läpäisty!
 330|”{0}” epäonnistui
 331|Pidetty {0}/{1} · {2} torjuttu
-332|Juusto {0} · {1} torjuttu
+332|Karkit {0} · Torjuttu {1}
 333|Pelaa uudelleen
 334|{0} tyrmäsi pelaajan {1}
 335|Sinä
@@ -537,7 +537,7 @@
 536|Jatkoaika: seuraava maali voittaa!
 537|{0} katkesi, tekoäly paikkaa
 538|{0} palasi
-539|Kokki{0}
+539|Hyytelö{0}
 540|Testipalvelin
 541|Ilman verkkoa · tekoälyä vastaan
 542|Yhdistetään…
@@ -592,19 +592,19 @@
 591|Tiedot
 592|Rottakuninkaan kansio
 593|Numero {0}
-594|Kehittyneet rotat Lieden puolustuksessa tällä viikolla
+594|Kehittyneet rotat tilassa Vanukaslinna tällä viikolla
 595|Rottahakemisto
 596|Tälle sivulle ei ole vielä tietoja
 597|Ei vielä kohdattu
 598|Voitettu: {0}
 599|Taito
 600|Heikkous
-601|Esiintyy: Lieden puolustus
+601|Esiintyy: Vanukaslinna
 602|???
 603|VIIKKO
 604|Evoluutionäytteet
-605|Ei vielä tavattu.\nKohtaa se Lieden puolustuksessa avataksesi sivun.
-606|Lieden puolustuksessa tällä viikolla
+605|Ei vielä tavattu.\nKohtaa se tilassa Vanukaslinna avataksesi sivun.
+606|Tilassa Vanukaslinna tällä viikolla
 607|Märkä rotta
 608|Kansirotta
 609|Kaivajarotta
@@ -621,7 +621,7 @@
 620|Multakasa näyttää, mistä se nousee; tainnuksissa 1 s
 621|Neljä rottaa pinossa; aluehyökkäykset hajottavat ne
 622|Pinossa hitaita; yhteen kohteeseen iskut +50 % vahinkoa
-623|Ei välitä sinusta, ryntää juustolle, vie 3 ja pakenee
+623|Ei välitä sinusta, ryntää vanukastelineelle, nakertaa 3 ja pakenee
 624|Vähän elämää; hunaja pysäyttää sen
 625|Korkkikypärä: sankarin 3 ensimmäistä iskua tekevät puolet
 626|Heikko torneille ja aluehyökkäyksille: +50 % vahinkoa
@@ -681,22 +681,22 @@
 680|{0} pv {1} t
 681|{0} t {1} min
 682|Ranked
-683|Viikon juusto
+683|Viikon kolikot
 684|Maailma
 685|Oma maa
 686|Sija
 687|Tasomerkki
 688|Rankipisteet
-689|Juusto tällä viikolla
+689|Kolikot tällä viikolla
 690|Yhdistetään tulospalvelimeen…
 691|Tulospalvelin ei ole vielä käytössä, joten maailman tulostaulua ei näy
 692|Tasomerkit jaetaan viikoittain: {0} (vielä {1}) · Pelaa tällä viikolla {2} ranked-ottelua osallistuaksesi · Tekoälyottelut eivät lasketa
-693|Tällä viikolla verkko-otteluista saatu juusto (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta Juustokahakassa poimitusta) · Nollautuu {0}
+693|Tällä viikolla verkko-otteluista ansaitut kolikot (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta tilassa Karkkiaarre poimitusta karkista) · Nollautuu {0}
 694|Tulospalvelimeen ei saada yhteyttä. Yritä myöhemmin uudelleen
 695|Täällä ei ole vielä ketään. Pelaa yksi verkko-ottelu päästäksesi listalle!
-696|Kukaan ei ole vielä saanut juustoa tällä viikolla
+696|Kukaan ei ole vielä ansainnut kolikoita tällä viikolla
 697|Pelaa yksi verkko-ottelu päästäksesi listalle
-698|Ei vielä juustoa tällä viikolla
+698|Ei vielä kolikoita tällä viikolla
 699|Sijoituksesi näkyy, kun olet verkossa
 700|Tulospalvelimeen ei saada yhteyttä
 701|Nimeä uudelleen
@@ -714,7 +714,7 @@
 713|Maan sija
 714|Ranked-voitot
 715|Ranked-ottelut
-716|Juusto yhteensä
+716|Kolikot yhteensä
 717|Aiemmat tasomerkit
 718|Ei vielä aiempia merkkejä: pelaa {0} ranked-ottelua viikossa, niin saat ensimmäisen maanantaina
 719|Näkyy, kun tulospalvelin on yhdistetty
@@ -767,8 +767,8 @@
 766|Rankipisteet {0}
 767|Seuraava jako {0} (vielä {1})
 768|Tällä viikolla {0}/{1}
-769|Päivitä {0} juustoa
-770|Juustoa ei ole tarpeeksi
+769|Päivitä {0} kolikkoa
+770|Kolikot eivät riitä
 771|Taso {0}! Hyökkäys ja HP +{1}%
 772|7-merkkinen koodi
 773|Tiimikoodissa on 7 merkkiä
@@ -793,7 +793,7 @@
 792|{0} min sitten
 793|{0} t sitten
 794|{0} pv sitten
-795|Juusto {0} : {1}
+795|Karkit {0} : {1}
 796|Ei uusintaa
 797|Kohokohdat {0}
 798|Kohokohta {0}/{1}
@@ -802,7 +802,7 @@
 801|Tupla-KO
 802|{0} rottaa raivattu
 803|Hieno KO
-804|{0} juustoa putkeen
+804|Nappasit {0} karkkia
 805|Joukkueen maali
 806|Superhetki
 807|Upea hetki
@@ -810,29 +810,29 @@
 809|Kohokohdat päättyivät
 810|Katso uudelleen
 811|Koko uusinta
-812|Pataan!
-813|Lyö nyytiksi · kanna omaan pataan, ensimmäinen 5:een voittaa
-814|Lyö vastustajat nyyteiksi ja kanna omaan pataan! 5 padassa voittaa
-815|Nyytiksi ja pataan!
-816|Nyytiksi!
-817|Olet nyytti! Jos sinut kannetaan pois, joudut pataan — napauta kuin hullu päästäksesi irti
+812|Hyytelöpata
+813|Tyrmää vanukkaaksi · kanna omalle lautaselle, ensimmäinen 5:een voittaa
+814|Tee vastustajista vanukkaita ja kanna ne lautasellesi! 5 lautasella voittaa
+815|Vanukkaaksi ja lautaselle!
+816|Vanukkaana!
+817|Olet vanukas! Jos sinut kannetaan pois, päädyt lautaselle – napauta kuin hullu päästäksesi irti
 818|Pääsi irti!
 819|Putosi!
 820|Nostettu!
 821|Sinua kannetaan! Napauta kuin hullu päästäksesi irti
 822|Rimpuile!
 823|Takaisin jaloilleen!
-824|Tasapeli! Jatkoaika: seuraavaksi pataan saava joukkue voittaa
-825|Pataan! +1
-826|{0} pani {1} pataan!
-827|{0} pataan
+824|Tasapeli! Jatkoaika: seuraava lautaselle vienyt joukkue voittaa
+825|Lautasella! +1
+826|{0} vei pelaajan {1} lautaselle!
+827|{0} lautasella
 828|Jatkoaika
 829|Päivitä peli
 830|Tiimikaverin pitää päivittää peli
 831|Päivitä peli pelataksesi tätä tilaa tiimisi kanssa
 832|Rimpuile
 833|Napauta nopeasti päästäksesi irti! {0}%
-834|{0} pataan putkeen
+834|{0} lautaselle putkeen
 835|Reseptit
 836|Maailman ensimmäinen pelaaja, joka kokkaa tämän ruoan verkossa, saa nimensä reseptikirjaan ikuisesti
 837|Rankattu palvelin ei ole vielä auki, maailman ensimmäisiä ei näy
@@ -841,7 +841,7 @@
 840|Kokkaa se padassa nähdäksesi vaikutuksen
 841|Maailman ensimmäinen
 842|Ei vielä kukaan
-843|Sääntöpata
+843|Sekoituspata
 844|Heitä aineksia pataan · Jokainen ruoka muuttaa sääntöjä · Ensin 5 voittaa
 845|Heitä aineksia pataan ja kokkaa. Ensimmäisenä 5 ruokaa tehnyt voittaa!
 846|Heitä ruokaa, muuta sääntöjä!
@@ -894,9 +894,9 @@
 893|Säännöt palasivat ennalleen
 894|Rottakuninkaan pesä
 895|Lahjo Rottakuningas
-896|Juustokahakka · ruoki Rottakuningasta, niin se puree vastustajia – eniten tarjoava voittaa
-897|Ruoki juustoa ja palkkaa Rottakuningas – kerää 10 ja voita!
-898|Palkkaa Rottakuningas juustolla!
+896|Karkkikahakka · syötä Rottakuninkaalle karkkia, niin se puree vastustajaa – eniten tarjoava voittaa
+897|Syötä karkkia Rottakuninkaalle, pidä 10 voittaaksesi!
+898|Palkkaa Rottakuningas karkeilla!
 899|Ruoki
 900|Rottakuningas  {0} : {1}
 901|Ruokittu +1
@@ -904,15 +904,15 @@
 903|Lahjottu!
 904|Rottakuningas vaihtoi puolta! Nyt se puree vastustajia
 905|Lahjoimme Rottakuninkaan! Se lähtee vastustajien perään
-906|Rottakuningas kääntyi meitä vastaan! Ruoki juustoa ja voita se takaisin
-907|Vastustajat lahjoivat Rottakuninkaan! Ruoki juustoa ja voita se takaisin
-908|Vaihtokeitto
-909|Juustofutis · Roiskaise vaihtokeittoa vastustajaan ja ohjaa hänen kehoaan 8 s
-910|Roiski vaihtokeittoa ja ohjaa vastustajaa. Ensimmäinen 2 maaliin voittaa!
+906|Rottakuningas kääntyi meitä vastaan! Syötä sille karkkia saadaksesi sen takaisin
+907|Vastustaja lahjoi Rottakuninkaan! Syötä sille karkkia saadaksesi sen takaisin
+908|Vaihtohyytelö
+909|Hyytelöpotku · Heitä vaihtohyytelö vastustajaan ja ohjaa hänen kehoaan 8 s
+910|Heitä vaihtohyytelöä ja ohjaa vastustajaa. Ensimmäinen 2 maaliin voittaa!
 911|Osu vastustajaan, vaihda kehoa!
-912|Kentälle ilmestyi kulho vaihtokeittoa!
-913|Sait vaihtokeiton!
-914|Vaihtokeitto! Napauta hyökkäystä, osu vastustajaan ja vaihda kehoa 8 s
+912|Kentälle ilmestyi vaihtohyytelö!
+913|Sait vaihtohyytelön!
+914|Vaihtohyytelö! Napauta hyökkäystä, osu vastustajaan ja vaihda kehoa 8 s
 915|Ohi
 916|Osui! Ohjaat pelaajan {0} kehoa 8 s
 917|Sinuun osui! Ohjaat pelaajan {0} kehoa 8 s
@@ -927,12 +927,30 @@
 926|{0} annosta putkeen
 927|Valmisti annoksen
 928|Lahjoi Rottakuninkaan
-929|Vaihtokeitto osui
+929|Vaihtohyytelö osui
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|Pelaan Jelly Rumblea! Tule mukaan mähinään!
 933|Syötä kutsukoodini #{0} kohdassa Luo → Suositut paketit. Ensimmäisen ottelusi jälkeen saamme molemmat Tähtisankari-paketin.
-934|Jelly Stew: kanna kaatuneet vastustajat omaan pataasi. Ensimmäinen viiteen voittaa!
+934|Hyytelöpata: tee kaadetuista vastustajista vanukkaita ja kanna ne lautasellesi. Ensimmäinen 5:een voittaa!
 935|Piiloudu pensaisiin, niin muutut näkymättömäksi. Vastustajat huomaavat sinut vain läheltä.
 936|Pysy hetki poissa taistelusta, niin terveytesi palautuu.
 937|Säästä superisku, kunnes se on täynnä – ja saa vastustajat hyllymään!
+938|Grafiikka
+939|Grafiikan laatu
+940|Auto
+941|Sujuva
+942|Tasapaino
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Säästää akkua, ei nykimistä. Paras vanhoille puhelimille.
+947|Terävä ja sujuva. Vakaa useimmissa puhelimissa.
+948|Natiivi HD-kuva, pehmeät varjot, reunanpehmennys.
+949|Terävin: 4x reunanpehmennys, ultravarjot, tarkimmat mallit. Kuluttaa enemmän akkua.
+950|Valitsee puhelimellesi parhaan laadun ja laskee sitä, jos ottelu alkaa nykiä. Nyt: {0}
+951|3D-näkymä {0}p · Valikot ja teksti aina natiivina HD:nä
+952|Kuvataajuus
+953|{0} FPS
+954|Suurempi kuvataajuus on sujuvampi, mutta kuluttaa akkua ja lämmittää enemmän.
+955|Takaisin asetuksiin

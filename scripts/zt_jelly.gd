@@ -1476,6 +1476,10 @@ func _pud_up(e: Dictionary) -> void:
 	var u: Dictionary = e["u"]
 	var n = e["node"]
 	if n is Node3D and is_instance_valid(n):
+		var at: Vector3 = (n as Node3D).global_position
+		a._burst(at + Vector3(0, 0.5, 0), Color(1.0, 0.86, 0.55), 22, 6.5)   # "啵"：炸开一团奶油色果冻屑
+		a._burst(at + Vector3(0, 0.6, 0), Color(0.62, 0.32, 0.18), 10, 5.0)
+		a._sfx_k("jellySquish", -3.0)
 		(n as Node3D).queue_free()
 	var me: bool = is_same(u, a.chef)
 	u["down"] = 0.0
@@ -1488,7 +1492,10 @@ func _pud_up(e: Dictionary) -> void:
 	node.scale = Vector3.ONE
 	node.visible = true
 	reset(u)
-	u["jqv"] = 4.0   # 弹出来时拉长一下
+	u["jqv"] = 7.0   # 从布丁里弹出来：先拉长再 Q 弹回去
+	var mm = _mod(u)
+	if mm != null:
+		mm.wobble(6.0)
 	var an: AnimationPlayer = u.get("anim")
 	if an != null and an.has_animation("idle"):
 		an.speed_scale = 1.0

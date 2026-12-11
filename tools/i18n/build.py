@@ -38,6 +38,24 @@ for path in sorted(glob.glob(os.path.join(HERE, 'tr', '*.txt'))):
         print(f'[{code}] 多出序号 {sorted(extra)[:10]}'); bad += 1
     json.dump({'t': table}, open(os.path.join(ROOT, 'assets', 'i18n', code + '.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0, sort_keys=True)
     print(f'{code}: {len(table)} 条')
+# 简体中文是原文，不需要整套译文；zh_CN_override.txt 只放改了显示的几条（2026-12-12 模式按果冻主题改名），
+# 打成 assets/i18n/zh_CN.json，游戏里简体中文时也装上（没列的照原文显示）。
+ovp = os.path.join(HERE, 'zh_CN_override.txt')
+if os.path.exists(ovp):
+    table = {}
+    for line in open(ovp, encoding='utf8'):
+        line = line.rstrip('\n')
+        if not line.strip():
+            continue
+        i, _, t = line.partition('|')
+        k = keys[int(i)]
+        t = t.replace('\\n', '\n')
+        for j in range(nph(k)):
+            if '{%d}' % j not in t:
+                print(f'[zh_CN] 第 {i} 条少了 {{{j}}}'); bad += 1
+        table[k] = t
+    json.dump({'t': table}, open(os.path.join(ROOT, 'assets', 'i18n', 'zh_CN.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0, sort_keys=True)
+    print(f'zh_CN（只改显示的）: {len(table)} 条')
 if '--scan' in sys.argv:
     legacy = {'game.gd', 'kitchen3d.gd', 'front.gd', 'walk3d.gd', 'zt_game.gd'}   # 旧原型，游戏里走不到
     files = [f for f in glob.glob(os.path.join(ROOT, 'scripts', '*.gd')) if os.path.basename(f) not in legacy] + glob.glob(os.path.join(ROOT, 'scripts', 'pvp', '*.gd'))

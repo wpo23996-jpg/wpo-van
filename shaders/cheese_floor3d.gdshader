@@ -24,6 +24,20 @@ uniform float pattern_size = 2.0;
 // 大地图：蓝砖条带按原来 12 × 7 的图案平铺到整张图（偏移让原图案仍在正中）
 uniform vec2 pattern_offset = vec2(0.0, 0.0);
 
+// 果冻主题：用户出的手绘地面贴图（assets/zt/jelly_map/floor_candy.jpg，一张图 2×2 块砖 = 4 米），
+// 场地内用贴图代替算出来的砖面和砖缝；tex_tint 把贴图调成每张图自己的地面色
+uniform bool use_tex = false;
+uniform sampler2D floor_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec4 tex_tint : source_color = vec4(1.0);
+uniform float tex_span = 4.0;
+// 照 OvenSmash / 荒野乱斗：地面不是满地方砖，而是一整片连续的地面，只有障碍物周围铺一块块砖
+// patch_mask：每格一个像素（白 = 这一格铺砖），由 zt_arena 按障碍物位置生成；没给就满地铺砖
+uniform bool use_patch = false;
+uniform sampler2D patch_mask : filter_nearest;
+uniform vec2 grid_size = vec2(24.0, 13.0);
+uniform sampler2D plain_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform float plain_span = 8.0;
+
 varying vec3 wp;
 
 float hash(vec2 p) {
@@ -105,6 +119,17 @@ void fragment() {
 	// 砖缝本身：凹下去的灰泥，靠背光一侧更暗一点
 	vec3 gcol = color_grout.rgb * (0.92 + 0.08 * wear);
 	col = mix(col, gcol, grout);
+	if (use_tex && inside) {
+		col = texture(floor_tex, (wp.xz + arena_half) / tex_span).rgb * tex_tint.rgb * (0.96 + 0.06 * wear);
+		grout = 0.0;
+		if (use_patch) {
+			vec2 gc = (wp.xz + arena_half) / tile_size;
+			float pm = texture(patch_mask, (floor(gc) + 0.5) / grid_size).r;
+			// 连续地面：用户出的一整片地面贴图（jelly_map/floor_plain.jpg），按 plain_span 米平铺
+			vec3 plain = texture(plain_tex, (wp.xz + arena_half) / plain_span).rgb * tex_tint.rgb * (0.96 + 0.06 * wear);
+			col = mix(plain, col, pm);
+		}
+	}
 	// 场地边界：最外一圈砖缝加宽加深，看得出能走到哪里
 	vec2 bd = abs(abs(wp.xz) - arena_half);
 	float edge_line = 1.0 - smoothstep(0.05, 0.09, min(abs(wp.x) <= arena_half.x + 0.1 ? bd.y : 9.0, abs(wp.z) <= arena_half.y + 0.1 ? bd.x : 9.0));

@@ -8,33 +8,33 @@
 7|Dapur Mekanik
 8|Aula Besar Kekaisaran
 9|Tantangan Bos: Arena Raja Tikus
-10|Rebut Keju + Serangan Mendadak
-11|Koki Bebas (Serangan Balik Koki)
+10|Rebut Permen + Serbuan
+11|Koki Bebas (Ahli Permen Membalas)
 12|Gelombang Tikus Tanpa Akhir + Peringkat Dunia
-13|Meja Saji Depan
-14|Gang Panggangan
-15|Lorong Pendingin
-16|Bengkel Roti
-17|Kios Makanan Laut
-18|Dapur Tengah Malam
-19|Aula Sup Emas
-20|Pasar Rempah
-21|Gudang Keju
-22|Dapur Hijau
-23|Lapangan Oven Panas
-24|Pertahanan Kompor
-25|Rebutan Keju
-26|Sepak Bola Keju
+13|Konter Dessert
+14|Gang Karamel
+15|Gudang Es Krim
+16|Toko Kue
+17|Dermaga Soda
+18|Pabrik Permen Tengah Malam
+19|Aula Puding Emas
+20|Pasar Permen
+21|Gudang Permen Jeli
+22|Lapangan Matcha
+23|Arena Kue Lava
+24|Benteng Puding
+25|Rebutan Permen
+26|Tendangan Jeli
 27|Tower defense aksi · Tahan 5 gelombang
-28|Tawuran keju · Kabut menyempit, kumpulkan 10
-29|Lapangan dapur · Pukul bola keju ke gawang oven
+28|Tawuran Permen · kabut menyempit, kumpulkan 10
+29|Lapangan dapur · Pukul bola jeli ke gawang oven
 30|Kampanye
 31|Sembilan dapur sampai ke aula kekaisaran
 32|Tantangan Bos
 33|Arena Raja Tikus, tiga gelombang penentu
-34|Rebut Keju
-35|Rebut keju di tengah, waspadai serangan
-36|Serangan Balik Koki
+34|Rebut Permen
+35|Rebut permen di tengah, waspadai serbuan
+36|Ahli Permen Membalas
 37|Tanpa menara, hanya koki dan wajan
 38|Gelombang Tanpa Akhir
 39|Tak ada akhir. Berapa gelombang kamu bertahan?
@@ -43,7 +43,7 @@
 42|Pot Madu
 43|Koki Putih Klasik
 44|Baju koki putih · Wajan perak-hitam
-45|Koki Emas
+45|Pembuat Permen Emas
 46|Wajan dan syal emas · Aura bintang
 47|Koki Api
 48|Jubah merah tua · Wajan menyala
@@ -63,7 +63,7 @@
 62|Madu memperlambat + api cabai = kritikal karamel!
 63|Bakso ke tikus terbakar = "tumis meledak" dengan area lebih luas
 64|Bakso ke tikus bermadu meninggalkan jebakan lengket
-65|Pecahkan peti untuk keju. Tong minyak meledak
+65|Hancurkan peti untuk dapat permen. Tong minyak meledak
 66|Menara bisa ditingkatkan dua kali dan berubah rupa saat maksimal
 67|Bisu
 68|Suara
@@ -72,10 +72,10 @@
 71|Karakter Buatan
 72|300 Permata
 73|Pilih Pertarungan
-74|Pass Koki
+74|Pass Jeli
 75|Bengkel Menara
-76|Toko Koki
-77|Koki Magang
+76|Toko Jeli
+77|Pembuat Permen Pemula
 78|Peringkat segera hadir
 79|Teman
 80|Klub
@@ -118,14 +118,14 @@
 117|Aku
 118|Ayo!
 119|Co-op 4 pemain: jaga kompor dan usir tikus!
-120|Kumpulkan 10 keju dan bertahan untuk menang!
-121|Tendang bola keju ke gawang lawan!
+120|Rebut 10 permen dan bertahan untuk menang!
+121|Tendang bola jeli ke gawang lawan!
 122|Bertarung!
 123|Peta · {0}
 124|Memanaskan wajan… 0%
 125|Co-op 4 pemain: jaga kompor, usir tikus!
 126|Tahap Spesial
-127|Jangan biarkan tikus mencuri keju!
+127|Jangan biarkan tikus menggerogoti puding besar!
 128|Pukul dan cetak gol, hancurkan oven merah!
 129|Tahap Ekstrem
 130|Solo · Pertahanan tahap 6
@@ -143,11 +143,11 @@
 142|Tahap {0}
 143|Selesaikan tahap sebelumnya untuk membuka
 144|Tower defense · Tahap {0} {1}  |  5 gelombang · Menara cabai/madu
-145|2 peti (300 keju)
+145|2 peti harta (300 koin)
 146|50 Permata
 147|Kotak Kejutan
-148|100 Keju
-149|150 Keju
+148|100 Koin
+149|150 Koin
 150|10 Permata
 151|Topi koki (XP pass +100)
 152|Sudah diklaim
@@ -160,14 +160,14 @@
 159|Hadiah Akhir +45
 160|Lv.30 membuka: Koki Mecha
 161|Misi Harian
-162|Kalahkan 15 tikus di Pertahanan Kompor
-163|Kumpulkan total 50 keju
+162|Kalahkan 15 tikus di Benteng Puding
+163|Pungut total 50 permen
 164|Pasang 4 menara pertahanan
 165|Aktifkan Deluxe
 166|Deluxe aktif, sisa waktu: 14 hari
 167|Pass Deluxe aktif!
 168|Aktifkan Deluxe untuk klaim
-169|Kotak Kejutan: 400 keju
+169|Kotak kejutan: 400 koin
 170|Kotak Kejutan: 30 permata
 171|Kotak Kejutan: XP pass +150
 172|Dapat: {0}
@@ -191,7 +191,7 @@
 190|Terkunci
 191|Selesaikan tahap {0} dulu
 192|Panduan Permainan
-193|· Geser kiri untuk bergerak, ketuk wajan di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas mencuri keju; habis 20, kamu kalah\n· Pecahkan peti untuk keju; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar bakso: jebakan lengket\n· 1–3 bintang sesuai sisa keju; makin banyak bintang, makin banyak hadiah\n· Pakai keju di bengkel untuk meningkatkan menara selamanya
+193|· Geser kiri untuk bergerak, ketuk wajan di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas menggerogoti puding; habis 20, kamu kalah\n· Pecahkan peti untuk permen; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar bakso: jebakan lengket\n· 1–3 bintang sesuai sisa puding; makin banyak bintang, makin banyak hadiah\n· Pakai koin di bengkel untuk meningkatkan menara selamanya
 194|Kostum Koki
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
@@ -199,7 +199,7 @@
 198|Bertugas
 199|Pilih
 200|{0} Permata
-201|Keju +100
+201|Koin +100
 202|Permata kurang
 203|Pahlawan diganti
 204|Kostum baru dipakai
@@ -215,24 +215,24 @@
 214|Level Maks
 215|Tingkatkan dgn poin ×{0}
 216|Tingkatkan ({0}      )
-217|Keju kurang. Main satu tahap atau cek toko
+217|Koin tidak cukup. Mainkan level atau lihat toko
 218|Berhasil! Berlaku di pertarungan berikutnya
 219|Kotak Promo Harian
-220|300 Permata + 500 Keju
+220|300 permata + 500 koin
 221|Dibeli hari ini
 222|¥12  DISKON 70%
-223|Keju Gratis Harian
+223|Koin gratis harian
 224|Kembali besok
 225|Klaim gratis
 226|60 Permata
 227|980 Permata
-228|1000 Keju
-229|3000 Keju
+228|1000 Koin
+229|3000 Koin
 230|Isi Permata · Uji
-231|Keju & Kotak
-232|Kostum legendaris · Keju · Poin
+231|Koin & kotak
+232|Skin legendaris · Koin · Poin
 233|Permata kurang. Isi ulang di atas
-234|Keju +{0}
+234|Koin +{0}
 235|Pembayaran Uji
 236|Pembayaran uji beta: tidak ada uang asli yang ditarik, item langsung masuk.\nAkan diganti pembelian App Store sebelum rilis.
 237|Batal
@@ -241,10 +241,10 @@
 240|Permata +{0} diterima
 241|Kostum Koki Legendaris
 242|Poin Peningkatan Menara
-243|Setumpuk keju
+243|Setumpuk koin
 244|{0} · Ditambahkan ke kostum
 245|×{0} · Peningkatan gratis di Bengkel Menara
-246|+{0} Keju
+246|+{0} Koin
 247|Ambil
 248|Memanaskan wajan… {0}%
 249|Aliansi Wajan
@@ -253,7 +253,7 @@
 252|Bengkel Madu
 253|Kantin Tengah Malam
 254|Main yuk!
-255|Jaga kejunya!
+255|Jaga meja pudingnya!
 256|Aku buat tim
 257|Makasih!
 258|Mantap!
@@ -262,7 +262,7 @@
 261|Serbu!
 262|Baru selesai main, tunggu sebentar
 263|Hari ini sampai Gila berapa di Pertahanan?
-264|Keju serahkan padaku
+264|Meja puding serahkan padaku
 265|Aku buka room
 266|Temanku {0}
 267|Trofi {0}  ·  Online (AI)
@@ -290,7 +290,7 @@
 289|Anggota {0}/30  ·  Trofi klub {1}
 290|Obrolan Klub
 291|Keluar Klub
-292|Aku (Koki Magang)
+292|Aku (Pembuat Permen Pemula)
 293|Trofi {0}  ·  Ketua
 294|Trofi {0}  ·  Anggota (AI)
 295|Online belum tersedia: anggota klub adalah koki AI yang disimpan di perangkat ini
@@ -301,18 +301,18 @@
 300|Kirim
 301|Online belum tersedia: lawan bicaramu AI dan membalas otomatis
 302|Madu + cabai = kritikal karamel!
-303|Rebutan Keju: kumpulkan 10 keju dan bertahan untuk menang.
-304|Kalau tumbang, kejumu jatuh. Hati-hati.
+303|Rebutan Permen: rebut 10 permen dan bertahan untuk menang.
+304|Kalau tumbang, permenmu jatuh. Hati-hati.
 305|Simpan super sampai penuh lalu balikkan keadaan.
 306|Stove Brawl
 307|Mulai!
 308|Kesulitan: {0} · {1} lubang tikus · {2} gelombang
 309|Tumis Api Besar
-310|Tumbang! Jatuh {0} keju, kembali dalam 3 dtk
+310|Tumbang! {0} permen jatuh, kembali dalam 3 dtk
 311|Gelombang {0} datang!
-312|Koin keju kurang. Kalahkan tikus untuk mendapatkannya
+312|Permen tidak cukup. Kalahkan tikus untuk dapat lebih
 313|Menara Lv{0}
-314|Koin keju kurang. Kalahkan tikus dan pecahkan peti
+314|Permen tidak cukup. Kalahkan tikus dan hancurkan peti
 315|10 keju! Bertahan {0} dtk
 316|Lawan punya 10 keju! Tumbangkan mereka
 317|Api Cabai  60
@@ -321,7 +321,7 @@
 320|Gelombang {0}/{1}
 321|Gelombang berikutnya: 0:{0}
 322|Sisa tikus: {0}
-323|Koin keju {0}
+323|Permen {0}
 324|Bertahan {0} dtk!
 325|   Lawan: {0} dtk
 326|SUPER
@@ -330,7 +330,7 @@
 329|"{0}" selesai!
 330|"{0}" gagal
 331|Bertahan {0}/{1} · Mengusir {2}
-332|Keju {0} · Mengusir {1}
+332|Permen {0} · Dihalau {1}
 333|Main Lagi
 334|{0} menumbangkan {1}
 335|Kamu
@@ -537,7 +537,7 @@
 536|Perpanjangan: gol berikutnya menang!
 537|{0} terputus, AI menggantikan
 538|{0} kembali
-539|Koki{0}
+539|Jeli{0}
 540|Server Uji
 541|Offline · lawan AI
 542|Menyambung…
@@ -592,19 +592,19 @@
 591|Intel
 592|Berkas Raja Tikus
 593|Edisi {0}
-594|Tikus evolusi di Pertahanan Kompor minggu ini
+594|Tikus evolusi di Benteng Puding minggu ini
 595|Ensiklopedia Tikus
 596|Belum ada info untuk halaman ini
 597|Belum pernah dilawan
 598|Dikalahkan: {0}
 599|Keahlian
 600|Kelemahan
-601|Muncul di: Pertahanan Kompor
+601|Muncul di: Benteng Puding
 602|???
 603|MINGGU INI
 604|Sampel Evolusi
-605|Belum pernah bertemu.\nTemui di Pertahanan Kompor untuk membuka halaman ini.
-606|Muncul di Pertahanan Kompor minggu ini
+605|Belum pernah bertemu.\nTemui di Benteng Puding untuk membuka halaman ini.
+606|Muncul di Benteng Puding minggu ini
 607|Tikus Basah
 608|Tikus Tutup Panci
 609|Tikus Penggali
@@ -621,7 +621,7 @@
 620|Gundukan tanah menandai tempat keluarnya; pingsan 1 dtk saat keluar
 621|Empat tikus bertumpuk; serangan area membuat mereka bubar
 622|Lambat saat bertumpuk; serangan target tunggal +50% damage
-623|Mengabaikanmu, lari ke keju, curi 3 lalu kabur
+623|Mengabaikanmu, lari ke meja puding, gerogoti 3 lalu kabur
 624|Darah sedikit; madu membuatnya lengket
 625|Helm tutup botol: 3 pukulan pertama hero hanya setengah damage
 626|Lemah terhadap menara dan area: +50% damage
@@ -681,22 +681,22 @@
 680|{0} h {1} j
 681|{0} j {1} m
 682|Peringkat
-683|Keju Mingguan
+683|Koin mingguan
 684|Global
 685|Negaraku
 686|Posisi
 687|Lencana Peringkat
 688|Poin Peringkat
-689|Keju Minggu Ini
+689|Koin minggu ini
 690|Menghubungkan ke server peringkat…
 691|Server peringkat belum aktif, jadi papan global belum bisa dilihat
 692|Lencana dibagikan tiap minggu: {0} ({1} lagi) · Main {2} pertandingan peringkat minggu ini untuk ikut · Lawan AI tidak dihitung
-693|Keju dari pertandingan online minggu ini (menang 90, seri 40, kalah 15, +5 tiap keju yang diambil di Rebut Keju) · Direset {0}
+693|Koin dari pertandingan online minggu ini (menang 90, seri 40, kalah 15, +5 tiap permen yang diambil di Rebutan Permen) · Direset {0}
 694|Tidak bisa terhubung ke server peringkat. Coba lagi nanti
 695|Belum ada siapa pun. Main satu pertandingan online untuk masuk!
-696|Belum ada yang dapat keju minggu ini
+696|Belum ada yang dapat koin minggu ini
 697|Main satu pertandingan online untuk masuk peringkat
-698|Belum ada keju minggu ini
+698|Belum ada koin minggu ini
 699|Posisimu muncul saat online
 700|Tidak bisa terhubung ke server peringkat
 701|Ganti nama
@@ -714,7 +714,7 @@
 713|Peringkat Negara
 714|Menang Peringkat
 715|Total Pertandingan Peringkat
-716|Total Keju
+716|Total koin
 717|Lencana Sebelumnya
 718|Belum ada lencana sebelumnya: main {0} pertandingan peringkat dalam seminggu, dapatkan yang pertama hari Senin
 719|Tampil setelah terhubung ke server peringkat
@@ -767,8 +767,8 @@
 766|Poin Peringkat {0}
 767|Pembagian berikutnya {0} ({1} lagi)
 768|Minggu ini {0}/{1}
-769|Tingkatkan {0} keju
-770|Keju tidak cukup
+769|Tingkatkan {0} koin
+770|Koin tidak cukup
 771|Level {0}! Serangan dan HP +{1}%
 772|Kode tim 7 karakter
 773|Kode tim terdiri dari 7 karakter
@@ -793,7 +793,7 @@
 792|{0} menit lalu
 793|{0} jam lalu
 794|{0} hari lalu
-795|Keju {0} : {1}
+795|Permen {0} : {1}
 796|Tanpa tayangan ulang
 797|Sorotan {0}
 798|Sorotan {0}/{1}
@@ -802,7 +802,7 @@
 801|Double KO
 802|Bersihkan {0} tikus
 803|KO Keren
-804|Ambil {0} keju beruntun
+804|Merebut {0} permen
 805|Gol Tim
 806|Momen Super
 807|Momen Hebat
@@ -810,29 +810,29 @@
 809|Sorotan selesai
 810|Tonton lagi
 811|Tayangan Penuh
-812|Masuk Panci
-813|Jadikan bakpao · panggul ke panci timmu, pertama ke 5 menang
-814|Jadikan lawan bakpao dan panggul ke panci timmu! 5 masuk panci menang
-815|Bakpao-kan, masukkan panci!
-816|Jadi bakpao!
-817|Kamu jadi bakpao! Kalau dipanggul, kamu dimasak — ketuk layar sekencang-kencangnya untuk lepas
+812|Rebusan Jeli
+813|KO jadi puding · bawa ke piringmu, pertama 5 menang
+814|Ubah lawan jadi puding dan bawa ke piringmu! 5 di piring menang
+815|Jadikan puding, taruh di piring!
+816|Jadi puding!
+817|Kamu jadi puding! Kalau dibawa pergi, kamu masuk piring — ketuk sekencangnya untuk lepas
 818|Lepas!
 819|Terjatuh!
 820|Dipanggul!
 821|Kamu dipanggul! Ketuk layar sekencang-kencangnya untuk lepas
 822|Meronta!
 823|Bangkit lagi!
-824|Seri! Perpanjangan: tim berikutnya yang memasukkan lawan ke panci menang
-825|Masuk panci! +1
-826|{0} memasukkan {1} ke panci!
-827|{0} masuk panci
+824|Seri! Perpanjangan: tim berikutnya yang menaruh lawan di piring menang
+825|Masuk piring! +1
+826|{0} menaruh {1} di piring!
+827|{0} di piring
 828|Perpanjangan
 829|Silakan perbarui game
 830|Rekan tim perlu memperbarui game
 831|Perbarui game untuk main mode ini bersama tim
 832|Meronta
 833|Ketuk cepat untuk lepas! {0}%
-834|{0} masuk panci beruntun
+834|{0} beruntun di piring
 835|Resep
 836|Pemain pertama di dunia yang memasak hidangan ini secara online namanya tercatat selamanya di buku resep
 837|Server peringkat belum dibuka, rekor dunia belum bisa dilihat
@@ -841,7 +841,7 @@
 840|Masak di panci untuk melihat efeknya
 841|Pertama di dunia
 842|Belum ada
-843|Kuali Aturan
+843|Kuali Campur Aduk
 844|Lempar bahan ke kuali · Tiap hidangan mengubah aturan · Pertama buat 5 menang
 845|Lempar bahan ke kuali untuk memasak. Yang pertama membuat 5 hidangan menang!
 846|Lempar makanan, ubah aturan!
@@ -894,9 +894,9 @@
 893|Aturan kembali normal
 894|Sarang Raja Tikus
 895|Suap Raja Tikus
-896|Rebutan keju · beri makan Raja Tikus agar menggigit lawan, tawaran tertinggi menang
-897|Beri keju untuk sewa Raja Tikus, kumpulkan 10 untuk menang!
-898|Sewa Raja Tikus pakai keju!
+896|Tawuran permen · beri Raja Tikus permen agar menggigit lawan, tawaran tertinggi menang
+897|Beri permen ke Raja Tikus, kumpulkan 10 untuk menang!
+898|Sewa Raja Tikus dengan permen!
 899|Beri makan
 900|Raja Tikus  {0} : {1}
 901|Diberi +1
@@ -904,15 +904,15 @@
 903|Berhasil disuap!
 904|Raja Tikus membelot! Sekarang ia menggigit lawan
 905|Kita menyuap Raja Tikus! Ia mengejar lawan
-906|Raja Tikus berbalik melawan kita! Beri keju untuk merebutnya kembali
-907|Lawan menyuap Raja Tikus! Beri keju untuk merebutnya kembali
-908|Sup Tukar Badan
-909|Sepak Bola Keju · Siram lawan dengan Sup Tukar Badan dan kendalikan tubuhnya 8 dtk
-910|Siram Sup Tukar Badan untuk kendalikan lawan. Pertama 2 gol menang!
+906|Raja Tikus berbalik melawan kita! Beri permen untuk merebutnya kembali
+907|Lawan menyuap Raja Tikus! Beri permen untuk merebutnya kembali
+908|Jeli Tukar Badan
+909|Tendangan Jeli · Lempar Jeli Tukar Badan ke lawan dan kendalikan tubuhnya 8 dtk
+910|Lempar Jeli Tukar Badan untuk kendalikan lawan. Pertama 2 gol menang!
 911|Siram lawan, tukar badan!
-912|Semangkuk Sup Tukar Badan muncul!
-913|Dapat Sup Tukar Badan!
-914|Dapat sup! Ketuk serang untuk siram lawan dan tukar badan 8 dtk
+912|Jeli Tukar Badan muncul!
+913|Dapat Jeli Tukar Badan!
+914|Dapat jeli! Ketuk serang untuk lempar ke lawan dan tukar badan 8 dtk
 915|Meleset
 916|Kena! Kamu mengendalikan tubuh {0} selama 8 dtk
 917|Kamu kena siram! Kamu mengendalikan tubuh {0} selama 8 dtk
@@ -927,12 +927,30 @@
 926|{0} hidangan beruntun
 927|Masak satu hidangan
 928|Menyuap Raja Tikus
-929|Kena Sup Tukar
+929|Kena Jeli Tukar
 930|Jelly Rumble
 931|Jelly Rumble V1 Beta
 932|Aku lagi main Jelly Rumble! Ayo tawuran bareng!
 933|Masukkan kode undanganku #{0} di Buat → Paket Pilihan. Setelah pertandingan pertamamu, kita berdua dapat Paket Pahlawan Bintang.
-934|Jelly Stew: bawa lawan yang tumbang ke pancimu. Yang pertama memasukkan 5 menang!
+934|Rebusan Jeli: ubah lawan yang tumbang jadi puding dan bawa ke piringmu. Pertama 5 menang!
 935|Bersembunyi di semak untuk jadi tak terlihat. Lawan hanya melihatmu dari dekat.
 936|Menjauhlah dari pertarungan sebentar, darahmu akan pulih.
 937|Simpan Super sampai penuh, lalu buat lawan bergoyang!
+938|Grafis
+939|Kualitas Grafis
+940|Otomatis
+941|Lancar
+942|Seimbang
+943|HD
+944|Ultra
+945|Otomatis · {0}
+946|Paling hemat baterai, tanpa patah-patah. Cocok untuk HP lama.
+947|Tajam dan lancar. Stabil di kebanyakan HP.
+948|Gambar HD asli, bayangan halus, anti-aliasing.
+949|Paling tajam: anti-aliasing 4x, bayangan ultra, model paling detail. Lebih boros baterai.
+950|Memilih kualitas terbaik untuk HP-mu dan menurunkannya kalau pertandingan mulai patah-patah. Sekarang: {0}
+951|Tampilan 3D {0}p · Menu dan teks selalu HD asli
+952|Frame Rate
+953|{0} FPS
+954|Frame rate tinggi lebih mulus, tapi lebih boros baterai dan lebih panas.
+955|Kembali ke Pengaturan

@@ -8,33 +8,33 @@
 7|Cozinha mecânica
 8|Grande salão imperial
 9|Desafio de chefe: arena do Rei Rato
-10|Roubo de queijo + ataques
-11|Chef livre (o contra-ataque do chef)
+10|Pegue os doces + invasões
+11|Chef livre (O Mestre Doceiro contra-ataca)
 12|Ratos sem fim + ranking mundial
-13|Balcão de entrada
-14|Beco da grelha
-15|Corredor da câmara fria
-16|Oficina de padaria
-17|Barraca de frutos do mar
-18|Cozinha da meia-noite
-19|Salão da sopa dourada
-20|Mercado de especiarias
-21|Adega de queijos
-22|Cozinha verde
-23|Campo do forno quente
-24|Defesa do fogão
-25|Disputa de queijo
-26|Futebol de queijo
+13|Balcão de Sobremesas
+14|Beco do Caramelo
+15|Câmara de Sorvete
+16|Confeitaria
+17|Cais do Refrigerante
+18|Fábrica de Doces da Meia-Noite
+19|Salão do Pudim Dourado
+20|Mercado de Doces
+21|Porão de Jujubas
+22|Campo de Matcha
+23|Arena Petit Gâteau
+24|Fortaleza do Pudim
+25|Tesouro de Doces
+26|Chute Gelatina
 27|Tower defense de ação · Segure 5 ondas
-28|Briga de queijo · Névoa fechando, junte 10
-29|Quadra da cozinha · Rebata a bola de queijo para o gol-forno
+28|Briga de doces · névoa fechando, junte 10
+29|Quadra da cozinha · Rebata a bola de gelatina para o gol-forno
 30|Campanha
 31|Nove cozinhas até o salão imperial
 32|Desafio de chefe
 33|Arena do Rei Rato, três ondas decidem
-34|Roubo de queijo
-35|Pegue o queijo do centro, cuidado com ataques
-36|O contra-ataque do chef
+34|Pegue os doces
+35|Pegue os doces no centro, cuidado com invasões
+36|O Mestre Doceiro contra-ataca
 37|Sem torres, só o chef e a frigideira
 38|Ratos sem fim
 39|Sem fim. Quantas ondas você aguenta?
@@ -43,7 +43,7 @@
 42|Pote de mel
 43|Chef branco clássico
 44|Dólmã branco · Wok prata e preto
-45|Chef dourado
+45|Confeiteiro Dourado
 46|Wok e cachecol dourados · Aura estelar
 47|Chef flamejante
 48|Manto carmesim · Wok em chamas
@@ -63,7 +63,7 @@
 62|Mel que deixa lento + fogo de pimenta = crítico de caramelo!
 63|Almôndegas em ratos pegando fogo = «salteado explosivo» com mais área
 64|Almôndegas em ratos com mel deixam uma armadilha grudenta
-65|Quebre caixas para pegar queijo. Barris de óleo explodem
+65|Quebre caixas para ganhar doces. Barris de óleo explodem
 66|As torres evoluem duas vezes e mudam de visual no máximo
 67|Mudo
 68|Som
@@ -72,10 +72,10 @@
 71|Personagem próprio
 72|300 gemas
 73|Escolher batalha
-74|Passe do chef
+74|Passe Gelatina
 75|Oficina de torres
-76|Loja do chef
-77|Chef aprendiz
+76|Loja Gelatina
+77|Confeiteiro Novato
 78|Ranking em breve
 79|Amigos
 80|Clube
@@ -118,14 +118,14 @@
 117|Eu
 118|Vamos!
 119|Coop de 4: proteja o fogão e expulse os ratos!
-120|Junte 10 queijos e segure para vencer!
-121|Chute a bola de queijo no gol adversário!
+120|Pegue 10 doces e segure para vencer!
+121|Chute a bola de gelatina no gol adversário!
 122|Lutar!
 123|Mapa · {0}
 124|Esquentando as panelas… 0%
 125|Coop de 4: proteja o fogão, expulse os ratos!
 126|Fase especial
-127|Impeça os ratos de roubar o queijo!
+127|Impeça os ratos de roer o pudim gigante!
 128|Rebata e marque, destrua o forno vermelho!
 129|Fase extrema
 130|Solo · Defesa fase 6
@@ -143,11 +143,11 @@
 142|Fase {0}
 143|Conclua a fase anterior para liberar
 144|Tower defense · Fase {0} {1}  |  5 ondas · Torres de pimenta/mel
-145|2 baús (300 queijos)
+145|2 baús (300 moedas)
 146|50 gemas
 147|Caixa surpresa
-148|100 queijos
-149|150 queijos
+148|100 moedas
+149|150 moedas
 150|10 gemas
 151|Chapéu de chef (XP do passe +100)
 152|Resgatado
@@ -160,14 +160,14 @@
 159|Prêmio final +45
 160|Nv.30 libera: Chef meca
 161|Missões diárias
-162|Derrote 15 ratos na Defesa do fogão
-163|Junte 50 queijos no total
+162|Derrote 15 ratos na Fortaleza do Pudim
+163|Pegue 50 doces no total
 164|Coloque 4 torres de defesa
 165|Ativar Deluxe
 166|Deluxe ativo, tempo restante: 14 dias
 167|Passe Deluxe ativado!
 168|Ative o Deluxe para resgatar
-169|Caixa surpresa: 400 queijos
+169|Caixa surpresa: 400 moedas
 170|Caixa surpresa: 30 gemas
 171|Caixa surpresa: XP do passe +150
 172|Ganhou: {0}
@@ -191,7 +191,7 @@
 190|Bloqueado
 191|Conclua a fase {0} primeiro
 192|Guia do jogo
-193|· Arraste à esquerda para mover, toque na frigideira à direita para bater\n· Toque no chão livre para construir uma torre, toque numa torre para evoluir ou reciclar\n· Ratos que chegam ao portão dourado roubam queijo; perdeu os 20, perdeu\n· Quebre caixas para pegar queijo; barris de óleo explodem\n· Deixe lento com mel e acenda com pimenta: caramelo tostado\n· Deixe lento com mel e acerte almôndegas: armadilha grudenta\n· De 1 a 3 estrelas pelo queijo que sobrou; mais estrelas, mais prêmios\n· Use queijo na oficina para evoluir torres para sempre
+193|· Arraste à esquerda para mover, toque na frigideira à direita para bater\n· Toque no chão livre para construir uma torre, toque numa torre para evoluir ou reciclar\n· Ratos que chegam ao portão dourado roem o pudim; perdeu os 20, perdeu\n· Quebre caixas para pegar doces; barris de óleo explodem\n· Deixe lento com mel e acenda com pimenta: caramelo tostado\n· Deixe lento com mel e acerte almôndegas: armadilha grudenta\n· De 1 a 3 estrelas pelo pudim que sobrou; mais estrelas, mais prêmios\n· Use moedas na oficina para evoluir torres para sempre
 194|Visuais do chef
 195|Criar
 196|Combine do seu jeito\ncabelo, roupa, chapéu\narma, cores
@@ -199,7 +199,7 @@
 198|Em batalha
 199|Escolher
 200|{0} gemas
-201|Queijo +100
+201|Moedas +100
 202|Gemas insuficientes
 203|Herói trocado
 204|Novo visual equipado
@@ -215,24 +215,24 @@
 214|Nível máx.
 215|Evoluir com pontos ×{0}
 216|Evoluir ({0}      )
-217|Queijo insuficiente. Jogue uma fase ou veja a loja
+217|Moedas insuficientes. Jogue uma fase ou veja a loja
 218|Evoluído! Vale a partir da próxima batalha
 219|Oferta do dia
-220|300 gemas + 500 queijos
+220|300 gemas + 500 moedas
 221|Comprado hoje
 222|¥12  -70%
-223|Queijo grátis diário
+223|Moedas grátis do dia
 224|Volte amanhã
 225|Pegar grátis
 226|60 gemas
 227|980 gemas
-228|1000 queijos
-229|3000 queijos
+228|1000 moedas
+229|3000 moedas
 230|Recarga de gemas · Teste
-231|Queijo e caixas
-232|Visuais lendários · Queijo · Pontos
+231|Moedas e caixas
+232|Skins lendárias · Moedas · Pontos
 233|Gemas insuficientes. Recarregue acima
-234|Queijo +{0}
+234|Moedas +{0}
 235|Pagamento de teste
 236|Pagamento de teste: nenhum dinheiro real é cobrado, tudo chega na hora.\nSerá trocado por compras da App Store antes do lançamento.
 237|Cancelar
@@ -241,10 +241,10 @@
 240|Gemas +{0} recebidas
 241|Visual de chef lendário
 242|Pontos de evolução de torre
-243|Um monte de queijo
+243|Uma pilha de moedas
 244|{0} · Adicionado aos visuais
 245|×{0} · Evolução grátis na oficina de torres
-246|+{0} queijos
+246|+{0} moedas
 247|Pegar
 248|Esquentando as panelas… {0}%
 249|Aliança do wok
@@ -253,7 +253,7 @@
 252|Oficina do mel
 253|Cantina da madrugada
 254|Bora jogar!
-255|Protejam o queijo!
+255|Protejam a mesa do pudim!
 256|Vou montar o grupo
 257|Valeu!
 258|Mandou bem!
@@ -262,7 +262,7 @@
 261|Pra cima!
 262|Acabei de jogar, espera um pouco
 263|Até qual Insano você chegou hoje na Defesa?
-264|Deixa o queijo comigo
+264|Deixa a mesa do pudim comigo
 265|Vou abrir uma sala
 266|Meus amigos {0}
 267|Troféus {0}  ·  Online (IA)
@@ -290,7 +290,7 @@
 289|Membros {0}/30  ·  Troféus do clube {1}
 290|Chat do clube
 291|Sair do clube
-292|Eu (chef aprendiz)
+292|Eu (Confeiteiro Novato)
 293|Troféus {0}  ·  Líder
 294|Troféus {0}  ·  Membro (IA)
 295|Online ainda não está no ar: membros são chefs IA salvos neste aparelho
@@ -301,18 +301,18 @@
 300|Enviar
 301|Online ainda não está no ar: é uma IA que responde sozinha
 302|Mel + pimenta = crítico de caramelo!
-303|Disputa de queijo: junte 10 queijos e segure para vencer.
-304|Se for nocauteado, você solta seu queijo. Cuidado.
+303|Tesouro de Doces: pegue 10 doces e segure para vencer.
+304|Se for derrubado, você solta seus doces. Cuidado.
 305|Guarde o super até encher e vire o jogo.
 306|Stove Brawl
 307|Começar!
 308|Dificuldade: {0} · {1} tocas · {2} ondas
 309|Grande salteado flamejante
-310|Nocauteado! Soltou {0} queijos, volta em 3 s
+310|Derrubado! Soltou {0} doces, volta em 3 s
 311|Onda {0} chegando!
-312|Moedas de queijo insuficientes. Derrote ratos para ganhar
+312|Doces insuficientes. Derrote ratos para ganhar mais
 313|Torre Nv{0}
-314|Moedas de queijo insuficientes. Derrote ratos e quebre caixas
+314|Doces insuficientes. Derrote ratos e quebre caixas
 315|10 queijos! Segure {0} s
 316|O rival tem 10 queijos! Derrube eles
 317|Pimenta-fogo  60
@@ -321,7 +321,7 @@
 320|Onda {0}/{1}
 321|Próxima onda: 0:{0}
 322|Ratos restantes: {0}
-323|Moedas de queijo {0}
+323|Doces {0}
 324|Segure {0} s!
 325|   Rival precisa de {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|«{0}» concluído!
 330|«{0}» falhou
 331|Segurou {0}/{1} · {2} repelidos
-332|Queijo {0} · {1} repelidos
+332|Doces {0} · {1} repelidos
 333|Jogar de novo
 334|{0} nocauteou {1}
 335|Você
@@ -537,7 +537,7 @@
 536|Prorrogação: o próximo gol vence!
 537|{0} desconectou, a IA assume
 538|{0} voltou
-539|Chef{0}
+539|Gelatina{0}
 540|Servidor de teste
 541|Offline · contra IA
 542|Conectando…
@@ -592,19 +592,19 @@
 591|Informes
 592|Dossiê do Rei Rato
 593|Edição {0}
-594|Ratos evoluídos na Defesa do fogão esta semana
+594|Ratos evoluídos na Fortaleza do Pudim esta semana
 595|Ratodex
 596|Ainda sem informações nesta página
 597|Ainda não enfrentado
 598|Derrotados: {0}
 599|Habilidade
 600|Fraqueza
-601|Aparece em: Defesa do fogão
+601|Aparece em: Fortaleza do Pudim
 602|???
 603|SEMANA
 604|Amostras de evolução
-605|Ainda não encontrado.\nEncontre-o na Defesa do fogão para liberar esta página.
-606|Na Defesa do fogão esta semana
+605|Ainda não encontrado.\nEncontre-o na Fortaleza do Pudim para liberar esta página.
+606|Na Fortaleza do Pudim esta semana
 607|Rato encharcado
 608|Rato tampa
 609|Rato escavador
@@ -621,7 +621,7 @@
 620|Um montinho de terra mostra onde sai; fica atordoado 1 s
 621|Quatro ratos empilhados; ataques em área os espalham
 622|Lentos empilhados; ataques de alvo único +50% de dano
-623|Ignora você, corre ao queijo, rouba 3 e foge
+623|Ignora você, corre à mesa do pudim, rói 3 e foge
 624|Pouca vida; o mel o deixa grudado
 625|Capacete de tampinha: os 3 primeiros golpes do herói dão metade
 626|Fraco contra torres e área: +50% de dano
@@ -681,22 +681,22 @@
 680|{0} d {1} h
 681|{0} h {1} min
 682|Ranqueada
-683|Queijo semanal
+683|Moedas da semana
 684|Global
 685|Meu país
 686|Posição
 687|Insígnia de rank
 688|Pontos de rank
-689|Queijo nesta semana
+689|Moedas nesta semana
 690|Conectando ao servidor de ranking…
 691|O servidor de ranking ainda não está no ar; ranking global indisponível
 692|Insígnias são dadas toda semana: {0} (em {1}) · Jogue {2} partidas ranqueadas nesta semana para participar · Partidas contra IA não contam
-693|Queijo ganho online nesta semana (vitória 90, empate 40, derrota 15, +5 por queijo pego na Disputa do queijo) · Zera {0}
+693|Moedas ganhas em partidas online nesta semana (vitória 90, empate 40, derrota 15, +5 por doce pego no Tesouro de Doces) · Zera {0}
 694|Não foi possível conectar ao servidor de ranking. Tente mais tarde
 695|Ninguém aqui ainda. Jogue uma partida online para entrar!
-696|Ninguém ganhou queijo nesta semana
+696|Ninguém ganhou moedas nesta semana
 697|Jogue uma partida online para entrar no ranking
-698|Ainda sem queijo nesta semana
+698|Ainda sem moedas nesta semana
 699|Sua posição aparece quando estiver online
 700|Servidor de ranking indisponível
 701|Renomear
@@ -714,7 +714,7 @@
 713|Posição no país
 714|Vitórias ranqueadas
 715|Partidas ranqueadas
-716|Queijo total
+716|Moedas no total
 717|Insígnias anteriores
 718|Ainda sem insígnias anteriores: jogue {0} ranqueadas numa semana e ganhe a primeira na segunda-feira
 719|Exibido ao conectar ao servidor de ranking
@@ -767,8 +767,8 @@
 766|Pontos de rank {0}
 767|Próxima entrega {0} (em {1})
 768|Nesta semana {0}/{1}
-769|Melhorar {0} queijo
-770|Queijo insuficiente
+769|Melhorar {0} moedas
+770|Moedas insuficientes
 771|Nível {0}! Ataque e vida +{1}%
 772|Código de 7 caracteres
 773|O código de equipe tem 7 caracteres
@@ -793,7 +793,7 @@
 792|há {0} min
 793|há {0} h
 794|há {0} d
-795|Queijo {0} : {1}
+795|Doces {0} : {1}
 796|Sem replay
 797|Destaques {0}
 798|Destaque {0}/{1}
@@ -802,7 +802,7 @@
 801|KO duplo
 802|{0} ratos limpos
 803|Belo KO
-804|{0} queijos seguidos
+804|Pegou {0} doces
 805|Gol do time
 806|Momento super
 807|Grande momento
@@ -810,29 +810,29 @@
 809|Destaques encerrados
 810|Assistir de novo
 811|Replay completo
-812|Pra Panela
-813|Vire um bolinho · leve pra sua panela, quem fizer 5 primeiro vence
-814|Transforme os rivais em bolinhos e leve pra sua panela! 5 na panela vence
-815|Vira bolinho, pra panela!
-816|Virou bolinho!
-817|Você virou bolinho! Se te carregarem, vai pra panela — toque sem parar pra se soltar
+812|Ensopado de Gelatina
+813|Nocaute em pudim · leve ao seu prato, o primeiro a 5 vence
+814|Transforme rivais em pudim e leve ao seu prato! 5 no prato vence
+815|Vira pudim, vai pro prato!
+816|Virou pudim!
+817|Você virou pudim! Se te levarem, vai pro prato — toque sem parar para escapar
 818|Se soltou!
 819|Caiu!
 820|Carregado!
 821|Estão te carregando! Toque sem parar pra se soltar
 822|Se debate!
 823|Voltou!
-824|Empate! Prorrogação: o próximo time a botar alguém na panela vence
-825|Na panela! +1
-826|{0} botou {1} na panela!
-827|{0} na panela
+824|Empate! Prorrogação: o próximo time a servir alguém vence
+825|No prato! +1
+826|{0} serviu {1}!
+827|{0} servidos
 828|Prorrogação
 829|Atualize o jogo
 830|Um colega de equipe precisa atualizar o jogo
 831|Atualize o jogo para jogar este modo com sua equipe
 832|Debater
 833|Toque rápido para se soltar! {0}%
-834|{0} na panela seguidos
+834|{0} servidos seguidos
 835|Receitas
 836|O primeiro jogador do mundo a cozinhar este prato online fica no livro de receitas para sempre
 837|O servidor ranqueado ainda não abriu, os recordes mundiais não aparecem
@@ -841,7 +841,7 @@
 840|Cozinhe na panela para ver o efeito
 841|Primeiro do mundo
 842|Ninguém ainda
-843|Caldeirão de regras
+843|Caldeirão Mistura
 844|Jogue ingredientes no caldeirão · Cada prato muda as regras · Quem fizer 5 vence
 845|Jogue ingredientes no caldeirão para cozinhar. Quem fizer 5 pratos primeiro vence!
 846|Jogue comida, mude as regras!
@@ -894,9 +894,9 @@
 893|Regras de volta ao normal
 894|Covil do Rei Rato
 895|Suborne o Rei Rato
-896|Briga do queijo · alimente o Rei Rato para morder o rival, o maior lance vence
-897|Dê queijo para contratar o Rei Rato, junte 10 para vencer!
-898|Contrate o Rei Rato com queijo!
+896|Briga de doces · dê doces ao Rei Rato para ele morder o rival, quem der mais vence
+897|Dê doces ao Rei Rato, junte 10 para vencer!
+898|Contrate o Rei Rato com doces!
 899|Alimentar
 900|Rei Rato  {0} : {1}
 901|Alimentado +1
@@ -904,15 +904,15 @@
 903|Subornado!
 904|O Rei Rato trocou de lado! Agora morde o rival
 905|Subornamos o Rei Rato! Ele vai atrás do rival
-906|O Rei Rato virou contra nós! Dê queijo para recuperá-lo
-907|O rival subornou o Rei Rato! Dê queijo para recuperá-lo
-908|Sopa da troca
-909|Futebol de queijo · Acerte um rival com a sopa da troca e controle o corpo dele por 8 s
-910|Jogue a sopa da troca e controle um rival. Quem fizer 2 gols vence!
+906|O Rei Rato virou contra nós! Dê doces para recuperá-lo
+907|O rival subornou o Rei Rato! Dê doces para recuperá-lo
+908|Gelatina da Troca
+909|Chute Gelatina · Acerte um rival com a gelatina da troca e controle o corpo dele por 8 s
+910|Jogue a gelatina da troca e controle um rival. Quem fizer 2 gols vence!
 911|Acerte um rival, troque de corpo!
-912|Apareceu uma tigela de sopa da troca!
-913|Pegou a sopa da troca!
-914|Pegou a sopa! Toque em atacar para acertar um rival e trocar de corpo por 8 s
+912|Apareceu uma gelatina da troca!
+913|Pegou a gelatina da troca!
+914|Pegou a gelatina! Toque em atacar para acertar um rival e trocar de corpo por 8 s
 915|Errou
 916|Acertou! Você controla o corpo de {0} por 8 s
 917|Você foi atingido! Controla o corpo de {0} por 8 s
@@ -927,12 +927,30 @@
 926|{0} pratos seguidos
 927|Fez um prato
 928|Subornou o Rei Rato
-929|Acerto da Sopa da Troca
+929|Acerto da Gelatina da Troca
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|Estou jogando Jelly Rumble! Vem brigar comigo!
 933|Digite meu código de convite #{0} em Criar → Pacotes em destaque. Depois da sua primeira partida, nós dois ganhamos o pacote Herói Estelar.
-934|Jelly Stew: leve os rivais nocauteados para a sua panela. Quem colocar 5 primeiro vence!
+934|Ensopado de Gelatina: transforme rivais derrubados em pudim e leve ao seu prato. O primeiro a 5 vence!
 935|Esconda-se nos arbustos para ficar invisível. Os rivais só te veem de perto.
 936|Fique um pouco fora da luta e sua vida se recupera.
 937|Guarde o seu Super até encher e deixe os rivais balançando!
+938|Gráficos
+939|Qualidade gráfica
+940|Auto
+941|Fluido
+942|Equilibrado
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Gasta menos bateria, sem travamentos. Ideal para celulares antigos.
+947|Nítido e fluido. Estável na maioria dos celulares.
+948|Imagem HD nativa, sombras suaves, antisserrilhado.
+949|O mais nítido: antisserrilhado 4x, sombras ultra, modelos mais detalhados. Gasta mais bateria.
+950|Escolhe a melhor qualidade para seu celular e reduz se a partida começar a travar. Agora: {0}
+951|Visão 3D {0}p · Menus e textos sempre em HD nativo
+952|Taxa de quadros
+953|{0} FPS
+954|Taxas maiores são mais fluidas, mas gastam mais bateria e esquentam mais.
+955|Voltar às configurações

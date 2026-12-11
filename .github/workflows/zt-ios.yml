@@ -139,6 +139,8 @@ jobs:
           tail -n 30 logs/export_log.txt
           test -d build/ios/zaotai.xcodeproj
           ls -la build/ios
+          # 画质设置里的 120 帧：ProMotion iPhone 要这个键才允许超过 60 帧（scripts/zt_gfx.gd）
+          /usr/libexec/PlistBuddy -c "Add :CADisableMinimumFrameDurationOnPhone bool true" build/ios/zaotai/zaotai-Info.plist || true
 
       - name: Check the pack (size, encryption)
         run: |

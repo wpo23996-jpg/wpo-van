@@ -8,33 +8,33 @@
 7|Cucina meccanica
 8|Grande sala imperiale
 9|Sfida boss: arena del Re Ratto
-10|Ruba il formaggio + incursioni
-11|Chef libero (la riscossa dello chef)
+10|Prendi le caramelle + incursioni
+11|Chef libero (Il Maestro Dolciario colpisce ancora)
 12|Ratti infiniti + classifica mondiale
-13|Bancone d'ingresso
-14|Vicolo della griglia
-15|Corridoio frigo
-16|Laboratorio di panetteria
-17|Banco del pesce
-18|Cucina di mezzanotte
-19|Sala del brodo d'oro
-20|Mercato delle spezie
-21|Cantina del formaggio
-22|Cucina verde
-23|Campo del forno rovente
-24|Difesa dei fornelli
-25|Sfida del formaggio
-26|Calcio al formaggio
+13|Bancone dei Dolci
+14|Vicolo del Caramello
+15|Cella dei Gelati
+16|Pasticceria
+17|Molo della Soda
+18|Fabbrica di Caramelle di Mezzanotte
+19|Sala del Budino d'Oro
+20|Mercato delle Caramelle
+21|Cantina delle Gommose
+22|Campo Matcha
+23|Arena Tortino Lava
+24|Fortezza Budino
+25|Bottino di Caramelle
+26|Calcio Gelatina
 27|Tower defense d'azione · Resisti a 5 ondate
-28|Rissa del formaggio · Nebbia che si stringe, raccogline 10
-29|Campo cucina · Colpisci la palla di formaggio nel forno
+28|Rissa di caramelle · nebbia che si stringe, raccogline 10
+29|Campo cucina · Colpisci la palla di gelatina nel forno
 30|Campagna
 31|Nove cucine fino alla sala imperiale
 32|Sfida boss
 33|Arena del Re Ratto, tre ondate decidono
-34|Ruba il formaggio
-35|Prendi il formaggio al centro, attento alle incursioni
-36|La riscossa dello chef
+34|Prendi le caramelle
+35|Prendi le caramelle al centro, attento alle incursioni
+36|Il Maestro Dolciario colpisce ancora
 37|Niente torri, solo lo chef e la padella
 38|Ratti infiniti
 39|Nessuna fine. Quante ondate reggerai?
@@ -43,7 +43,7 @@
 42|Vasetto di miele
 43|Chef bianco classico
 44|Giacca bianca · Wok argento e nero
-45|Chef d'oro
+45|Pasticcere d'Oro
 46|Wok e sciarpa d'oro · Aura stellare
 47|Chef infuocato
 48|Tunica cremisi · Wok in fiamme
@@ -63,7 +63,7 @@
 62|Miele che rallenta + fuoco di peperoncino = critico al caramello!
 63|Polpette sui ratti in fiamme = «saltato esplosivo» con area maggiore
 64|Polpette sui ratti col miele lasciano una trappola appiccicosa
-65|Rompi le casse per il formaggio. I barili d'olio esplodono
+65|Rompi le casse per avere caramelle. I barili d'olio esplodono
 66|Le torri si potenziano due volte e al massimo cambiano aspetto
 67|Muto
 68|Suono
@@ -72,10 +72,10 @@
 71|Personaggio creato
 72|300 gemme
 73|Scegli battaglia
-74|Pass dello chef
+74|Pass Gelatina
 75|Officina torri
-76|Negozio dello chef
-77|Chef apprendista
+76|Negozio Gelatina
+77|Pasticcere Novellino
 78|Classifica in arrivo
 79|Amici
 80|Club
@@ -118,14 +118,14 @@
 117|Io
 118|Via!
 119|Coop a 4: difendi i fornelli e respingi i ratti!
-120|Raccogli 10 formaggi e resisti per vincere!
-121|Calcia la palla di formaggio nella porta avversaria!
+120|Prendi 10 caramelle e resisti per vincere!
+121|Calcia la palla di gelatina nella porta avversaria!
 122|Combatti!
 123|Mappa · {0}
 124|Scaldiamo le padelle… 0%
 125|Coop a 4: difendi i fornelli, respingi i ratti!
 126|Livello speciale
-127|Impedisci ai ratti di rubare il formaggio!
+127|Impedisci ai ratti di rosicchiare il grande budino!
 128|Colpisci e segna, distruggi il forno rosso!
 129|Livello estremo
 130|Solo · Difesa livello 6
@@ -143,11 +143,11 @@
 142|Livello {0}
 143|Completa il livello precedente per sbloccare
 144|Tower defense · Livello {0} {1}  |  5 ondate · Torri peperoncino/miele
-145|2 forzieri (300 formaggi)
+145|2 forzieri (300 monete)
 146|50 gemme
 147|Scatola sorpresa
-148|100 formaggi
-149|150 formaggi
+148|100 monete
+149|150 monete
 150|10 gemme
 151|Cappello da chef (PE pass +100)
 152|Riscattato
@@ -160,14 +160,14 @@
 159|Premio finale +45
 160|Liv.30 sblocca: Chef mecha
 161|Missioni giornaliere
-162|Sconfiggi 15 ratti in Difesa dei fornelli
-163|Raccogli 50 formaggi in totale
+162|Sconfiggi 15 ratti in Fortezza Budino
+163|Raccogli 50 caramelle in totale
 164|Piazza 4 torri di difesa
 165|Attiva Deluxe
 166|Deluxe attivo, tempo rimasto: 14 giorni
 167|Pass Deluxe attivato!
 168|Attiva Deluxe per riscattare
-169|Scatola sorpresa: 400 formaggi
+169|Scatola sorpresa: 400 monete
 170|Scatola sorpresa: 30 gemme
 171|Scatola sorpresa: PE pass +150
 172|Ottenuto: {0}
@@ -191,7 +191,7 @@
 190|Bloccato
 191|Completa prima il livello {0}
 192|Guida al gioco
-193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rubano formaggio; persi tutti e 20 hai perso\n· Rompi le casse per il formaggio; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le polpette: trappola appiccicosa\n· Da 1 a 3 stelle in base al formaggio rimasto; più stelle, più premi\n· Usa il formaggio in officina per potenziare le torri per sempre
+193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rosicchiano il budino; persi tutti e 20 hai perso\n· Rompi le casse per le caramelle; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le polpette: trappola appiccicosa\n· Da 1 a 3 stelle in base al budino rimasto; più stelle, più premi\n· Usa le monete in officina per potenziare le torri per sempre
 194|Skin dello chef
 195|Crea
 196|Combina a piacere\ncapelli, abiti, cappello\narma, colori
@@ -199,7 +199,7 @@
 198|In battaglia
 199|Scegli
 200|{0} gemme
-201|Formaggio +100
+201|Monete +100
 202|Gemme insufficienti
 203|Eroe cambiato
 204|Nuova skin indossata
@@ -215,24 +215,24 @@
 214|Livello max
 215|Potenzia con punti ×{0}
 216|Potenzia ({0}      )
-217|Formaggio insufficiente. Gioca un livello o guarda il negozio
+217|Monete insufficienti. Gioca un livello o guarda il negozio
 218|Potenziato! Attivo dalla prossima battaglia
 219|Offerta del giorno
-220|300 gemme + 500 formaggi
+220|300 gemme + 500 monete
 221|Acquistato oggi
 222|¥12  -70%
-223|Formaggio gratis del giorno
+223|Monete gratis del giorno
 224|Torna domani
 225|Riscatta gratis
 226|60 gemme
 227|980 gemme
-228|1000 formaggi
-229|3000 formaggi
+228|1000 monete
+229|3000 monete
 230|Ricarica gemme · Test
-231|Formaggio e scatole
-232|Skin leggendarie · Formaggio · Punti
+231|Monete e scatole
+232|Skin leggendarie · Monete · Punti
 233|Gemme insufficienti. Ricarica sopra
-234|Formaggio +{0}
+234|Monete +{0}
 235|Pagamento di prova
 236|Pagamento di prova: nessun addebito reale, tutto arriva subito.\nPrima dell'uscita sarà sostituito dagli acquisti App Store.
 237|Annulla
@@ -241,10 +241,10 @@
 240|Gemme +{0} ricevute
 241|Skin chef leggendaria
 242|Punti potenziamento torri
-243|Un mucchio di formaggio
+243|Un mucchio di monete
 244|{0} · Aggiunto alle skin
 245|×{0} · Potenziamento gratis in officina
-246|+{0} formaggi
+246|+{0} monete
 247|Raccogli
 248|Scaldiamo le padelle… {0}%
 249|Alleanza del wok
@@ -253,7 +253,7 @@
 252|Officina del miele
 253|Mensa di mezzanotte
 254|Facciamo una partita!
-255|Difendete il formaggio!
+255|Difendete il banco del budino!
 256|Creo io il gruppo
 257|Grazie!
 258|Bella partita!
@@ -262,7 +262,7 @@
 261|All'attacco!
 262|Ho appena finito, aspettami un attimo
 263|A che Follia sei arrivato oggi in Difesa?
-264|Al formaggio ci penso io
+264|Al banco del budino ci penso io
 265|Apro una stanza
 266|I miei amici {0}
 267|Trofei {0}  ·  Online (IA)
@@ -290,7 +290,7 @@
 289|Membri {0}/30  ·  Trofei del club {1}
 290|Chat del club
 291|Lascia il club
-292|Io (chef apprendista)
+292|Io (Pasticcere Novellino)
 293|Trofei {0}  ·  Capo
 294|Trofei {0}  ·  Membro (IA)
 295|L'online non è ancora attivo: i membri sono chef IA salvati su questo dispositivo
@@ -301,18 +301,18 @@
 300|Invia
 301|L'online non è ancora attivo: è un'IA che risponde da sola
 302|Miele + peperoncino = critico al caramello!
-303|Sfida del formaggio: raccogli 10 formaggi e resisti per vincere.
-304|Se vieni messo KO perdi il tuo formaggio. Attento.
+303|Bottino di Caramelle: prendi 10 caramelle e resisti per vincere.
+304|Se vieni steso perdi le caramelle. Attenzione.
 305|Tieni la super finché non è piena e ribalta la partita.
 306|Stove Brawl
 307|Via!
 308|Difficoltà: {0} · {1} tane · {2} ondate
 309|Gran saltata infuocata
-310|KO! Persi {0} formaggi, rientri tra 3 s
+310|Steso! Perse {0} caramelle, rientri tra 3 s
 311|Arriva l'ondata {0}!
-312|Monete formaggio insufficienti. Sconfiggi ratti per guadagnarne
+312|Caramelle insufficienti. Sconfiggi i ratti per guadagnarne
 313|Torre Liv{0}
-314|Monete formaggio insufficienti. Sconfiggi ratti e rompi casse
+314|Caramelle insufficienti. Sconfiggi i ratti e rompi le casse
 315|10 formaggi! Resisti {0} s
 316|Gli avversari hanno 10 formaggi! Mettili KO
 317|Peperoncino fiamma  60
@@ -321,7 +321,7 @@
 320|Ondata {0}/{1}
 321|Prossima ondata: 0:{0}
 322|Ratti rimasti: {0}
-323|Monete formaggio {0}
+323|Caramelle {0}
 324|Resisti {0} s!
 325|   Avversari: {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|«{0}» completato!
 330|«{0}» fallito
 331|Tenuti {0}/{1} · {2} respinti
-332|Formaggio {0} · {1} respinti
+332|Caramelle {0} · {1} respinti
 333|Gioca ancora
 334|{0} ha messo KO {1}
 335|Tu
@@ -537,7 +537,7 @@
 536|Supplementari: il prossimo gol vince!
 537|{0} disconnesso, l'IA lo sostituisce
 538|{0} è tornato
-539|Chef{0}
+539|Gelatina{0}
 540|Server di prova
 541|Offline · contro IA
 542|Connessione…
@@ -592,19 +592,19 @@
 591|Info
 592|Dossier del Re dei ratti
 593|Numero {0}
-594|Ratti evoluti nella Difesa dei fornelli questa settimana
+594|Ratti evoluti nella Fortezza Budino questa settimana
 595|Rattodex
 596|Ancora nessuna informazione per questa pagina
 597|Mai affrontato
 598|Sconfitti: {0}
 599|Abilità
 600|Debolezza
-601|Si trova in: Difesa dei fornelli
+601|Si trova in: Fortezza Budino
 602|???
 603|SETTIMANA
 604|Campioni evolutivi
-605|Mai incontrato.\nIncontralo nella Difesa dei fornelli per sbloccare questa pagina.
-606|Nella Difesa dei fornelli questa settimana
+605|Mai incontrato.\nIncontralo nella Fortezza Budino per sbloccare questa pagina.
+606|Nella Fortezza Budino questa settimana
 607|Ratto fradicio
 608|Ratto coperchio
 609|Ratto scavatore
@@ -621,7 +621,7 @@
 620|Un mucchietto di terra indica dove sbuca; stordito 1 s all'uscita
 621|Quattro ratti impilati; gli attacchi ad area li sparpagliano
 622|Lenti quando impilati; attacchi a bersaglio singolo +50% danni
-623|Ti ignora, corre al formaggio, ne ruba 3 e scappa
+623|Ti ignora, corre al banco del budino, ne rosicchia 3 e scappa
 624|Poca vita; il miele lo blocca
 625|Elmo tappo: i primi 3 colpi dell'eroe fanno metà danno
 626|Debole contro torrette e area: +50% danni
@@ -681,22 +681,22 @@
 680|{0} g {1} h
 681|{0} h {1} min
 682|Classificata
-683|Formaggio settimanale
+683|Monete della settimana
 684|Mondo
 685|Il mio paese
 686|Posizione
 687|Distintivo di rango
 688|Punti rango
-689|Formaggio questa settimana
+689|Monete di questa settimana
 690|Connessione al server delle classifiche…
 691|Il server delle classifiche non è ancora attivo: classifica mondiale non disponibile
 692|I distintivi vengono assegnati ogni settimana: {0} (tra {1}) · Gioca {2} partite classificate questa settimana per partecipare · Le partite contro l'IA non contano
-693|Formaggio vinto online questa settimana (vittoria 90, pareggio 40, sconfitta 15, +5 per ogni formaggio raccolto in Scontro di formaggio) · Si azzera {0}
+693|Monete guadagnate online questa settimana (vittoria 90, pareggio 40, sconfitta 15, +5 per ogni caramella raccolta in Bottino di Caramelle) · Si azzera {0}
 694|Server delle classifiche irraggiungibile. Riprova più tardi
 695|Ancora nessuno. Gioca una partita online per entrare!
-696|Nessuno ha ancora vinto formaggio questa settimana
+696|Nessuno ha ancora guadagnato monete questa settimana
 697|Gioca una partita online per entrare in classifica
-698|Ancora niente formaggio questa settimana
+698|Ancora nessuna moneta questa settimana
 699|La tua posizione appare quando sei online
 700|Server delle classifiche irraggiungibile
 701|Rinomina
@@ -714,7 +714,7 @@
 713|Posizione nazionale
 714|Vittorie classificate
 715|Partite classificate
-716|Formaggio totale
+716|Monete totali
 717|Distintivi passati
 718|Ancora nessun distintivo passato: gioca {0} classificate in una settimana e ricevi il primo lunedì
 719|Visibile dopo la connessione al server delle classifiche
@@ -767,8 +767,8 @@
 766|Punti rango {0}
 767|Prossima assegnazione {0} (tra {1})
 768|Questa settimana {0}/{1}
-769|Potenzia {0} formaggio
-770|Formaggio insufficiente
+769|Migliora {0} monete
+770|Monete insufficienti
 771|Livello {0}! Attacco e PS +{1}%
 772|Codice di 7 caratteri
 773|Il codice squadra ha 7 caratteri
@@ -793,7 +793,7 @@
 792|{0} min fa
 793|{0} h fa
 794|{0} g fa
-795|Formaggio {0} : {1}
+795|Caramelle {0} : {1}
 796|Nessun replay
 797|Momenti salienti {0}
 798|Momento {0}/{1}
@@ -802,7 +802,7 @@
 801|Doppio KO
 802|{0} ratti spazzati
 803|Bel KO
-804|{0} formaggi di fila
+804|Prese {0} caramelle
 805|Gol di squadra
 806|Momento super
 807|Gran momento
@@ -810,29 +810,29 @@
 809|Momenti salienti finiti
 810|Rivedi
 811|Replay completo
-812|Nella Pentola
-813|Trasformalo in gnocco · portalo nella tua pentola, vince chi arriva a 5
-814|Trasforma gli avversari in gnocchi e portali nella tua pentola! 5 nella pentola per vincere
-815|Fallo gnocco, in pentola!
-816|È uno gnocco!
-817|Sei uno gnocco! Se ti portano via finisci in pentola: tocca a raffica per liberarti
+812|Stufato di Gelatina
+813|KO in budino · portalo al tuo piatto, vince chi arriva a 5
+814|Trasforma gli avversari in budini e portali al tuo piatto! 5 nel piatto vincono
+815|Budino e nel piatto!
+816|Ridotto a budino!
+817|Sei un budino! Se ti portano via finisci nel piatto: tocca come un matto per liberarti
 818|Liberato!
 819|Caduto!
 820|Caricato!
 821|Ti stanno portando via! Tocca a raffica per liberarti
 822|Divincolati!
 823|Di nuovo in piedi!
-824|Pareggio! Supplementari: vince la prossima squadra che mette qualcuno in pentola
-825|In pentola! +1
-826|{0} ha messo {1} in pentola!
-827|{0} in pentola
+824|Pareggio! Supplementari: vince la prossima squadra che serve qualcuno
+825|Nel piatto! +1
+826|{0} ha servito {1}!
+827|{0} serviti
 828|Supplementari
 829|Aggiorna il gioco
 830|Un compagno deve aggiornare il gioco
 831|Aggiorna il gioco per giocare questa modalità con la squadra
 832|Divincolati
 833|Tocca veloce per liberarti! {0}%
-834|{0} in pentola di fila
+834|{0} serviti di fila
 835|Ricette
 836|Il primo giocatore al mondo a cucinare questo piatto online resta per sempre nel ricettario
 837|Il server classificato non è ancora aperto, i primati mondiali non sono visibili
@@ -841,7 +841,7 @@
 840|Cucinalo nel pentolone per scoprire l'effetto
 841|Primato mondiale
 842|Ancora nessuno
-843|Pentolone delle regole
+843|Pentolone Mescola
 844|Lancia ingredienti nel pentolone · Ogni piatto cambia le regole · Vince chi ne fa 5
 845|Lancia ingredienti nel pentolone per cucinare. Vince chi fa 5 piatti per primo!
 846|Lancia cibo, cambia le regole!
@@ -894,9 +894,9 @@
 893|Regole tornate normali
 894|Tana del Re Ratto
 895|Corrompi il Re Ratto
-896|Rissa per il formaggio · nutri il Re Ratto perché morda i nemici, vince l'offerta più alta
-897|Dai formaggio per assoldare il Re Ratto, tienine 10 per vincere!
-898|Assolda il Re Ratto col formaggio!
+896|Rissa di caramelle · dai caramelle al Re Ratto perché morda l'avversario, vince l'offerta più alta
+897|Dai caramelle al Re Ratto, tienine 10 per vincere!
+898|Ingaggia il Re Ratto con le caramelle!
 899|Nutri
 900|Re Ratto  {0} : {1}
 901|Nutrito +1
@@ -904,15 +904,15 @@
 903|Corrotto!
 904|Il Re Ratto ha cambiato fronte! Ora morde i nemici
 905|Abbiamo corrotto il Re Ratto! Va contro i nemici
-906|Il Re Ratto ci si è rivoltato contro! Dagli formaggio per riprendertelo
-907|I nemici hanno corrotto il Re Ratto! Dagli formaggio per riprendertelo
-908|Zuppa scambia-corpi
-909|Calcio al formaggio · Colpisci un avversario con la zuppa e guida il suo corpo per 8 s
-910|Lancia la zuppa per guidare un avversario. Vince chi segna 2 gol!
+906|Il Re Ratto ci ha traditi! Dagli caramelle per riprendertelo
+907|L'avversario ha corrotto il Re Ratto! Dagli caramelle per riprendertelo
+908|Gelatina Scambia-corpi
+909|Calcio Gelatina · Colpisci un avversario con la gelatina e guida il suo corpo per 8 s
+910|Lancia la gelatina per guidare un avversario. Vince chi segna 2 gol!
 911|Colpisci un avversario, scambia i corpi!
-912|È comparsa una ciotola di zuppa scambia-corpi!
-913|Zuppa presa!
-914|Zuppa presa! Tocca attacco per colpire un avversario e scambiare i corpi per 8 s
+912|È comparsa una gelatina scambia-corpi!
+913|Gelatina presa!
+914|Gelatina presa! Tocca attacco per colpire un avversario e scambiare i corpi per 8 s
 915|Mancato
 916|Colpito! Guidi il corpo di {0} per 8 s
 917|Sei stato colpito! Guidi il corpo di {0} per 8 s
@@ -927,12 +927,30 @@
 926|{0} piatti di fila
 927|Piatto cucinato
 928|Re dei Ratti corrotto
-929|Colpo di Zuppa Scambio
+929|Colpo di Gelatina Scambio
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|Sto giocando a Jelly Rumble! Vieni a fare a botte con me!
 933|Inserisci il mio codice invito #{0} in Crea → Pacchetti in evidenza. Dopo la tua prima partita, riceviamo entrambi il pacchetto Eroe Stellare.
-934|Jelly Stew: porta gli avversari K.O. nella tua pentola. Chi ne mette 5 per primo vince!
+934|Stufato di Gelatina: trasforma gli avversari stesi in budini e portali al tuo piatto. Vince chi arriva a 5!
 935|Nasconditi nei cespugli per diventare invisibile. Ti vedono solo da vicino.
 936|Resta un po' fuori dal combattimento e la salute si ricarica.
 937|Tieni la Super finché non è piena, poi fai traballare tutti!
+938|Grafica
+939|Qualità grafica
+940|Auto
+941|Fluida
+942|Bilanciata
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Consuma meno batteria, niente scatti. Ideale per telefoni datati.
+947|Nitida e fluida. Stabile sulla maggior parte dei telefoni.
+948|Immagine HD nativa, ombre morbide, anti-aliasing.
+949|La più nitida: anti-aliasing 4x, ombre ultra, modelli più dettagliati. Consuma più batteria.
+950|Sceglie la qualità migliore per il tuo telefono e la abbassa se la partita scatta. Ora: {0}
+951|Vista 3D {0}p · Menu e testi sempre in HD nativo
+952|Frame rate
+953|{0} FPS
+954|Un frame rate più alto è più fluido, ma consuma più batteria e scalda di più.
+955|Torna alle impostazioni

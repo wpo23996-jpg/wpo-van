@@ -8,33 +8,33 @@
 7|Cocina mecánica
 8|Gran salón imperial
 9|Desafío jefe: arena del Rey Rata
-10|Robo de queso + incursiones
-11|Chef libre (el contraataque del chef)
+10|Atrapa los caramelos + incursiones
+11|Chef libre (El Maestro Dulcero contraataca)
 12|Ratas sin fin + ranking mundial
-13|Mostrador de entrada
-14|Callejón de la parrilla
-15|Pasillo de la cámara fría
-16|Taller de panadería
-17|Puesto de mariscos
-18|Cocina de medianoche
-19|Salón de la sopa dorada
-20|Mercado de especias
-21|Bodega de quesos
-22|Cocina verde
-23|Campo del horno ardiente
-24|Defensa del fogón
-25|Choque de queso
-26|Fútbol de queso
+13|Mostrador de Postres
+14|Callejón Caramelo
+15|Bóveda de Helado
+16|Pastelería
+17|Muelle de Refrescos
+18|Fábrica de Dulces Nocturna
+19|Salón del Flan Dorado
+20|Mercado de Caramelos
+21|Sótano de Gominolas
+22|Campo de Matcha
+23|Arena Volcán de Chocolate
+24|Fortaleza de Flan
+25|Botín de Caramelos
+26|Patada Gelatina
 27|Defensa de torres de acción · Aguanta 5 oleadas
-28|Pelea de queso · La niebla se cierra, junta 10
-29|Cancha de cocina · Golpea la bola de queso hacia el horno
+28|Pelea de caramelos · niebla que se cierra, junta 10
+29|Cancha de cocina · Golpea la bola de gelatina hacia el horno
 30|Campaña
 31|Nueve cocinas hasta el salón imperial
 32|Desafío jefe
 33|Arena del Rey Rata, tres oleadas deciden
-34|Robo de queso
-35|Toma el queso del centro, cuidado con las incursiones
-36|El contraataque del chef
+34|Atrapa los caramelos
+35|Atrapa los caramelos del centro, cuidado con las incursiones
+36|El Maestro Dulcero contraataca
 37|Sin torres, solo el chef y su sartén
 38|Ratas sin fin
 39|Sin final. ¿Cuántas oleadas aguantarás?
@@ -43,7 +43,7 @@
 42|Tarro de miel
 43|Chef blanco clásico
 44|Chaqueta blanca · Wok plateado y negro
-45|Chef dorado
+45|Confitero Dorado
 46|Wok y bufanda dorados · Aura estelar
 47|Chef llameante
 48|Túnica carmesí · Wok en llamas
@@ -63,7 +63,7 @@
 62|¡Miel que ralentiza + fuego de chile = crítico de caramelo!
 63|Albóndigas sobre ratas en llamas = «salteado explosivo» con más área
 64|Albóndigas sobre ratas con miel dejan una trampa pegajosa
-65|Rompe cajas para conseguir queso. Los barriles de aceite explotan
+65|Rompe cajas para conseguir caramelos. Los barriles de aceite explotan
 66|Las torres mejoran dos veces y cambian de aspecto al máximo
 67|Silencio
 68|Sonido
@@ -72,10 +72,10 @@
 71|Personaje propio
 72|300 gemas
 73|Elegir batalla
-74|Pase de chef
+74|Pase Gelatina
 75|Taller de torres
-76|Tienda del chef
-77|Chef aprendiz
+76|Tienda Gelatina
+77|Confitero Novato
 78|Clasificación próximamente
 79|Amigos
 80|Club
@@ -118,14 +118,14 @@
 117|Yo
 118|¡Vamos!
 119|¡Coop de 4: protege el fogón y rechaza a las ratas!
-120|¡Junta 10 quesos y aguanta para ganar!
-121|¡Mete la bola de queso en la portería rival!
+120|¡Consigue 10 caramelos y aguanta para ganar!
+121|¡Mete la bola de gelatina en la portería rival!
 122|¡A luchar!
 123|Mapa · {0}
 124|Calentando sartenes… 0%
 125|¡Coop de 4: protege el fogón, rechaza a las ratas!
 126|Nivel especial
-127|¡Evita que las ratas roben el queso!
+127|¡Evita que las ratas mordisqueen el gran flan!
 128|¡Golpea y marca, destroza el horno rojo!
 129|Nivel extremo
 130|Solo · Defensa nivel 6
@@ -143,11 +143,11 @@
 142|Nivel {0}
 143|Supera el nivel anterior para desbloquear
 144|Defensa de torres · Nivel {0} {1}  |  5 oleadas · Torres de chile/miel
-145|2 cofres (300 quesos)
+145|2 cofres (300 monedas)
 146|50 gemas
 147|Caja sorpresa
-148|100 quesos
-149|150 quesos
+148|100 monedas
+149|150 monedas
 150|10 gemas
 151|Gorro de chef (XP del pase +100)
 152|Reclamado
@@ -160,14 +160,14 @@
 159|Recompensa final +45
 160|Nv.30 desbloquea: Chef meca
 161|Misiones diarias
-162|Derrota 15 ratas en Defensa del fogón
-163|Consigue 50 quesos en total
+162|Derrota 15 ratas en Fortaleza de Flan
+163|Recoge 50 caramelos en total
 164|Coloca 4 torres de defensa
 165|Activar Deluxe
 166|Deluxe activo, tiempo restante: 14 días
 167|¡Pase Deluxe activado!
 168|Activa Deluxe para reclamar
-169|Caja sorpresa: 400 quesos
+169|Caja sorpresa: 400 monedas
 170|Caja sorpresa: 30 gemas
 171|Caja sorpresa: XP del pase +150
 172|Obtenido: {0}
@@ -191,7 +191,7 @@
 190|Bloqueado
 191|Supera primero el nivel {0}
 192|Guía del juego
-193|· Arrastra a la izquierda para moverte, toca la sartén a la derecha para golpear\n· Toca suelo libre para construir una torre, toca una torre para mejorarla o reciclarla\n· Las ratas que llegan a la puerta dorada roban queso; si pierdes los 20, pierdes\n· Rompe cajas para conseguir queso; los barriles de aceite explotan\n· Ralentiza con miel y prende con chile: caramelo tostado\n· Ralentiza con miel y golpea con albóndigas: trampa pegajosa\n· De 1 a 3 estrellas según el queso restante; más estrellas, más premios\n· Usa el queso en el taller para mejorar torres para siempre
+193|· Arrastra a la izquierda para moverte, toca la sartén a la derecha para golpear\n· Toca suelo libre para construir una torre, toca una torre para mejorarla o reciclarla\n· Las ratas que llegan a la puerta dorada mordisquean el flan; si pierdes los 20, pierdes\n· Rompe cajas para conseguir caramelos; los barriles de aceite explotan\n· Ralentiza con miel y prende con chile: caramelo tostado\n· Ralentiza con miel y golpea con albóndigas: trampa pegajosa\n· De 1 a 3 estrellas según el flan restante; más estrellas, más premios\n· Usa las monedas en el taller para mejorar torres para siempre
 194|Aspectos de chef
 195|Crear
 196|Combina a tu gusto\npeinado, ropa, gorro\narma, colores
@@ -199,7 +199,7 @@
 198|En combate
 199|Elegir
 200|{0} gemas
-201|Queso +100
+201|Monedas +100
 202|Faltan gemas
 203|Héroe cambiado
 204|Nuevo aspecto equipado
@@ -215,24 +215,24 @@
 214|Nivel máx.
 215|Mejorar con puntos ×{0}
 216|Mejorar ({0}      )
-217|Falta queso. Juega un nivel o mira la tienda
+217|No tienes suficientes monedas. Juega un nivel o mira la tienda
 218|¡Mejorado! Se aplica en la próxima batalla
 219|Caja oferta del día
-220|300 gemas + 500 quesos
+220|300 gemas + 500 monedas
 221|Comprado hoy
 222|¥12  -70 %
-223|Queso gratis diario
+223|Monedas gratis del día
 224|Vuelve mañana
 225|Reclamar gratis
 226|60 gemas
 227|980 gemas
-228|1000 quesos
-229|3000 quesos
+228|1000 monedas
+229|3000 monedas
 230|Recarga de gemas · Prueba
-231|Queso y cajas
-232|Aspectos legendarios · Queso · Puntos
+231|Monedas y cajas
+232|Skins legendarias · Monedas · Puntos
 233|Faltan gemas. Recarga arriba
-234|Queso +{0}
+234|Monedas +{0}
 235|Pago de prueba
 236|Pago de prueba: no se cobra dinero real, todo llega al instante.\nSe cambiará por compras de App Store antes del lanzamiento.
 237|Cancelar
@@ -241,10 +241,10 @@
 240|Gemas +{0} recibidas
 241|Aspecto de chef legendario
 242|Puntos de mejora de torre
-243|Un montón de queso
+243|Un montón de monedas
 244|{0} · Añadido a aspectos de chef
 245|×{0} · Mejora gratis en el taller de torres
-246|+{0} quesos
+246|+{0} monedas
 247|Recoger
 248|Calentando sartenes… {0}%
 249|Alianza del wok
@@ -253,7 +253,7 @@
 252|Taller de miel
 253|Cantina nocturna
 254|¡Una partida!
-255|¡Defended el queso!
+255|¡Defended el puesto de flan!
 256|Yo armo grupo
 257|¡Gracias!
 258|¡Bien jugado!
@@ -262,7 +262,7 @@
 261|¡Al ataque!
 262|Acabo de terminar, espérame un poco
 263|¿Hasta qué Locura llegaste hoy en Defensa?
-264|Yo me encargo del queso
+264|Yo me encargo del puesto de flan
 265|Voy a abrir una sala
 266|Mis amigos {0}
 267|Trofeos {0}  ·  En línea (IA)
@@ -290,7 +290,7 @@
 289|Miembros {0}/30  ·  Trofeos del club {1}
 290|Chat del club
 291|Salir del club
-292|Yo (chef aprendiz)
+292|Yo (Confitero Novato)
 293|Trofeos {0}  ·  Líder
 294|Trofeos {0}  ·  Miembro (IA)
 295|El juego en línea aún no está activo: los miembros son chefs IA guardados en este dispositivo
@@ -301,18 +301,18 @@
 300|Enviar
 301|El juego en línea aún no está activo: es una IA que responde sola
 302|¡Miel + chile = crítico de caramelo!
-303|Choque de queso: junta 10 quesos y aguanta para ganar.
-304|Si te derriban, sueltas tu queso. Ten cuidado.
+303|Botín de Caramelos: consigue 10 caramelos y aguanta para ganar.
+304|Si te derriban, sueltas tus caramelos. Ten cuidado.
 305|Guarda tu súper hasta llenarlo y da la vuelta a la partida.
 306|Stove Brawl
 307|¡Empieza!
 308|Dificultad: {0} · {1} ratoneras · {2} oleadas
 309|Gran salteado ardiente
-310|¡Derribado! Soltaste {0} quesos, vuelves en 3 s
+310|¡Derribado! Soltaste {0} caramelos, vuelves en 3 s
 311|¡Llega la oleada {0}!
-312|Faltan monedas de queso. Derrota ratas para ganar más
+312|No tienes suficientes caramelos. Derrota ratas para ganar más
 313|Torre Nv{0}
-314|Faltan monedas de queso. Derrota ratas y rompe cajas
+314|No tienes suficientes caramelos. Derrota ratas y rompe cajas
 315|¡10 quesos! Aguanta {0} s
 316|¡El rival tiene 10 quesos! Derríbalos
 317|Lanzallamas chile  60
@@ -321,7 +321,7 @@
 320|Oleada {0}/{1}
 321|Próxima oleada: 0:{0}
 322|Ratas restantes: {0}
-323|Monedas de queso {0}
+323|Caramelos {0}
 324|¡Aguanta {0} s!
 325|   Al rival le faltan {0} s
 326|SÚPER
@@ -330,7 +330,7 @@
 329|¡«{0}» superado!
 330|«{0}» fallido
 331|Resistido {0}/{1} · {2} repelidas
-332|Queso {0} · {1} repelidas
+332|Caramelos {0} · {1} repelidas
 333|Jugar otra vez
 334|{0} derribó a {1}
 335|Tú
@@ -537,7 +537,7 @@
 536|Prórroga: ¡el siguiente gol gana!
 537|{0} se desconectó, la IA lo reemplaza
 538|{0} ha vuelto
-539|Chef{0}
+539|Gelatina{0}
 540|Servidor de prueba
 541|Sin conexión · contra IA
 542|Conectando…
@@ -592,19 +592,19 @@
 591|Informe
 592|Expediente del Rey Rata
 593|Número {0}
-594|Ratas evolucionadas en Defensa del fogón esta semana
+594|Ratas evolucionadas en Fortaleza de Flan esta semana
 595|Ratadex
 596|Aún no hay información para esta página
 597|Aún no te has enfrentado
 598|Derrotadas: {0}
 599|Habilidad
 600|Debilidad
-601|Aparece en: Defensa del fogón
+601|Aparece en: Fortaleza de Flan
 602|???
 603|SEMANA
 604|Muestras de evolución
-605|Aún no la has visto.\nEncuéntrala en Defensa del fogón para desbloquear esta página.
-606|En Defensa del fogón esta semana
+605|Aún no la has visto.\nEncuéntrala en Fortaleza de Flan para desbloquear esta página.
+606|En Fortaleza de Flan esta semana
 607|Rata empapada
 608|Rata tapadera
 609|Rata excavadora
@@ -621,7 +621,7 @@
 620|Un montículo avisa por dónde sale; queda aturdida 1 s
 621|Cuatro ratas apiladas; los ataques de área las dispersan
 622|Lentas apiladas; ataques a un objetivo +50 % de daño
-623|Te ignora, corre al queso, roba 3 y huye
+623|Te ignora, corre al puesto de flan, mordisquea 3 y huye
 624|Poca vida; la miel la deja pegada
 625|Casco de chapa: los 3 primeros golpes del héroe hacen la mitad
 626|Débil ante torres y área: +50 % de daño
@@ -681,22 +681,22 @@
 680|{0} d {1} h
 681|{0} h {1} min
 682|Clasificatoria
-683|Queso semanal
+683|Monedas de la semana
 684|Global
 685|Mi país
 686|Puesto
 687|Insignia de rango
 688|Puntos de rango
-689|Queso esta semana
+689|Monedas esta semana
 690|Conectando con el servidor de clasificación…
 691|El servidor de clasificación aún no está activo; la clasificación global no está disponible
 692|Las insignias se otorgan cada semana: {0} (en {1}) · Juega {2} partidas clasificatorias esta semana para participar · Las partidas contra IA no cuentan
-693|Queso ganado online esta semana (victoria 90, empate 40, derrota 15, +5 por queso recogido en Batalla de queso) · Se reinicia {0}
+693|Monedas ganadas en partidas online esta semana (victoria 90, empate 40, derrota 15, +5 por caramelo recogido en Botín de Caramelos) · Se reinicia {0}
 694|No se puede conectar con el servidor de clasificación. Inténtalo más tarde
 695|Aún no hay nadie. ¡Juega una partida online para aparecer!
-696|Nadie ha ganado queso esta semana
+696|Nadie ha ganado monedas esta semana
 697|Juega una partida online para clasificarte
-698|Aún sin queso esta semana
+698|Aún no tienes monedas esta semana
 699|Tu puesto aparece cuando estés conectado
 700|Servidor de clasificación no disponible
 701|Cambiar nombre
@@ -714,7 +714,7 @@
 713|Puesto nacional
 714|Victorias clasificatorias
 715|Partidas clasificatorias
-716|Queso total
+716|Monedas totales
 717|Insignias anteriores
 718|Aún no tienes insignias anteriores: juega {0} clasificatorias en una semana y recibe la primera el lunes
 719|Se muestra al conectar con el servidor de clasificación
@@ -767,8 +767,8 @@
 766|Puntos de rango {0}
 767|Próximo reparto {0} (en {1})
 768|Esta semana {0}/{1}
-769|Mejorar {0} queso
-770|No tienes suficiente queso
+769|Mejorar {0} monedas
+770|Monedas insuficientes
 771|¡Nivel {0}! Ataque y vida +{1}%
 772|Código de 7 caracteres
 773|El código de equipo tiene 7 caracteres
@@ -793,7 +793,7 @@
 792|hace {0} min
 793|hace {0} h
 794|hace {0} d
-795|Queso {0} : {1}
+795|Caramelos {0} : {1}
 796|Sin repetición
 797|Destacados {0}
 798|Destacado {0}/{1}
@@ -802,7 +802,7 @@
 801|Doble KO
 802|{0} ratas eliminadas
 803|Buen KO
-804|{0} quesos seguidos
+804|{0} caramelos atrapados
 805|Gol del equipo
 806|Momento súper
 807|Gran momento
@@ -810,29 +810,29 @@
 809|Destacados terminados
 810|Ver de nuevo
 811|Repetición completa
-812|Al Caldero
-813|Conviértelo en bola de masa · llévalo a tu caldero, gana quien llegue a 5
-814|¡Convierte a los rivales en bolas de masa y llévalos a tu caldero! 5 en el caldero ganan
-815|¡Hazlo bola y al caldero!
-816|¡Bola de masa!
-817|¡Eres una bola de masa! Si te cargan, te cocinan: toca sin parar para soltarte
+812|Guiso de Gelatina
+813|KO en flan · llévalo a tu plato, gana el primero en 5
+814|¡Convierte a los rivales en flan y llévalos a tu plato! 5 en el plato gana
+815|¡Hazlos flan y al plato!
+816|¡Hecho flan!
+817|¡Eres un flan! Si te llevan, acabarás en el plato: toca sin parar para escapar
 818|¡Se soltó!
 819|¡Se cayó!
 820|¡Cargado!
 821|¡Te están llevando! Toca sin parar para soltarte
 822|¡Forcejea!
 823|¡De vuelta!
-824|¡Empate! Prórroga: gana el próximo equipo que meta a alguien al caldero
-825|¡Al caldero! +1
-826|¡{0} metió a {1} al caldero!
-827|{0} al caldero
+824|¡Empate! Prórroga: gana el próximo equipo que emplate a alguien
+825|¡Al plato! +1
+826|¡{0} emplató a {1}!
+827|{0} emplatados
 828|Prórroga
 829|Actualiza el juego
 830|Un compañero tiene que actualizar el juego
 831|Actualiza el juego para jugar este modo con tu equipo
 832|Forcejeo
 833|¡Toca rápido para soltarte! {0}%
-834|{0} a la olla seguidos
+834|{0} emplatados seguidos
 835|Recetas
 836|El primer jugador del mundo en cocinar este plato en línea queda en el recetario para siempre
 837|El servidor clasificatorio aún no está abierto, no se ven los primeros mundiales
@@ -841,7 +841,7 @@
 840|Cocínalo en la olla para ver su efecto
 841|Primero mundial
 842|Nadie todavía
-843|Olla de reglas
+843|Olla Revoltijo
 844|Echa ingredientes a la olla · Cada plato cambia las reglas · Gana quien haga 5
 845|Echa ingredientes a la olla para cocinar. ¡Gana quien haga 5 platos primero!
 846|¡Echa comida, cambia las reglas!
@@ -894,9 +894,9 @@
 893|Reglas de vuelta a la normalidad
 894|Guarida del Rey Rata
 895|Soborna al Rey Rata
-896|Pelea por queso · alimenta al Rey Rata para que muerda al rival, gana la mejor oferta
-897|¡Da queso para contratar al Rey Rata, junta 10 y gana!
-898|¡Contrata al Rey Rata con queso!
+896|Pelea de caramelos · dale caramelos al Rey Rata para que muerda al rival, gana la mejor oferta
+897|¡Dale caramelos al Rey Rata y junta 10 para ganar!
+898|¡Contrata al Rey Rata con caramelos!
 899|Alimentar
 900|Rey Rata  {0} : {1}
 901|Alimentado +1
@@ -904,15 +904,15 @@
 903|¡Sobornado!
 904|¡El Rey Rata cambió de bando! Ahora muerde al rival
 905|¡Sobornamos al Rey Rata! Va a por el rival
-906|¡El Rey Rata se volvió contra nosotros! Dale queso para recuperarlo
-907|¡El rival sobornó al Rey Rata! Dale queso para recuperarlo
-908|Sopa de cambio
-909|Fútbol de queso · Salpica a un rival con sopa de cambio y controla su cuerpo 8 s
-910|¡Lanza la sopa de cambio y controla a un rival! ¡Gana quien marque 2 goles!
+906|¡El Rey Rata se volvió contra nosotros! Dale caramelos para recuperarlo
+907|¡El rival sobornó al Rey Rata! Dale caramelos para recuperarlo
+908|Gelatina de Cambio
+909|Patada Gelatina · Lanza gelatina de cambio a un rival y controla su cuerpo 8 s
+910|¡Lanza la gelatina de cambio y controla a un rival! ¡Gana quien marque 2 goles!
 911|¡Salpica a un rival y cambia de cuerpo!
-912|¡Apareció un tazón de sopa de cambio!
-913|¡Tienes sopa de cambio!
-914|¡Sopa de cambio! Toca atacar para salpicar a un rival y cambiar de cuerpo 8 s
+912|¡Apareció una gelatina de cambio!
+913|¡Tienes gelatina de cambio!
+914|¡Gelatina de cambio! Toca atacar para lanzarla a un rival y cambiar de cuerpo 8 s
 915|Fallaste
 916|¡Acertaste! Controlas el cuerpo de {0} 8 s
 917|¡Te salpicaron! Controlas el cuerpo de {0} 8 s
@@ -927,12 +927,30 @@
 926|{0} platos seguidos
 927|Plato cocinado
 928|Sobornó al Rey Rata
-929|Impacto de Sopa de Cambio
+929|Impacto de Gelatina de Cambio
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|¡Estoy jugando a Jelly Rumble! ¡Ven a pelear conmigo!
 933|Introduce mi código de invitación #{0} en Crear → Lotes destacados. Tras tu primera partida, los dos recibimos el lote Héroe Estelar.
-934|Jelly Stew: lleva a los rivales derribados a tu olla. ¡El primero en meter 5 gana!
+934|Guiso de Gelatina: convierte a los rivales derribados en flan y llévalos a tu plato. ¡Gana el primero en 5!
 935|Escóndete en los arbustos para volverte invisible. Solo te ven de cerca.
 936|Aléjate un rato del combate y tu salud se recuperará.
 937|Guarda tu Súper hasta que esté lleno y ¡haz temblar a tus rivales!
+938|Gráficos
+939|Calidad gráfica
+940|Auto
+941|Fluido
+942|Equilibrado
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Gasta menos batería, sin tirones. Ideal para móviles antiguos.
+947|Nítido y fluido. Estable en la mayoría de móviles.
+948|Imagen HD nativa, sombras suaves, antialiasing.
+949|Lo más nítido: antialiasing 4x, sombras ultra, modelos más detallados. Gasta más batería.
+950|Elige la mejor calidad para tu móvil y la baja si la partida va a tirones. Ahora: {0}
+951|Vista 3D {0}p · Menús y textos siempre en HD nativo
+952|Fotogramas
+953|{0} FPS
+954|Más fotogramas se ve más fluido, pero gasta más batería y calienta más.
+955|Volver a ajustes

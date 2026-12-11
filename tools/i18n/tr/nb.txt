@@ -8,33 +8,33 @@
 7|Mekanisk kjøkken
 8|Den store keiserhallen
 9|Bossutfordring: Rottekongens arena
-10|Osteran + raid
-11|Fri kokk (kokken slår tilbake)
+10|Kapp godteriet + raid
+11|Frikokk (Godtemesteren slår tilbake)
 12|Uendelig rottesverm + verdensrangering
-13|Inngangsdisken
-14|Grillbakgården
-15|Kjøleromsgangen
-16|Bakeriverksted
-17|Sjømatbod
-18|Midnattskjøkken
-19|Gullsuppehallen
-20|Krydderbasar
-21|Ostekjeller
-22|Grønt kjøkken
-23|Varmovnsbanen
-24|Komfyrforsvar
-25|Ostekamp
-26|Ostefotball
+13|Dessertdisken
+14|Karamellsmuget
+15|Iskremhvelvet
+16|Kakebakeriet
+17|Brusbrygga
+18|Midnattsgodterifabrikken
+19|Den gylne puddinghallen
+20|Godtemarkedet
+21|Vingummikjelleren
+22|Matchabanen
+23|Lavakakearenaen
+24|Puddingborgen
+25|Godteskatten
+26|Gelé-spark
 27|Action-tårnforsvar · Hold ut 5 bølger
-28|Osteslagsmål · Krympende tåke, samle 10
-29|Kjøkkenbane · Slå osteballen med pannen i ovnsmålet
+28|Godtekamp · giftskyen krymper, samle 10
+29|Kjøkkenbane · Slå geléballen med pannen i ovnsmålet
 30|Kampanje
 31|Ni kjøkken helt til keiserhallen
 32|Bossutfordring
 33|Rottekongens arena, tre bølger avgjør
-34|Osteran
-35|Ta osten i midten, se opp for raid
-36|Kokken slår tilbake
+34|Kapp godteriet
+35|Kapp godteriet i midten, pass deg for raid
+36|Godtemesteren slår tilbake
 37|Ingen tårn, bare kokken og en panne
 38|Uendelig sverm
 39|Ingen slutt. Hvor mange bølger klarer du?
@@ -43,7 +43,7 @@
 42|Honningkrukke
 43|Klassisk hvit kokk
 44|Hvit kokkejakke · Sølvsvart wok
-45|Gullkokk
+45|Gyllen konditor
 46|Gullwok og skjerf · Stjerneaura
 47|Flammekokk
 48|Karmosinrød drakt · Brennende wok
@@ -63,7 +63,7 @@
 62|Honningbremsing pluss chiliild gir karamell-kritisk!
 63|Kjøttboller på brennende rotter = «wokeksplosjon» med større område
 64|Kjøttboller på honningbremsede rotter etterlater en klissfelle
-65|Knus kasser for ost. Oljetønner eksploderer
+65|Knus kasser for godteri. Oljefat eksploderer
 66|Tårn kan oppgraderes to ganger og endrer utseende på maks
 67|Lydløs
 68|Lyd
@@ -72,10 +72,10 @@
 71|Egen figur
 72|300 edelsteiner
 73|Velg kamp
-74|Kokkepass
+74|Gelépass
 75|Tårnverksted
-76|Kokkebutikk
-77|Lærlingkokk
+76|Gelébutikk
+77|Konditorlærling
 78|Rangliste kommer snart
 79|Venner
 80|Klubb
@@ -118,14 +118,14 @@
 117|Meg
 118|Kjør!
 119|Samarbeid for 4: forsvar komfyren og slå rottene tilbake!
-120|Samle 10 oster og hold ut for å vinne!
-121|Spark osteballen i motstanderens mål!
+120|Kapp 10 godterier og hold dem for å vinne!
+121|Spark geléballen i motstanderens mål!
 122|Kamp!
 123|Kart · {0}
 124|Varmer pannene… 0%
 125|Samarbeid for 4: forsvar komfyren, slå rottene tilbake!
 126|Spesialbrett
-127|Stopp rottene fra å stjele osten!
+127|Stopp rottene fra å gnage på den store puddingen!
 128|Slå og scor, knus den røde ovnen!
 129|Ekstrembrett
 130|Solo · Forsvar brett 6
@@ -143,11 +143,11 @@
 142|Brett {0}
 143|Fullfør forrige brett for å låse opp
 144|Tårnforsvar · Brett {0} {1}  |  5 bølger · Chili-/honningtårn
-145|2 kister (300 ost)
+145|2 kister (300 mynter)
 146|50 edelsteiner
 147|Overraskelsesboks
-148|100 ost
-149|150 ost
+148|100 mynter
+149|150 mynter
 150|10 edelsteiner
 151|Kokkelue (pass-XP +100)
 152|Hentet
@@ -160,14 +160,14 @@
 159|Sluttbelønning +45
 160|Nv.30 låser opp: Mecha-kokk
 161|Dagens oppdrag
-162|Beseir 15 rotter i Komfyrforsvar
-163|Samle totalt 50 oster
+162|Beseir 15 rotter i Puddingborgen
+163|Plukk opp 50 godterier totalt
 164|Plasser 4 forsvarstårn
 165|Aktiver Deluxe
 166|Deluxe aktiv, tid igjen: 14 dager
 167|Deluxe-pass aktivert!
 168|Aktiver Deluxe for å hente
-169|Overraskelsesboks: 400 ost
+169|Overraskelsesboks: 400 mynter
 170|Overraskelsesboks: 30 edelsteiner
 171|Overraskelsesboks: pass-XP +150
 172|Fikk: {0}
@@ -191,7 +191,7 @@
 190|Låst
 191|Fullfør brett {0} først
 192|Spillguide
-193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten stjeler ost; mister du alle 20, taper du\n· Knus kasser for ost; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med kjøttboller: klissfelle\n· 1–3 stjerner etter gjenværende ost; flere stjerner, flere belønninger\n· Bruk ost i verkstedet for å oppgradere tårn for godt
+193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten gnager pudding; mister du alle 20, taper du\n· Knus kasser for godteri; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med kjøttboller: klissfelle\n· 1–3 stjerner etter gjenværende pudding; flere stjerner, flere belønninger\n· Bruk mynter i verkstedet for å oppgradere tårn for godt
 194|Kokkedrakter
 195|Lag
 196|Sett sammen selv\nfrisyre, klær, hatt\nvåpen, farger
@@ -199,7 +199,7 @@
 198|I kamp
 199|Velg
 200|{0} edelsteiner
-201|Ost +100
+201|Mynter +100
 202|For få edelsteiner
 203|Helt byttet
 204|Ny drakt på
@@ -215,24 +215,24 @@
 214|Maks nivå
 215|Oppgrader med poeng ×{0}
 216|Oppgrader ({0}      )
-217|For lite ost. Spill et brett eller sjekk butikken
+217|Ikke nok mynter. Spill et nivå eller se i butikken
 218|Oppgradert! Gjelder fra neste kamp
 219|Dagens tilbud
-220|300 edelsteiner + 500 ost
+220|300 edelsteiner + 500 mynter
 221|Kjøpt i dag
 222|¥12  -70 %
-223|Gratis ost i dag
+223|Daglige gratis mynter
 224|Kom tilbake i morgen
 225|Hent gratis
 226|60 edelsteiner
 227|980 edelsteiner
-228|1000 ost
-229|3000 ost
+228|1000 mynter
+229|3000 mynter
 230|Edelsteiner · Test
-231|Ost og bokser
-232|Legendariske drakter · Ost · Poeng
+231|Mynter og bokser
+232|Legendariske skins · Mynter · Poeng
 233|For få edelsteiner. Fyll på ovenfor
-234|Ost +{0}
+234|Mynter +{0}
 235|Testbetaling
 236|Beta-testbetaling: ingen ekte penger trekkes, alt kommer med en gang.\nByttes ut med App Store-kjøp før lansering.
 237|Avbryt
@@ -241,10 +241,10 @@
 240|Edelsteiner +{0} mottatt
 241|Legendarisk kokkedrakt
 242|Tårnoppgraderingspoeng
-243|En haug med ost
+243|En haug med mynter
 244|{0} · Lagt til i kokkedrakter
 245|×{0} · Gratis oppgradering i tårnverkstedet
-246|+{0} ost
+246|+{0} mynter
 247|Ta imot
 248|Varmer pannene… {0}%
 249|Wokalliansen
@@ -253,7 +253,7 @@
 252|Honningverkstedet
 253|Nattkantina
 254|En runde!
-255|Vokt osten!
+255|Vokt puddingbordet!
 256|Jeg lager lag
 257|Takk!
 258|Bra spilt!
@@ -262,7 +262,7 @@
 261|Angrep!
 262|Ble nettopp ferdig, vent litt
 263|Hvilken Galskap kom du til i Forsvar i dag?
-264|Overlat osten til meg
+264|Overlat puddingbordet til meg
 265|Jeg åpner et rom
 266|Mine venner {0}
 267|Pokaler {0}  ·  På nett (KI)
@@ -290,7 +290,7 @@
 289|Medlemmer {0}/30  ·  Klubbpokaler {1}
 290|Klubbchat
 291|Forlat klubben
-292|Meg (lærlingkokk)
+292|Meg (Konditorlærling)
 293|Pokaler {0}  ·  Leder
 294|Pokaler {0}  ·  Medlem (KI)
 295|Nettspill er ikke åpent ennå: medlemmene er KI-kokker lagret på denne enheten
@@ -301,18 +301,18 @@
 300|Send
 301|Nettspill er ikke åpent ennå: dette er en KI som svarer selv
 302|Honning pluss chili gir karamell-kritisk!
-303|Ostekamp: samle 10 oster og hold ut for å vinne.
-304|Blir du slått ut, mister du osten din. Vær forsiktig.
+303|Godteskatten: kapp 10 godterier og hold dem for å vinne.
+304|Blir du slått ut, mister du godteriet ditt. Vær forsiktig.
 305|Spar superen til den er full, og snu kampen.
 306|Stove Brawl
 307|Start!
 308|Vanskelighet: {0} · {1} rottehull · {2} bølger
 309|Stor flammesving
-310|Slått ut! Mistet {0} ost, tilbake om 3 s
+310|Slått ut! Mistet {0} godterier, tilbake om 3 s
 311|Bølge {0} kommer!
-312|For få ostemynter. Beseir rotter for å tjene mer
+312|Ikke nok godteri. Beseir rotter for å tjene mer
 313|Tårn nv{0}
-314|For få ostemynter. Beseir rotter og knus kasser
+314|Ikke nok godteri. Beseir rotter og knus kasser
 315|10 oster! Hold ut {0} s
 316|Motstanderne har 10 oster! Slå dem ut
 317|Chiliflamme  60
@@ -321,7 +321,7 @@
 320|Bølge {0}/{1}
 321|Neste bølge: 0:{0}
 322|Rotter igjen: {0}
-323|Ostemynter {0}
+323|Godteri {0}
 324|Hold ut {0} s!
 325|   Motstander: {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|«{0}» fullført!
 330|«{0}» mislyktes
 331|Holdt {0}/{1} · {2} slått tilbake
-332|Ost {0} · {1} slått tilbake
+332|Godteri {0} · {1} slått tilbake
 333|Spill igjen
 334|{0} slo ut {1}
 335|Du
@@ -537,7 +537,7 @@
 536|Ekstraomganger: neste mål vinner!
 537|{0} koblet fra, KI tar over
 538|{0} er tilbake
-539|Kokk{0}
+539|Gelé{0}
 540|Testserver
 541|Uten nett · mot KI
 542|Kobler til…
@@ -592,19 +592,19 @@
 591|Info
 592|Rottekongens mappe
 593|Utgave {0}
-594|Utviklede rotter i Komfyrforsvar denne uken
+594|Utviklede rotter i Puddingborgen denne uken
 595|Rotteleksikon
 596|Ingen info for denne siden ennå
 597|Ikke møtt ennå
 598|Beseiret: {0}
 599|Triks
 600|Svakhet
-601|Finnes i: Komfyrforsvar
+601|Finnes i: Puddingborgen
 602|???
 603|UKE
 604|Evolusjonsprøver
-605|Ikke møtt ennå.\nMøt den i Komfyrforsvar for å låse opp siden.
-606|I Komfyrforsvar denne uken
+605|Ikke møtt ennå.\nMøt den i Puddingborgen for å låse opp siden.
+606|I Puddingborgen denne uken
 607|Våt rotte
 608|Lokkrotte
 609|Graverotte
@@ -621,7 +621,7 @@
 620|En jordhaug viser hvor den kommer opp; svimmel 1 s
 621|Fire rotter i en stabel; områdeangrep sprer dem
 622|Trege i stabel; enkeltmålangrep +50 % skade
-623|Overser deg, løper til osten, stjeler 3 og stikker
+623|Overser deg, løper til puddingbordet, gnager 3 og stikker
 624|Lite liv; honning holder den fast
 625|Korkhjelm: heltens 3 første slag gjør halv skade
 626|Svak mot tårn og områdeangrep: +50 % skade
@@ -681,22 +681,22 @@
 680|{0} d {1} t
 681|{0} t {1} min
 682|Rangert
-683|Ukens ost
+683|Ukens mynter
 684|Hele verden
 685|Mitt land
 686|Plass
 687|Rangmerke
 688|Rangpoeng
-689|Ost denne uken
+689|Mynter denne uken
 690|Kobler til rangeringsserveren…
 691|Rangeringsserveren er ikke åpnet ennå, så verdenslisten er ikke tilgjengelig
 692|Rangmerker deles ut hver uke: {0} (om {1}) · Spill {2} rangerte kamper denne uken for å være med · Kamper mot AI teller ikke
-693|Ost vunnet i nettkamper denne uken (seier 90, uavgjort 40, tap 15, +5 per ost plukket opp i Ostekamp) · Nullstilles {0}
+693|Mynter tjent i nettkamper denne uken (seier 90, uavgjort 40, tap 15, +5 per godteri plukket opp i Godteskatten) · Nullstilles {0}
 694|Får ikke kontakt med rangeringsserveren. Prøv igjen senere
 695|Ingen her ennå. Spill én nettkamp for å komme med!
-696|Ingen har vunnet ost denne uken
+696|Ingen har tjent mynter denne uken
 697|Spill én nettkamp for å komme på listen
-698|Ingen ost denne uken ennå
+698|Ingen mynter denne uken ennå
 699|Plassen din vises når du er på nett
 700|Får ikke kontakt med rangeringsserveren
 701|Gi nytt navn
@@ -714,7 +714,7 @@
 713|Plass i landet
 714|Rangerte seire
 715|Rangerte kamper
-716|Ost totalt
+716|Mynter totalt
 717|Tidligere rangmerker
 718|Ingen tidligere merker ennå: spill {0} rangerte kamper i en uke, så får du det første på mandag
 719|Vises når rangeringsserveren er tilkoblet
@@ -767,8 +767,8 @@
 766|Rangpoeng {0}
 767|Neste utdeling {0} (om {1})
 768|Denne uken {0}/{1}
-769|Oppgrader {0} ost
-770|Ikke nok ost
+769|Oppgrader {0} mynter
+770|Ikke nok mynter
 771|Nivå {0}! Angrep og HP +{1}%
 772|Kode på 7 tegn
 773|Lagkoden har 7 tegn
@@ -793,7 +793,7 @@
 792|for {0} min siden
 793|for {0} t siden
 794|for {0} d siden
-795|Ost {0} : {1}
+795|Godteri {0} : {1}
 796|Ingen reprise
 797|Høydepunkter {0}
 798|Høydepunkt {0}/{1}
@@ -802,7 +802,7 @@
 801|Dobbel-KO
 802|{0} rotter ryddet
 803|Fin KO
-804|{0} oster på rad
+804|Kappet {0} godterier
 805|Lagmål
 806|Superøyeblikk
 807|Flott øyeblikk
@@ -810,29 +810,29 @@
 809|Høydepunktene er ferdige
 810|Se igjen
 811|Hele reprisen
-812|I gryta
-813|Slå til en dumpling · bær den til gryta di, først til 5 vinner
-814|Slå motstanderne til dumplinger og bær dem til gryta di! 5 i gryta vinner
-815|Lag dumpling, i gryta!
-816|Ble dumpling!
-817|Du er en dumpling! Blir du båret bort, havner du i gryta — trykk som besatt for å komme løs
+812|Gelégryte
+813|KO til pudding · bær den til tallerkenen din, først til 5 vinner
+814|Gjør motstandere om til pudding og bær dem til tallerkenen din! 5 på tallerkenen vinner
+815|Pudding og på tallerkenen!
+816|Ble pudding!
+817|Du er en pudding! Bæres du bort, havner du på tallerkenen – trykk som en gal for å komme løs
 818|Kom løs!
 819|Mistet!
 820|Løftet opp!
 821|Du blir båret bort! Trykk som besatt for å komme løs
 822|Vri deg!
 823|Tilbake!
-824|Uavgjort! Ekstraomgang: neste lag som får noen i gryta vinner
-825|I gryta! +1
-826|{0} puttet {1} i gryta!
-827|{0} i gryta
+824|Uavgjort! Ekstraomganger: neste lag som serverer noen vinner
+825|På tallerkenen! +1
+826|{0} serverte {1}!
+827|{0} servert
 828|Ekstraomgang
 829|Oppdater spillet
 830|En lagkamerat må oppdatere spillet
 831|Oppdater spillet for å spille denne modusen med laget
 832|Sprell
 833|Trykk fort for å slite deg løs! {0}%
-834|{0} i gryta på rad
+834|{0} servert på rad
 835|Oppskrifter
 836|Den første spilleren i verden som lager denne retten på nett, får navnet sitt i oppskriftsboka for alltid
 837|Rangeringsserveren er ikke åpen ennå, verdensførste vises ikke
@@ -841,7 +841,7 @@
 840|Lag den i gryta for å se effekten
 841|Verdens første
 842|Ingen ennå
-843|Regelgryta
+843|Miksegryta
 844|Kast ingredienser i gryta · Hver rett endrer reglene · Først til 5 vinner
 845|Kast ingredienser i gryta for å lage retter. Først til 5 retter vinner!
 846|Kast mat, endre reglene!
@@ -894,9 +894,9 @@
 893|Reglene er normale igjen
 894|Rottekongens hule
 895|Bestikk rottekongen
-896|Osteslåsskamp · fôr rottekongen så den biter motstanderne – høyeste bud vinner
-897|Gi ost for å leie rottekongen, ha 10 for å vinne!
-898|Lei rottekongen med ost!
+896|Godtekamp · gi Rottekongen godteri så han biter motstanderen, høyeste bud vinner
+897|Gi godteri til Rottekongen, hold 10 for å vinne!
+898|Lei Rottekongen med godteri!
 899|Fôr
 900|Rottekongen  {0} : {1}
 901|Fôret +1
@@ -904,15 +904,15 @@
 903|Bestukket!
 904|Rottekongen byttet side! Nå biter den motstanderne
 905|Vi bestakk rottekongen! Den går etter motstanderne
-906|Rottekongen vendte seg mot oss! Gi ost for å vinne den tilbake
-907|Motstanderne bestakk rottekongen! Gi ost for å vinne den tilbake
-908|Byttesuppe
-909|Ostefotball · Sprut byttesuppe på en motstander og styr kroppen hans i 8 s
-910|Sprut byttesuppe og styr en motstander. Først til 2 mål vinner!
+906|Rottekongen har vendt seg mot oss! Gi ham godteri for å vinne ham tilbake
+907|Motstanderen bestakk Rottekongen! Gi ham godteri for å vinne ham tilbake
+908|Byttegelé
+909|Gelé-spark · Kast byttegelé på en motstander og styr kroppen hans i 8 s
+910|Kast byttegelé og styr en motstander. Først til 2 mål vinner!
 911|Treff en motstander, bytt kropp!
-912|En bolle byttesuppe dukket opp!
-913|Fikk byttesuppe!
-914|Byttesuppe! Trykk angrep, treff en motstander og bytt kropp i 8 s
+912|En byttegelé dukket opp!
+913|Fikk byttegelé!
+914|Byttegelé! Trykk angrep, treff en motstander og bytt kropp i 8 s
 915|Bom
 916|Treff! Du styrer kroppen til {0} i 8 s
 917|Du ble truffet! Du styrer kroppen til {0} i 8 s
@@ -927,12 +927,30 @@
 926|{0} retter på rad
 927|Laget en rett
 928|Bestakk Rottekongen
-929|Byttesuppe-treff
+929|Byttegelé-treff
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|Jeg spiller Jelly Rumble! Bli med og slåss!
 933|Skriv inn invitasjonskoden min #{0} under Lag → Utvalgte pakker. Etter din første kamp får vi begge Stjernehelt-pakken.
-934|Jelly Stew: bær utslåtte motstandere til gryta di. Førstemann til 5 vinner!
+934|Gelégryte: gjør utslåtte motstandere om til pudding og bær dem til tallerkenen din. Først til 5 vinner!
 935|Gjem deg i buskene for å bli usynlig. Motstanderne ser deg bare på nært hold.
 936|Hold deg unna kampen en stund, så fylles helsen opp igjen.
 937|Spar Super-angrepet til det er fullt, og få motstanderne til å vaie!
+938|Grafikk
+939|Grafikkvalitet
+940|Auto
+941|Jevn
+942|Balansert
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Sparer mest batteri, ingen hakking. Best for eldre telefoner.
+947|Skarpt og jevnt. Stabilt på de fleste telefoner.
+948|Innebygd HD-bilde, myke skygger, kantutjevning.
+949|Skarpest: 4x kantutjevning, ultraskygger, de fineste modellene. Bruker mer batteri.
+950|Velger beste kvalitet for telefonen din og senker den hvis kampen begynner å hakke. Nå: {0}
+951|3D-visning {0}p · Menyer og tekst alltid i innebygd HD
+952|Bildefrekvens
+953|{0} FPS
+954|Høyere bildefrekvens er jevnere, men bruker mer batteri og blir varmere.
+955|Tilbake til innstillinger
