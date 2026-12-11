@@ -1029,6 +1029,10 @@ func _build_world() -> void:
 				sun.shadow_blur = 2.4
 				if RenderingServer.get_rendering_device() == null:
 					sun.light_energy = 0.66
+				if not jtheme.is_empty():
+					# 果冻主题（对照荒野乱斗糖果乐园、OvenSmash）：落地影子清楚、边缘不糊，物件压得住地面
+					sun.shadow_opacity = 0.78
+					sun.shadow_blur = 1.1
 	add_child(sun)
 	cam = Camera3D.new()
 	cam.fov = 34.0
@@ -1151,6 +1155,9 @@ func _contact_shadow(parent: Node3D, width: float) -> void:
 		if _c3():
 			# 奶酪争霸 3D：脚下软影改成偏暖的中性深色、淡一些，不再发蓝发黑
 			shadow_mat.albedo_color = Color(0.22, 0.15, 0.10, 0.36)
+			if not jtheme.is_empty():
+				# 果冻主题：地面变暗后暖色软影看不出来，改成冷一点、实一点，物件才像压在地上
+				shadow_mat.albedo_color = Color(0.03, 0.06, 0.14, 0.58)
 		shadow_mat.albedo_texture = tex
 		shadow_mat.render_priority = -1
 	var mi := MeshInstance3D.new()
@@ -1605,6 +1612,9 @@ func _c3_polish(root: Node, file: String) -> void:
 				var m: StandardMaterial3D = m0.duplicate()
 				m.albedo_color = Color(m.albedo_color.r * 1.05, m.albedo_color.g * 1.05, m.albedo_color.b * 1.05, m.albedo_color.a)
 				_c3_grade(m, file)
+				if file.begins_with(JellyMap.DIR) and m.albedo_texture != null and not file.ends_with("jelly_bush.glb"):
+					mi.set_surface_override_material(si, _jelly_prop_mat(m.albedo_texture, file))
+					continue
 				if file.begins_with(JellyMap.DIR):
 					# 用户用 TRELLIS 做的果冻件：贴图本身是亮的糖果色，但这套战斗灯光会把模型压暗成暗红/土黄。
 					# 用贴图自发一点光把暗面托起来（像糖果透光），再加一圈边缘光，颜色接近参考图
@@ -1617,6 +1627,23 @@ func _c3_polish(root: Node, file: String) -> void:
 					m.rim = 0.35
 					m.rim_tint = 0.7
 				mi.set_surface_override_material(si, m)
+
+
+var _jprop_mats: Dictionary = {}
+func _jelly_prop_mat(tex: Texture2D, file: String) -> ShaderMaterial:
+	# 用户做的果冻件换成果冻材质（assets/shaders/zt_jelly_prop.gdshader）；方块和长条按这张图的果冻色重上色
+	var key: String = file + str(tex.get_instance_id())
+	if _jprop_mats.has(key):
+		return _jprop_mats[key]
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://assets/shaders/zt_jelly_prop.gdshader")
+	mat.set_shader_parameter("tex", tex)
+	var col: Color = jtheme.get("jelly_" + file.get_file().get_basename(), Color(0, 0, 0, 0))
+	mat.set_shader_parameter("recolor", 0.0 if col.a == 0.0 else 1.0)
+	if col.a > 0.0:
+		mat.set_shader_parameter("jelly_color", col)
+	_jprop_mats[key] = mat
+	return mat
 
 
 var _cbush_mats: Dictionary = {}

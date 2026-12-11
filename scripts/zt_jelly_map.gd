@@ -61,6 +61,11 @@ const MAPS: Dictionary = {
 # 岛台顶层：默认用亮的主色；主色和地面同色系的图单独给（抹茶球场绿地配草莓粉）
 const ISLAND_TOP: Dictionary = {"绿茵厨房": Color(1.00, 0.62, 0.76), "冷库通道": Color(0.62, 0.92, 0.86), "奶酪地窖": Color(1.00, 0.80, 0.36),
 	"香料市集": Color(1.00, 0.66, 0.80), "前厅备餐台": Color(1.00, 0.66, 0.80)}
+# 果冻件按图换色（键是 zt_arena 里 jtheme 的 "jelly_<模型名>"）：参考荒野乱斗糖果乐园，一张图里障碍物用 3 种互相跳开的颜色
+# （草丛粉、方块一种、长条一种），不要全图一个粉。没写的图保持模型原色（粉方块、粉长条）
+const JELLY_COLORS: Dictionary = {
+	"香料市集": {"jelly_jelly_cube": Color(0.42, 0.74, 1.00), "jelly_pudding_bar": Color(1.00, 0.72, 0.30)},
+}
 const CREAM: Color = Color(1.00, 0.97, 0.91)
 const CREAM2: Color = Color(0.99, 0.95, 0.88)
 
@@ -79,7 +84,7 @@ static func theme(map_key: String) -> Dictionary:
 	var acc: Color = m[1]
 	var gr: Color = GROUND.get(map_key, Color(0.40, 0.64, 0.64))
 	var white := Color(1, 1, 1)
-	return {
+	var t: Dictionary = {
 		"name": m[0],
 		# 地砖：[砖, 隔一块的砖, 条带砖, 砖缝]，都从地面色推出来，差别很小
 		"floor": [gr, gr.lightened(0.05), gr.lerp(acc, 0.22).darkened(0.04), gr.darkened(0.09)],
@@ -94,6 +99,8 @@ static func theme(map_key: String) -> Dictionary:
 		"bush_lo": Color(0.92, 0.46, 0.68) if gr.g > gr.r else Color(0.32, 0.74, 0.64),
 		"key": map_key,
 	}
+	t.merge(JELLY_COLORS.get(map_key, {}))
+	return t
 
 
 # 槽位的模型：正式模型 > 临时顶替 > fallback（都是相对 assets/zt/ 的路径，和 zt_arena 的 _scene 一样）
