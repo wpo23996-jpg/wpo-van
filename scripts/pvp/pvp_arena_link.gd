@@ -281,7 +281,7 @@ func frame(dt: float, real: float) -> void:
 		_ball(dt)
 	if mode == "guard":
 		_turrets()
-	if mode == "guard" or replay:
+	if mode == "guard" or replay or not lob_vis.is_empty():   # 联机英雄投掷物在各模式都要飞和落地
 		_tower_fx(dt)
 	if mode == "brew" and arena.get("brew") != null:
 		arena.get("brew").net_frame(dt)

@@ -158,6 +158,7 @@ func _ready() -> void:
 			party_size = int(a.substr(13))
 		elif a.begins_with("--hero-json="):
 			hero_kit = W.kit_from_def(load("res://assets/zt/heroes/zt_hero.gd").load_def(a.substr(12)))   # 测试：用这个英雄的打法
+			Engine.set_meta("zt_hero_json", a.substr(12))   # 带画面测试时战斗场景也换上这个英雄
 		elif a.begins_with("--proto="):
 			proto = int(a.substr(8))   # 测试：装成旧包（1 = 313d19f 及更早，不带版本号的包）
 		elif a.begins_with("--lag="):
