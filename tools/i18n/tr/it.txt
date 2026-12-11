@@ -8,8 +8,8 @@
 7|Cucina meccanica
 8|Grande sala imperiale
 9|Sfida boss: arena del Re Ratto
-10|Ruba il formaggio + incursioni
-11|Chef libero (la riscossa dello chef)
+10|Prendi le caramelle + incursioni
+11|Chef libero (Il Maestro Dolciario colpisce ancora)
 12|Ratti infiniti + classifica mondiale
 13|Bancone dei Dolci
 14|Vicolo del Caramello
@@ -26,15 +26,15 @@
 25|Bottino di Caramelle
 26|Calcio Gelatina
 27|Tower defense d'azione · Resisti a 5 ondate
-28|Rissa del formaggio · Nebbia che si stringe, raccogline 10
+28|Rissa di caramelle · nebbia che si stringe, raccogline 10
 29|Campo cucina · Colpisci la palla di formaggio nel forno
 30|Campagna
 31|Nove cucine fino alla sala imperiale
 32|Sfida boss
 33|Arena del Re Ratto, tre ondate decidono
-34|Ruba il formaggio
-35|Prendi il formaggio al centro, attento alle incursioni
-36|La riscossa dello chef
+34|Prendi le caramelle
+35|Prendi le caramelle al centro, attento alle incursioni
+36|Il Maestro Dolciario colpisce ancora
 37|Niente torri, solo lo chef e la padella
 38|Ratti infiniti
 39|Nessuna fine. Quante ondate reggerai?
@@ -43,7 +43,7 @@
 42|Vasetto di miele
 43|Chef bianco classico
 44|Giacca bianca · Wok argento e nero
-45|Chef d'oro
+45|Pasticcere d'Oro
 46|Wok e sciarpa d'oro · Aura stellare
 47|Chef infuocato
 48|Tunica cremisi · Wok in fiamme
@@ -74,8 +74,8 @@
 73|Scegli battaglia
 74|Pass Gelatina
 75|Officina torri
-76|Negozio dello chef
-77|Chef apprendista
+76|Negozio Gelatina
+77|Pasticcere Novellino
 78|Classifica in arrivo
 79|Amici
 80|Club
@@ -118,7 +118,7 @@
 117|Io
 118|Via!
 119|Coop a 4: difendi i fornelli e respingi i ratti!
-120|Raccogli 10 formaggi e resisti per vincere!
+120|Prendi 10 caramelle e resisti per vincere!
 121|Calcia la palla di formaggio nella porta avversaria!
 122|Combatti!
 123|Mappa · {0}
@@ -290,7 +290,7 @@
 289|Membri {0}/30  ·  Trofei del club {1}
 290|Chat del club
 291|Lascia il club
-292|Io (chef apprendista)
+292|Io (Pasticcere Novellino)
 293|Trofei {0}  ·  Capo
 294|Trofei {0}  ·  Membro (IA)
 295|L'online non è ancora attivo: i membri sono chef IA salvati su questo dispositivo
@@ -301,14 +301,14 @@
 300|Invia
 301|L'online non è ancora attivo: è un'IA che risponde da sola
 302|Miele + peperoncino = critico al caramello!
-303|Bottino di Caramelle: raccogli 10 formaggi e resisti per vincere.
-304|Se vieni messo KO perdi il tuo formaggio. Attento.
+303|Bottino di Caramelle: prendi 10 caramelle e resisti per vincere.
+304|Se vieni steso perdi le caramelle. Attenzione.
 305|Tieni la super finché non è piena e ribalta la partita.
 306|Stove Brawl
 307|Via!
 308|Difficoltà: {0} · {1} tane · {2} ondate
 309|Gran saltata infuocata
-310|KO! Persi {0} formaggi, rientri tra 3 s
+310|Steso! Perse {0} caramelle, rientri tra 3 s
 311|Arriva l'ondata {0}!
 312|Monete formaggio insufficienti. Sconfiggi ratti per guadagnarne
 313|Torre Liv{0}
@@ -537,7 +537,7 @@
 536|Supplementari: il prossimo gol vince!
 537|{0} disconnesso, l'IA lo sostituisce
 538|{0} è tornato
-539|Chef{0}
+539|Gelatina{0}
 540|Server di prova
 541|Offline · contro IA
 542|Connessione…
@@ -691,7 +691,7 @@
 690|Connessione al server delle classifiche…
 691|Il server delle classifiche non è ancora attivo: classifica mondiale non disponibile
 692|I distintivi vengono assegnati ogni settimana: {0} (tra {1}) · Gioca {2} partite classificate questa settimana per partecipare · Le partite contro l'IA non contano
-693|Formaggio vinto online questa settimana (vittoria 90, pareggio 40, sconfitta 15, +5 per ogni formaggio raccolto in Bottino di Caramelle) · Si azzera {0}
+693|Formaggio vinto online questa settimana (vittoria 90, pareggio 40, sconfitta 15, +5 per ogni caramella raccolta in Bottino di Caramelle) · Si azzera {0}
 694|Server delle classifiche irraggiungibile. Riprova più tardi
 695|Ancora nessuno. Gioca una partita online per entrare!
 696|Nessuno ha ancora vinto formaggio questa settimana
@@ -793,7 +793,7 @@
 792|{0} min fa
 793|{0} h fa
 794|{0} g fa
-795|Formaggio {0} : {1}
+795|Caramelle {0} : {1}
 796|Nessun replay
 797|Momenti salienti {0}
 798|Momento {0}/{1}
@@ -802,7 +802,7 @@
 801|Doppio KO
 802|{0} ratti spazzati
 803|Bel KO
-804|{0} formaggi di fila
+804|Prese {0} caramelle
 805|Gol di squadra
 806|Momento super
 807|Gran momento
@@ -811,28 +811,28 @@
 810|Rivedi
 811|Replay completo
 812|Stufato di Gelatina
-813|Trasformalo in gnocco · portalo nella tua pentola, vince chi arriva a 5
-814|Trasforma gli avversari in gnocchi e portali nella tua pentola! 5 nella pentola per vincere
-815|Fallo gnocco, in pentola!
-816|È uno gnocco!
-817|Sei uno gnocco! Se ti portano via finisci in pentola: tocca a raffica per liberarti
+813|KO in budino · portalo al tuo piatto, vince chi arriva a 5
+814|Trasforma gli avversari in budini e portali al tuo piatto! 5 nel piatto vincono
+815|Budino e nel piatto!
+816|Ridotto a budino!
+817|Sei un budino! Se ti portano via finisci nel piatto: tocca come un matto per liberarti
 818|Liberato!
 819|Caduto!
 820|Caricato!
 821|Ti stanno portando via! Tocca a raffica per liberarti
 822|Divincolati!
 823|Di nuovo in piedi!
-824|Pareggio! Supplementari: vince la prossima squadra che mette qualcuno in pentola
-825|In pentola! +1
-826|{0} ha messo {1} in pentola!
-827|{0} in pentola
+824|Pareggio! Supplementari: vince la prossima squadra che serve qualcuno
+825|Nel piatto! +1
+826|{0} ha servito {1}!
+827|{0} serviti
 828|Supplementari
 829|Aggiorna il gioco
 830|Un compagno deve aggiornare il gioco
 831|Aggiorna il gioco per giocare questa modalità con la squadra
 832|Divincolati
 833|Tocca veloce per liberarti! {0}%
-834|{0} in pentola di fila
+834|{0} serviti di fila
 835|Ricette
 836|Il primo giocatore al mondo a cucinare questo piatto online resta per sempre nel ricettario
 837|Il server classificato non è ancora aperto, i primati mondiali non sono visibili
@@ -894,9 +894,9 @@
 893|Regole tornate normali
 894|Tana del Re Ratto
 895|Corrompi il Re Ratto
-896|Rissa per il formaggio · nutri il Re Ratto perché morda i nemici, vince l'offerta più alta
-897|Dai formaggio per assoldare il Re Ratto, tienine 10 per vincere!
-898|Assolda il Re Ratto col formaggio!
+896|Rissa di caramelle · dai caramelle al Re Ratto perché morda l'avversario, vince l'offerta più alta
+897|Dai caramelle al Re Ratto, tienine 10 per vincere!
+898|Ingaggia il Re Ratto con le caramelle!
 899|Nutri
 900|Re Ratto  {0} : {1}
 901|Nutrito +1
@@ -904,8 +904,8 @@
 903|Corrotto!
 904|Il Re Ratto ha cambiato fronte! Ora morde i nemici
 905|Abbiamo corrotto il Re Ratto! Va contro i nemici
-906|Il Re Ratto ci si è rivoltato contro! Dagli formaggio per riprendertelo
-907|I nemici hanno corrotto il Re Ratto! Dagli formaggio per riprendertelo
+906|Il Re Ratto ci ha traditi! Dagli caramelle per riprendertelo
+907|L'avversario ha corrotto il Re Ratto! Dagli caramelle per riprendertelo
 908|Gelatina Scambia-corpi
 909|Calcio Gelatina · Colpisci un avversario con la gelatina e guida il suo corpo per 8 s
 910|Lancia la gelatina per guidare un avversario. Vince chi segna 2 gol!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 beta
 932|Sto giocando a Jelly Rumble! Vieni a fare a botte con me!
 933|Inserisci il mio codice invito #{0} in Crea → Pacchetti in evidenza. Dopo la tua prima partita, riceviamo entrambi il pacchetto Eroe Stellare.
-934|Jelly Stew: porta gli avversari K.O. nella tua pentola. Chi ne mette 5 per primo vince!
+934|Stufato di Gelatina: trasforma gli avversari stesi in budini e portali al tuo piatto. Vince chi arriva a 5!
 935|Nasconditi nei cespugli per diventare invisibile. Ti vedono solo da vicino.
 936|Resta un po' fuori dal combattimento e la salute si ricarica.
 937|Tieni la Super finché non è piena, poi fai traballare tutti!

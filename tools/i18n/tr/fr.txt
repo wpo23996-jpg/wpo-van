@@ -8,8 +8,8 @@
 7|Cuisine mécanique
 8|Grand palais impérial
 9|Défi de boss : arène du Roi Rat
-10|Course au fromage + raids
-11|Chef en liberté (la riposte du chef)
+10|Attrape les bonbons + raids
+11|Chef libre (Le Maître Confiseur contre-attaque)
 12|Vague de rats sans fin + classement mondial
 13|Comptoir à Desserts
 14|Ruelle Caramel
@@ -26,15 +26,15 @@
 25|Trésor de Bonbons
 26|Frappe Gelée
 27|Tower defense d'action · Tiens 5 vagues de rats
-28|Bagarre fromagère · Brouillard qui rétrécit, récolte 10
+28|Bagarre de bonbons · brouillard qui se resserre, récolte 10
 29|Terrain cuisine · Frappe la balle de fromage dans le four
 30|Campagne
 31|Neuf cuisines jusqu'au palais impérial
 32|Défi de boss
 33|Arène du Roi Rat, trois vagues décisives
-34|Vol de fromage
-35|Prends le fromage au centre, gare aux raids
-36|La riposte du chef
+34|Attrape les bonbons
+35|Attrape les bonbons au centre, gare aux raids
+36|Le Maître Confiseur contre-attaque
 37|Pas de tours, juste le chef et sa poêle
 38|Vagues sans fin
 39|Pas de fin. Combien de vagues tiendras-tu ?
@@ -43,7 +43,7 @@
 42|Pot de miel
 43|Chef blanc classique
 44|Veste blanche · Wok argent et noir
-45|Chef doré
+45|Confiseur doré
 46|Wok et écharpe dorés · Aura étoilée
 47|Chef ardent
 48|Tenue cramoisie · Wok en feu
@@ -74,8 +74,8 @@
 73|Choisir le combat
 74|Pass Gelée
 75|Atelier des tours
-76|Boutique du chef
-77|Chef apprenti
+76|Boutique Gelée
+77|Apprenti confiseur
 78|Classement bientôt
 79|Amis
 80|Club
@@ -118,7 +118,7 @@
 117|Moi
 118|C'est parti !
 119|Coop à 4 : protège le fourneau et repousse les rats !
-120|Récolte 10 fromages et tiens bon pour gagner !
+120|Attrape 10 bonbons et tiens bon pour gagner !
 121|Envoie la balle de fromage dans le but adverse !
 122|Au combat !
 123|Carte · {0}
@@ -290,7 +290,7 @@
 289|Membres {0}/30  ·  Trophées du club {1}
 290|Chat du club
 291|Quitter le club
-292|Moi (chef apprenti)
+292|Moi (Apprenti confiseur)
 293|Trophées {0}  ·  Chef d'équipe
 294|Trophées {0}  ·  Membre (IA)
 295|Le jeu en ligne arrive : les membres sont des chefs IA, enregistrés sur cet appareil
@@ -301,14 +301,14 @@
 300|Envoyer
 301|Le jeu en ligne arrive : c'est une IA qui répond toute seule
 302|Miel + piment = critique Caramel grillé !
-303|Trésor de Bonbons : récolte 10 fromages et tiens bon pour gagner.
-304|Mis K.O., tu lâches ton fromage. Prudence.
+303|Trésor de Bonbons : attrape 10 bonbons et tiens bon pour gagner.
+304|Si tu es mis K.O., tu lâches tes bonbons. Prudence.
 305|Garde ton super jusqu'à ce qu'il soit plein pour renverser la partie.
 306|Stove Brawl
 307|Go !
 308|Difficulté : {0} · {1} trous · {2} vagues
 309|Grand sauté ardent
-310|K.O. ! {0} fromages perdus, retour dans 3 s
+310|K.O. ! {0} bonbons perdus, retour dans 3 s
 311|Vague {0} en approche !
 312|Pas assez de pièces fromage. Bats des rats pour en gagner
 313|Tour niv.{0}
@@ -537,7 +537,7 @@
 536|Prolongation : le prochain but gagne !
 537|{0} déconnecté, l'IA prend le relais
 538|{0} est de retour
-539|Chef{0}
+539|Gelée{0}
 540|Serveur de test
 541|Hors ligne · contre IA
 542|Connexion…
@@ -691,7 +691,7 @@
 690|Connexion au serveur de classement…
 691|Le serveur de classement n'est pas encore ouvert : classement mondial indisponible
 692|Badges attribués chaque semaine : {0} (dans {1}) · Jouez {2} parties classées cette semaine pour participer · Les parties contre l'IA ne comptent pas
-693|Fromage gagné en ligne cette semaine (victoire 90, nul 40, défaite 15, +5 par fromage ramassé au Trésor de Bonbons) · Remise à zéro {0}
+693|Fromage gagné en ligne cette semaine (victoire 90, nul 40, défaite 15, +5 par bonbon ramassé dans Trésor de Bonbons) · Réinitialisé {0}
 694|Serveur de classement injoignable. Réessayez plus tard
 695|Personne encore. Jouez une partie en ligne pour y figurer !
 696|Personne n'a encore gagné de fromage cette semaine
@@ -793,7 +793,7 @@
 792|il y a {0} min
 793|il y a {0} h
 794|il y a {0} j
-795|Fromage {0} : {1}
+795|Bonbons {0} : {1}
 796|Pas de rediffusion
 797|Temps forts {0}
 798|Temps fort {0}/{1}
@@ -802,7 +802,7 @@
 801|Double KO
 802|{0} rats balayés
 803|Joli KO
-804|{0} fromages d'affilée
+804|{0} bonbons attrapés
 805|But d'équipe
 806|Moment super
 807|Grand moment
@@ -811,28 +811,28 @@
 810|Revoir
 811|Rediffusion complète
 812|Ragoût de Gelée
-813|Transforme-le en boulette · porte-le à ta marmite, le premier à 5 gagne
-814|Transforme les adversaires en boulettes et porte-les à ta marmite ! 5 dans la marmite pour gagner
-815|En boulette, à la marmite !
-816|En boulette !
-817|Tu es une boulette ! S'ils t'emportent, tu finis à la marmite — tapote vite pour te libérer
+813|K.O. en flan · porte-le à ton assiette, le premier à 5 gagne
+814|Transforme les adversaires en flans et porte-les à ton assiette ! 5 dans l'assiette pour gagner
+815|En flan, à l'assiette !
+816|Transformé en flan !
+817|Tu es un flan ! S'ils t'emportent, tu finis dans l'assiette : tape comme un fou pour t'échapper
 818|Libéré !
 819|Lâché !
 820|Soulevé !
 821|On t'emporte ! Tapote vite pour te libérer
 822|Gigote !
 823|Debout !
-824|Égalité ! Prolongation : la prochaine équipe qui met quelqu'un à la marmite gagne
-825|À la marmite ! +1
-826|{0} a mis {1} à la marmite !
-827|{0} à la marmite
+824|Égalité ! Prolongation : la prochaine équipe qui sert quelqu'un gagne
+825|Servi ! +1
+826|{0} a servi {1} !
+827|{0} servis
 828|Prolongation
 829|Mets le jeu à jour
 830|Un coéquipier doit mettre le jeu à jour
 831|Mets le jeu à jour pour jouer à ce mode avec ton équipe
 832|Débats-toi
 833|Tape vite pour te libérer ! {0}%
-834|{0} à la marmite d'affilée
+834|{0} servis d'affilée
 835|Recettes
 836|Le premier joueur au monde à cuisiner ce plat en ligne a son nom dans le livre de recettes pour toujours
 837|Le serveur classé n'est pas encore ouvert, les premières mondiales sont invisibles
@@ -894,9 +894,9 @@
 893|Règles revenues à la normale
 894|Repaire du Roi Rat
 895|Soudoie le Roi Rat
-896|Bagarre au fromage · nourris le Roi Rat pour qu'il morde l'ennemi, le plus offrant l'emporte
-897|Donne du fromage pour engager le Roi Rat, garde-en 10 pour gagner !
-898|Engage le Roi Rat avec du fromage !
+896|Bagarre de bonbons · nourris le Roi Rat de bonbons pour qu'il morde l'adversaire, le plus offrant gagne
+897|Nourris le Roi Rat de bonbons, garde-en 10 pour gagner !
+898|Engage le Roi Rat avec des bonbons !
 899|Nourrir
 900|Roi Rat  {0} : {1}
 901|Nourri +1
@@ -904,8 +904,8 @@
 903|Soudoyé !
 904|Le Roi Rat a changé de camp ! Il mord maintenant l'ennemi
 905|On a soudoyé le Roi Rat ! Il fonce sur l'ennemi
-906|Le Roi Rat s'est retourné contre nous ! Donne du fromage pour le récupérer
-907|L'ennemi a soudoyé le Roi Rat ! Donne du fromage pour le récupérer
+906|Le Roi Rat nous a trahis ! Donne-lui des bonbons pour le récupérer
+907|L'adversaire a soudoyé le Roi Rat ! Donne-lui des bonbons pour le récupérer
 908|Gelée d'échange
 909|Frappe Gelée · Lance la gelée d'échange sur un adversaire et contrôle son corps 8 s
 910|Lance la gelée d'échange pour contrôler un adversaire. 2 buts pour gagner !
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 bêta
 932|Je joue à Jelly Rumble ! Viens te bagarrer avec moi !
 933|Entre mon code d'invitation #{0} dans Créer → Packs à la une. Après ton premier match, on reçoit tous les deux le pack Héros stellaire.
-934|Jelly Stew : porte les adversaires K.O. jusqu'à ta marmite. Le premier à 5 gagne !
+934|Ragoût de Gelée : transforme les adversaires K.O. en flans et porte-les à ton assiette. Le premier à 5 gagne !
 935|Cache-toi dans les buissons pour devenir invisible. On ne te voit que de près.
 936|Reste un moment hors du combat et ta santé se recharge.
 937|Garde ton Super jusqu'à ce qu'il soit plein, puis fais trembloter tes adversaires !

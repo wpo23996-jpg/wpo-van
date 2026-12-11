@@ -8,8 +8,8 @@
 7|Conveyor Kitchen
 8|Grand Imperial Hall
 9|Boss Challenge: Rat King Arena
-10|Grab the Cheese + Raids
-11|Chef Freestyle (Chef Strikes Back)
+10|Grab the Candy + Raids
+11|Chef Freestyle (Candy Master Strikes Back)
 12|Endless Rat Swarm + Global Ranking
 13|Dessert Counter
 14|Caramel Alley
@@ -26,15 +26,15 @@
 25|Candy Hoard
 26|Jiggle Kick
 27|Action Tower Defense · Build towers, survive 5 waves
-28|Cheese Brawl · Shrinking fog, collect 10
+28|Candy Brawl · Shrinking fog, collect 10
 29|Kitchen Pitch · Swing the pan to smash the cheese ball into the oven goal
 30|Campaign
 31|Nine kitchens, all the way to the Imperial Hall
 32|Boss Challenge
 33|Rat King Arena, three waves decide it
-34|Grab the Cheese
-35|Grab the cheese in the middle, watch for raids
-36|Chef Strikes Back
+34|Grab the Candy
+35|Grab the candy in the middle, watch for raids
+36|Candy Master Strikes Back
 37|No towers, just the chef and a pan
 38|Endless Swarm
 39|No end in sight. How many waves can you last?
@@ -43,7 +43,7 @@
 42|Honey Pot
 43|Classic White Chef
 44|White chef coat · Silver-black wok
-45|Golden Chef
+45|Golden Confectioner
 46|Golden wok and scarf · Starlight aura
 47|Blazing Chef
 48|Crimson robe · Wok on fire
@@ -74,8 +74,8 @@
 73|Choose Battle
 74|Jelly Pass
 75|Tower Workshop
-76|Chef Shop
-77|Rookie Chef
+76|Jelly Shop
+77|Rookie Confectioner
 78|Leaderboard coming soon
 79|Friends
 80|Club
@@ -118,7 +118,7 @@
 117|Me
 118|Go!
 119|4-player co-op: guard the stove and beat back the rats!
-120|Grab 10 cheese and hold on to win!
+120|Grab 10 candies and hold on to win!
 121|Kick the cheese ball into the enemy goal!
 122|Fight!
 123|Map · {0}
@@ -290,7 +290,7 @@
 289|Members {0}/30  ·  Club trophies {1}
 290|Club Chat
 291|Leave Club
-292|Me (Rookie Chef)
+292|Me (Rookie Confectioner)
 293|Trophies {0}  ·  Leader
 294|Trophies {0}  ·  Member (AI)
 295|Online isn't live yet: club members are AI chefs stored on this device
@@ -301,14 +301,14 @@
 300|Send
 301|Online isn't live yet: they're AI and reply automatically
 302|Honey plus chili triggers a Caramel Sear crit!
-303|Candy Hoard: grab 10 cheese and hold on to win.
-304|Get knocked out and you drop your cheese. Be careful.
+303|Candy Hoard: grab 10 candies and hold on to win.
+304|Get knocked out and you drop your candy. Be careful.
 305|Save your Super until it's full and turn the tide.
 306|Stove Brawl
 307|Start!
 308|Difficulty: {0} · {1} rat holes · {2} waves
 309|Blazing Flip
-310|Knocked out! Dropped {0} cheese, back in 3s
+310|Knocked out! Dropped {0} candy, back in 3s
 311|Wave {0} incoming!
 312|Not enough cheese coins. Defeat rats to earn more
 313|Tower Lv{0}
@@ -537,7 +537,7 @@
 536|Overtime: next goal wins!
 537|{0} disconnected, AI is filling in
 538|{0} is back
-539|Chef{0}
+539|Jelly{0}
 540|Test Server
 541|Offline · vs AI
 542|Connecting…
@@ -691,7 +691,7 @@
 690|Connecting to the ranking server…
 691|The ranking server isn't live yet, so the global board isn't available
 692|Tier badges are awarded weekly: {0} (in {1}) · Play {2} ranked matches this week to qualify · Bot matches don't count
-693|Cheese earned in online matches this week (win 90, draw 40, loss 15, +5 per cheese picked up in Candy Hoard) · Resets {0}
+693|Cheese earned in online matches this week (win 90, draw 40, loss 15, +5 per candy picked up in Candy Hoard) · Resets {0}
 694|Can't reach the ranking server. Try again later
 695|No one on this board yet. Play an online match to get on it!
 696|No one has earned cheese this week
@@ -793,7 +793,7 @@
 792|{0} min ago
 793|{0} h ago
 794|{0} d ago
-795|Cheese {0} : {1}
+795|Candy {0} : {1}
 796|No replay
 797|Highlights {0}
 798|Highlight {0}/{1}
@@ -802,7 +802,7 @@
 801|Double KO
 802|Cleared {0} Rats
 803|Nice KO
-804|Grabbed {0} Cheese
+804|Grabbed {0} Candy
 805|Team Goal
 806|Super Time
 807|Great Moment
@@ -811,28 +811,28 @@
 810|Watch Again
 811|Full Replay
 812|Jelly Stew
-813|KO into a dumpling · carry it to your pot, first to 5 wins
-814|Turn foes into dumplings and carry them to your pot! 5 in the pot wins
-815|Dumpling them, pot them!
-816|Dumplinged!
-817|You're a dumpling! If they carry you off, they'll cook you — tap like crazy to break free
+813|KO into a pudding · carry it to your plate, first to 5 wins
+814|Turn foes into puddings and carry them to your plate! 5 on the plate wins
+815|Pudding them, plate them!
+816|Puddinged!
+817|You're a pudding! If they carry you off, you're dessert — tap like crazy to break free
 818|Broke free!
 819|Dropped!
 820|Picked up!
 821|You're being carried off! Tap like crazy to break free
 822|Wriggle!
 823|Back up!
-824|Tied! Overtime: next team to pot someone wins
-825|In the pot! +1
-826|{0} put {1} in the pot!
-827|{0} potted
+824|Tied! Overtime: next team to plate someone wins
+825|On the plate! +1
+826|{0} plated {1}!
+827|{0} plated
 828|Overtime
 829|Please update the game
 830|A teammate needs to update the game
 831|Update the game to play this mode with your team
 832|Struggle
 833|Tap fast to break free! {0}%
-834|Stewed {0} in a row
+834|Plated {0} in a row
 835|Recipes
 836|The first player in the world to cook this dish online gets their name on the recipe book forever
 837|The ranked server isn't open yet, so world firsts can't be shown
@@ -894,9 +894,9 @@
 893|Rules back to normal
 894|Rat King's Lair
 895|Bribe the Rat King
-896|Cheese brawl · feed the Rat King to hire it against the foe, highest bid wins
-897|Feed cheese to hire the Rat King, hold 10 to win!
-898|Hire the Rat King with cheese!
+896|Candy brawl · feed the Rat King candy to hire it against the foe, highest bid wins
+897|Feed candy to hire the Rat King, hold 10 to win!
+898|Hire the Rat King with candy!
 899|Feed
 900|Rat King  {0} : {1}
 901|Fed +1
@@ -904,8 +904,8 @@
 903|Bribed!
 904|The Rat King switched sides! Now it bites the enemy
 905|We bribed the Rat King! It's going after the enemy
-906|The Rat King turned on us! Feed it cheese to win it back
-907|The enemy bribed the Rat King! Feed it cheese to win it back
+906|The Rat King turned on us! Feed it candy to win it back
+907|The enemy bribed the Rat King! Feed it candy to win it back
 908|Swap Jelly
 909|Jiggle Kick · Hit a foe with Swap Jelly and drive their body for 8s
 910|Throw Swap Jelly to drive a foe's body. First to 2 goals wins!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 Beta
 932|I'm playing Jelly Rumble! Come wobble and brawl with me!
 933|Enter my invite code #{0} under Create → Featured Bundles. After your first match, we both get the Star Hero Bundle.
-934|Jelly Stew: carry knocked-out foes to your pot. First to pot 5 wins!
+934|Jelly Stew: turn knocked-out foes into puddings and carry them to your plate. First to 5 wins!
 935|Hide in bushes to turn invisible. Foes only spot you up close.
 936|Stay out of the fight for a bit and your health refills.
 937|Save your Super until it's full, then send foes wobbling!

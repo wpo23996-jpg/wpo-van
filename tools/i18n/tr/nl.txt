@@ -8,8 +8,8 @@
 7|Mechanische keuken
 8|Grote keizerlijke zaal
 9|Bossgevecht: arena van de Rattenkoning
-10|Kaas pakken + overvallen
-11|Vrije chef (de chef slaat terug)
+10|Pak het snoep + invallen
+11|Vrije chef (De Snoepmeester slaat terug)
 12|Eindeloze rattenzwerm + wereldranglijst
 13|Dessertbalie
 14|Karamelsteeg
@@ -26,15 +26,15 @@
 25|Snoepschat
 26|Wiebeltrap
 27|Actie-torenverdediging · Houd 5 golven stand
-28|Kaasknokpartij · Krimpende mist, verzamel 10
+28|Snoepgevecht · krimpende gifmist, verzamel 10
 29|Keukenveld · Mep de kaasbal met de pan in de ovengoal
 30|Campagne
 31|Negen keukens tot aan de keizerlijke zaal
 32|Bossgevecht
 33|Arena van de Rattenkoning, drie golven beslissen
-34|Kaasroof
-35|Pak de kaas in het midden, pas op voor overvallen
-36|De chef slaat terug
+34|Pak het snoep
+35|Pak het snoep in het midden, let op invallen
+36|De Snoepmeester slaat terug
 37|Geen torens, alleen de chef en een pan
 38|Eindeloze zwerm
 39|Geen einde. Hoeveel golven hou je vol?
@@ -43,7 +43,7 @@
 42|Honingpot
 43|Klassieke witte chef
 44|Wit koksbuis · Zilverzwarte wok
-45|Gouden chef
+45|Gouden Banketbakker
 46|Gouden wok en sjaal · Sterrenaura
 47|Vlammende chef
 48|Karmozijn gewaad · Brandende wok
@@ -74,8 +74,8 @@
 73|Kies gevecht
 74|Geleipas
 75|Torenwerkplaats
-76|Chefwinkel
-77|Leerling-chef
+76|Geleiwinkel
+77|Leerling-banketbakker
 78|Ranglijst komt binnenkort
 79|Vrienden
 80|Club
@@ -118,7 +118,7 @@
 117|Ik
 118|Gaan!
 119|Co-op met 4: verdedig het fornuis en sla de ratten terug!
-120|Verzamel 10 kaas en houd vol om te winnen!
+120|Pak 10 snoepjes en houd vol om te winnen!
 121|Schop de kaasbal in het doel van de tegenstander!
 122|Vechten!
 123|Kaart · {0}
@@ -290,7 +290,7 @@
 289|Leden {0}/30  ·  Clubtrofeeën {1}
 290|Clubchat
 291|Club verlaten
-292|Ik (leerling-chef)
+292|Ik (Leerling-banketbakker)
 293|Trofeeën {0}  ·  Leider
 294|Trofeeën {0}  ·  Lid (AI)
 295|Online is nog niet live: clubleden zijn AI-chefs, alleen op dit apparaat bewaard
@@ -301,14 +301,14 @@
 300|Versturen
 301|Online is nog niet live: dit is een AI die automatisch antwoordt
 302|Honing plus peper geeft een karamel-voltreffer!
-303|Snoepschat: verzamel 10 kaas en houd vol om te winnen.
-304|Ga je knock-out, dan laat je je kaas vallen. Pas op.
+303|Snoepschat: pak 10 snoepjes en houd vol om te winnen.
+304|Ga je neer, dan verlies je je snoep. Wees voorzichtig.
 305|Spaar je super tot hij vol is en draai het spel om.
 306|Stove Brawl
 307|Start!
 308|Moeilijkheid: {0} · {1} rattenholen · {2} golven
 309|Grote vlammenzwaai
-310|Knock-out! {0} kaas verloren, over 3 s terug
+310|Neergehaald! {0} snoepjes verloren, terug over 3 s
 311|Golf {0} komt eraan!
 312|Te weinig kaasmunten. Versla ratten om meer te verdienen
 313|Toren lv{0}
@@ -537,7 +537,7 @@
 536|Verlenging: volgende goal wint!
 537|{0} verbinding kwijt, AI neemt over
 538|{0} is terug
-539|Chef{0}
+539|Gelei{0}
 540|Testserver
 541|Offline · tegen AI
 542|Verbinden…
@@ -691,7 +691,7 @@
 690|Verbinden met de ranglijstserver…
 691|De ranglijstserver is nog niet online; de wereldranglijst is niet beschikbaar
 692|Rangbadges worden wekelijks uitgereikt: {0} (over {1}) · Speel deze week {2} ranked potjes om mee te doen · Potjes tegen AI tellen niet
-693|Kaas verdiend in online potjes deze week (winst 90, gelijk 40, verlies 15, +5 per opgepakte kaas in Snoepschat) · Reset {0}
+693|Kaas verdiend in online potjes deze week (winst 90, gelijk 40, verlies 15, +5 per opgepakt snoepje in Snoepschat) · Reset {0}
 694|Ranglijstserver niet bereikbaar. Probeer het later opnieuw
 695|Nog niemand hier. Speel een online potje om erop te komen!
 696|Deze week heeft nog niemand kaas verdiend
@@ -793,7 +793,7 @@
 792|{0} min geleden
 793|{0} u geleden
 794|{0} d geleden
-795|Kaas {0} : {1}
+795|Snoep {0} : {1}
 796|Geen herhaling
 797|Hoogtepunten {0}
 798|Hoogtepunt {0}/{1}
@@ -802,7 +802,7 @@
 801|Dubbele KO
 802|{0} ratten opgeruimd
 803|Mooie KO
-804|{0} kazen op rij
+804|{0} snoepjes gepakt
 805|Teamgoal
 806|Supermoment
 807|Mooi moment
@@ -811,28 +811,28 @@
 810|Opnieuw kijken
 811|Volledige herhaling
 812|Gelei-stoofpot
-813|Sla tot knoedel · draag naar je eigen pan, eerst bij 5 wint
-814|Sla tegenstanders tot knoedels en draag ze naar je pan! 5 in de pan wint
-815|Knoedel ze, in de pan!
-816|Knoedel!
-817|Je bent een knoedel! Dragen ze je weg, dan word je gekookt — tik als een gek om los te komen
+813|KO tot pudding · breng hem naar je bord, wie eerst 5 heeft wint
+814|Maak tegenstanders tot pudding en breng ze naar je bord! 5 op het bord wint
+815|Pudding ervan, op het bord!
+816|Pudding geworden!
+817|Je bent een pudding! Dragen ze je weg, dan beland je op het bord – tik als een gek om los te komen
 818|Losgebroken!
 819|Laten vallen!
 820|Opgetild!
 821|Je wordt weggedragen! Tik als een gek om los te komen
 822|Wriemel!
 823|Weer overeind!
-824|Gelijkspel! Verlenging: het volgende team dat iemand in de pan stopt wint
-825|In de pan! +1
-826|{0} stopte {1} in de pan!
-827|{0} in de pan
+824|Gelijk! Verlenging: het volgende team dat iemand opdient wint
+825|Op het bord! +1
+826|{0} diende {1} op!
+827|{0} opgediend
 828|Verlenging
 829|Werk de game bij
 830|Een teamgenoot moet de game bijwerken
 831|Werk de game bij om deze modus met je team te spelen
 832|Spartel
 833|Tik snel om los te komen! {0}%
-834|{0} op rij in de pan
+834|{0} op rij opgediend
 835|Recepten
 836|De eerste speler ter wereld die dit gerecht online kookt, staat voor altijd in het receptenboek
 837|De ranglijstserver is nog niet open, wereldprimeurs zijn niet zichtbaar
@@ -894,9 +894,9 @@
 893|Regels weer normaal
 894|Hol van de Rattenkoning
 895|Koop de Rattenkoning om
-896|Kaasgevecht · voer de Rattenkoning zodat hij de vijand bijt, hoogste bod wint
-897|Geef kaas om de Rattenkoning in te huren, houd er 10 om te winnen!
-898|Huur de Rattenkoning met kaas!
+896|Snoepgevecht · voer de Rattenkoning snoep zodat hij de tegenstander bijt, hoogste bod wint
+897|Voer snoep aan de Rattenkoning, houd er 10 om te winnen!
+898|Huur de Rattenkoning in met snoep!
 899|Voeren
 900|Rattenkoning  {0} : {1}
 901|Gevoerd +1
@@ -904,8 +904,8 @@
 903|Omgekocht!
 904|De Rattenkoning is overgelopen! Nu bijt hij de vijand
 905|We hebben de Rattenkoning omgekocht! Hij gaat op de vijand af
-906|De Rattenkoning keert zich tegen ons! Voer kaas om hem terug te winnen
-907|De vijand heeft de Rattenkoning omgekocht! Voer kaas om hem terug te winnen
+906|De Rattenkoning keert zich tegen ons! Voer hem snoep om hem terug te winnen
+907|De tegenstander heeft de Rattenkoning omgekocht! Voer hem snoep om hem terug te winnen
 908|Wisselgelei
 909|Wiebeltrap · Raak een tegenstander met wisselgelei en bestuur 8 s zijn lijf
 910|Gooi wisselgelei en bestuur een tegenstander. Wie eerst 2 keer scoort, wint!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 bèta
 932|Ik speel Jelly Rumble! Kom mee knokken!
 933|Vul mijn uitnodigingscode #{0} in bij Maken → Uitgelichte bundels. Na je eerste potje krijgen we allebei de Sterrenheld-bundel.
-934|Jelly Stew: draag uitgeschakelde tegenstanders naar je pan. Wie het eerst 5 erin heeft, wint!
+934|Gelei-stoofpot: maak neergehaalde tegenstanders tot pudding en breng ze naar je bord. Wie eerst 5 heeft, wint!
 935|Verstop je in de struiken om onzichtbaar te worden. Tegenstanders zien je alleen van dichtbij.
 936|Blijf even uit het gevecht en je gezondheid vult zich weer aan.
 937|Wacht tot je Super vol is en laat ze dan allemaal wiebelen!

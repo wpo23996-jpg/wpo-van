@@ -8,8 +8,8 @@
 7|Mekaaninen keittiö
 8|Suuri keisarillinen sali
 9|Pomotaistelu: Rottakuninkaan areena
-10|Juustoryöstö + yllätyshyökkäykset
-11|Vapaa kokki (kokin vastaisku)
+10|Nappaa karkit + ryöstöt
+11|Vapaa kokki (Karkkimestarin vastaisku)
 12|Loputon rottalauma + maailmanlista
 13|Jälkiruokatiski
 14|Karamellikuja
@@ -26,15 +26,15 @@
 25|Karkkiaarre
 26|Hyytelöpotku
 27|Toimintatornipuolustus · Kestä 5 aaltoa
-28|Juustorähinä · Kutistuva sumu, kerää 10
+28|Karkkikahakka · kutistuva myrkkysumu, kerää 10
 29|Keittiökenttä · Lyö juustopallo pannulla uunimaaliin
 30|Kampanja
 31|Yhdeksän keittiötä keisarilliseen saliin asti
 32|Pomotaistelu
 33|Rottakuninkaan areena, kolme aaltoa ratkaisee
-34|Juustoryöstö
-35|Nappaa juusto keskeltä, varo yllätyksiä
-36|Kokin vastaisku
+34|Nappaa karkit
+35|Nappaa karkit keskeltä, varo ryöstöjä
+36|Karkkimestarin vastaisku
 37|Ei torneja, vain kokki ja pannu
 38|Loputon lauma
 39|Ei loppua. Montako aaltoa kestät?
@@ -43,7 +43,7 @@
 42|Hunajapurkki
 43|Klassinen valkoinen kokki
 44|Valkoinen kokintakki · Hopeamusta wokki
-45|Kultainen kokki
+45|Kultainen kondiittori
 46|Kultainen wokki ja huivi · Tähtiaura
 47|Liekkikokki
 48|Purppurainen asu · Palava wokki
@@ -74,8 +74,8 @@
 73|Valitse taistelu
 74|Hyytelöpassi
 75|Tornipaja
-76|Kokkikauppa
-77|Harjoittelijakokki
+76|Hyytelökauppa
+77|Kondiittorinalku
 78|Tulostaulu tulossa pian
 79|Kaverit
 80|Klubi
@@ -118,7 +118,7 @@
 117|Minä
 118|Menoksi!
 119|4 pelaajan yhteistyö: puolusta liettä ja torju rotat!
-120|Kerää 10 juustoa ja pidä ne voittaaksesi!
+120|Nappaa 10 karkkia ja pidä ne voittaaksesi!
 121|Potkaise juustopallo vastustajan maaliin!
 122|Taisteluun!
 123|Kartta · {0}
@@ -290,7 +290,7 @@
 289|Jäsenet {0}/30  ·  Klubin pokaalit {1}
 290|Klubichat
 291|Eroa klubista
-292|Minä (harjoittelijakokki)
+292|Minä (Kondiittorinalku)
 293|Pokaalit {0}  ·  Johtaja
 294|Pokaalit {0}  ·  Jäsen (tekoäly)
 295|Verkkopeli ei ole vielä auki: jäsenet ovat tekoälykokkeja, tallennettu vain tälle laitteelle
@@ -301,14 +301,14 @@
 300|Lähetä
 301|Verkkopeli ei ole vielä auki: tämä on tekoäly, joka vastaa itse
 302|Hunaja ja chili laukaisevat karamellikriittisen!
-303|Karkkiaarre: kerää 10 juustoa ja pidä ne voittaaksesi.
-304|Tyrmättynä pudotat juustosi. Ole varovainen.
+303|Karkkiaarre: nappaa 10 karkkia ja pidä ne voittaaksesi.
+304|Kaatuessa pudotat karkkisi. Ole varovainen.
 305|Säästä superisi, kunnes se on täynnä, ja käännä peli.
 306|Stove Brawl
 307|Alku!
 308|Vaikeus: {0} · {1} rotanreikää · {2} aaltoa
 309|Suuri liekkiheitto
-310|Tyrmätty! Pudotit {0} juustoa, palaat 3 s päästä
+310|Kaaduit! Pudotit {0} karkkia, takaisin 3 s päästä
 311|Aalto {0} tulee!
 312|Ei tarpeeksi juustokolikoita. Voita rottia ansaitaksesi
 313|Torni taso {0}
@@ -537,7 +537,7 @@
 536|Jatkoaika: seuraava maali voittaa!
 537|{0} katkesi, tekoäly paikkaa
 538|{0} palasi
-539|Kokki{0}
+539|Hyytelö{0}
 540|Testipalvelin
 541|Ilman verkkoa · tekoälyä vastaan
 542|Yhdistetään…
@@ -691,7 +691,7 @@
 690|Yhdistetään tulospalvelimeen…
 691|Tulospalvelin ei ole vielä käytössä, joten maailman tulostaulua ei näy
 692|Tasomerkit jaetaan viikoittain: {0} (vielä {1}) · Pelaa tällä viikolla {2} ranked-ottelua osallistuaksesi · Tekoälyottelut eivät lasketa
-693|Tällä viikolla verkko-otteluista saatu juusto (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta tilassa Karkkiaarre poimitusta) · Nollautuu {0}
+693|Tällä viikolla verkko-otteluista saatu juusto (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta tilassa Karkkiaarre poimitusta karkista) · Nollautuu {0}
 694|Tulospalvelimeen ei saada yhteyttä. Yritä myöhemmin uudelleen
 695|Täällä ei ole vielä ketään. Pelaa yksi verkko-ottelu päästäksesi listalle!
 696|Kukaan ei ole vielä saanut juustoa tällä viikolla
@@ -793,7 +793,7 @@
 792|{0} min sitten
 793|{0} t sitten
 794|{0} pv sitten
-795|Juusto {0} : {1}
+795|Karkit {0} : {1}
 796|Ei uusintaa
 797|Kohokohdat {0}
 798|Kohokohta {0}/{1}
@@ -802,7 +802,7 @@
 801|Tupla-KO
 802|{0} rottaa raivattu
 803|Hieno KO
-804|{0} juustoa putkeen
+804|Nappasit {0} karkkia
 805|Joukkueen maali
 806|Superhetki
 807|Upea hetki
@@ -811,28 +811,28 @@
 810|Katso uudelleen
 811|Koko uusinta
 812|Hyytelöpata
-813|Lyö nyytiksi · kanna omaan pataan, ensimmäinen 5:een voittaa
-814|Lyö vastustajat nyyteiksi ja kanna omaan pataan! 5 padassa voittaa
-815|Nyytiksi ja pataan!
-816|Nyytiksi!
-817|Olet nyytti! Jos sinut kannetaan pois, joudut pataan — napauta kuin hullu päästäksesi irti
+813|Tyrmää vanukkaaksi · kanna omalle lautaselle, ensimmäinen 5:een voittaa
+814|Tee vastustajista vanukkaita ja kanna ne lautasellesi! 5 lautasella voittaa
+815|Vanukkaaksi ja lautaselle!
+816|Vanukkaana!
+817|Olet vanukas! Jos sinut kannetaan pois, päädyt lautaselle – napauta kuin hullu päästäksesi irti
 818|Pääsi irti!
 819|Putosi!
 820|Nostettu!
 821|Sinua kannetaan! Napauta kuin hullu päästäksesi irti
 822|Rimpuile!
 823|Takaisin jaloilleen!
-824|Tasapeli! Jatkoaika: seuraavaksi pataan saava joukkue voittaa
-825|Pataan! +1
-826|{0} pani {1} pataan!
-827|{0} pataan
+824|Tasapeli! Jatkoaika: seuraava lautaselle vienyt joukkue voittaa
+825|Lautasella! +1
+826|{0} vei pelaajan {1} lautaselle!
+827|{0} lautasella
 828|Jatkoaika
 829|Päivitä peli
 830|Tiimikaverin pitää päivittää peli
 831|Päivitä peli pelataksesi tätä tilaa tiimisi kanssa
 832|Rimpuile
 833|Napauta nopeasti päästäksesi irti! {0}%
-834|{0} pataan putkeen
+834|{0} lautaselle putkeen
 835|Reseptit
 836|Maailman ensimmäinen pelaaja, joka kokkaa tämän ruoan verkossa, saa nimensä reseptikirjaan ikuisesti
 837|Rankattu palvelin ei ole vielä auki, maailman ensimmäisiä ei näy
@@ -894,9 +894,9 @@
 893|Säännöt palasivat ennalleen
 894|Rottakuninkaan pesä
 895|Lahjo Rottakuningas
-896|Juustokahakka · ruoki Rottakuningasta, niin se puree vastustajia – eniten tarjoava voittaa
-897|Ruoki juustoa ja palkkaa Rottakuningas – kerää 10 ja voita!
-898|Palkkaa Rottakuningas juustolla!
+896|Karkkikahakka · syötä Rottakuninkaalle karkkia, niin se puree vastustajaa – eniten tarjoava voittaa
+897|Syötä karkkia Rottakuninkaalle, pidä 10 voittaaksesi!
+898|Palkkaa Rottakuningas karkeilla!
 899|Ruoki
 900|Rottakuningas  {0} : {1}
 901|Ruokittu +1
@@ -904,8 +904,8 @@
 903|Lahjottu!
 904|Rottakuningas vaihtoi puolta! Nyt se puree vastustajia
 905|Lahjoimme Rottakuninkaan! Se lähtee vastustajien perään
-906|Rottakuningas kääntyi meitä vastaan! Ruoki juustoa ja voita se takaisin
-907|Vastustajat lahjoivat Rottakuninkaan! Ruoki juustoa ja voita se takaisin
+906|Rottakuningas kääntyi meitä vastaan! Syötä sille karkkia saadaksesi sen takaisin
+907|Vastustaja lahjoi Rottakuninkaan! Syötä sille karkkia saadaksesi sen takaisin
 908|Vaihtohyytelö
 909|Hyytelöpotku · Heitä vaihtohyytelö vastustajaan ja ohjaa hänen kehoaan 8 s
 910|Heitä vaihtohyytelöä ja ohjaa vastustajaa. Ensimmäinen 2 maaliin voittaa!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 beta
 932|Pelaan Jelly Rumblea! Tule mukaan mähinään!
 933|Syötä kutsukoodini #{0} kohdassa Luo → Suositut paketit. Ensimmäisen ottelusi jälkeen saamme molemmat Tähtisankari-paketin.
-934|Jelly Stew: kanna kaatuneet vastustajat omaan pataasi. Ensimmäinen viiteen voittaa!
+934|Hyytelöpata: tee kaadetuista vastustajista vanukkaita ja kanna ne lautasellesi. Ensimmäinen 5:een voittaa!
 935|Piiloudu pensaisiin, niin muutut näkymättömäksi. Vastustajat huomaavat sinut vain läheltä.
 936|Pysy hetki poissa taistelusta, niin terveytesi palautuu.
 937|Säästä superisku, kunnes se on täynnä – ja saa vastustajat hyllymään!

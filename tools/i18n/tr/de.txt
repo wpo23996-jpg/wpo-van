@@ -8,8 +8,8 @@
 7|Mechanische Fließbandküche
 8|Großer Kaiserpalast
 9|Bosskampf: Arena des Rattenkönigs
-10|Käse schnappen + Überfälle
-11|Freier Koch (Der Koch schlägt zurück)
+10|Bonbons schnappen + Überfälle
+11|Freestyle-Koch (Bonbonmeister schlägt zurück)
 12|Endlose Rattenflut + Weltrangliste
 13|Dessert-Theke
 14|Karamellgasse
@@ -26,15 +26,15 @@
 25|Bonbon-Beute
 26|Wackel-Kick
 27|Action-Tower-Defense · 5 Wellen mit Türmen halten
-28|Käse-Keilerei · Giftnebel schrumpft, sammle 10
+28|Bonbon-Keilerei · Giftnebel schrumpft, sammle 10
 29|Küchenplatz · Schlag den Käseball mit der Pfanne ins Ofentor
 30|Kampagne
 31|Neun Küchen bis zum Kaiserpalast
 32|Bosskampf
 33|Arena des Rattenkönigs, drei Wellen entscheiden
-34|Käseraub
-35|Schnapp dir den Käse in der Mitte, Vorsicht vor Überfällen
-36|Der Koch schlägt zurück
+34|Bonbons schnappen
+35|Schnapp dir die Bonbons in der Mitte, Vorsicht vor Überfällen
+36|Bonbonmeister schlägt zurück
 37|Keine Türme, nur Koch und Pfanne
 38|Endlose Flut
 39|Kein Ende. Wie viele Wellen hältst du durch?
@@ -43,7 +43,7 @@
 42|Honigtopf
 43|Klassischer weißer Koch
 44|Weiße Kochjacke · Silberschwarzer Wok
-45|Goldener Koch
+45|Goldener Konditor
 46|Goldener Wok und Schal · Sternenaura
 47|Flammenkoch
 48|Purpurrobe · Brennender Wok
@@ -74,8 +74,8 @@
 73|Kampf wählen
 74|Wackelpass
 75|Turmwerkstatt
-76|Koch-Shop
-77|Kochlehrling
+76|Wackel-Shop
+77|Konditor-Neuling
 78|Rangliste bald verfügbar
 79|Freunde
 80|Club
@@ -118,7 +118,7 @@
 117|Ich
 118|Los!
 119|4er-Koop: Verteidige den Herd und schlag die Ratten zurück!
-120|Sammle 10 Käse und halte durch, um zu gewinnen!
+120|Schnapp dir 10 Bonbons und halte sie, um zu gewinnen!
 121|Schieß den Käseball ins gegnerische Tor!
 122|Kampf!
 123|Karte · {0}
@@ -290,7 +290,7 @@
 289|Mitglieder {0}/30  ·  Clubtrophäen {1}
 290|Club-Chat
 291|Club verlassen
-292|Ich (Kochlehrling)
+292|Ich (Konditor-Neuling)
 293|Trophäen {0}  ·  Anführer
 294|Trophäen {0}  ·  Mitglied (KI)
 295|Online noch nicht live: Clubmitglieder sind KI-Köche, nur auf diesem Gerät gespeichert
@@ -301,14 +301,14 @@
 300|Senden
 301|Online noch nicht live: Das ist eine KI und antwortet automatisch
 302|Honig plus Chili löst Karamell-Kritisch aus!
-303|Bonbon-Beute: Sammle 10 Käse und halte durch, um zu gewinnen.
-304|Wirst du umgehauen, verlierst du deinen Käse. Vorsicht.
+303|Bonbon-Beute: Schnapp dir 10 Bonbons und halte sie, um zu gewinnen.
+304|Wirst du umgehauen, verlierst du deine Bonbons. Vorsicht!
 305|Spar dein Super auf, bis es voll ist, und dreh das Spiel.
 306|Stove Brawl
 307|Start!
 308|Schwierigkeit: {0} · {1} Rattenlöcher · {2} Wellen
 309|Flammen-Wurf
-310|K.O.! {0} Käse verloren, in 3 s zurück
+310|Umgehauen! {0} Bonbons verloren, zurück in 3 s
 311|Welle {0} kommt!
 312|Zu wenig Käsemünzen. Besiege Ratten, um mehr zu verdienen
 313|Turm Lv{0}
@@ -537,7 +537,7 @@
 536|Verlängerung: Das nächste Tor entscheidet!
 537|{0} getrennt, KI springt ein
 538|{0} ist zurück
-539|Koch{0}
+539|Wackel{0}
 540|Testserver
 541|Offline · gegen KI
 542|Verbinde…
@@ -691,7 +691,7 @@
 690|Verbinde mit dem Ranglisten-Server…
 691|Der Ranglisten-Server ist noch nicht online, die Weltrangliste ist nicht verfügbar
 692|Rangabzeichen werden wöchentlich vergeben: {0} (in {1}) · Spiele diese Woche {2} Ranked-Matches, um teilzunehmen · KI-Matches zählen nicht
-693|Diese Woche online verdienter Käse (Sieg 90, Remis 40, Niederlage 15, +5 pro Käse in Bonbon-Beute) · Zurückgesetzt {0}
+693|Diese Woche online verdienter Käse (Sieg 90, Remis 40, Niederlage 15, +5 pro Bonbon in Bonbon-Beute) · Zurückgesetzt {0}
 694|Ranglisten-Server nicht erreichbar. Versuch es später nochmal
 695|Noch niemand hier. Spiel ein Online-Match, um reinzukommen!
 696|Diese Woche hat noch niemand Käse verdient
@@ -793,7 +793,7 @@
 792|vor {0} Min.
 793|vor {0} Std.
 794|vor {0} Tagen
-795|Käse {0} : {1}
+795|Bonbons {0} : {1}
 796|Keine Wiederholung
 797|Highlights {0}
 798|Highlight {0}/{1}
@@ -802,7 +802,7 @@
 801|Doppel-K.o.
 802|{0} Ratten erledigt
 803|Starker K.o.
-804|{0} Käse geschnappt
+804|{0} Bonbons geschnappt
 805|Teamtor
 806|Super-Moment
 807|Toller Moment
@@ -811,28 +811,28 @@
 810|Nochmal ansehen
 811|Ganze Wiederholung
 812|Wackelpudding-Eintopf
-813|Zum Knödel hauen · in den eigenen Topf tragen, wer zuerst 5 hat, gewinnt
-814|Hau Gegner zu Knödeln und trag sie in deinen Topf! 5 im Topf gewinnen
-815|Knödel machen, ab in den Topf!
-816|Zum Knödel!
-817|Du bist ein Knödel! Tragen sie dich weg, landest du im Topf — tipp wie wild, um dich zu befreien
+813|K.o. zum Pudding · trag ihn zu deinem Teller, wer zuerst 5 hat, gewinnt
+814|Mach Gegner zu Pudding und trag sie zu deinem Teller! 5 auf dem Teller gewinnen
+815|Pudding draus, ab auf den Teller!
+816|Zu Pudding gemacht!
+817|Du bist ein Pudding! Tragen sie dich weg, landest du auf dem Teller – tippe wie wild, um dich zu befreien
 818|Befreit!
 819|Fallen gelassen!
 820|Geschultert!
 821|Du wirst weggetragen! Tipp wie wild, um dich zu befreien
 822|Zappel!
 823|Wieder da!
-824|Gleichstand! Verlängerung: Wer als Nächstes jemanden in den Topf bringt, gewinnt
-825|Im Topf! +1
-826|{0} hat {1} in den Topf gesteckt!
-827|{0} im Topf
+824|Gleichstand! Verlängerung: Wer als Nächstes jemanden auf den Teller bringt, gewinnt
+825|Auf dem Teller! +1
+826|{0} hat {1} auf den Teller gebracht!
+827|{0} auf dem Teller
 828|Verlängerung
 829|Bitte aktualisiere das Spiel
 830|Ein Teammitglied muss das Spiel aktualisieren
 831|Aktualisiere das Spiel, um diesen Modus mit deinem Team zu spielen
 832|Zappeln
 833|Schnell tippen zum Befreien! {0}%
-834|{0}× in den Topf
+834|{0} in Folge auf den Teller
 835|Rezepte
 836|Wer online als Erster auf der Welt dieses Gericht kocht, steht für immer im Rezeptbuch
 837|Der Ranglisten-Server ist noch nicht offen, Weltpremieren sind nicht sichtbar
@@ -894,9 +894,9 @@
 893|Regeln wieder normal
 894|Rattenkönigs Bau
 895|Rattenkönig bestechen
-896|Käse-Rauferei · füttere den Rattenkönig, damit er die Gegner beißt – Höchstgebot gewinnt
-897|Füttere Käse, heuere den Rattenkönig an – halte 10 zum Sieg!
-898|Heuer den Rattenkönig mit Käse an!
+896|Bonbon-Keilerei · Füttere den Rattenkönig mit Bonbons, damit er den Gegner beißt – wer mehr bietet, gewinnt
+897|Füttere Bonbons, heuere den Rattenkönig an – halte 10 zum Sieg!
+898|Heuere den Rattenkönig mit Bonbons an!
 899|Füttern
 900|Rattenkönig  {0} : {1}
 901|Gefüttert +1
@@ -904,8 +904,8 @@
 903|Bestochen!
 904|Der Rattenkönig hat die Seite gewechselt! Jetzt beißt er die Gegner
 905|Wir haben den Rattenkönig bestochen! Er geht auf die Gegner los
-906|Der Rattenkönig ist übergelaufen! Füttere Käse, um ihn zurückzuholen
-907|Die Gegner haben den Rattenkönig bestochen! Füttere Käse, um ihn zurückzuholen
+906|Der Rattenkönig hat die Seiten gewechselt! Füttere ihn mit Bonbons, um ihn zurückzuholen
+907|Der Gegner hat den Rattenkönig bestochen! Füttere ihn mit Bonbons, um ihn zurückzuholen
 908|Tausch-Wackelpudding
 909|Wackel-Kick · Triff einen Gegner mit Tausch-Wackelpudding und steuere 8 s seinen Körper
 910|Tausch-Wackelpudding werfen, Gegner steuern. Wer zuerst 2 Tore schießt, gewinnt!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 Beta
 932|Ich spiele Jelly Rumble! Komm und wackel-prügel mit!
 933|Gib meinen Einladungscode #{0} unter Erstellen → Top-Bundles ein. Nach deinem ersten Match bekommen wir beide das Sternenheld-Bundle.
-934|Jelly Stew: Trag besiegte Gegner zu deinem Topf. Wer zuerst 5 reinwirft, gewinnt!
+934|Wackelpudding-Eintopf: Mach besiegte Gegner zu Pudding und trag sie zu deinem Teller. Wer zuerst 5 hat, gewinnt!
 935|Versteck dich im Gebüsch und werde unsichtbar. Gegner sehen dich nur aus der Nähe.
 936|Halte dich kurz aus dem Kampf raus, dann füllt sich deine Gesundheit wieder auf.
 937|Spar dir das Super, bis es voll ist – dann bringst du alle zum Wackeln!

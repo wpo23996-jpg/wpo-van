@@ -8,8 +8,8 @@
 7|Mekanisk kjøkken
 8|Den store keiserhallen
 9|Bossutfordring: Rottekongens arena
-10|Osteran + raid
-11|Fri kokk (kokken slår tilbake)
+10|Kapp godteriet + raid
+11|Frikokk (Godtemesteren slår tilbake)
 12|Uendelig rottesverm + verdensrangering
 13|Dessertdisken
 14|Karamellsmuget
@@ -26,15 +26,15 @@
 25|Godteskatten
 26|Gelé-spark
 27|Action-tårnforsvar · Hold ut 5 bølger
-28|Osteslagsmål · Krympende tåke, samle 10
+28|Godtekamp · giftskyen krymper, samle 10
 29|Kjøkkenbane · Slå osteballen med pannen i ovnsmålet
 30|Kampanje
 31|Ni kjøkken helt til keiserhallen
 32|Bossutfordring
 33|Rottekongens arena, tre bølger avgjør
-34|Osteran
-35|Ta osten i midten, se opp for raid
-36|Kokken slår tilbake
+34|Kapp godteriet
+35|Kapp godteriet i midten, pass deg for raid
+36|Godtemesteren slår tilbake
 37|Ingen tårn, bare kokken og en panne
 38|Uendelig sverm
 39|Ingen slutt. Hvor mange bølger klarer du?
@@ -43,7 +43,7 @@
 42|Honningkrukke
 43|Klassisk hvit kokk
 44|Hvit kokkejakke · Sølvsvart wok
-45|Gullkokk
+45|Gyllen konditor
 46|Gullwok og skjerf · Stjerneaura
 47|Flammekokk
 48|Karmosinrød drakt · Brennende wok
@@ -74,8 +74,8 @@
 73|Velg kamp
 74|Gelépass
 75|Tårnverksted
-76|Kokkebutikk
-77|Lærlingkokk
+76|Gelébutikk
+77|Konditorlærling
 78|Rangliste kommer snart
 79|Venner
 80|Klubb
@@ -118,7 +118,7 @@
 117|Meg
 118|Kjør!
 119|Samarbeid for 4: forsvar komfyren og slå rottene tilbake!
-120|Samle 10 oster og hold ut for å vinne!
+120|Kapp 10 godterier og hold dem for å vinne!
 121|Spark osteballen i motstanderens mål!
 122|Kamp!
 123|Kart · {0}
@@ -290,7 +290,7 @@
 289|Medlemmer {0}/30  ·  Klubbpokaler {1}
 290|Klubbchat
 291|Forlat klubben
-292|Meg (lærlingkokk)
+292|Meg (Konditorlærling)
 293|Pokaler {0}  ·  Leder
 294|Pokaler {0}  ·  Medlem (KI)
 295|Nettspill er ikke åpent ennå: medlemmene er KI-kokker lagret på denne enheten
@@ -301,14 +301,14 @@
 300|Send
 301|Nettspill er ikke åpent ennå: dette er en KI som svarer selv
 302|Honning pluss chili gir karamell-kritisk!
-303|Godteskatten: samle 10 oster og hold ut for å vinne.
-304|Blir du slått ut, mister du osten din. Vær forsiktig.
+303|Godteskatten: kapp 10 godterier og hold dem for å vinne.
+304|Blir du slått ut, mister du godteriet ditt. Vær forsiktig.
 305|Spar superen til den er full, og snu kampen.
 306|Stove Brawl
 307|Start!
 308|Vanskelighet: {0} · {1} rottehull · {2} bølger
 309|Stor flammesving
-310|Slått ut! Mistet {0} ost, tilbake om 3 s
+310|Slått ut! Mistet {0} godterier, tilbake om 3 s
 311|Bølge {0} kommer!
 312|For få ostemynter. Beseir rotter for å tjene mer
 313|Tårn nv{0}
@@ -537,7 +537,7 @@
 536|Ekstraomganger: neste mål vinner!
 537|{0} koblet fra, KI tar over
 538|{0} er tilbake
-539|Kokk{0}
+539|Gelé{0}
 540|Testserver
 541|Uten nett · mot KI
 542|Kobler til…
@@ -691,7 +691,7 @@
 690|Kobler til rangeringsserveren…
 691|Rangeringsserveren er ikke åpnet ennå, så verdenslisten er ikke tilgjengelig
 692|Rangmerker deles ut hver uke: {0} (om {1}) · Spill {2} rangerte kamper denne uken for å være med · Kamper mot AI teller ikke
-693|Ost vunnet i nettkamper denne uken (seier 90, uavgjort 40, tap 15, +5 per ost plukket opp i Godteskatten) · Nullstilles {0}
+693|Ost tjent i nettkamper denne uken (seier 90, uavgjort 40, tap 15, +5 per godteri plukket opp i Godteskatten) · Nullstilles {0}
 694|Får ikke kontakt med rangeringsserveren. Prøv igjen senere
 695|Ingen her ennå. Spill én nettkamp for å komme med!
 696|Ingen har vunnet ost denne uken
@@ -793,7 +793,7 @@
 792|for {0} min siden
 793|for {0} t siden
 794|for {0} d siden
-795|Ost {0} : {1}
+795|Godteri {0} : {1}
 796|Ingen reprise
 797|Høydepunkter {0}
 798|Høydepunkt {0}/{1}
@@ -802,7 +802,7 @@
 801|Dobbel-KO
 802|{0} rotter ryddet
 803|Fin KO
-804|{0} oster på rad
+804|Kappet {0} godterier
 805|Lagmål
 806|Superøyeblikk
 807|Flott øyeblikk
@@ -811,28 +811,28 @@
 810|Se igjen
 811|Hele reprisen
 812|Gelégryte
-813|Slå til en dumpling · bær den til gryta di, først til 5 vinner
-814|Slå motstanderne til dumplinger og bær dem til gryta di! 5 i gryta vinner
-815|Lag dumpling, i gryta!
-816|Ble dumpling!
-817|Du er en dumpling! Blir du båret bort, havner du i gryta — trykk som besatt for å komme løs
+813|KO til pudding · bær den til tallerkenen din, først til 5 vinner
+814|Gjør motstandere om til pudding og bær dem til tallerkenen din! 5 på tallerkenen vinner
+815|Pudding og på tallerkenen!
+816|Ble pudding!
+817|Du er en pudding! Bæres du bort, havner du på tallerkenen – trykk som en gal for å komme løs
 818|Kom løs!
 819|Mistet!
 820|Løftet opp!
 821|Du blir båret bort! Trykk som besatt for å komme løs
 822|Vri deg!
 823|Tilbake!
-824|Uavgjort! Ekstraomgang: neste lag som får noen i gryta vinner
-825|I gryta! +1
-826|{0} puttet {1} i gryta!
-827|{0} i gryta
+824|Uavgjort! Ekstraomganger: neste lag som serverer noen vinner
+825|På tallerkenen! +1
+826|{0} serverte {1}!
+827|{0} servert
 828|Ekstraomgang
 829|Oppdater spillet
 830|En lagkamerat må oppdatere spillet
 831|Oppdater spillet for å spille denne modusen med laget
 832|Sprell
 833|Trykk fort for å slite deg løs! {0}%
-834|{0} i gryta på rad
+834|{0} servert på rad
 835|Oppskrifter
 836|Den første spilleren i verden som lager denne retten på nett, får navnet sitt i oppskriftsboka for alltid
 837|Rangeringsserveren er ikke åpen ennå, verdensførste vises ikke
@@ -894,9 +894,9 @@
 893|Reglene er normale igjen
 894|Rottekongens hule
 895|Bestikk rottekongen
-896|Osteslåsskamp · fôr rottekongen så den biter motstanderne – høyeste bud vinner
-897|Gi ost for å leie rottekongen, ha 10 for å vinne!
-898|Lei rottekongen med ost!
+896|Godtekamp · gi Rottekongen godteri så han biter motstanderen, høyeste bud vinner
+897|Gi godteri til Rottekongen, hold 10 for å vinne!
+898|Lei Rottekongen med godteri!
 899|Fôr
 900|Rottekongen  {0} : {1}
 901|Fôret +1
@@ -904,8 +904,8 @@
 903|Bestukket!
 904|Rottekongen byttet side! Nå biter den motstanderne
 905|Vi bestakk rottekongen! Den går etter motstanderne
-906|Rottekongen vendte seg mot oss! Gi ost for å vinne den tilbake
-907|Motstanderne bestakk rottekongen! Gi ost for å vinne den tilbake
+906|Rottekongen har vendt seg mot oss! Gi ham godteri for å vinne ham tilbake
+907|Motstanderen bestakk Rottekongen! Gi ham godteri for å vinne ham tilbake
 908|Byttegelé
 909|Gelé-spark · Kast byttegelé på en motstander og styr kroppen hans i 8 s
 910|Kast byttegelé og styr en motstander. Først til 2 mål vinner!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 beta
 932|Jeg spiller Jelly Rumble! Bli med og slåss!
 933|Skriv inn invitasjonskoden min #{0} under Lag → Utvalgte pakker. Etter din første kamp får vi begge Stjernehelt-pakken.
-934|Jelly Stew: bær utslåtte motstandere til gryta di. Førstemann til 5 vinner!
+934|Gelégryte: gjør utslåtte motstandere om til pudding og bær dem til tallerkenen din. Først til 5 vinner!
 935|Gjem deg i buskene for å bli usynlig. Motstanderne ser deg bare på nært hold.
 936|Hold deg unna kampen en stund, så fylles helsen opp igjen.
 937|Spar Super-angrepet til det er fullt, og få motstanderne til å vaie!

@@ -8,8 +8,8 @@
 7|Bếp cơ khí
 8|Đại điện Ngự thiện
 9|Thử thách Trùm: Đấu trường Vua Chuột
-10|Giành phô mai + Đột kích
-11|Đầu bếp tự do (Đầu bếp phản công)
+10|Giành kẹo + đột kích
+11|Đầu bếp tự do (Bậc thầy Kẹo phản công)
 12|Bầy chuột vô tận + Xếp hạng toàn cầu
 13|Quầy Tráng Miệng
 14|Hẻm Caramel
@@ -26,15 +26,15 @@
 25|Kho Kẹo
 26|Cú sút Thạch
 27|Thủ thành hành động · Xây tháp, giữ 5 đợt chuột
-28|Hỗn chiến phô mai · Sương độc thu hẹp, gom đủ 10
+28|Loạn đấu kẹo · sương độc thu hẹp, gom đủ 10
 29|Sân bếp · Vung chảo đánh bóng phô mai vào khung lò
 30|Chiến dịch
 31|Chín gian bếp, đánh thẳng tới Đại điện
 32|Thử thách Trùm
 33|Đấu trường Vua Chuột, ba đợt phân thắng bại
-34|Cướp phô mai
-35|Giành phô mai ở giữa, cẩn thận đột kích
-36|Đầu bếp phản công
+34|Giành kẹo
+35|Giành kẹo ở giữa, coi chừng bị đột kích
+36|Bậc thầy Kẹo phản công
 37|Không xây tháp, chỉ dựa vào đầu bếp và cái chảo
 38|Bầy chuột vô tận
 39|Không có hồi kết, bạn trụ được mấy đợt?
@@ -43,7 +43,7 @@
 42|Hũ mật ong
 43|Đầu bếp trắng cổ điển
 44|Áo bếp trắng · Chảo bạc đen
-45|Đầu bếp vàng
+45|Thợ Kẹo Vàng
 46|Chảo và khăn vàng · Hào quang sao
 47|Đầu bếp lửa
 48|Chiến bào đỏ thẫm · Chảo bốc lửa
@@ -74,8 +74,8 @@
 73|Chọn trận
 74|Thẻ Thạch
 75|Xưởng tháp
-76|Cửa hàng
-77|Đầu bếp tập sự
+76|Cửa hàng Thạch
+77|Thợ Kẹo Tập Sự
 78|Bảng xếp hạng sắp ra mắt
 79|Bạn bè
 80|Hội
@@ -118,7 +118,7 @@
 117|Tôi
 118|Xuất phát!
 119|Hợp tác 4 người, giữ bếp lò, đẩy lùi bầy chuột!
-120|Giành 10 phô mai và giữ vững để thắng!
+120|Giành 10 viên kẹo và giữ để thắng!
 121|Sút bóng phô mai vào khung thành đối phương!
 122|Khai chiến!
 123|Bản đồ · {0}
@@ -290,7 +290,7 @@
 289|Thành viên {0}/30  ·  Cúp hội {1}
 290|Trò chuyện hội
 291|Rời hội
-292|Tôi (Đầu bếp tập sự)
+292|Tôi (Thợ Kẹo Tập Sự)
 293|Cúp {0}  ·  Đội trưởng
 294|Cúp {0}  ·  Thành viên (AI)
 295|Chưa mở trực tuyến: thành viên hội là đầu bếp AI, chỉ lưu trên máy này
@@ -301,14 +301,14 @@
 300|Gửi
 301|Chưa mở trực tuyến: đối phương là AI, sẽ tự trả lời
 302|Mật ong + ớt, kích hoạt chí mạng caramel!
-303|Kho Kẹo: giành 10 phô mai và giữ vững để thắng.
-304|Bị hạ gục sẽ rơi phô mai đang cầm, cẩn thận nhé.
+303|Kho Kẹo: giành 10 viên kẹo và giữ để thắng.
+304|Bị hạ gục sẽ làm rơi kẹo. Cẩn thận.
 305|Tích đầy tuyệt chiêu rồi tung, xoay chuyển cục diện.
 306|Stove Brawl
 307|Bắt đầu!
 308|Độ khó: {0} · {1} hang chuột · {2} đợt
 309|Đại xóc chảo lửa
-310|Bị hạ! Rơi {0} phô mai, 3 giây sau trở lại
+310|Bị hạ! Rơi {0} viên kẹo, quay lại sau 3 giây
 311|Đợt {0} đến rồi!
 312|Không đủ xu phô mai, hạ chuột để kiếm
 313|Tháp Cấp {0}
@@ -537,7 +537,7 @@
 536|Hiệp phụ: bàn tiếp theo quyết định!
 537|{0} mất kết nối, AI tạm chơi thay
 538|{0} đã quay lại
-539|Đầu bếp{0}
+539|Thạch{0}
 540|Máy chủ thử
 541|Ngoại tuyến · Đấu AI
 542|Đang kết nối…
@@ -691,7 +691,7 @@
 690|Đang kết nối máy chủ xếp hạng…
 691|Máy chủ xếp hạng chưa mở, tạm thời chưa xem được bảng toàn cầu
 692|Huy hiệu hạng trao mỗi tuần: {0} (còn {1}) · Đánh đủ {2} trận xếp hạng tuần này mới được xét · Trận đấu AI không tính
-693|Phô mai nhận từ trận trực tuyến tuần này (thắng 90, hòa 40, thua 15, Kho Kẹo mỗi miếng nhặt được +5) · Làm mới {0}
+693|Phô mai kiếm được từ trận online tuần này (thắng 90, hòa 40, thua 15, +5 mỗi viên kẹo nhặt trong Kho Kẹo) · Đặt lại {0}
 694|Không kết nối được máy chủ xếp hạng, thử lại sau nhé
 695|Bảng này chưa có ai. Đánh một trận trực tuyến là lên bảng!
 696|Tuần này chưa ai nhận được phô mai
@@ -793,7 +793,7 @@
 792|{0} phút trước
 793|{0} giờ trước
 794|{0} ngày trước
-795|Phô mai {0} : {1}
+795|Kẹo {0} : {1}
 796|Không có phát lại
 797|Điểm nhấn {0}
 798|Điểm nhấn {0}/{1}
@@ -802,7 +802,7 @@
 801|Hạ gục đôi
 802|Dọn sạch {0} con chuột
 803|Hạ gục đẹp
-804|Nhặt liền {0} miếng phô mai
+804|Giành được {0} viên kẹo
 805|Đội ghi bàn
 806|Khoảnh khắc tuyệt chiêu
 807|Khoảnh khắc đẹp
@@ -811,28 +811,28 @@
 810|Xem lại
 811|Phát lại toàn bộ
 812|Thạch Hầm Loạn
-813|Đánh thành bánh trôi · vác về nồi nhà, ai đủ 5 trước thắng
-814|Đánh đối thủ thành bánh trôi rồi vác về nồi nhà! Đủ 5 người vào nồi là thắng
-815|Thành bánh trôi, vác vào nồi!
-816|Thành bánh trôi!
-817|Bạn thành bánh trôi! Bị vác đi là vào nồi, chạm liên tục để thoát
+813|Hạ gục thành bánh flan · mang về đĩa nhà, ai đủ 5 trước thắng
+814|Biến đối thủ thành bánh flan và mang về đĩa nhà! Đủ 5 trên đĩa là thắng
+815|Biến flan, lên đĩa!
+816|Thành bánh flan rồi!
+817|Bạn thành bánh flan! Bị mang đi sẽ lên đĩa — chạm liên tục để thoát
 818|Thoát rồi!
 819|Rơi rồi!
 820|Vác lên rồi!
 821|Bạn đang bị vác đi! Chạm liên tục để thoát
 822|Giãy!
 823|Hồi sinh!
-824|Hòa! Hiệp phụ: đội nào cho người vào nồi tiếp theo sẽ thắng
-825|Vào nồi! +1
-826|{0} đã ném {1} vào nồi!
-827|{0} vào nồi
+824|Hòa! Hiệp phụ: đội tiếp theo bày được người lên đĩa sẽ thắng
+825|Lên đĩa! +1
+826|{0} đã bày {1} lên đĩa!
+827|Trên đĩa {0}
 828|Hiệp phụ
 829|Vui lòng cập nhật trò chơi
 830|Đồng đội cần cập nhật trò chơi
 831|Cập nhật trò chơi để chơi chế độ này cùng đội
 832|Vùng vẫy
 833|Chạm liên tục để thoát! {0}%
-834|Liên tiếp {0} người vào nồi
+834|Bày liên tiếp {0}
 835|Công thức
 836|Người chơi đầu tiên trên thế giới nấu được món này khi chơi trực tuyến sẽ có tên mãi mãi trong sổ công thức
 837|Máy chủ xếp hạng chưa mở, chưa xem được kỷ lục thế giới
@@ -894,9 +894,9 @@
 893|Luật trở lại bình thường
 894|Hang Vua Chuột
 895|Mua Chuộc Vua Chuột
-896|Tranh phô mai · cho Vua Chuột ăn để nó cắn đối thủ, ai trả cao hơn thắng
-897|Cho phô mai thuê Vua Chuột, gom đủ 10 là thắng!
-898|Thuê Vua Chuột bằng phô mai!
+896|Loạn đấu kẹo · cho Vua Chuột ăn kẹo để nó cắn đối thủ, trả giá cao nhất thắng
+897|Cho Vua Chuột ăn kẹo, gom đủ 10 để thắng!
+898|Thuê Vua Chuột bằng kẹo!
 899|Cho ăn
 900|Vua Chuột  {0} : {1}
 901|Cho ăn +1
@@ -904,8 +904,8 @@
 903|Mua chuộc thành công!
 904|Vua Chuột trở mặt! Giờ nó cắn đối thủ
 905|Ta đã mua chuộc Vua Chuột! Nó đi cắn đối thủ
-906|Vua Chuột trở mặt lao về phía ta! Mau cho phô mai giành lại
-907|Đối thủ đã mua chuộc Vua Chuột! Mau cho phô mai giành lại
+906|Vua Chuột trở mặt! Cho nó ăn kẹo để giành lại
+907|Đối thủ đã mua chuộc Vua Chuột! Cho nó ăn kẹo để giành lại
 908|Thạch Hoán Đổi
 909|Cú sút Thạch · Ném thạch hoán đổi trúng đối thủ, điều khiển cơ thể họ 8 giây
 910|Ném thạch để điều khiển đối thủ. Ai ghi 2 bàn trước thắng!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 bản thử
 932|Mình đang chơi Jelly Rumble! Vào loạn đấu cùng mình nhé!
 933|Nhập mã mời #{0} của mình ở Tạo nhân vật → Gói nổi bật. Sau trận đầu tiên, cả hai ta đều nhận gói Anh Hùng Ngôi Sao.
-934|Jelly Stew: vác đối thủ bị hạ gục về nồi của bạn. Ai bỏ đủ 5 trước sẽ thắng!
+934|Thạch Hầm Loạn: biến đối thủ bị hạ thành bánh flan và mang về đĩa nhà. Ai đủ 5 trước thắng!
 935|Nấp vào bụi cỏ để tàng hình. Đối thủ chỉ thấy bạn khi đến gần.
 936|Tránh xa giao tranh một lúc, máu sẽ hồi lại.
 937|Để tuyệt chiêu đầy rồi hãy tung, khiến đối thủ lắc lư!

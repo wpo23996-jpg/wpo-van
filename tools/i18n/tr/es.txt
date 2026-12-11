@@ -8,8 +8,8 @@
 7|Cocina mecánica
 8|Gran salón imperial
 9|Desafío jefe: arena del Rey Rata
-10|Robo de queso + incursiones
-11|Chef libre (el contraataque del chef)
+10|Atrapa los caramelos + incursiones
+11|Chef libre (El Maestro Dulcero contraataca)
 12|Ratas sin fin + ranking mundial
 13|Mostrador de Postres
 14|Callejón Caramelo
@@ -26,15 +26,15 @@
 25|Botín de Caramelos
 26|Patada Gelatina
 27|Defensa de torres de acción · Aguanta 5 oleadas
-28|Pelea de queso · La niebla se cierra, junta 10
+28|Pelea de caramelos · niebla que se cierra, junta 10
 29|Cancha de cocina · Golpea la bola de queso hacia el horno
 30|Campaña
 31|Nueve cocinas hasta el salón imperial
 32|Desafío jefe
 33|Arena del Rey Rata, tres oleadas deciden
-34|Robo de queso
-35|Toma el queso del centro, cuidado con las incursiones
-36|El contraataque del chef
+34|Atrapa los caramelos
+35|Atrapa los caramelos del centro, cuidado con las incursiones
+36|El Maestro Dulcero contraataca
 37|Sin torres, solo el chef y su sartén
 38|Ratas sin fin
 39|Sin final. ¿Cuántas oleadas aguantarás?
@@ -43,7 +43,7 @@
 42|Tarro de miel
 43|Chef blanco clásico
 44|Chaqueta blanca · Wok plateado y negro
-45|Chef dorado
+45|Confitero Dorado
 46|Wok y bufanda dorados · Aura estelar
 47|Chef llameante
 48|Túnica carmesí · Wok en llamas
@@ -74,8 +74,8 @@
 73|Elegir batalla
 74|Pase Gelatina
 75|Taller de torres
-76|Tienda del chef
-77|Chef aprendiz
+76|Tienda Gelatina
+77|Confitero Novato
 78|Clasificación próximamente
 79|Amigos
 80|Club
@@ -118,7 +118,7 @@
 117|Yo
 118|¡Vamos!
 119|¡Coop de 4: protege el fogón y rechaza a las ratas!
-120|¡Junta 10 quesos y aguanta para ganar!
+120|¡Consigue 10 caramelos y aguanta para ganar!
 121|¡Mete la bola de queso en la portería rival!
 122|¡A luchar!
 123|Mapa · {0}
@@ -290,7 +290,7 @@
 289|Miembros {0}/30  ·  Trofeos del club {1}
 290|Chat del club
 291|Salir del club
-292|Yo (chef aprendiz)
+292|Yo (Confitero Novato)
 293|Trofeos {0}  ·  Líder
 294|Trofeos {0}  ·  Miembro (IA)
 295|El juego en línea aún no está activo: los miembros son chefs IA guardados en este dispositivo
@@ -301,14 +301,14 @@
 300|Enviar
 301|El juego en línea aún no está activo: es una IA que responde sola
 302|¡Miel + chile = crítico de caramelo!
-303|Botín de Caramelos: junta 10 quesos y aguanta para ganar.
-304|Si te derriban, sueltas tu queso. Ten cuidado.
+303|Botín de Caramelos: consigue 10 caramelos y aguanta para ganar.
+304|Si te derriban, sueltas tus caramelos. Ten cuidado.
 305|Guarda tu súper hasta llenarlo y da la vuelta a la partida.
 306|Stove Brawl
 307|¡Empieza!
 308|Dificultad: {0} · {1} ratoneras · {2} oleadas
 309|Gran salteado ardiente
-310|¡Derribado! Soltaste {0} quesos, vuelves en 3 s
+310|¡Derribado! Soltaste {0} caramelos, vuelves en 3 s
 311|¡Llega la oleada {0}!
 312|Faltan monedas de queso. Derrota ratas para ganar más
 313|Torre Nv{0}
@@ -537,7 +537,7 @@
 536|Prórroga: ¡el siguiente gol gana!
 537|{0} se desconectó, la IA lo reemplaza
 538|{0} ha vuelto
-539|Chef{0}
+539|Gelatina{0}
 540|Servidor de prueba
 541|Sin conexión · contra IA
 542|Conectando…
@@ -691,7 +691,7 @@
 690|Conectando con el servidor de clasificación…
 691|El servidor de clasificación aún no está activo; la clasificación global no está disponible
 692|Las insignias se otorgan cada semana: {0} (en {1}) · Juega {2} partidas clasificatorias esta semana para participar · Las partidas contra IA no cuentan
-693|Queso ganado online esta semana (victoria 90, empate 40, derrota 15, +5 por queso recogido en Botín de Caramelos) · Se reinicia {0}
+693|Queso ganado online esta semana (victoria 90, empate 40, derrota 15, +5 por caramelo recogido en Botín de Caramelos) · Se reinicia {0}
 694|No se puede conectar con el servidor de clasificación. Inténtalo más tarde
 695|Aún no hay nadie. ¡Juega una partida online para aparecer!
 696|Nadie ha ganado queso esta semana
@@ -793,7 +793,7 @@
 792|hace {0} min
 793|hace {0} h
 794|hace {0} d
-795|Queso {0} : {1}
+795|Caramelos {0} : {1}
 796|Sin repetición
 797|Destacados {0}
 798|Destacado {0}/{1}
@@ -802,7 +802,7 @@
 801|Doble KO
 802|{0} ratas eliminadas
 803|Buen KO
-804|{0} quesos seguidos
+804|{0} caramelos atrapados
 805|Gol del equipo
 806|Momento súper
 807|Gran momento
@@ -811,28 +811,28 @@
 810|Ver de nuevo
 811|Repetición completa
 812|Guiso de Gelatina
-813|Conviértelo en bola de masa · llévalo a tu caldero, gana quien llegue a 5
-814|¡Convierte a los rivales en bolas de masa y llévalos a tu caldero! 5 en el caldero ganan
-815|¡Hazlo bola y al caldero!
-816|¡Bola de masa!
-817|¡Eres una bola de masa! Si te cargan, te cocinan: toca sin parar para soltarte
+813|KO en flan · llévalo a tu plato, gana el primero en 5
+814|¡Convierte a los rivales en flan y llévalos a tu plato! 5 en el plato gana
+815|¡Hazlos flan y al plato!
+816|¡Hecho flan!
+817|¡Eres un flan! Si te llevan, acabarás en el plato: toca sin parar para escapar
 818|¡Se soltó!
 819|¡Se cayó!
 820|¡Cargado!
 821|¡Te están llevando! Toca sin parar para soltarte
 822|¡Forcejea!
 823|¡De vuelta!
-824|¡Empate! Prórroga: gana el próximo equipo que meta a alguien al caldero
-825|¡Al caldero! +1
-826|¡{0} metió a {1} al caldero!
-827|{0} al caldero
+824|¡Empate! Prórroga: gana el próximo equipo que emplate a alguien
+825|¡Al plato! +1
+826|¡{0} emplató a {1}!
+827|{0} emplatados
 828|Prórroga
 829|Actualiza el juego
 830|Un compañero tiene que actualizar el juego
 831|Actualiza el juego para jugar este modo con tu equipo
 832|Forcejeo
 833|¡Toca rápido para soltarte! {0}%
-834|{0} a la olla seguidos
+834|{0} emplatados seguidos
 835|Recetas
 836|El primer jugador del mundo en cocinar este plato en línea queda en el recetario para siempre
 837|El servidor clasificatorio aún no está abierto, no se ven los primeros mundiales
@@ -894,9 +894,9 @@
 893|Reglas de vuelta a la normalidad
 894|Guarida del Rey Rata
 895|Soborna al Rey Rata
-896|Pelea por queso · alimenta al Rey Rata para que muerda al rival, gana la mejor oferta
-897|¡Da queso para contratar al Rey Rata, junta 10 y gana!
-898|¡Contrata al Rey Rata con queso!
+896|Pelea de caramelos · dale caramelos al Rey Rata para que muerda al rival, gana la mejor oferta
+897|¡Dale caramelos al Rey Rata y junta 10 para ganar!
+898|¡Contrata al Rey Rata con caramelos!
 899|Alimentar
 900|Rey Rata  {0} : {1}
 901|Alimentado +1
@@ -904,8 +904,8 @@
 903|¡Sobornado!
 904|¡El Rey Rata cambió de bando! Ahora muerde al rival
 905|¡Sobornamos al Rey Rata! Va a por el rival
-906|¡El Rey Rata se volvió contra nosotros! Dale queso para recuperarlo
-907|¡El rival sobornó al Rey Rata! Dale queso para recuperarlo
+906|¡El Rey Rata se volvió contra nosotros! Dale caramelos para recuperarlo
+907|¡El rival sobornó al Rey Rata! Dale caramelos para recuperarlo
 908|Gelatina de Cambio
 909|Patada Gelatina · Lanza gelatina de cambio a un rival y controla su cuerpo 8 s
 910|¡Lanza la gelatina de cambio y controla a un rival! ¡Gana quien marque 2 goles!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 beta
 932|¡Estoy jugando a Jelly Rumble! ¡Ven a pelear conmigo!
 933|Introduce mi código de invitación #{0} en Crear → Lotes destacados. Tras tu primera partida, los dos recibimos el lote Héroe Estelar.
-934|Jelly Stew: lleva a los rivales derribados a tu olla. ¡El primero en meter 5 gana!
+934|Guiso de Gelatina: convierte a los rivales derribados en flan y llévalos a tu plato. ¡Gana el primero en 5!
 935|Escóndete en los arbustos para volverte invisible. Solo te ven de cerca.
 936|Aléjate un rato del combate y tu salud se recuperará.
 937|Guarda tu Súper hasta que esté lleno y ¡haz temblar a tus rivales!

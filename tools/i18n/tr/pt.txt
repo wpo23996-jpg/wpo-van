@@ -8,8 +8,8 @@
 7|Cozinha mecânica
 8|Grande salão imperial
 9|Desafio de chefe: arena do Rei Rato
-10|Roubo de queijo + ataques
-11|Chef livre (o contra-ataque do chef)
+10|Pegue os doces + invasões
+11|Chef livre (O Mestre Doceiro contra-ataca)
 12|Ratos sem fim + ranking mundial
 13|Balcão de Sobremesas
 14|Beco do Caramelo
@@ -26,15 +26,15 @@
 25|Tesouro de Doces
 26|Chute Gelatina
 27|Tower defense de ação · Segure 5 ondas
-28|Briga de queijo · Névoa fechando, junte 10
+28|Briga de doces · névoa fechando, junte 10
 29|Quadra da cozinha · Rebata a bola de queijo para o gol-forno
 30|Campanha
 31|Nove cozinhas até o salão imperial
 32|Desafio de chefe
 33|Arena do Rei Rato, três ondas decidem
-34|Roubo de queijo
-35|Pegue o queijo do centro, cuidado com ataques
-36|O contra-ataque do chef
+34|Pegue os doces
+35|Pegue os doces no centro, cuidado com invasões
+36|O Mestre Doceiro contra-ataca
 37|Sem torres, só o chef e a frigideira
 38|Ratos sem fim
 39|Sem fim. Quantas ondas você aguenta?
@@ -43,7 +43,7 @@
 42|Pote de mel
 43|Chef branco clássico
 44|Dólmã branco · Wok prata e preto
-45|Chef dourado
+45|Confeiteiro Dourado
 46|Wok e cachecol dourados · Aura estelar
 47|Chef flamejante
 48|Manto carmesim · Wok em chamas
@@ -74,8 +74,8 @@
 73|Escolher batalha
 74|Passe Gelatina
 75|Oficina de torres
-76|Loja do chef
-77|Chef aprendiz
+76|Loja Gelatina
+77|Confeiteiro Novato
 78|Ranking em breve
 79|Amigos
 80|Clube
@@ -118,7 +118,7 @@
 117|Eu
 118|Vamos!
 119|Coop de 4: proteja o fogão e expulse os ratos!
-120|Junte 10 queijos e segure para vencer!
+120|Pegue 10 doces e segure para vencer!
 121|Chute a bola de queijo no gol adversário!
 122|Lutar!
 123|Mapa · {0}
@@ -290,7 +290,7 @@
 289|Membros {0}/30  ·  Troféus do clube {1}
 290|Chat do clube
 291|Sair do clube
-292|Eu (chef aprendiz)
+292|Eu (Confeiteiro Novato)
 293|Troféus {0}  ·  Líder
 294|Troféus {0}  ·  Membro (IA)
 295|Online ainda não está no ar: membros são chefs IA salvos neste aparelho
@@ -301,14 +301,14 @@
 300|Enviar
 301|Online ainda não está no ar: é uma IA que responde sozinha
 302|Mel + pimenta = crítico de caramelo!
-303|Tesouro de Doces: junte 10 queijos e segure para vencer.
-304|Se for nocauteado, você solta seu queijo. Cuidado.
+303|Tesouro de Doces: pegue 10 doces e segure para vencer.
+304|Se for derrubado, você solta seus doces. Cuidado.
 305|Guarde o super até encher e vire o jogo.
 306|Stove Brawl
 307|Começar!
 308|Dificuldade: {0} · {1} tocas · {2} ondas
 309|Grande salteado flamejante
-310|Nocauteado! Soltou {0} queijos, volta em 3 s
+310|Derrubado! Soltou {0} doces, volta em 3 s
 311|Onda {0} chegando!
 312|Moedas de queijo insuficientes. Derrote ratos para ganhar
 313|Torre Nv{0}
@@ -537,7 +537,7 @@
 536|Prorrogação: o próximo gol vence!
 537|{0} desconectou, a IA assume
 538|{0} voltou
-539|Chef{0}
+539|Gelatina{0}
 540|Servidor de teste
 541|Offline · contra IA
 542|Conectando…
@@ -691,7 +691,7 @@
 690|Conectando ao servidor de ranking…
 691|O servidor de ranking ainda não está no ar; ranking global indisponível
 692|Insígnias são dadas toda semana: {0} (em {1}) · Jogue {2} partidas ranqueadas nesta semana para participar · Partidas contra IA não contam
-693|Queijo ganho online nesta semana (vitória 90, empate 40, derrota 15, +5 por queijo pego no Tesouro de Doces) · Zera {0}
+693|Queijo ganho online nesta semana (vitória 90, empate 40, derrota 15, +5 por doce pego no Tesouro de Doces) · Zera {0}
 694|Não foi possível conectar ao servidor de ranking. Tente mais tarde
 695|Ninguém aqui ainda. Jogue uma partida online para entrar!
 696|Ninguém ganhou queijo nesta semana
@@ -793,7 +793,7 @@
 792|há {0} min
 793|há {0} h
 794|há {0} d
-795|Queijo {0} : {1}
+795|Doces {0} : {1}
 796|Sem replay
 797|Destaques {0}
 798|Destaque {0}/{1}
@@ -802,7 +802,7 @@
 801|KO duplo
 802|{0} ratos limpos
 803|Belo KO
-804|{0} queijos seguidos
+804|Pegou {0} doces
 805|Gol do time
 806|Momento super
 807|Grande momento
@@ -811,28 +811,28 @@
 810|Assistir de novo
 811|Replay completo
 812|Ensopado de Gelatina
-813|Vire um bolinho · leve pra sua panela, quem fizer 5 primeiro vence
-814|Transforme os rivais em bolinhos e leve pra sua panela! 5 na panela vence
-815|Vira bolinho, pra panela!
-816|Virou bolinho!
-817|Você virou bolinho! Se te carregarem, vai pra panela — toque sem parar pra se soltar
+813|Nocaute em pudim · leve ao seu prato, o primeiro a 5 vence
+814|Transforme rivais em pudim e leve ao seu prato! 5 no prato vence
+815|Vira pudim, vai pro prato!
+816|Virou pudim!
+817|Você virou pudim! Se te levarem, vai pro prato — toque sem parar para escapar
 818|Se soltou!
 819|Caiu!
 820|Carregado!
 821|Estão te carregando! Toque sem parar pra se soltar
 822|Se debate!
 823|Voltou!
-824|Empate! Prorrogação: o próximo time a botar alguém na panela vence
-825|Na panela! +1
-826|{0} botou {1} na panela!
-827|{0} na panela
+824|Empate! Prorrogação: o próximo time a servir alguém vence
+825|No prato! +1
+826|{0} serviu {1}!
+827|{0} servidos
 828|Prorrogação
 829|Atualize o jogo
 830|Um colega de equipe precisa atualizar o jogo
 831|Atualize o jogo para jogar este modo com sua equipe
 832|Debater
 833|Toque rápido para se soltar! {0}%
-834|{0} na panela seguidos
+834|{0} servidos seguidos
 835|Receitas
 836|O primeiro jogador do mundo a cozinhar este prato online fica no livro de receitas para sempre
 837|O servidor ranqueado ainda não abriu, os recordes mundiais não aparecem
@@ -894,9 +894,9 @@
 893|Regras de volta ao normal
 894|Covil do Rei Rato
 895|Suborne o Rei Rato
-896|Briga do queijo · alimente o Rei Rato para morder o rival, o maior lance vence
-897|Dê queijo para contratar o Rei Rato, junte 10 para vencer!
-898|Contrate o Rei Rato com queijo!
+896|Briga de doces · dê doces ao Rei Rato para ele morder o rival, quem der mais vence
+897|Dê doces ao Rei Rato, junte 10 para vencer!
+898|Contrate o Rei Rato com doces!
 899|Alimentar
 900|Rei Rato  {0} : {1}
 901|Alimentado +1
@@ -904,8 +904,8 @@
 903|Subornado!
 904|O Rei Rato trocou de lado! Agora morde o rival
 905|Subornamos o Rei Rato! Ele vai atrás do rival
-906|O Rei Rato virou contra nós! Dê queijo para recuperá-lo
-907|O rival subornou o Rei Rato! Dê queijo para recuperá-lo
+906|O Rei Rato virou contra nós! Dê doces para recuperá-lo
+907|O rival subornou o Rei Rato! Dê doces para recuperá-lo
 908|Gelatina da Troca
 909|Chute Gelatina · Acerte um rival com a gelatina da troca e controle o corpo dele por 8 s
 910|Jogue a gelatina da troca e controle um rival. Quem fizer 2 gols vence!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 beta
 932|Estou jogando Jelly Rumble! Vem brigar comigo!
 933|Digite meu código de convite #{0} em Criar → Pacotes em destaque. Depois da sua primeira partida, nós dois ganhamos o pacote Herói Estelar.
-934|Jelly Stew: leve os rivais nocauteados para a sua panela. Quem colocar 5 primeiro vence!
+934|Ensopado de Gelatina: transforme rivais derrubados em pudim e leve ao seu prato. O primeiro a 5 vence!
 935|Esconda-se nos arbustos para ficar invisível. Os rivais só te veem de perto.
 936|Fique um pouco fora da luta e sua vida se recupera.
 937|Guarde o seu Super até encher e deixe os rivais balançando!

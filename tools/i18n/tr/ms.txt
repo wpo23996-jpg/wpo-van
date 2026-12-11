@@ -8,8 +8,8 @@
 7|Dapur Mekanik
 8|Aula Besar Kekaisaran
 9|Tantangan Bos: Arena Raja Tikus
-10|Rebut Keju + Serangan Mendadak
-11|Cef Bebas (Serangan Balik Cef)
+10|Rebut Gula-gula + Serbuan
+11|Cef Bebas (Pakar Gula-gula Membalas)
 12|Gelombang Tikus Tanpa Akhir + Kedudukan Dunia
 13|Kaunter Pencuci Mulut
 14|Lorong Karamel
@@ -26,15 +26,15 @@
 25|Rebutan Gula-gula
 26|Tendangan Jeli
 27|Tower defense aksi · Tahan 5 gelombang
-28|Tawuran keju · Kabut menyempit, kumpulkan 10
+28|Pergaduhan Gula-gula · kabus mengecil, kumpul 10
 29|Lapangan dapur · Pukul bola keju ke gawang oven
 30|Kampanye
 31|Sembilan dapur sampai ke aula kekaisaran
 32|Tantangan Bos
 33|Arena Raja Tikus, tiga gelombang penentu
-34|Rebut Keju
-35|Rebut keju di tengah, waspadai serangan
-36|Serangan Balik Cef
+34|Rebut Gula-gula
+35|Rebut gula-gula di tengah, awas serbuan
+36|Pakar Gula-gula Membalas
 37|Tanpa menara, hanya cef dan kuali
 38|Gelombang Tanpa Akhir
 39|Tak ada akhir. Berapa gelombang anda bertahan?
@@ -43,7 +43,7 @@
 42|Pot Madu
 43|Cef Putih Klasik
 44|Baju cef putih · Kuali perak-hitam
-45|Cef Emas
+45|Pembuat Gula-gula Emas
 46|Kuali dan syal emas · Aura bintang
 47|Cef Api
 48|Jubah merah tua · Kuali menyala
@@ -74,8 +74,8 @@
 73|Pilih Pertarungan
 74|Pass Jeli
 75|Bengkel Menara
-76|Kedai Cef
-77|Cef Magang
+76|Kedai Jeli
+77|Pembuat Gula-gula Baharu
 78|Kedudukan segera hadir
 79|Rakan
 80|Kelab
@@ -118,7 +118,7 @@
 117|Saya
 118|Ayo!
 119|Co-op 4 pemain: jaga kompor dan usir tikus!
-120|Kumpulkan 10 keju dan bertahan untuk menang!
+120|Rebut 10 gula-gula dan bertahan untuk menang!
 121|Tendang bola keju ke gawang lawan!
 122|Berlawan!
 123|Peta · {0}
@@ -290,7 +290,7 @@
 289|Anggota {0}/30  ·  Trofi kelab {1}
 290|Sembang Kelab
 291|Keluar Kelab
-292|Saya (Cef Magang)
+292|Saya (Pembuat Gula-gula Baharu)
 293|Trofi {0}  ·  Ketua
 294|Trofi {0}  ·  Anggota (AI)
 295|Dalam Talian belum tersedia: anggota kelab adalah cef AI yang disimpan di perangkat ini
@@ -301,14 +301,14 @@
 300|Hantar
 301|Dalam Talian belum tersedia: lawan bicaramu AI dan membalas otomatis
 302|Madu + cili = kritikal karamel!
-303|Rebutan Gula-gula: kumpulkan 10 keju dan bertahan untuk menang.
-304|Jika tumbang, kejumu jatuh. Berhati-hati.
+303|Rebutan Gula-gula: rebut 10 gula-gula dan bertahan untuk menang.
+304|Jika tumbang, gula-gula anda terjatuh. Berhati-hati.
 305|Simpan super sampai penuh lalu balikkan keadaan.
 306|Stove Brawl
 307|Mula!
 308|Kesukaran: {0} · {1} lubang tikus · {2} gelombang
 309|Tumis Api Besar
-310|Tumbang! Jatuh {0} keju, kembali dalam 3 saat
+310|Tumbang! {0} gula-gula terjatuh, kembali dalam 3 saat
 311|Gelombang {0} datang!
 312|Koin keju kurang. Kalahkan tikus untuk mendapatkannya
 313|Menara Lv{0}
@@ -537,7 +537,7 @@
 536|Masa Tambahan: gol seterusnya menang!
 537|{0} terputus, AI menggantikan
 538|{0} kembali
-539|Cef{0}
+539|Jeli{0}
 540|Pelayan Ujian
 541|Luar Talian · lawan AI
 542|Menyambung…
@@ -691,7 +691,7 @@
 690|Menyambung ke pelayan kedudukan…
 691|Pelayan kedudukan belum dibuka, papan global belum boleh dilihat
 692|Lencana diberi setiap minggu: {0} ({1} lagi) · Main {2} perlawanan kedudukan minggu ini untuk layak · Lawan AI tidak dikira
-693|Keju daripada perlawanan dalam talian minggu ini (menang 90, seri 40, kalah 15, +5 setiap keju dikutip dalam Rebutan Gula-gula) · Ditetapkan semula {0}
+693|Keju daripada perlawanan dalam talian minggu ini (menang 90, seri 40, kalah 15, +5 setiap gula-gula dikutip dalam Rebutan Gula-gula) · Ditetapkan semula {0}
 694|Tidak dapat menyambung ke pelayan kedudukan. Cuba lagi nanti
 695|Belum ada sesiapa. Main satu perlawanan dalam talian untuk masuk!
 696|Belum ada yang dapat keju minggu ini
@@ -793,7 +793,7 @@
 792|{0} minit lalu
 793|{0} jam lalu
 794|{0} hari lalu
-795|Keju {0} : {1}
+795|Gula-gula {0} : {1}
 796|Tiada main semula
 797|Sorotan {0}
 798|Sorotan {0}/{1}
@@ -802,7 +802,7 @@
 801|KO Dua
 802|{0} tikus dibersihkan
 803|KO Cantik
-804|{0} keju berturut-turut
+804|Merebut {0} gula-gula
 805|Gol Pasukan
 806|Detik Super
 807|Detik Hebat
@@ -811,28 +811,28 @@
 810|Tonton lagi
 811|Main Semula Penuh
 812|Rebusan Jeli
-813|Jadikan ladu · pikul ke periuk sendiri, pertama capai 5 menang
-814|Jadikan lawan ladu dan pikul ke periuk sendiri! 5 dalam periuk menang
-815|Jadikan ladu, masuk periuk!
-816|Jadi ladu!
-817|Kamu jadi ladu! Kalau dipikul, kamu dimasak — ketik laju-laju untuk lepas
+813|KO jadi puding · bawa ke pinggan anda, pertama 5 menang
+814|Jadikan lawan puding dan bawa ke pinggan anda! 5 di pinggan menang
+815|Jadikan puding, letak di pinggan!
+816|Jadi puding!
+817|Anda jadi puding! Jika dibawa pergi, anda masuk pinggan — ketik sekuat hati untuk lepas
 818|Terlepas!
 819|Terjatuh!
 820|Dipikul!
 821|Kamu dipikul! Ketik laju-laju untuk lepas
 822|Meronta!
 823|Bangkit semula!
-824|Seri! Masa tambahan: pasukan seterusnya yang masukkan lawan ke periuk menang
-825|Masuk periuk! +1
-826|{0} memasukkan {1} ke periuk!
-827|{0} masuk periuk
+824|Seri! Masa tambahan: pasukan seterusnya yang letak lawan di pinggan menang
+825|Masuk pinggan! +1
+826|{0} meletakkan {1} di pinggan!
+827|{0} di pinggan
 828|Masa tambahan
 829|Sila kemas kini permainan
 830|Rakan sepasukan perlu mengemas kini permainan
 831|Kemas kini permainan untuk main mod ini bersama pasukan
 832|Meronta
 833|Ketik laju untuk lepas! {0}%
-834|{0} masuk periuk berturut-turut
+834|{0} berturut-turut di pinggan
 835|Resipi
 836|Pemain pertama di dunia yang memasak hidangan ini secara dalam talian, namanya kekal dalam buku resipi
 837|Pelayan kedudukan belum dibuka, rekod dunia belum boleh dilihat
@@ -894,9 +894,9 @@
 893|Peraturan kembali normal
 894|Sarang Raja Tikus
 895|Rasuah Raja Tikus
-896|Rebutan keju · beri Raja Tikus makan supaya ia gigit lawan, tawaran tertinggi menang
-897|Beri keju untuk upah Raja Tikus, kumpul 10 untuk menang!
-898|Upah Raja Tikus dengan keju!
+896|Pergaduhan gula-gula · beri Raja Tikus gula-gula supaya menggigit lawan, tawaran tertinggi menang
+897|Beri gula-gula kepada Raja Tikus, kumpul 10 untuk menang!
+898|Upah Raja Tikus dengan gula-gula!
 899|Beri makan
 900|Raja Tikus  {0} : {1}
 901|Diberi +1
@@ -904,8 +904,8 @@
 903|Berjaya disogok!
 904|Raja Tikus bertukar pihak! Kini ia gigit lawan
 905|Kita sogok Raja Tikus! Ia kejar lawan
-906|Raja Tikus berpaling tadah! Beri keju untuk rampas semula
-907|Lawan sogok Raja Tikus! Beri keju untuk rampas semula
+906|Raja Tikus belot! Beri gula-gula untuk merebutnya semula
+907|Lawan merasuah Raja Tikus! Beri gula-gula untuk merebutnya semula
 908|Jeli Tukar Badan
 909|Tendangan Jeli · Baling Jeli Tukar Badan ke lawan dan kawal badannya 8 saat
 910|Baling jeli untuk kawal badan lawan. Pertama 2 gol menang!
@@ -932,7 +932,7 @@
 931|Jelly Rumble V1 Beta
 932|Saya sedang main Jelly Rumble! Jom bergaduh bersama!
 933|Masukkan kod jemputan saya #{0} di Buat → Pakej Pilihan. Selepas perlawanan pertama anda, kita berdua dapat Pakej Wira Bintang.
-934|Jelly Stew: bawa lawan yang tumbang ke periuk anda. Siapa masukkan 5 dahulu menang!
+934|Rebusan Jeli: jadikan lawan yang tumbang puding dan bawa ke pinggan anda. Pertama 5 menang!
 935|Bersembunyi dalam semak untuk jadi halimunan. Lawan hanya nampak anda dari dekat.
 936|Jauhi pertarungan seketika dan darah anda akan pulih.
 937|Simpan Super sehingga penuh, kemudian buat lawan bergoyang!
