@@ -32,19 +32,36 @@ for i, s in enumerate(ndimage.find_objects(ol)):
 boxes.sort(key=lambda t: (round(t[0] / (a.shape[0] / 5.0)), t[1]))
 assert len(boxes) == 9, "基准图应该正好 9 件，实际 %d 件" % len(boxes)
 names = ["btn_yellow", "btn_blue", "btn_close", "panel_dark", "panel_cream", "btn_green", "hex_pink", "coin", "gem"]
-PLUM = np.array([43, 22, 48], np.float32)
+# 边缘（贴着白底的几圈像素）：颜色取离它最近的“实心”像素（第二版起描边是各自同色系深色，影子是浅色，
+# 不能再统一当梅子色），透明度按“这个颜色混了多少白”反算，描边外沿和软影子边都不会留白边。
 near_bg = ndimage.binary_dilation(bg, iterations=4)
+solid = ~near_bg
+_, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+ref = a[iy, ix]
 rgba = np.zeros((a.shape[0], a.shape[1], 4), np.float32)
 rgba[..., :3] = a
 rgba[..., 3] = 255
 edge_px = near_bg
-alpha = np.clip(dark / (765.0 - PLUM.sum()), 0, 1)
-rgba[edge_px, :3] = PLUM
+ref_dark = np.maximum(765.0 - ref.sum(2), 30.0)
+alpha = np.clip(dark / ref_dark, 0, 1)
+rgba[edge_px, :3] = ref[edge_px]
 rgba[edge_px, 3] = alpha[edge_px] * 255
 pieces = {}
 for (y0, x0, y1, x1, _), n in zip(boxes, names):
     pad = 4
     crop = rgba[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad].copy()
+    # 第二版起每件下面有一块浅色软影子（画在白底上所以是浅的）。放到蓝色大厅上浅影子像一圈白光，
+    # 所以把描边外面的影子换成半透明的深色（同色系压暗），深浅按原来混了多少白来定。
+    lum = crop[..., :3].sum(2) / 765.0
+    fg = crop[..., 3] > 200
+    thr = min(0.62, float(np.percentile(lum[fg], 4)) + 0.14)   # 描边是每件最深的一圈（亮色件的描边也比较亮）
+    ring = (lum < thr) & fg
+    body = ndimage.binary_fill_holes(ndimage.binary_closing(ring, iterations=2))
+    shadow = (crop[..., 3] > 0) & ~ndimage.binary_dilation(body, iterations=1)
+    if shadow.any():
+        sd = np.clip((1.0 - lum) / 0.22, 0, 1)   # 越接近白越透明
+        crop[shadow, :3] = crop[shadow, :3] * 0.25
+        crop[shadow, 3] = np.minimum(crop[shadow, 3], sd[shadow] * 150)
     pieces[n] = Image.fromarray(crop.astype(np.uint8), "RGBA")
 
 
