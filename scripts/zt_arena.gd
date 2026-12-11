@@ -10,6 +10,9 @@ const JellySkin = preload("res://scripts/zt_jelly_skin.gd")
 const SAD_POSE = preload("res://scripts/zt_sad_pose.gd")
 const Outfit = preload("res://scripts/zt_skin.gd")
 const STEW = preload("res://scripts/zt_stew.gd")   # 新玩法「把对手下锅」（rule == "stew"）
+const JellyMap = preload("res://scripts/zt_jelly_map.gd")
+var jtheme: Dictionary = {}   # 地图果冻主题（zt_jelly_map.gd）；空 = 原厨房配色（--nojellymap、2D 回退）
+var kcol: Dictionary = {}     # KCOL 的副本，果冻主题按图覆盖颜色
 var rule: String = ""   # 3v3 规则变体：""=原玩法，"stew"=把对手下锅（mode 仍是 cheese）
 var stew = null
 const BREW = preload("res://scripts/zt_brew.gd")   # 新玩法「大锅换规则」（rule == "brew"）
@@ -930,6 +933,13 @@ func _ready() -> void:
 
 
 func _build_world() -> void:
+	kcol = KCOL.duplicate()
+	jtheme = {}
+	if _c3() and not OS.get_cmdline_user_args().has("--nojellymap"):
+		var names: Array = STAGE_NAMES.get(mode, [""])
+		jtheme = JellyMap.theme("鼠王巢穴" if rule == "ratking" else String(names[clampi(stage, 1, names.size()) - 1]))
+		for k in (jtheme["kcol"] as Dictionary).keys():
+			kcol[k] = jtheme["kcol"][k]
 	# Light, exposure, camera lens, floor and the wall of counters are the values from scenes/zt_arena.tscn of
 	# commit ac11872: sky background, pale blue-violet ambient at 0.78, filmic tone mapping at 0.94 exposure,
 	# a warm sun at 1.05 with soft 0.42 shadows, a 34-degree lens.
@@ -1079,6 +1089,14 @@ func _build_world() -> void:
 					fm.set_shader_parameter("color_cream2", Color(0.96, 0.90, 0.79) * Color(floor_dim, floor_dim * 0.97, floor_dim * 0.92))
 					fm.set_shader_parameter("color_sky", Color(0.62, 0.84, 0.94) * Color(floor_dim * 0.82, floor_dim * 0.90, floor_dim))
 					fm.set_shader_parameter("color_grout", Color(0.97, 0.85, 0.71) * Color(floor_dim, floor_dim, floor_dim))
+				if not jtheme.is_empty():
+					# 果冻主题：奶油地砖 + 每张图自己的果冻色砖（砖的图案、大小不变；floor_dim 照样压暗）
+					var fc: Array = jtheme["floor"]
+					var fd: float = minf(floor_dim, 1.0)
+					fm.set_shader_parameter("color_cream", (fc[0] as Color) * Color(fd, fd * 0.97, fd * 0.92))
+					fm.set_shader_parameter("color_cream2", (fc[1] as Color) * Color(fd, fd * 0.97, fd * 0.92))
+					fm.set_shader_parameter("color_sky", (fc[2] as Color) * Color(fd, fd, fd))
+					fm.set_shader_parameter("color_grout", (fc[3] as Color) * Color(fd, fd, fd))
 				fm.set_shader_parameter("grout_width", 0.016)
 				fm.set_shader_parameter("counter_front", -arena_d * 0.5 - 0.05)
 				fm.set_shader_parameter("side_counter_x", arena_w * 0.5 + 0.05)
@@ -1299,6 +1317,17 @@ func _cheese_room_3d(arena_w: float, arena_d: float) -> void:
 		["kk/pan_A.gltf", Vector3(-cx, C3_TOP, 4.6), 0.22, 110.0], ["kk/pot_A_stew.gltf", Vector3(cx, C3_TOP, 3.9), 0.60, -30.0],
 		["kk/plate.gltf", Vector3(cx, C3_TOP, 1.2), 0.10, 0.0], ["kk/cuttingboard.gltf", Vector3(cx, C3_TOP, -0.4), 0.10, 95.0],
 		["kk/fridge_A_decorated.gltf", Vector3(cx + 0.05, 0.0, -4.9), 3.3, -90.0]]
+	if not jtheme.is_empty():
+		# 果冻主题：台面上的锅、刀、砧板换成甜品（Kenney Food Kit，CC0），位置不变，再在空着的台面多摆几样
+		var spots: Array = [Vector3(-8.6, C3_TOP, cz), Vector3(-3.4, C3_TOP, cz), Vector3(0.6, C3_TOP, cz), Vector3(2.6, C3_TOP, cz),
+			Vector3(5.2, C3_TOP, cz), Vector3(9.3, C3_TOP, cz), Vector3(-cx, C3_TOP, -4.4), Vector3(-cx, C3_TOP, 1.4),
+			Vector3(-cx, C3_TOP, 4.6), Vector3(cx, C3_TOP, 3.9), Vector3(cx, C3_TOP, 1.2), Vector3(cx, C3_TOP, -0.4)]
+		var jd: Array = []
+		for i in spots.size():
+			var it: Array = JellyMap.DRESS[i % JellyMap.DRESS.size()]
+			jd.append([String(it[0]), spots[i], float(it[1]), float(i * 47 % 360)])
+		jd.append(dress[dress.size() - 1])   # 冰箱留着（已经调成粉紫色）
+		dress = jd
 	for d in dress:
 		if not ResourceLoader.exists(A + String(d[0])):
 			continue
@@ -1314,7 +1343,7 @@ func _cheese_room_3d(arena_w: float, arena_d: float) -> void:
 	for k in ["wall", "tile"]:
 		var wm := ShaderMaterial.new()
 		wm.shader = wall_sh
-		wm.set_shader_parameter("base_color", KCOL[k])
+		wm.set_shader_parameter("base_color", kcol[k])
 		wm.set_shader_parameter("tiled", k == "tile")
 		over[k] = wm
 	var before: int = get_child_count()
@@ -1553,6 +1582,8 @@ const C3_GRADE: Dictionary = {
 func _c3_grade(sm: StandardMaterial3D, file: String) -> void:
 	var g: Array = C3_GRADE.get(file.get_file(), [1.0, Color(1, 1, 1)])
 	var tint: Color = g[1]
+	if not jtheme.is_empty() and file.get_file() == "block_bush.glb":
+		tint = jtheme["bush"]   # 果冻主题：草丛调成青柠果冻绿（正式的果冻生菜丛模型到了就不走这里）
 	var b: float = float(g[0]) / 1.05
 	sm.metallic = 0.0
 	sm.metallic_specular = 0.35
@@ -1806,11 +1837,11 @@ func _kit_commit(over: Dictionary = {}) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = st.commit()
 		var cname: String = String(key).substr(2)
-		var m: StandardMaterial3D = _mat(KCOL[cname], 0.35 if (cname == "steel" or cname == "glass" or cname == "fridge") else 0.62)
+		var m: StandardMaterial3D = _mat(kcol[cname], 0.35 if (cname == "steel" or cname == "glass" or cname == "fridge") else 0.62)
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		if cname == "glass" or cname == "flame":
 			m.emission_enabled = true
-			m.emission = KCOL[cname]
+			m.emission = kcol[cname]
 			m.emission_energy_multiplier = 0.55 if cname == "glass" else 0.9
 		mi.material_override = m
 		if over.has(cname):
@@ -2070,7 +2101,7 @@ func _path_3d() -> void:
 			_kb("iron", 0.50, 0.09, 0.14, 0.86, 0.02, 0.0, xf * Transform3D(Basis(Vector3.UP, PI * 0.5 * float(k) + PI * 0.25), Vector3.ZERO), 0.04)
 	_kit_commit()
 	# 奶酪台：现有模型，放在木平台上
-	_prop3("altar.glb", Vector3(hw - 0.9, 0.22, last.z), 1.8, -90.0, 0.0)
+	_prop3(_altar_file(), Vector3(hw - 0.9, 0.22, last.z), 1.8, -90.0, 0.0)
 
 
 func _counter_strip(pos: Vector3, size: Vector3) -> void:
@@ -2310,13 +2341,14 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 			# 照目标影片：整格的方形绿篱直接立在地上（没有砖砌花坛），底下一圈深绿；占整格（_build_map 里记为不可通行）
 			_kb("leaf_l", 1.84, 0.95, 1.84, holder.position.x, 0.0, holder.position.z, Transform3D.IDENTITY, 0.16)
 			b_inst = Node3D.new()
+			var bush_f: String = "block_bush.glb" if jtheme.is_empty() else JellyMap.file("jelly_bush", "block_bush.glb")
 			for hq in 4:
 				var one := Node3D.new()
-				_prop_fit(one, "block_bush.glb", 1.18)
+				_prop_fit(one, bush_f, 1.18)
 				one.position = Vector3(-0.44 + 0.88 * float(hq % 2), 0.10, -0.44 + 0.88 * float(hq / 2))
 				one.rotation.y = float(hq) * 1.3
 				for ch in one.get_children():
-					_c3_polish(ch, "block_bush.glb")
+					_c3_polish(ch, bush_f)
 				b_inst.add_child(one)
 			_lod_bias(b_inst, BUSH_LOD_BIAS)
 			_no_shadow(b_inst)
@@ -2334,7 +2366,9 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 		holder.add_child(b_inst)
 		holder.set_meta("sway_node", b_inst)
 		return holder
-	var ps: PackedScene = _scene(_c3_file("c3_pot.glb", "soup_pot.glb") if _c3() else "soup_pot.glb")
+	# 果冻主题：场中金锅换成金色布丁（assets/zt/jelly_map/pudding_pot.glb，没有就还是金锅；只换外观）
+	var own_pud: bool = not jtheme.is_empty() and JellyMap.has_own("pudding_pot")
+	var ps: PackedScene = _scene(JellyMap.file("pudding_pot", "") if own_pud else (_c3_file("c3_pot.glb", "soup_pot.glb") if _c3() else "soup_pot.glb"))
 	if ps != null:
 		var inst: Node3D = ps.instantiate()
 		holder.add_child(inst)
@@ -2347,7 +2381,7 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 			_fit(inst, 0.62)
 			inst.position.y = 0.26
 			# 金锅的金属质感：提亮成暖金色，中等金属度加清晰高光，再带一点自发光，在没有环境反射的 Mobile 渲染器里也不会发乌
-			for gm in inst.find_children("*", "MeshInstance3D", true, false):
+			for gm in ([] if own_pud else inst.find_children("*", "MeshInstance3D", true, false)):
 				var gmi: MeshInstance3D = gm
 				for gs in gmi.mesh.get_surface_count():
 					var gmat: Material = gmi.get_active_material(gs)
@@ -2401,14 +2435,24 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 			return   # 两格岛台的右半格：画面由左半格一起画
 		var pair: bool = c.x + 1 < COLS and row.substr(c.x + 1, 1) == "I"
 		var len_x: float = (CELL * 2.0 - 0.30) if pair else (CELL - 0.22)
-		var piv := _c3_model(holder, _c3_file("c3_island.glb", "block_island.glb"), Vector3(len_x, 1.75, 1.70), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
+		var isl_f: String = _c3_file("c3_island.glb", "block_island.glb")
+		if not jtheme.is_empty():
+			isl_f = JellyMap.file("pudding_bar", isl_f)
+		var piv := _c3_model(holder, isl_f, Vector3(len_x, 1.75, 1.70), Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), 0.0)
 		if piv != null:
 			_lod_bias(piv, C3_BLOCK_LOD_BIAS)
-			_c3_island_tone(piv)
+			if jtheme.is_empty() or not JellyMap.has_own("pudding_bar"):
+				_c3_island_tone(piv)
 		_c3_shadow(holder, Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), Vector2(len_x + 0.5, 2.0))
 	elif kind == "crate":
 		# 成对的大小木箱：大箱靠左后，小箱靠右前，转角各差几度
-		var a := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.72, 1.72, 1.72), Vector3(0.0, 0.0, 0.0), 0.0)
+		var cr_f: String = _c3_file("c3_crate.glb", "block_crate.glb")
+		var a: Node3D = null
+		if not jtheme.is_empty() and JellyMap.file("jelly_cube", "") != "":
+			# 果冻主题：木箱换成果冻方块（没有正式模型时临时用蛋糕；蛋糕是圆的，按一格宽、到胸口高放）
+			a = _c3_model(holder, JellyMap.file("jelly_cube", cr_f), Vector3(1.72, 1.40 if not JellyMap.has_own("jelly_cube") else 1.72, 1.72), Vector3.ZERO, float(hsh % 60))
+		else:
+			a = _c3_model(holder, cr_f, Vector3(1.72, 1.72, 1.72), Vector3(0.0, 0.0, 0.0), 0.0)
 		# 核对影片：影片里是一格一只大木箱，没有旁边的小木箱
 		var b: Node3D = null
 		for n in [a, b]:
@@ -2419,8 +2463,16 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		_contact_shadow(holder, 2.3)
 	elif kind == "stack":
 		# 双层叠箱：只放后排，大箱上压一只转了角的小箱，总高约与主角相同
-		var a2 := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(1.3, 1.3, 1.3), Vector3(0.0, 0.0, 0.0), 0.0)
-		var b2 := _c3_model(holder, _c3_file("c3_crate.glb", "block_crate.glb"), Vector3(0.9, 0.9, 0.9), Vector3(0.0, 1.3, 0.0), 0.0)
+		var st_f: String = _c3_file("c3_crate.glb", "block_crate.glb")
+		var a2: Node3D = null
+		var b2: Node3D = null
+		if not jtheme.is_empty():
+			# 果冻主题：大果冻方块上叠一只小果冻（临时：蛋糕上放纸杯蛋糕）
+			a2 = _c3_model(holder, JellyMap.file("jelly_cube", st_f), Vector3(1.4, 1.1, 1.4), Vector3.ZERO, float(hsh % 60))
+			b2 = _c3_model(holder, JellyMap.file("jelly_cube_small", st_f), Vector3(0.0, 0.9, 0.0), Vector3(0.0, 1.1, 0.0), 20.0)
+		else:
+			a2 = _c3_model(holder, st_f, Vector3(1.3, 1.3, 1.3), Vector3(0.0, 0.0, 0.0), 0.0)
+			b2 = _c3_model(holder, st_f, Vector3(0.9, 0.9, 0.9), Vector3(0.0, 1.3, 0.0), 0.0)
 		for n in [a2, b2]:
 			if n != null:
 				_lod_bias(n, C3_BLOCK_LOD_BIAS)
@@ -2463,8 +2515,14 @@ render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap;
 uniform vec3 top_tint = vec3(3.0, 3.35, 2.35);
 uniform vec3 side_tint = vec3(0.50, 0.90, 1.10);
+uniform float jelly = 0.0;
+uniform vec4 jelly_top : source_color = vec4(1.0, 0.56, 0.71, 1.0);
+uniform vec4 jelly_side : source_color = vec4(1.0, 0.94, 0.82, 1.0);
 varying float up;
-void vertex() { up = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y; }
+varying float wy;
+uniform float jelly_top_from = 1.15;
+uniform float jelly_gain = 1.7;   // 这套灯光下模型会被压暗（原来的台面也乘了 3 倍），提亮到和地砖一样鲜
+void vertex() { up = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y; wy = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y; }
 void fragment() {
 	vec3 c = texture(tex, UV).rgb;
 	// 蓝色的柜身压成影片里的深青蓝，桃色台面保持明亮：按贴图颜色区分（蓝 > 红 的是柜身）
@@ -2472,6 +2530,13 @@ void fragment() {
 	// 柜身按影片取灰青色：用贴图亮度乘目标色，不再是鲜艳的蓝
 	ALBEDO = mix(c * top_tint, vec3(dot(c, vec3(0.333))) * side_tint, body);
 	ROUGHNESS = 0.8;
+	if (jelly > 0.5) {
+		// 果冻主题：顶面是这张图的果冻色，侧面奶油色，保留贴图的明暗（亮度归一后乘上去）
+		float lum = clamp(dot(c, vec3(0.333)) / 0.62, 0.9, 1.12);
+		// 按离地高度分层：上半是果冻（这张图的果冻色），下面一圈奶油底座，像布丁/果冻冻在奶油底上
+		ALBEDO = mix(jelly_side.rgb, jelly_top.rgb, smoothstep(jelly_top_from - 0.06, jelly_top_from + 0.06, wy)) * lum * jelly_gain;
+		ROUGHNESS = 0.55;
+	}
 }
 """
 
@@ -2492,7 +2557,17 @@ func _c3_island_tone(root: Node) -> void:
 					# GL Compatibility 下同样的倍数会过曝发白（实测），单独压低
 					sm.set_shader_parameter("top_tint", Vector3(1.75, 1.90, 1.45))
 					sm.set_shader_parameter("side_tint", Vector3(0.44, 0.76, 0.92))
+				if not jtheme.is_empty():
+					# 果冻主题：岛台台面调成这张图的果冻色、柜身调成奶油色（正式的布丁长条模型到了就不走这里）
+					sm.set_shader_parameter("jelly", 1.0)
+					sm.set_shader_parameter("jelly_top", jtheme["island_top"])
+					sm.set_shader_parameter("jelly_side", jtheme["island_side"])
 				mi.set_surface_override_material(si, sm)
+
+
+func _altar_file() -> String:
+	# 守卫战奶酪台：果冻主题下有 jelly_map/jelly_altar.glb 就用（布丁台）
+	return "altar.glb" if jtheme.is_empty() else JellyMap.file("jelly_altar", "altar.glb")
 
 
 func _c3_file(new_file: String, old_file: String) -> String:
@@ -2678,7 +2753,7 @@ func _build_map() -> void:
 	if mode == "guard" and big_map:
 		for g in goals:
 			# 奶酪台：现有模型（altar.glb），靠右墙放
-			_prop3("altar.glb", _cell_pos(g) + Vector3(0.1, 0.0, 0.0), 1.8, -90.0, 2.6)
+			_prop3(_altar_file(), _cell_pos(g) + Vector3(0.1, 0.0, 0.0), 1.8, -90.0, 2.6)
 	if _c3():
 		# 矮墙、花坛砖等代码搭的结构件合成一次绘制；锅边的奶酪块等台面道具用 MultiMesh
 		_kit_commit()
@@ -2720,12 +2795,14 @@ func _build_map() -> void:
 
 
 func _cheese_mesh(parent: Node3D, size: float) -> Node3D:
-	var ps: PackedScene = _scene("cheese_gem.glb")
+	# 果冻主题：糖果争霸、收买鼠王里的拾取物换成糖果（assets/zt/jelly_map/candy_pickup.glb，没有就还是奶酪块）
+	var own_candy: bool = not jtheme.is_empty() and mode == "cheese" and JellyMap.has_own("candy_pickup")
+	var ps: PackedScene = _scene(JellyMap.file("candy_pickup", "cheese_gem.glb") if own_candy else "cheese_gem.glb")
 	if ps != null:
 		var inst: Node3D = ps.instantiate()
 		parent.add_child(inst)
 		# 楔形奶酪是扁的（宽约为高的两倍），按高度缩放时取 0.55 倍，宽度才和原来的奶酪块相当
-		_fit(inst, size * 0.55)
+		_fit(inst, size * (0.75 if own_candy else 0.55))
 		return inst
 	var mi := MeshInstance3D.new()
 	var pm := PrismMesh.new()
@@ -8199,7 +8276,7 @@ func _setup_soccer() -> void:
 	soccer_ball.add_child(ball_spin)
 	ball_view_last = ball_pos
 	_ball_ring_make()
-	var b_ps: PackedScene = _scene("ball.glb")
+	var b_ps: PackedScene = _scene("ball.glb" if jtheme.is_empty() else JellyMap.file("jelly_ball", "ball.glb"))   # 果冻主题：jelly_map/jelly_ball.glb 到了就换（只换外观，球径照旧按 BALL_D）
 	if b_ps != null:
 		var bi: Node3D = b_ps.instantiate()
 		ball_spin.add_child(bi)
