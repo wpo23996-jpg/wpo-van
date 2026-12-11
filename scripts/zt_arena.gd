@@ -16,6 +16,7 @@ const KING = preload("res://scripts/zt_ratking.gd")   # 新玩法「收买鼠王
 var king = null
 const SWAP = preload("res://scripts/zt_swap.gd")   # 新玩法「换身汤」（rule == "swap"，mode 仍是 soccer）
 var swap = null
+var jelly = null   # 果冻身体（试做，scripts/zt_jelly.gd）：只在单机人机局开；--nojelly 关掉对比
 const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」的数字（单机、服务器、手机预测共用）
 var fat_doors: Dictionary = {}   # 越吃越胖：窄门格（胖子会卡住）
 var fat_show: float = -1.0   # 测试录屏用（--show=fat）：主厨直接带 8 块奶酪，走去挤窄门、再去撞人
@@ -911,6 +912,8 @@ func _ready() -> void:
 		net = load("res://scripts/pvp/pvp_arena_link.gd").new()
 		add_child(net)
 		net.attach(self)
+	if net == null and not replay_mode and _c3() and stew == null and swap == null and not OS.get_cmdline_user_args().has("--nojelly"):
+		jelly = load("res://scripts/zt_jelly.gd").new(self)
 	if replay_mode:
 		var rui: Node = load("res://scripts/zt_replay_ui.gd").new()
 		add_child(rui)
@@ -3164,11 +3167,14 @@ func _nearest_rat(from: Vector3, reach: float) -> Dictionary:
 func _chef(dt: float) -> void:
 	var holder: Node3D = chef["node"]
 	var anim: AnimationPlayer = chef["anim"]
+	var j_flop: bool = jelly != null and jelly.frame(chef, dt)
 	if chef["down"] > 0.0:
 		chef["down"] -= dt
 		if chef["down"] < 1.9:
 			holder.visible = false
 		if chef["down"] <= 0.0:
+			if jelly != null:
+				jelly.reset(chef)
 			chef["hp"] = 100.0
 			chef["pos"] = _cell_pos(start_cell)
 			chef["safe"] = 2.0
@@ -3177,6 +3183,9 @@ func _chef(dt: float) -> void:
 				anim.speed_scale = 1.0
 				anim.play("idle")
 		return
+	if j_flop:
+		dust.emitting = false
+		return   # 果冻：被打瘫了，躺着不能动（狂点攻击键早点起来，在 zt_jelly.gd 里处理）
 	if stew != null and stew.chef_frame(dt):
 		return
 	chef["safe"] = maxf(0.0, float(chef["safe"]) - dt)
@@ -4156,10 +4165,15 @@ func _chef_hurt(dmg: float) -> void:
 			if kd.length() > 0.01:
 				chef["push"] = (chef.get("push", Vector3.ZERO) as Vector3) + kd.normalized() * 6.0 * (brew.knock() - 1.0)
 	dmg /= _cheese_k(chef) * _power_k()   # 奶酪多、英雄等级高，血量也高：同样一下扣得少
+	if jelly != null:
+		dmg *= jelly.dmg_k(chef)
 	chef["hp"] = float(chef["hp"]) - dmg
 	chef["calm"] = 0.0
+	if jelly != null and dmg >= 1.0:
+		var jp: Vector3 = (chef["pos"] as Vector3) - (atk_src["pos"] as Vector3) if not atk_src.is_empty() and atk_src.has("pos") else Vector3.ZERO
+		jelly.hit(chef, dmg, jp, false, float(chef["hp"]) <= 0.0)
 	var h_an: AnimationPlayer = chef.get("anim")
-	if h_an != null and h_an.has_animation("hit") and chef["state"] != "attack" and dmg >= 1.0:
+	if h_an != null and h_an.has_animation("hit") and chef["state"] != "attack" and dmg >= 1.0 and not (jelly != null and jelly.flopping(chef)):
 		# 整局实测：受击动作占了主厨四分之一的时间，而且边跑边播受击动作时脚完全不动地滑。
 		# 改成：站着挨打才播受击动作（截短到 0.32 秒），跑动中挨打不打断跑步，只保留闪白、数字和震屏
 		if not _c3():
@@ -4174,7 +4188,8 @@ func _chef_hurt(dmg: float) -> void:
 			stew.zero(chef)
 			return
 	if float(chef["hp"]) > 0.0 and dmg >= 1.0:
-		var sp_dir: Vector3 = (chef["pos"] as Vector3) - (atk_src["pos"] as Vector3) if not atk_src.is_empty() else Vector3.ZERO
+		# 老鼠咬人时 atk_src 只有名字没有位置（{"name": "老鼠"}），以前这里会报错把后面的倒地逻辑跳过
+		var sp_dir: Vector3 = (chef["pos"] as Vector3) - (atk_src["pos"] as Vector3) if atk_src.has("pos") else Vector3.ZERO
 		_fat_spit(chef, sp_dir)
 	if float(chef["hp"]) <= 0.0:
 		chef["down"] = 3.0
@@ -4184,7 +4199,9 @@ func _chef_hurt(dmg: float) -> void:
 		if not atk_src.is_empty():
 			atk_src["k"] = int(atk_src.get("k", 0)) + 1
 		var die_an: AnimationPlayer = chef["anim"]
-		if not art_legacy and die_an != null and die_an.has_animation("die"):
+		if jelly != null and jelly.flopping(chef):
+			pass   # 果冻：弹飞瘫在地上代替倒地动作
+		elif not art_legacy and die_an != null and die_an.has_animation("die"):
 			# 倒地动画约 1.9 秒，这里放快到 1.1 秒内播完，之后 _chef() 再把角色隐藏
 			die_an.speed_scale = die_an.get_animation("die").length / 1.05
 			die_an.play("die", 0.05)
@@ -6600,12 +6617,17 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 		own = String((ro[ri] as Dictionary)["model"])
 	var has_own: bool = ResourceLoader.exists(own)
 	var hdef: Dictionary = _hero_for(own)
+	if OS.get_cmdline_user_args().has("--ccbots"):
+		# 测试用：人机全部用捏角色的预设人物（看果冻身体在捏角色上的效果）
+		var pr: Array = ZtCC.PRESETS[(idx * 3 + team * 7 + 1) % ZtCC.PRESETS.size()]
+		hdef = ZtCC.make_def(pr[1], String(pr[0]))
+		has_own = true
 	var inst: Node3D = ZtHero.spawn(hdef) if not hdef.is_empty() else null
 	if inst == null:
 		hdef = {}
 		inst = load(own if has_own else A + file).instantiate()
 	turn.add_child(inst)
-	_fit(inst, _hero_h() * 0.94)
+	_fit(inst, _hero_h() * 0.94 * float(hdef.get("fit_k", 1.0)))
 	if not hdef.is_empty():
 		pass   # 英雄自带着色（ZtHero.spawn 已换好），不再套通用材质
 	elif has_own:
@@ -6933,9 +6955,12 @@ func _bot_goal(b: Dictionary) -> Vector3:
 
 func _bots(dt: float) -> void:
 	for b in bots:
+		var bj_flop: bool = jelly != null and jelly.frame(b, dt)
 		if float(b["down"]) > 0.0:
 			b["down"] = float(b["down"]) - dt
 			if float(b["down"]) <= 0.0:
+				if jelly != null:
+					jelly.reset(b)
 				b["hp"] = BOT_HP
 				b["pos"] = b["home"]
 				b["safe"] = 1.5
@@ -6945,6 +6970,9 @@ func _bots(dt: float) -> void:
 				b["node"].scale = Vector3.ONE
 				_bot_anim(b, "idle", 0.0)
 			continue
+		if bj_flop:
+			b["atk_t"] = 0.0
+			continue   # 果冻：被打瘫了
 		if stew != null and stew.bot_frame(b, dt):
 			continue
 		if swap != null and swap.drive(b, dt):
@@ -7174,10 +7202,14 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 		dmg *= brew.hurt_k(int(b["team"]))
 		push *= brew.knock()
 	dmg /= _cheese_k(b)
+	if jelly != null:
+		dmg *= jelly.dmg_k(b)   # 被打瘫躺着的时候更怕打
 	_xp_hit(by_chef, dmg)
 	b["hp"] = float(b["hp"]) - dmg
 	b["calm"] = 0.0
 	b["push"] = push
+	if jelly != null:
+		jelly.hit(b, dmg, push, by_chef, float(b["hp"]) <= 0.0)
 	if stew != null:
 		stew.hurt(b, dmg)
 	var pos: Vector3 = b["pos"]
@@ -7204,7 +7236,7 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	var an: AnimationPlayer = b["anim"]
 	if float(b["hp"]) > 0.0:
 		_fat_spit(b, push)
-		if an != null and an.has_animation("hit") and float(b["atk_t"]) <= 0.0:
+		if an != null and an.has_animation("hit") and float(b["atk_t"]) <= 0.0 and not (jelly != null and jelly.flopping(b)):
 			an.speed_scale = 1.0
 			an.play("hit", 0.05)
 			b["atk_t"] = minf(0.3, an.get_animation("hit").length)
@@ -7236,12 +7268,12 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 			held -= lose
 		for i in lose:
 			_drop_cheese(pos, pos + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6)))
-	if an != null and an.has_animation("die"):
+	if jelly == null and an != null and an.has_animation("die"):
 		an.speed_scale = an.get_animation("die").length / 1.05
 		an.play("die", 0.05)
 	var node: Node3D = b["node"]
 	var tw := node.create_tween()
-	tw.tween_interval(1.1)
+	tw.tween_interval(1.1 if jelly == null else 2.2)   # 果冻：先弹飞、躺一会儿再消失
 	tw.tween_property(node, "scale", Vector3.ONE * 0.05, 0.2)
 	tw.tween_callback(node.set.bind("visible", false))
 
@@ -7639,7 +7671,7 @@ func _lively(d: Dictionary, turn_n: Node3D, dt: float, spd: float, yaw: float, a
 	var sq: float = sin(float(d["j_sq"]) * PI) * 0.07 - sin(float(d["j_go"]) * PI) * 0.05
 	var lunge: float = sin(clampf(atk, 0.0, 1.0) * PI) if atk >= 0.0 else 0.0
 	turn_n.rotation = Vector3(float(d["j_lean"]) + lunge * 0.20 - sin(float(d["j_sq"]) * PI) * 0.10, yaw, float(d["j_bank"]))
-	turn_n.scale = Vector3(1.0 + sq + lunge * 0.05, 1.0 - sq - lunge * 0.05, 1.0 + sq + lunge * 0.05) * _fat_size(d, dt) * (brew.size_k(d) if brew != null else 1.0)
+	turn_n.scale = Vector3(1.0 + sq + lunge * 0.05, 1.0 - sq - lunge * 0.05, 1.0 + sq + lunge * 0.05) * _fat_size(d, dt) * (brew.size_k(d) if brew != null else 1.0) * (jelly.body_scale(d, dt) if jelly != null else Vector3.ONE)
 	turn_n.position = Vector3(sin(yaw), 0.0, cos(yaw)) * lunge * 0.45
 
 
