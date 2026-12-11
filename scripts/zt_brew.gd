@@ -8,6 +8,7 @@ extends RefCounted
 # 联机时规则由服务器 scripts/pvp/pvp_brew.gd 算，这里只按 EV_BREW 事件画（net_ev / vis）。数字和菜谱在 scripts/pvp/zt_brew_k.gd。
 
 const K = preload("res://scripts/pvp/zt_brew_k.gd")
+const EV_BREW: int = 28   # = pvp_wire.EV_BREW（人机局录回放时发和联机服务器同格式的事件）
 # 食材先用项目里已有的素材顶替：有 3D 模型的用模型（奶酪、蘑菇、胡萝卜、生菜，蜂蜜用 KayKit 罐子染成琥珀色）；
 # 没有 3D 模型的（辣椒、冰块、大蒜）用项目里已有的 2D 食材图做成朝向镜头的立牌。全部是临时的：
 # 用户出了正式模型放 assets/zt/brew/ing_<英文名>.glb 自动替换（缺图清单 tools/brew_art/缺图清单.md）
@@ -47,6 +48,8 @@ var banner_t: float = 0.0        # 刚出菜：HUD 上的效果牌放大一下
 var first_t: float = 0.0
 var net_hold: Dictionary = {}    # 联机：座位 -> 手里的食材
 var known: Dictionary = {}       # 本机菜谱：编号 -> 2 = 自己队做过 / 1 = 见过
+var rp_dirty: bool = true        # 人机局录回放：状态变了要补一条 EV_BREW kind 0
+var rp_t: float = 0.0
 
 
 func _init(arena: Node) -> void:
@@ -184,6 +187,7 @@ func _spawn_item(at: Vector3 = Vector3.INF, kind: int = 0) -> void:
 	var it: Dictionary = {"id": next_id, "kind": kind, "pos": p, "node": _model(kind, p)}
 	next_id += 1
 	items.append(it)
+	rp_dirty = true
 	var n: Node3D = it["node"]
 	if n != null:
 		n.scale = Vector3.ONE * 0.2
@@ -205,6 +209,7 @@ func _pick(u: Dictionary, it: Dictionary) -> void:
 		(it["node"] as Node3D).queue_free()
 	_hold(u, int(it["kind"]))
 	stat["pick"] += 1
+	rp_dirty = true
 	a._sfx("coin")
 	if is_same(u, a.chef):
 		a._pop((u["pos"] as Vector3) + Vector3(0, 2.4, 0), ZtLang.t(String(K.ING_NAME[int(it["kind"])])), Color(1.0, 0.95, 0.6), false)
@@ -239,6 +244,8 @@ func _toss(u: Dictionary) -> void:
 	_hold(u, 0)
 	stat["toss"] += 1
 	_toss_fx(u["pos"], kind)
+	_rp({"k": 1, "slot": _rp_slot(u), "kind": kind, "pos": u["pos"]})
+	rp_dirty = true
 	if cook_t >= 0.0 and cook_team != team_of(u):
 		stat["steal"] += 1   # 对手在煮：扔一样进去搅局
 	slots.append(kind)
@@ -342,6 +349,7 @@ func _set_fire(cells: Array) -> void:
 			(n as Node3D).queue_free()
 	fire_nodes.clear()
 	fire = cells
+	rp_dirty = true
 	for c in cells:
 		var q: MeshInstance3D = a._fx_quad("flame", Vector2(1.9, 1.9), true)
 		if q != null:
@@ -378,6 +386,8 @@ func rules(dt: float) -> void:
 			var r: Dictionary = K.recipe_for(int(slots[0]), int(slots[1]))
 			var team: int = cook_team
 			dish_log.append(int(r.get("id", 0)))
+			_rp({"k": 2, "recipe": int(r.get("id", 0)), "slot": _rp_slot(cook_by), "team": team, "pos": pot_pos})
+			rp_dirty = true
 			if r.is_empty():
 				stat["dark"] += 1
 				_serve(0, team, is_same(cook_by, a.chef))
@@ -396,6 +406,7 @@ func rules(dt: float) -> void:
 		if eff_left <= 0.0:
 			_end_eff()
 	vis(dt)
+	_rp_state(dt)
 	var s0: int = a.held
 	var s1: int = a.held_e
 	if s0 >= K.WIN or s1 >= K.WIN or (a.match_t <= 0.0 and s0 != s1):
@@ -406,6 +417,42 @@ func rules(dt: float) -> void:
 	if a.match_t <= 0.0 and not overtime:
 		overtime = true
 		a._say(ZtLang.t("平分！加时：下一道菜定胜负"))
+
+
+# ---------------- 人机局录回放（scripts/zt_replay_rec.gd）：发和服务器 pvp_brew 同格式的 EV_BREW，回放用联机画面层的同一套代码画 ----------------
+
+func _rp(d: Dictionary) -> void:
+	var rec: Variant = a.get("rec")
+	if rec != null and is_instance_valid(rec) and not net_mode:
+		rec.call("ev", EV_BREW, d)
+
+
+func _rp_slot(u: Variant) -> int:
+	var rec: Variant = a.get("rec")
+	if rec == null or not is_instance_valid(rec):
+		return 255
+	var s: int = int(rec.call("_slot_of", u))
+	return s if s >= 0 else 255
+
+
+func _rp_state(dt: float) -> void:
+	var rec: Variant = a.get("rec")
+	if rec == null or not is_instance_valid(rec) or net_mode:
+		return
+	rp_t -= dt
+	if not rp_dirty and rp_t > 0.0:
+		return
+	rp_dirty = false
+	rp_t = 1.0
+	var hold: Array = []
+	for d in rec.get("slots"):
+		hold.append(int((d as Dictionary).get("bing", 0)) if d is Dictionary else 0)
+	var its: Array = []
+	for it in items:
+		its.append({"id": int(it["id"]), "kind": int(it["kind"]), "pos": it["pos"]})
+	_rp({"k": 0, "eff": eff, "owner": owner, "eff_left": eff_left,
+		"pot": [int(slots[0]) if slots.size() > 0 else 0, int(slots[1]) if slots.size() > 1 else 0],
+		"cook": cook_t, "cook_team": cook_team, "hold": hold, "items": its, "fire": fire.duplicate()})
 
 
 func _end_eff() -> void:

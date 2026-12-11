@@ -1,0 +1,44 @@
+# 大锅换规则自检（2026-12-11）：大厅 → 选战场（新模式卡 + 菜谱按钮）→ 菜谱页（上下滑）→ 关闭 → 选大锅换规则 → 大厅 → 排位页里也有 → 开打 → 走两步、出手 → 截图
+wait 60
+shot 大厅
+tapany 灶台守卫战|奶酪争霸|奶酪足球
+wait 50
+expect 大锅换规则
+expect 扔食材，换全场规则！
+shot 选战场
+tap 菜谱
+wait 40
+expect 全球首创
+expect 0 / 20
+shot 菜谱
+drag 640 560 640 240 20
+wait 40
+shot 菜谱_下滑
+tap ×
+wait 40
+expect 大锅换规则
+tap 大锅换规则
+wait 50
+expect 大锅换规则
+shot 大厅_已选大锅
+tap 本周
+wait 30
+expect 大锅换规则
+shot 排位页
+tapxy 135 30
+wait 30
+tap 开始对战
+untilscene zt_arena 1500
+wait 200
+shot 开局
+chef
+stick 60 -30 60
+chef
+fire
+wait 6
+chef
+wait 90
+shot 操作后
+stick -60 20 60
+wait 120
+shot 走动后
