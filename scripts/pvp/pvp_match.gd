@@ -79,10 +79,11 @@ var away: Dictionary = {}      # slot -> true：真人掉线中，AI 临时代�
 var ai_k: Array = [1.0, 1.0]   # 每队补位人机的强度倍数（服务器按真人水平定，见 pvp_server._start_match）
 var foe_team: Array = [false, false]   # 这队全是人机、对面有真人 = 真人的“对手人机”（出手慢些、伤害低些，对齐单机；队友人机不变）
 # 对手人机（战斗线程 168cf0d 对比单机：单机对手出手间隔 1.3/k 秒、伤害低；服务器原来弹药一回来就打、k 高时几乎不偏）
-const FOE_GAP: float = 1.15        # 两次出手至少隔 FOE_GAP / k 秒（最少 0.9 秒）
-const FOE_RATE: float = 2.2        # 冷却好了以后平均每秒出手的倾向 × k（按每秒算，不随 30Hz 变）
-const FOE_DMG: float = 0.6         # 伤害 × FOE_DMG × k（k=1 时 0.6）
-const FOE_AIM: float = 0.14        # 瞄准至少偏 ±0.14 弧度（约 8°）
+# 只在对真人出手时生效：打人机队友照常（不然输赢全看两边人机互打）
+const FOE_GAP: float = 1.0         # 打真人时两次出手至少隔 FOE_GAP / k 秒（最少 0.7 秒）
+const FOE_RATE: float = 2.5        # 冷却好了以后平均每秒出手的倾向 × k（按每秒算，不随 30Hz 变）
+const FOE_DMG: float = 0.75        # 打真人的伤害 × FOE_DMG × k
+const FOE_AIM: float = 0.10        # 瞄真人至少偏 ±0.10 弧度（约 6°）
 var tick: int = 0
 var phase: int = PH_WAIT
 var phase_t: float = 12.0
@@ -101,6 +102,7 @@ const BALL_GRAB_R: float = 1.15
 const BALL_HOLD_FWD: float = 1.0
 var turrets: Array = []        # [{pad, cd}]
 var lobs: Array = []           # 飞行中的蜂蜜团/肉丸 {kind, to, t, dur, mult}
+var hlobs: Array = []          # 飞行中的英雄投掷物（kit style 2）{slot, team, to, t, blast, dmg}
 var pools: Array = []          # 地上的蜂蜜滩 {pos, r, t, dps, tick}
 var score: Array = [0, 0]      # 奶酪：两队手上奶酪合计；足球：进球数；守卫：未用
 var hold_team: int = -1
@@ -336,6 +338,7 @@ func step() -> void:
 	for sw in swings:
 		_resolve_swing(sw[0], sw[1], sw[2])
 	_bolts_step()
+	_hlobs_step()
 	match mode:
 		"cheese":
 			_cheese_rules()
@@ -431,6 +434,9 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 	att["calm"] = 0.0
 	# 足球持球人：普攻/大招都只是把球踢出去，不打人
 	var kicking: bool = mode == "soccer" and ball_holder == int(att["slot"])
+	# 英雄打法（版本 5）：远程 / 投掷英雄普攻不挥砍，只打出自己的弹道（和单机 zt_arena 一致；足球里大家都是踢和刀光）。大招照旧
+	var style: int = _style(att)
+	var melee: bool = ult or style == 0
 	_ev_all(_ev(W.EV_SWING, [["u8", int(att["slot"])], ["u8", 1 if ult else 0], ["pos", apos], ["f", ayaw]]))
 	# 倒回到出手玩家画面上看到的那一刻（AI 不需要倒回）
 	var view_f: float = float(tick)
@@ -443,7 +449,7 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 	var hit_comp: Array = []
 	var hit_now: Array = []
 	var any_hit: bool = false
-	if mode != "guard" and not kicking:
+	if mode != "guard" and not kicking and melee:
 		for v in players:
 			if int(v["team"]) == int(att["team"]) or float(v["down"]) > 0.0 or STEW.is_dump(v):
 				continue
@@ -462,7 +468,7 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 		for vs in hit_comp:
 			_damage_player(att, players[vs], (R.ULT_DAMAGE if ult else R.DAMAGE) * R.lv_k(att), R.ULT_KNOCK if ult else R.KNOCK)
 			any_hit = true
-	for r in (rats.duplicate() if not kicking else []):
+	for r in (rats.duplicate() if not kicking and melee else []):
 		var rp: Vector3 = r["pos"]
 		if not ha.is_empty() and not hb.is_empty() and (ha[2] as Dictionary).has(int(r["id"])) and (hb[2] as Dictionary).has(int(r["id"])):
 			rp = (ha[2][int(r["id"])] as Vector3).lerp(hb[2][int(r["id"])], fr)
@@ -472,7 +478,7 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 	if any_hit:
 		att["ult"] = minf(1.0, float(att["ult"]) + R.ULT_PER_HIT)
 	# 木箱：扇形内的木箱掉 1 格耐久（大招 3 格），打碎后通行
-	for c in (crate_hp.keys() if not kicking else []):
+	for c in (crate_hp.keys() if not kicking and melee else []):
 		var cp: Vector3 = R.cell_pos(lay, c)
 		if _hits(apos, ayaw, cp, ult, 0.9):
 			crate_hp[c] = int(crate_hp[c]) - (3 if ult else 1)
@@ -499,7 +505,10 @@ func _resolve_swing(att: Dictionary, inp: Dictionary, kind: int) -> void:
 			# 和单机一致（战斗线程 1a7d9d9）：足球里人机没带球时出手也飞远程刀光，能把持球人打倒抢球
 			_spawn_bolt(att)
 	elif not ult:
-		_spawn_bolt(att)
+		if style == 2:
+			_spawn_hlob(att, inp)
+		else:
+			_spawn_bolt(att)
 	if not controlled_by_ai(int(att["slot"])):
 		var e: StreamPeerBuffer = _ev_buf(W.EV_ATK)
 		e.put_u32(int(inp.get("seq", 0)))
@@ -562,10 +571,23 @@ func _bodies() -> void:
 				b["pos"] = R.push_out(lay, (b["pos"] as Vector3) - gn * ov * (1.0 - ka), R.RADIUS)
 
 
+# 这个人的英雄打法：0 近战、1 远程直线、2 投掷（足球里都按 0）
+func _style(p: Dictionary) -> int:
+	if mode == "soccer":
+		return 0
+	return int((p.get("kit", {}) as Dictionary).get("style", 0))
+
+
 func _spawn_bolt(att: Dictionary) -> void:
 	var yaw: float = float(att["yaw"])
 	var bo: Dictionary = {"id": next_id, "pos": att["pos"], "dir": Vector3(sin(yaw), 0, cos(yaw)), "left": R.BOLT_RANGE,
 		"team": int(att["team"]), "slot": int(att["slot"]), "dmg": R.BOLT_DAMAGE * R.lv_k(att)}
+	if _style(att) == 1:
+		# 远程英雄：自己的射程、弹速、伤害（hero.json / 捏角色 projectile；捏角色已打 75 折）
+		var kit: Dictionary = att["kit"]
+		bo["left"] = float(kit["range"])
+		bo["speed"] = float(kit["speed"])
+		bo["dmg"] = float(kit["dmg"]) * R.lv_k(att)
 	next_id += 1
 	bolts.append(bo)
 	_ev_all(_ev(W.EV_BOLT, [["u16", int(bo["id"])], ["pos", bo["pos"]], ["f", yaw], ["u8", int(bo["team"])], ["u8", int(bo["slot"])]]))
@@ -575,7 +597,7 @@ func _bolts_step() -> void:
 	var hw: float = R.half_w(lay)
 	var hd: float = R.half_d(lay)
 	for bo in bolts.duplicate():
-		var step_l: float = R.BOLT_SPEED * R.DT
+		var step_l: float = float(bo.get("speed", R.BOLT_SPEED)) * R.DT
 		var pos: Vector3 = (bo["pos"] as Vector3) + (bo["dir"] as Vector3) * step_l
 		bo["pos"] = pos
 		bo["left"] = float(bo["left"]) - step_l
@@ -599,13 +621,74 @@ func _bolts_step() -> void:
 			_ev_all(_ev(W.EV_BOLTEND, [["u16", int(bo["id"])], ["pos", pos]]))
 
 
+# 投掷英雄（和单机 zt_arena._hero_lob 一致）：高抛到前方 射程 × 摇杆推的距离；点一下（aimk 无）就落到射程内、朝向前方的最近敌人，没有就扔满射程
+func _spawn_hlob(att: Dictionary, inp: Dictionary) -> void:
+	var kit: Dictionary = att["kit"]
+	var yaw: float = float(att["yaw"])
+	var fw := Vector3(sin(yaw), 0.0, cos(yaw))
+	var rng: float = float(kit["range"])
+	var base: Vector3 = att["pos"]
+	base.y = 0.0
+	var to: Vector3 = base + fw * rng
+	var best: float = rng + 0.01
+	var ak: float = float(inp.get("aimk", -1.0))
+	if ak > 0.0 and not controlled_by_ai(int(att["slot"])):
+		to = base + fw * rng * clampf(ak, 0.15, 1.0)
+		best = -1.0
+	if best > 0.0:
+		var cands: Array = []
+		for r in rats:
+			cands.append(r["pos"])
+		for v in players:
+			if int(v["team"]) != int(att["team"]) and float(v["down"]) <= 0.0 and not _hid(v) and not STEW.is_dump(v):
+				cands.append(v["pos"])
+		for cp in cands:
+			var d: Vector3 = (cp as Vector3) - base
+			d.y = 0.0
+			if d.length() < best and d.length() > 0.5 and fw.dot(d.normalized()) > 0.8:
+				best = d.length()
+				to = Vector3((cp as Vector3).x, 0.0, (cp as Vector3).z)
+	to = R.push_out(lay, to, 0.1)
+	hlobs.append({"slot": int(att["slot"]), "team": int(att["team"]), "to": to, "t": float(kit["flight"]), "blast": float(kit["blast"]), "dmg": float(kit["dmg"]) * R.lv_k(att)})
+	_ev_all(_ev(W.EV_HLOB, [["u8", int(att["slot"])], ["pos", base], ["pos", to], ["f", float(kit["flight"])]]))
+
+
+func _hlobs_step() -> void:
+	for lb in hlobs.duplicate():
+		lb["t"] = float(lb["t"]) - R.DT
+		if float(lb["t"]) > 0.0:
+			continue
+		hlobs.erase(lb)
+		var att: Dictionary = players[int(lb["slot"])]
+		var at: Vector3 = lb["to"]
+		var br: float = float(lb["blast"])
+		var any_hit: bool = false
+		for r in rats.duplicate():
+			var v: Vector3 = (r["pos"] as Vector3) - at
+			v.y = 0.0
+			if v.length() < br:
+				_damage_rat(att, r, float(lb["dmg"]) * lerpf(1.0, 0.6, v.length() / br))
+				any_hit = true
+		if mode != "guard":
+			for p in players:
+				if int(p["team"]) == int(lb["team"]) or float(p["down"]) > 0.0 or STEW.is_dump(p):
+					continue
+				var v2: Vector3 = (p["pos"] as Vector3) - at
+				v2.y = 0.0
+				if v2.length() < br:
+					_damage_player(att, p, float(lb["dmg"]) * lerpf(1.0, 0.6, v2.length() / br), 4.0, v2.normalized() if v2.length() > 0.05 else Vector3(1, 0, 0))
+					any_hit = true
+		if any_hit:
+			att["ult"] = minf(1.0, float(att["ult"]) + R.ULT_PER_HIT)
+
+
 func _damage_player(att: Dictionary, v: Dictionary, dmg: float, knock: float = R.KNOCK, dir_in: Vector3 = Vector3.ZERO) -> void:
 	if float(v.get("safe", 0.0)) > 0.0 or float(v["down"]) > 0.0:
 		return
 	# 奶酪争霸：身上奶酪越多越强（和单机 03c714b 一致）——出手乘攻击者的倍数，挨打除以自己的倍数
 	if not att.is_empty():
 		dmg *= _carry_k(att) * _power_k(att)
-		if _foe_bot(int(att["slot"])):
+		if _foe_bot(int(att["slot"])) and not controlled_by_ai(int(v["slot"])):
 			dmg *= FOE_DMG * float(ai_k[int(att["team"])])
 	dmg /= _carry_k(v) * _power_k(v)   # 局外英雄等级：每级攻击、血量 +8%（和单机 _power_k 一致）
 	if mode == "brew":
@@ -1375,13 +1458,14 @@ func _bot_input(slot: int) -> Dictionary:
 	# 强度倍数 k：越强出手越勤、瞄得越准、走得越快；掉线代打的真人座位用 1.0
 	var k: float = 1.0 if away.has(slot) else float(ai_k[int(me["team"]) if mode != "guard" else 0])
 	if aim_at != Vector3.INF:
-		var foe: bool = _foe_bot(slot)
+		# 只在打真人时手下留情（对面人机打我方人机照常，否则整局输赢全被人机互打决定）
+		var foe: bool = _foe_bot(slot) and not enemy.is_empty() and aim_at == (enemy["pos"] as Vector3) and not controlled_by_ai(int(enemy["slot"]))
 		aim = atan2(aim_at.x - pos.x, aim_at.z - pos.z) + rng.randf_range(-1.0, 1.0) * maxf(FOE_AIM if foe else 0.0, maxf(0.0, 1.2 - k) * 0.45)
 		if mode != "soccer" or fight:
 			if foe:
 				if float(bs.get("cd", 0.0)) <= 0.0 and rng.randf() < 1.0 - exp(-FOE_RATE * k * R.DT):
 					atk = true
-					bs["cd"] = maxf(0.9, FOE_GAP / maxf(0.3, k))
+					bs["cd"] = maxf(0.7, FOE_GAP / maxf(0.3, k))
 			else:
 				atk = rng.randf() < clampf(0.35 * k, 0.12, 0.5)
 	bs["cd"] = float(bs.get("cd", 0.0)) - R.DT

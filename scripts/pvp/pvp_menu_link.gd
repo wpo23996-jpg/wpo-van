@@ -14,6 +14,7 @@ const ART_DIR: String = "res://assets/zt/ui/online/"
 const SERVERS_FILE: String = "res://pvp_servers.json"
 const CLIENT = preload("res://scripts/pvp/pvp_client.gd")
 const ZT_LEAVE = preload("res://scripts/pvp/zt_leave.gd")
+const WIRE = preload("res://scripts/pvp/pvp_wire.gd")
 const REJOIN_MAX: float = 600.0     # 上一局开始后 10 分钟内重开游戏才尝试连回去（再久那局肯定打完了，直接按逃跑算）
 const REJOIN_WAIT: float = 8.0      # 连回上一局最多等几秒，连不上就算了（服务器挂了不算玩家逃跑）
 const MODE_NAMES: Dictionary = {"cheese": "奶酪争霸", "soccer": "奶酪足球", "guard": "灶台守卫战"}
@@ -60,6 +61,7 @@ var lobby_real: int = 1
 func _process(dt: float) -> void:
 	_chip_vis(dt)
 	_rejoin_tick(dt)
+	_hero_watch(dt)
 	if not matching or fallback or lobby_wait0 <= 0.0 or menu.get("match_box") == null:
 		return
 	var cap: int = int(menu.get("match_total"))
@@ -776,7 +778,7 @@ func fill_team() -> void:
 	if pi.is_empty():
 		var mk: Button = menu.call("_btn", "开一个队", Vector2(290, 74), Color(1.0, 0.78, 0.16), 30, -0.06, 8)
 		mk.position = Vector2(rx, 92)
-		mk.pressed.connect(func(): client.party_create(); menu.call("_sfx", "upgrade"))
+		mk.pressed.connect(func(): _sync_hero(); client.party_create(); menu.call("_sfx", "upgrade"))
 		team_body.add_child(mk)
 	else:
 		var cl: Label = menu.call("_label", "队伍码", 22, Color(0.8, 0.88, 1.0), 5)
@@ -841,6 +843,43 @@ func fill_team() -> void:
 	team_body.add_child(jb)
 
 
+# ---------------- 英雄打法（版本 5：联机按英雄区分攻击） ----------------
+# 选的英雄 -> hero.json -> kit（近战 / 远程 / 投掷、射程、伤害…），排队前和在队里换英雄时报给服务器
+
+var hero_seen: String = ""
+var hero_watch_t: float = 0.0
+
+
+func _hero_json(hid: String) -> String:
+	if hid == "cc_player":
+		return String(load("res://scripts/zt_cc.gd").SAVE_PATH)
+	var defs: Array = (menu.get_script() as Script).get_script_constant_map().get("HERO_DEFS", [])
+	for path in defs:
+		if String(ZtHero.load_def(String(path)).get("id", "")) == hid:
+			return String(path)
+	return ""
+
+
+func _sync_hero() -> void:
+	var hid: String = String(menu.get("hero_id"))
+	client.hero_model = hid
+	var hj: String = _hero_json(hid)
+	client.hero_kit = WIRE.kit_from_def(ZtHero.load_def(hj)) if hj != "" else WIRE.default_kit()
+	hero_seen = hid
+
+
+# 在队里换了英雄（队员不排队）：重新报一次
+func _hero_watch(dt: float) -> void:
+	hero_watch_t -= dt
+	if hero_watch_t > 0.0 or client == null:
+		return
+	hero_watch_t = 1.0
+	if String(menu.get("hero_id")) != hero_seen:
+		_sync_hero()
+		if client.in_party():
+			client.send_profile()
+
+
 # ---------------- 跨地区队伍码 ----------------
 # 队伍只存在开队的那台服务器上。显示给玩家的码 = 服务器字母 + 服务器发的 6 位码（共 7 位），
 # 好友输入后先换到队长那台服务器再进队，所以不同国家的人也能进同一个队。
@@ -883,6 +922,7 @@ func party_code_shown() -> String:
 
 
 func _join_code(text: String) -> void:
+	_sync_hero()
 	var c: String = ""
 	for ch in text.strip_edges().to_upper():
 		if (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9"):
@@ -973,7 +1013,7 @@ func start_matchmaking() -> bool:
 	var mode: String = String(menu.get("arena_mode"))
 	if client.in_party():
 		client.party_mode(mode, int(menu.get("cfg").get_value("arena", "guard_diff", 1)))
-	client.hero_model = String(menu.get("hero_id"))
+	_sync_hero()
 	client.queue(mode, int(menu.get("cfg").get_value("arena", "guard_diff", 1)), bool(menu.get("ranked")))
 	var lab: Label = menu.get("match_lab")
 	if lab != null:

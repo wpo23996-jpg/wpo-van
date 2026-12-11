@@ -19,11 +19,14 @@ const T_GONE: int = 15       # 服务器 -> 手机：令牌对应的对局已经
 const T_PARTY: int = 16      # 手机 -> 服务器：0 开队 / 1 进队（码）/ 2 退队 / 3 队长改模式
 const T_PARTYINFO: int = 17  # 服务器 -> 手机：队伍码、模式、难度、成员（名字、是否队长、是不是自己）
 const T_PARTYERR: int = 18   # 服务器 -> 手机：进队失败的原因
+const T_PROFILE: int = 19    # 手机 -> 服务器（版本 5 起）：版本、局外英雄等级、英雄打法 kit（排队前、进队后、换英雄时发；队员也靠它报自己的英雄）
 
 # 协议版本（版本防呆）：手机在排队 T_QUEUE 和开队/进队 T_PARTY 的末尾带一个字节 PROTO；
 # 313d19f 及更早的旧包不带 = 1。服务器发现某人版本不够玩所选模式，就取消这次排队并提示更新。
 # 规则：协议只做加法（新字节只往末尾加，旧的不改不删）；加了新模式就把 PROTO 加 1，并在 MODE_VER 写上它要的最低版本。
-const PROTO: int = 4   # 3 = 加了 brew（大锅换规则）；4 = 加了 ratking（收买鼠王）
+# 3 = 加了 brew（大锅换规则）；4 = 加了 ratking（收买鼠王）
+# 5 = 按英雄区分攻击（T_PROFILE、MATCHED 末尾服务器版本 + 每个座位的 kit、EV_HLOB、操作末尾多 1 字节投掷距离 aimk）
+const PROTO: int = 5
 const MIN_VER: int = 1                      # 服务器还接受的最低版本：低于它连匹配和组队都不让，提示「请更新游戏」
 const MODE_VER: Dictionary = {"stew": 2, "brew": 3, "ratking": 4}    # 模式 -> 最低版本；没写的模式（cheese / soccer / guard）= 1，旧包也能玩
 
@@ -51,6 +54,7 @@ const EV_BOLTEND: int = 21  # 刀光结束（打中或飞到头）
 const EV_LEVEL: int = 22    # 某人升级
 const EV_TURRETUP: int = 23 # 炮塔升级
 const EV_RATBITE: int = 25   # 守卫战老鼠咬了一口（编号、0=咬人 1=啃奶酪台、剩余奶酪血）
+const EV_HLOB: int = 40      # 英雄投掷（版本 5；27–29 已被新玩法占用）：座位、起点、落点、飞行时间；落地伤害服务器算，走 EV_HIT
 const EV_STEW: int = 26      # 把对手下锅：kind(0 变汤圆 1 扛起 2 挣脱 3 掉下 4 下锅 5 复活)、座位 a、座位 b(255=无)、位置
 const EV_KING: int = 27      # 收买鼠王：kind(0 喂 a=座位 b=队伍；1 倒戈 a=新雇主 b=原雇主(255=没人)；2 咬人 a=被咬座位)
 const EV_BREW: int = 28      # 大锅换规则（按约定占 28；27=鼠王 29=换身汤）：格式见 scripts/pvp/zt_brew_k.gd（read_ev）
@@ -170,7 +174,59 @@ static func rd(bytes: PackedByteArray) -> StreamPeerBuffer:
 	return b
 
 
-static func put_input(b: StreamPeerBuffer, inp: Dictionary) -> void:
+# ---------------- 英雄打法 kit（版本 5） ----------------
+# style 0 = 近战（主厨：扇形 + 刀光）、1 = 远程直线弹、2 = 投掷（高抛、落地范围伤害）。数字照单机 hero.json / 捏角色的 projectile
+const KIT_DMG_MAX: float = 32.0   # 远程和投掷的单发伤害上限：永远低于近战 34（用户：近战伤害始终比远程高）
+
+
+static func default_kit() -> Dictionary:
+	return {"style": 0}
+
+
+# 从 hero.json（或捏角色 make_def 的结果）得出 kit；没有远程弹道模型的都算近战
+static func kit_from_def(def: Dictionary) -> Dictionary:
+	var pj: Dictionary = def.get("projectile", {})
+	var mdl: String = String(pj.get("model", ""))
+	if pj.is_empty() or mdl == "" or not ResourceLoader.exists(mdl):
+		return default_kit()
+	return {"style": 2 if bool(pj.get("lob", false)) else 1, "range": float(pj.get("range", 7.0)), "speed": float(pj.get("speed", 13.0)),
+		"dmg": float(pj.get("dmg", 26.0)), "blast": float(pj.get("blast", 1.8)), "flight": float(pj.get("flight", 0.8)), "apex": float(pj.get("apex", 3.6)),
+		"size": float(pj.get("size_m", 0.6)), "model": mdl}
+
+
+# 服务器用：手机报上来的数字卡在合理范围里（防改包把射程、伤害改大）
+static func clamp_kit(k: Dictionary) -> Dictionary:
+	var st: int = int(k.get("style", 0))
+	if st != 1 and st != 2:
+		return default_kit()
+	return {"style": st, "range": clampf(float(k.get("range", 7.0)), 3.0, 9.0), "speed": clampf(float(k.get("speed", 13.0)), 8.0, 22.0),
+		"dmg": clampf(float(k.get("dmg", 26.0)), 5.0, KIT_DMG_MAX), "blast": clampf(float(k.get("blast", 1.8)), 0.8, 2.4),
+		"flight": clampf(float(k.get("flight", 0.8)), 0.5, 1.0), "apex": clampf(float(k.get("apex", 3.6)), 1.5, 5.0),
+		"size": clampf(float(k.get("size", 0.6)), 0.2, 1.2), "model": String(k.get("model", "")).left(120)}
+
+
+static func put_kit(b: StreamPeerBuffer, k: Dictionary) -> void:
+	b.put_u8(int(k.get("style", 0)))
+	b.put_u8(clampi(roundi(float(k.get("range", 7.0)) * 10.0), 0, 255))
+	b.put_u8(clampi(roundi(float(k.get("speed", 13.0))), 0, 255))
+	b.put_u8(clampi(roundi(float(k.get("dmg", 26.0))), 0, 255))
+	b.put_u8(clampi(roundi(float(k.get("blast", 1.8)) * 10.0), 0, 255))
+	b.put_u8(clampi(roundi(float(k.get("flight", 0.8)) * 100.0), 0, 255))
+	b.put_u8(clampi(roundi(float(k.get("apex", 3.6)) * 10.0), 0, 255))
+	b.put_u8(clampi(roundi(float(k.get("size", 0.6)) * 100.0), 0, 255))
+	put_str(b, String(k.get("model", "")))
+
+
+static func get_kit(b: StreamPeerBuffer) -> Dictionary:
+	var st: int = b.get_u8()
+	var k: Dictionary = {"style": st, "range": float(b.get_u8()) / 10.0, "speed": float(b.get_u8()), "dmg": float(b.get_u8()),
+		"blast": float(b.get_u8()) / 10.0, "flight": float(b.get_u8()) / 100.0, "apex": float(b.get_u8()) / 10.0, "size": float(b.get_u8()) / 100.0}
+	k["model"] = get_str(b)
+	return k if st == 1 or st == 2 else default_kit()
+
+
+# ext = 双方都是版本 5 起：每条操作末尾多 1 字节 aimk（投掷时摇杆推多远：0 = 点一下自动瞄，1~100 = 0.01~1.0）
+static func put_input(b: StreamPeerBuffer, inp: Dictionary, ext: bool = false) -> void:
 	b.put_u32(int(inp["seq"]))
 	b.put_8(roundi(float(inp["mx"]) * 100.0))
 	b.put_8(roundi(float(inp["mz"]) * 100.0))
@@ -179,16 +235,23 @@ static func put_input(b: StreamPeerBuffer, inp: Dictionary) -> void:
 		| (8 if bool(inp.get("build_h", false)) else 0) | (16 if bool(inp.get("upg", false)) else 0) | (32 if bool(inp.get("build_m", false)) else 0)
 		| (64 if bool(inp.get("tap", false)) else 0))
 	b.put_float(float(inp["view"]))
+	if ext:
+		var ak: float = float(inp.get("aimk", -1.0))
+		b.put_u8(clampi(roundi(ak * 100.0), 1, 100) if ak > 0.0 else 0)
 
 
-static func get_input(b: StreamPeerBuffer) -> Dictionary:
+static func get_input(b: StreamPeerBuffer, ext: bool = false) -> Dictionary:
 	var seq: int = b.get_u32()
 	var mx: float = float(b.get_8()) / 100.0
 	var mz: float = float(b.get_8()) / 100.0
 	var aim: float = float(b.get_u16()) / 4096.0 * TAU
 	var fl: int = b.get_u8()
 	var view: float = b.get_float()
-	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": (fl & 1) != 0, "ult": (fl & 2) != 0, "build": (fl & 4) != 0, "build_h": (fl & 8) != 0, "upg": (fl & 16) != 0, "build_m": (fl & 32) != 0, "tap": (fl & 64) != 0, "view": view}
+	var aimk: float = -1.0
+	if ext:
+		var ab: int = b.get_u8()
+		aimk = float(ab) / 100.0 if ab > 0 else -1.0
+	return {"seq": seq, "mx": mx, "mz": mz, "aim": aim, "atk": (fl & 1) != 0, "ult": (fl & 2) != 0, "build": (fl & 4) != 0, "build_h": (fl & 8) != 0, "upg": (fl & 16) != 0, "build_m": (fl & 32) != 0, "tap": (fl & 64) != 0, "view": view, "aimk": aimk}
 
 
 static func put_pos(b: StreamPeerBuffer, p: Vector3) -> void:

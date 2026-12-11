@@ -196,6 +196,7 @@ func _input_for(me: Dictionary) -> Dictionary:
 			dir = _auto_aim(me)
 		out["aim"] = atan2(dir.x, dir.z)
 		out["atk"] = true
+		out["aimk"] = float(arena.get("aim_k"))   # 投掷英雄：摇杆推多远就扔多远（-1 = 点一下，服务器自动瞄）
 	if bool(arena.get("want_ult")):
 		arena.set("want_ult", false)
 		if float(me.get("ult", 0.0)) >= 1.0:
@@ -531,7 +532,9 @@ func _me(dt: float) -> void:
 			anim.play("attack", 0.03)
 		arena.call("_sfx", "swing")
 		var yaw: float = float(rs["yaw"])
-		if mode != "soccer" and not replay:
+		if _style(my_slot) != 0:
+			pass   # 远程 / 投掷英雄：不挥砍，弹道和投掷物等服务器的 EV_BOLT / EV_HLOB 再画
+		elif mode != "soccer" and not replay:
 			arena.call("_ground_fx", pos, yaw, R.REACH + 1.0, 0.70, Color(1.0, 0.84, 0.30, 0.72), 0.55)
 			# 本机先飞出自己的刀光，服务器的编号到了再对上（回放时刀光照录像里的事件飞，不预先放）
 			arena.call("_bolt", pos, yaw, 0, 0.0, {}, true)
@@ -539,7 +542,8 @@ func _me(dt: float) -> void:
 			if not bl.is_empty():
 				var bo: Dictionary = bl.pop_back()   # 从 arena 的列表里拿出来自己管（arena 不再算刀光）
 				my_pending_bolts.append({"node": bo["node"], "pos": pos, "dir": Vector3(sin(yaw), 0, cos(yaw)), "t": 0.0})
-		arena.call("_fx_crescent", pos, yaw, 2.7, 0.95, 0.26)
+		if _style(my_slot) == 0:
+			arena.call("_fx_crescent", pos, yaw, 2.7, 0.95, 0.26)
 	last_atk[my_slot] = an_n
 	if un_n != int(last_ult.get(my_slot, un_n)):
 		chef["state"] = "attack"
@@ -640,7 +644,7 @@ func _others(dt: float) -> void:
 		if an_n != int(last_atk.get(s, an_n)):
 			b["atk_t"] = float(arena.get("ATTACK_TIME"))
 			arena.call("_bot_anim", b, "attack", 0.0)
-			if mode != "soccer":
+			if mode != "soccer" and _style(s) == 0:
 				arena.call("_fx_crescent", pos, float(b["yaw"]), 2.7, 0.95, 0.26)
 		last_atk[s] = an_n
 		var un_n: int = int(rs["ult_n"])
@@ -766,7 +770,7 @@ func _bolts(dt: float) -> void:
 
 
 func _move_bolt(bo: Dictionary, dt: float) -> void:
-	bo["pos"] = (bo["pos"] as Vector3) + (bo["dir"] as Vector3) * BOLT_SPEED * dt
+	bo["pos"] = (bo["pos"] as Vector3) + (bo["dir"] as Vector3) * float(bo.get("speed", BOLT_SPEED)) * dt
 	if is_instance_valid(bo["node"]):
 		(bo["node"] as Node3D).position = (bo["pos"] as Vector3) + Vector3(0, 1.0, 0)
 
@@ -846,6 +850,31 @@ func _lob_start(pad: int, kind: int, to: Vector3, dur: float) -> void:
 	arena.call("_sfx_k", "impactWood_heavy" if kind == 2 else "impactSoft_medium", -12.0 if kind == 2 else -14.0)
 
 
+# 这个座位的英雄打法（服务器在匹配成功时下发；旧服务器没有 = 近战）。足球里都按近战
+func _kit(s: int) -> Dictionary:
+	var ks: Array = info.get("kits", [])
+	if mode == "soccer" or s < 0 or s >= ks.size():
+		return {"style": 0}
+	return ks[s]
+
+
+func _style(s: int) -> int:
+	return int(_kit(s).get("style", 0))
+
+
+# 远程英雄的弹体模型（照单机 _hero_shot：卡通着色、按 1 米归一再乘 size_m）
+func _kit_node(kt: Dictionary) -> Node3D:
+	var mdl: String = String(kt.get("model", ""))
+	if mdl == "" or not ResourceLoader.exists(mdl):
+		return null
+	var node: Node3D = (load(mdl) as PackedScene).instantiate()
+	arena.add_child(node)
+	load("res://assets/zt/heroes/zt_hero.gd").apply_toon(node, {})
+	arena.call("_fit", node, 1.0)
+	node.scale *= float(kt.get("size", 0.6))
+	return node
+
+
 func _lob_from(d: Dictionary) -> void:
 	# 和 zt_arena._hero_lob 同一个投掷物模型、同样的高抛
 	var node := Node3D.new()
@@ -855,7 +884,10 @@ func _lob_from(d: Dictionary) -> void:
 		var m: Node3D = (load(mdl) as PackedScene).instantiate()
 		node.add_child(m)
 		load("res://assets/zt/heroes/zt_hero.gd").apply_toon(m, {})
-		m.scale = Vector3.ONE * float(d.get("scale", 1.0))
+		if d.has("fit"):
+			arena.call("_fit", m, float(d["fit"]))   # 联机投掷：和单机 _hero_lob 一样按 size_m 定大小
+		else:
+			m.scale = Vector3.ONE * float(d.get("scale", 1.0))
 	node.position = d["from"]
 	arena.call("_sfx", "swing")
 	lob_vis.append({"node": node, "kind": 3, "from": d["from"], "to": d["to"], "t": 0.0, "dur": maxf(0.1, float(d["dur"])), "apex": float(d.get("apex", 3.6)), "blast": float(d.get("blast", 1.8))})
@@ -1112,6 +1144,18 @@ func _on_event(kind: int, d: Dictionary) -> void:
 				var mine2: Dictionary = my_pending_bolts.pop_front()
 				bolt_map[id] = mine2
 				return
+			var kt: Dictionary = _kit(int(d["slot"]))
+			if int(kt.get("style", 0)) == 1:
+				# 远程英雄：画它自己的弹道模型（和单机 _hero_shot 一样大小），按它的弹速飞
+				var hn: Node3D = _kit_node(kt)
+				if hn != null:
+					hn.position = (d["pos"] as Vector3) + Vector3(0, 1.0, 0)
+					hn.rotation.y = yaw
+					arena.call("_sfx", "swing")
+					var spd: float = float(kt.get("speed", BOLT_SPEED))
+					var ahead2: float = clampf(float(client.ping_ms()) * 0.5 / 1000.0, 0.0, 0.25) * spd
+					bolt_map[id] = {"node": hn, "pos": (d["pos"] as Vector3) + dir * ahead2, "dir": dir, "speed": spd}
+					return
 			arena.call("_bolt", d["pos"], yaw, _local_team(int(d["slot"])), 0.0, {}, false)
 			var bl: Array = arena.get("bolts")
 			if not bl.is_empty():
@@ -1162,6 +1206,11 @@ func _on_event(kind: int, d: Dictionary) -> void:
 				br.net_ev(d, Callable(self, "_brew_unit"), Callable(self, "_brew_team"), Callable(self, "_slot_name"), my_slot)
 		W.EV_KING:
 			_king_event(d)
+		W.EV_HLOB:
+			# 英雄投掷（服务器算落点和伤害，这里画高抛和落地爆炸）
+			var kh: Dictionary = _kit(int(d["slot"]))
+			_lob_from({"model": String(kh.get("model", "")), "fit": float(kh.get("size", 0.5)), "from": (d["from"] as Vector3) + Vector3(0, 1.2, 0), "to": d["to"], "dur": float(d["dur"]),
+				"apex": float(kh.get("apex", 3.6)), "blast": float(kh.get("blast", 1.8))})
 		W.EV_END:
 			if not replay:
 				_end(d)

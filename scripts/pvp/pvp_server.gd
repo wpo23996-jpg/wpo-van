@@ -288,6 +288,13 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 		W.T_CANCEL:
 			_unqueue(from)
 			_lobby_updates()
+		W.T_PROFILE:
+			# 版本 5 起：自己的英雄打法和局外等级（队员不排队，也靠它报）；数字卡在合理范围里
+			if _rate_ok(from, "lobby", RATE_LOBBY):
+				var pf: Dictionary = _peer(from)
+				pf["ver"] = maxi(int(pf.get("ver", 1)), b.get_u8())
+				pf["power"] = clampi(b.get_u8(), 1, 11)
+				pf["kit"] = W.clamp_kit(W.get_kit(b)) if b.get_available_bytes() > 0 else W.default_kit()
 		T_TICKET:
 			if _rate_ok(from, "lobby", RATE_LOBBY):
 				var tk: String = W.get_str(b)
@@ -342,7 +349,7 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 			for i in n:
 				if b.get_available_bytes() <= 0:
 					break
-				mt2.push_input(slot2, W.get_input(b))
+				mt2.push_input(slot2, W.get_input(b, _ver_of(from) >= 5))
 		W.T_PING:
 			var o2 := W.buf()
 			o2.put_u8(W.T_PONG)
@@ -728,10 +735,16 @@ func _start_match(mode: String, diff: int, teams: Array, ranked: bool = false) -
 		mt.players[int(s3)]["power"] = pw
 		pw_sum += float(pw)
 	var pw_ai: int = clampi(roundi(pw_sum / maxf(1.0, float(seat_peer.size()))), 1, 11)
+	# 英雄打法（版本 5）：真人用自己报的 kit；旧包和人机按主厨近战
+	for s4 in seat_peer:
+		mt.players[int(s4)]["kit"] = (peers[seat_peer[s4]].get("kit", W.default_kit()) as Dictionary).duplicate() if peers.has(seat_peer[s4]) else W.default_kit()
 	for i2 in cap:
 		if not seat_peer.has(i2):
 			mt.players[i2]["power"] = pw_ai
-	_out("PVP_SERVER match %d ai_k=%s" % [mid, str(mt.ai_k)])
+	var styles: Array = []
+	for pl in mt.players:
+		styles.append(int((pl.get("kit", {}) as Dictionary).get("style", 0)))
+	_out("PVP_SERVER match %d ai_k=%s kit_style=%s" % [mid, str(mt.ai_k), str(styles)])
 	matches[mid] = mt
 	match_peers[mid] = seat_peer
 	_seat_ranks(mid, cap, seat_peer)
@@ -779,6 +792,11 @@ func _send_matched(pid: int, mt: M, slot: int, tok: int) -> void:
 		o.put_u16(clampi(int(r["pts"]), 0, 65535))
 		W.put_str(o, String(r["cc"]))
 	o.put_u8(1 if bool(match_ranked.get(mt.id, false)) else 0)   # 这局是不是排位赛（队员的手机靠它显示“排位赛”）
+	# 版本 5：服务器版本（手机据此决定操作里带不带 aimk）+ 每个座位的英雄打法（画别人的弹道/投掷物）；旧手机读不到这段也没关系
+	o.put_u8(W.PROTO)
+	o.put_u8(mt.size)
+	for i in mt.size:
+		W.put_kit(o, mt.players[i].get("kit", W.default_kit()))
 	wire.send(pid, o.data_array, true)
 
 

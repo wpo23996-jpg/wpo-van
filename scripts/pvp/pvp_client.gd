@@ -47,6 +47,8 @@ var party_size: int = 0             # 测试组队：队长等队里凑够这么
 var use_arena: bool = false         # 匹配成功后进 zt_arena 战斗画面（手机正式流程；测试加 --arena）
 var auto_arena: bool = true         # 匹配成功后自己切到战斗场景（菜单接管时关掉，由菜单播 VS 再进）
 var hero_model: String = ""         # 自己选的英雄模型（res:// 路径），发给服务器，别人的画面里也用它
+var hero_kit: Dictionary = {"style": 0}   # 自己英雄的打法（W.kit_from_def；大厅按选的英雄设，测试可 --hero-json=路径）
+var srv_proto: int = 1              # 这局服务器的协议版本（MATCHED 末尾；旧服务器没有 = 1）
 var drop_at: float = -1.0           # 测试：对局开始后第几秒主动断线
 var drop_for: float = 0.0           # 测试：断多少秒再重连
 var lag_ms: float = 0.0
@@ -154,6 +156,8 @@ func _ready() -> void:
 			party_file = a.substr(13)
 		elif a.begins_with("--party-size="):
 			party_size = int(a.substr(13))
+		elif a.begins_with("--hero-json="):
+			hero_kit = W.kit_from_def(load("res://assets/zt/heroes/zt_hero.gd").load_def(a.substr(12)))   # 测试：用这个英雄的打法
 		elif a.begins_with("--proto="):
 			proto = int(a.substr(8))   # 测试：装成旧包（1 = 313d19f 及更早，不带版本号的包）
 		elif a.begins_with("--lag="):
@@ -319,6 +323,8 @@ func _party_op(op: int, args: Array) -> void:
 			W.put_str(o, String(args[0]))
 			o.put_u8(int(args[1]))
 	wire.send(1, o.data_array, true)
+	if op == 0 or op == 1:
+		send_profile()   # 队员不排队：进队时就把自己的英雄报上去
 
 
 func in_party() -> bool:
@@ -411,6 +417,7 @@ func _on_rank_me() -> void:
 
 func _send_queue(tok: int = 0) -> void:
 	send_ticket()
+	send_profile()
 	var o := W.buf()
 	o.put_u8(W.T_QUEUE)
 	W.put_str(o, want_mode)
@@ -425,6 +432,18 @@ func _send_queue(tok: int = 0) -> void:
 	wire.send(1, o.data_array, true)
 	if state != "reconnecting":
 		state = "queued"
+
+
+# 版本 5：报自己的英雄打法和局外等级（排队前、开队/进队后、队员换英雄时）。旧服务器不认这个消息，直接忽略
+func send_profile() -> void:
+	if proto < 5 or wire == null or not is_online():
+		return
+	var o := W.buf()
+	o.put_u8(W.T_PROFILE)
+	o.put_u8(proto)
+	o.put_u8(_power_lv())
+	W.put_kit(o, hero_kit)
+	wire.send(1, o.data_array, true)
 
 
 # 当前英雄的局外等级（存档 zt_save.cfg [power] <hero_id>，1~11）
@@ -482,7 +501,13 @@ func _on_matched(b: StreamPeerBuffer) -> void:
 			var pts: int = b.get_u16()
 			ranks.append({"badge": ["", "D", "C", "B", "A", "S"][clampi(bid, 0, 5)], "pts": pts, "cc": W.get_str(b)})
 	var m_ranked: bool = (b.get_u8() == 1) if b.get_available_bytes() > 0 else false
-	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed, "diff": mdiff, "ranks": ranks, "ranked": m_ranked}
+	# 版本 5：服务器版本 + 每个座位的英雄打法
+	srv_proto = b.get_u8() if b.get_available_bytes() > 0 else 1
+	var kits: Array = []
+	if b.get_available_bytes() > 0:
+		for i in b.get_u8():
+			kits.append(W.get_kit(b))
+	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed, "diff": mdiff, "ranks": ranks, "ranked": m_ranked, "kits": kits}
 	_save_token()
 	clock_off = float(st) - W.now() * float(R.TICK_RATE)
 	render_off = clock_off
@@ -705,7 +730,7 @@ func _local_tick() -> void:
 	var n: int = mini(SEND_REDUNDANT, pending.size())
 	o.put_u8(n)
 	for i in range(pending.size() - n, pending.size()):
-		W.put_input(o, pending[i])
+		W.put_input(o, pending[i], srv_proto >= 5 and proto >= 5)
 	wire.send(1, o.data_array, false)
 	if pending.size() > 90:
 		pending = pending.slice(pending.size() - 90)
@@ -1063,6 +1088,8 @@ func _on_event(b: StreamPeerBuffer) -> void:
 				brew_owner = int(d["owner"])
 		W.EV_KING:
 			d = {"k": b.get_u8(), "a": b.get_u8(), "b": b.get_u8()}
+		W.EV_HLOB:
+			d = {"slot": b.get_u8(), "from": W.get_pos(b), "to": W.get_pos(b), "dur": b.get_float()}
 	m_events[kind] = int(m_events.get(kind, 0)) + 1
 	_trace_ev(["ev", kind, var_to_str(d)])
 	net_event.emit(kind, d)
