@@ -153,7 +153,7 @@ func _card(r: Dictionary, how: int) -> Control:
 	t.position = Vector2(106, 6)
 	t.set_meta("zl_maxw", 230.0)
 	p.add_child(t)
-	var ing: String = ("%s + %s" % [ZtLang.t(String(K.ING_NAME[int(r["a"])])), ZtLang.t(String(K.ING_NAME[int(r["b"])])))]) if mine else ZtLang.t("还没做出过")
+	var ing: String = ("%s + %s" % [ZtLang.t(String(K.ING_NAME[int(r["a"])])), ZtLang.t(String(K.ING_NAME[int(r["b"])]))]) if mine else ZtLang.t("还没做出过")
 	var l2: Label = m._vl(ing, 16, Color(0.85, 0.9, 1.0), 4)
 	l2.position = Vector2(108, 40)
 	l2.set_meta("zl_maxw", 230.0)
