@@ -7011,6 +7011,9 @@ var team_top: bool = false       # 3v3 顶部改成两条队伍进度条（学�
 var chef_hero: Dictionary = {}   # 玩家这局用的新英雄（大厅写入 Engine meta zt_hero_json，或测试参数 --hero=路径）；空 = 机甲主厨
 var hero_arg: String = ""
 const BOT_ALLY_MODELS: Array = ["res://assets/zt/hero_flame.glb", "res://assets/zt/heroes/wine_cannon/wine_cannon.glb", "res://assets/zt/bots/cat.glb", "res://assets/zt/bots/chef_apron.glb", "res://assets/zt/bots/chef_toon.glb"]
+const DESSERT_BOT_DEFS: Array = ["res://assets/zt/heroes/captain_wobble/hero.json", "res://assets/zt/heroes/madame_brulee/hero.json", "res://assets/zt/heroes/jelly_jab/hero.json", "res://assets/zt/heroes/fizzy/hero.json",
+	"res://assets/zt/heroes/grandpa_fruitcake/hero.json", "res://assets/zt/heroes/brain_freeze/hero.json", "res://assets/zt/heroes/molten/hero.json", "res://assets/zt/heroes/floss/hero.json"]
+var bot_dessert: Array = []   # 这局人机按位置用的甜品英雄模型（_spawn_bots 抽好；位置编号同 _make_bot）
 const BOT_ENEMY_MODELS: Array = ["res://assets/zt/bots/king.glb", "res://assets/zt/bots/bomber.glb", "res://assets/zt/bots/shield.glb"]
 const BOT_SPEED: float = 4.3
 const ZT_SKILL = preload("res://scripts/pvp/zt_skill.gd")
@@ -7197,6 +7200,17 @@ func _spawn_bots() -> void:
 	elif mode == "soccer":
 		ally_home = [Vector3(-3.0, 0, -2.4), Vector3(-hw + 4.0, 0, 1.0), Vector3(-5.0, 0, 2.4)]
 		enemy_home = [Vector3(3.0, 0, 2.4), Vector3(5.5, 0, -2.4), Vector3(hw - 3.2, 0, 0.0)]
+	# 果冻改版（2026-12-12）：人机队友和对手都从 8 个甜品英雄里抽，不和玩家撞、整局不重复（--oldbots 回到旧厨师）
+	bot_dessert.clear()
+	if not OS.get_cmdline_user_args().has("--oldbots"):
+		var dp: Array = []
+		for hp in DESSERT_BOT_DEFS:
+			var dd: Dictionary = ZtHero.load_def(String(hp))
+			var dm: String = String(dd.get("model", ""))
+			if dm != "" and ResourceLoader.exists(dm) and dm != String(chef_hero.get("model", "")):
+				dp.append(dm)
+		dp.shuffle()
+		bot_dessert = dp
 	for i in n_ally:
 		_make_bot(file, 0, i, ally_home[i], String(names[i]))
 	for i in n_enemy:
@@ -7210,7 +7224,10 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 	holder.add_child(turn)
 	var pool: Array = BOT_ALLY_MODELS if team == 0 else BOT_ENEMY_MODELS
 	var own: String = String(pool[idx % pool.size()])
-	if team == 0 and not chef_hero.is_empty():
+	var di: int = idx + (0 if team == 0 else (3 if mode == "guard" else 2))
+	if di < bot_dessert.size():
+		own = String(bot_dessert[di])
+	elif team == 0 and not chef_hero.is_empty():
 		# 玩家自己用了某个英雄时，队友不再出同一个：顺延到名单里后面的角色
 		var free_pool: Array = pool.filter(func(pm): return String(pm) != String(chef_hero.get("model", "")))
 		own = String(free_pool[idx % free_pool.size()])
@@ -7228,6 +7245,7 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 		hdef = ZtCC.make_def(pr[1], String(pr[0]))
 		has_own = true
 	var inst: Node3D = ZtHero.spawn(hdef) if not hdef.is_empty() else null
+	ZtHero.battle_head(inst, hdef)
 	if inst == null:
 		hdef = {}
 		inst = load(own if has_own else A + file).instantiate()
