@@ -6,7 +6,9 @@ mkdir -p "$OUT"
 adb wait-for-device
 adb shell getprop ro.build.version.release > "$OUT/android_version.txt"
 adb shell wm size > "$OUT/screen.txt"
-adb install -r "$APK" > "$OUT/install.txt" 2>&1; cat "$OUT/install.txt"
+adb install --no-incremental -r "$APK" > "$OUT/install.txt" 2>&1; cat "$OUT/install.txt"
+sleep 20  # 等安装在后台收尾，没装完就启动会被系统关掉
+sleep 20  # 等安装后台收尾（大包流式安装没装完就启动，会被系统关掉重开）
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1

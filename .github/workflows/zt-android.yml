@@ -19,6 +19,10 @@ on:
         description: '另外出一个资源整体加密的包（第一次要先编译加密版引擎，约 1~2 小时）'
         required: false
         default: 'true'
+      source:
+        description: '游戏内容用哪个提交（留空=分支最新）；打包脚本总是用分支最新的'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -58,6 +62,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: false
+          fetch-depth: 60
+
+      - name: Use the requested game commit (packaging scripts stay at the branch head)
+        if: inputs.source != ''
+        run: |
+          git checkout -q "${{ inputs.source }}"
+          git checkout -q "$GITHUB_SHA" -- tools/android .github/workflows/zt-android.yml
+          git log --oneline -1
 
       - name: Cache Godot and the Android export templates
         id: cache-godot
@@ -105,6 +117,7 @@ jobs:
         run: |
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
           echo "COMMIT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "game commit: $(git rev-parse --short HEAD)"
           echo "COMMIT_TIME=$(git log -1 --format=%cI)" >> $GITHUB_ENV
           ID=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select(.tag_name=="zt-android-signing-private") | .id' | head -1)
           for f in zaotai-release.keystore pw.txt; do
@@ -231,6 +244,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: false
+          fetch-depth: 60
+
+      - name: Use the requested game commit (packaging scripts stay at the branch head)
+        if: inputs.source != ''
+        run: |
+          git checkout -q "${{ inputs.source }}"
+          git checkout -q "$GITHUB_SHA" -- tools/android .github/workflows/zt-android.yml
+          git log --oneline -1
 
       - name: Cache Godot and the Android export templates
         id: cache-godot
@@ -317,6 +338,7 @@ jobs:
           mkdir -p ~/.config/godot
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$J" > ~/.config/godot/editor_settings-4.3.tres
           echo "COMMIT=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "game commit: $(git rev-parse --short HEAD)"
           ID=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select(.tag_name=="zt-android-signing-private") | .id' | head -1)
           for f in zaotai-release.keystore pw.txt; do
             A=$(gh api "repos/${GITHUB_REPOSITORY}/releases/$ID/assets" --jq ".[] | select(.name==\"$f\") | .id")
