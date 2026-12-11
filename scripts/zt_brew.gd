@@ -34,6 +34,7 @@ var cook_by: Dictionary = {}
 var eff: String = ""
 var owner: int = 0
 var eff_left: float = 0.0
+var eff_rid: int = 0             # 现在生效的是哪道菜（效果牌显示菜名；几道菜可能同一种效果）
 var fire: Array = []             # 着火的格子
 var fire_nodes: Array = []
 var fire_t: float = 0.0
@@ -301,6 +302,7 @@ func _start_eff(recipe: int, team: int) -> void:
 		return
 	_set_fire([])
 	eff = String(r["eff"])
+	eff_rid = recipe
 	owner = team
 	eff_left = K.EFF_T
 	if eff == "fire" and not net_mode:
@@ -553,7 +555,7 @@ func _speed_of(u: Dictionary) -> float:
 
 
 # HUD（zt_arena._draw_hud 里调）：顶部比分下面的效果牌、锅上面两格食材和煮的进度
-func draw_hud(hud: Control, ins_top: float) -> void:
+func draw_hud(hud: Control, ins: Vector4) -> void:
 	var vs: Vector2 = a.get_viewport().get_visible_rect().size
 	var k: float = vs.y / 720.0
 	var font: Font = a.font
@@ -577,28 +579,42 @@ func draw_hud(hud: Control, ins_top: float) -> void:
 		hud.draw_style_box(a._flat(Color(0.06, 0.07, 0.15, 0.9), int(4.0 * k), Color(0, 0, 0, 0), 0), br.grow(2.0 * k))
 		var tc: Color = Color(0.35, 0.65, 1.0) if cook_team == 0 else Color(1.0, 0.38, 0.32)
 		hud.draw_style_box(a._flat(tc, int(4.0 * k), Color(0, 0, 0, 0), 0), Rect2(br.position, Vector2(br.size.x * f, br.size.y)))
-	# 顶部效果牌
+	# 效果牌：左上角血条下面（顶部中间是比分和倒计时，出菜时还有大字横幅和一行说明，放那里会挡住）
 	if eff != "":
-		var r2: Dictionary = {}
-		for rr in K.RECIPES:
-			if String(rr["eff"]) == eff:
-				r2 = rr
-		var w: float = 300.0 * k * (1.0 + 0.08 * banner_t)
-		var h: float = 52.0 * k * (1.0 + 0.08 * banner_t)
-		var top: float = 80.0 * k + ins_top
+		var r2: Dictionary = K.recipe_by_id(eff_rid)
+		if r2.is_empty() or String(r2["eff"]) != eff:
+			for rr in K.RECIPES:
+				if String(rr["eff"]) == eff:
+					r2 = rr
+					break
+		var title: String = "%s  %d" % [ZtLang.t(String(r2.get("name", ""))), int(ceil(eff_left))]
+		var sub: String = ZtLang.t(String(r2.get("desc", "")))
+		var fs1: int = 22
+		var fs2: int = 14
+		var w: float = 300.0
+		# 外语长：先加宽（最多 420），再缩字
+		var need: float = maxf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs1).x, font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x) + 24.0
+		w = clampf(need, 300.0, 420.0)
+		while fs2 > 9 and font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x > w - 20.0:
+			fs2 -= 1
+		while fs1 > 12 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs1).x > w - 20.0:
+			fs1 -= 1
+		var sc: float = 1.0 + 0.08 * banner_t
+		var h: float = 56.0
 		var col: Color = Color(0.95, 0.72, 0.18)
 		if String(r2.get("who", "all")) != "all":
 			col = Color(0.25, 0.55, 1.0) if owner == 0 else Color(0.92, 0.28, 0.24)
-		var pr := Rect2(vs.x * 0.5 - w * 0.5, top, w, h)
-		hud.draw_style_box(a._flat(Color(col.r, col.g, col.b, 0.95), int(16.0 * k), Color(0.06, 0.05, 0.12), int(3.0 * k)), pr)
-		var title: String = "%s  %d" % [ZtLang.t(String(r2.get("name", ""))), int(ceil(eff_left))]
-		var tp := Vector2(pr.position.x, pr.position.y + 25.0 * k)
-		hud.draw_string_outline(font, tp, title, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(22.0 * k), int(6.0 * k), Color(0.08, 0.05, 0.10))
-		hud.draw_string(font, tp, title, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(22.0 * k), Color(1, 1, 1))
-		var sub: String = ZtLang.t(String(r2.get("desc", "")))
-		var sp := Vector2(pr.position.x, pr.position.y + 44.0 * k)
-		hud.draw_string_outline(font, sp, sub, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(13.0 * k), int(4.0 * k), Color(0.08, 0.05, 0.10))
-		hud.draw_string(font, sp, sub, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, int(13.0 * k), Color(1, 1, 0.92))
+		var pr := Rect2(14.0 + ins.x, 70.0 + ins.y, w * sc, h * sc)
+		hud.draw_style_box(a._flat(Color(col.r, col.g, col.b, 0.95), 14, Color(0.06, 0.05, 0.12), 3), pr)
+		# 剩余时间条
+		var lf: float = clampf(eff_left / K.EFF_T, 0.0, 1.0)
+		hud.draw_style_box(a._flat(Color(1, 1, 1, 0.55), 3, Color(0, 0, 0, 0), 0), Rect2(pr.position + Vector2(10, pr.size.y - 9), Vector2((pr.size.x - 20.0) * lf, 4)))
+		var tp := Vector2(pr.position.x, pr.position.y + 25.0 * sc)
+		hud.draw_string_outline(font, tp, title, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, fs1, 6, Color(0.08, 0.05, 0.10))
+		hud.draw_string(font, tp, title, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, fs1, Color(1, 1, 1))
+		var sp := Vector2(pr.position.x, pr.position.y + 43.0 * sc)
+		hud.draw_string_outline(font, sp, sub, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, fs2, 4, Color(0.08, 0.05, 0.10))
+		hud.draw_string(font, sp, sub, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, fs2, Color(1, 1, 0.92))
 
 
 func end_clean() -> void:
@@ -746,6 +762,8 @@ func net_ev(d: Dictionary, slot_unit: Callable, local_team: Callable, slot_name:
 			_toss_fx(d["pos"], int(d["kind"]))
 		2:
 			var team: int = int(local_team.call(int(d["team"])))
+			if int(d["recipe"]) > 0:
+				eff_rid = int(d["recipe"])
 			_serve(int(d["recipe"]), team, int(d["slot"]) == my_slot)
 		3:
 			first(int(d["recipe"]), String(slot_name.call(int(d["slot"]))))

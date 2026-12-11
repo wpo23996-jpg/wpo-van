@@ -5928,7 +5928,7 @@ func _draw_hud() -> void:
 	if stew != null:
 		_stew_bars()
 	if brew != null:
-		brew.draw_hud(hud, ins4.y)
+		brew.draw_hud(hud, ins4)
 	if not bots.is_empty() and mode == "cheese":
 		# 顶部对手队奶酪数：红色小牌，贴在我方计数右边
 		var kt: float = get_viewport().get_visible_rect().size.y / 720.0

@@ -3165,9 +3165,9 @@ func _build_modes() -> void:
 		sub.position = Vector2(108 if sz.x > 450.0 else 94, 52 if sz.x > 450.0 else 48)
 		inner.add_child(sub)
 		if mid == "brew":
-			# 大锅换规则：卡右下角「菜谱」按钮（看自己试出来的菜和全球首创者）
+			# 大锅换规则：卡左下角「菜谱」按钮（看自己试出来的菜和全球首创者；右下角是「3v3 对战」角标）
 			var bk: Button = _btn("菜谱", Vector2(104, 46), YELLOW, 22, -0.06, 6)
-			bk.position = Vector2(sz.x - 118.0, sz.y - 66.0)
+			bk.position = Vector2(16.0, sz.y - 64.0)
 			bk.pressed.connect(func() -> void:
 				if brew_book != null:
 					brew_book.open())
