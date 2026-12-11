@@ -6,7 +6,8 @@ extends Node
 const DIR: String = "user://zt_portraits/"
 const SIZE: int = 160
 const SHOT: int = 512   # 先拍全身（512 方），再按不透明像素找到人，裁出头和肩膀
-const HERO_JSONS: Array = ["res://assets/zt/heroes/wine_cannon/hero.json", "res://assets/zt/heroes/hawk_hood/hero.json"]
+const HERO_JSONS: Array = ["res://assets/zt/heroes/wine_cannon/hero.json", "res://assets/zt/heroes/hawk_hood/hero.json",
+	"res://assets/zt/heroes/captain_wobble/hero.json", "res://assets/zt/heroes/madame_brulee/hero.json", "res://assets/zt/heroes/jelly_jab/hero.json", "res://assets/zt/heroes/fizzy/hero.json", "res://assets/zt/heroes/grandpa_fruitcake/hero.json", "res://assets/zt/heroes/brain_freeze/hero.json", "res://assets/zt/heroes/molten/hero.json", "res://assets/zt/heroes/floss/hero.json"]
 
 var cache: Dictionary = {}       # 模型路径 -> Texture2D
 var waiting: Dictionary = {}     # 模型路径 -> [TextureRect…]

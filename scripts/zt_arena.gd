@@ -6638,6 +6638,14 @@ func _regen(u: Dictionary, max_hp: float, dt: float) -> void:
 # 加一个英雄只需在 HERO_DEFS 里加一行；凡是上场模型路径等于某个英雄的 model，就自动用英雄着色、英雄动作和它自己的弹道
 const HERO_DEFS: Array = [
 	"res://assets/zt/heroes/wine_cannon/hero.json",
+	"res://assets/zt/heroes/captain_wobble/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/madame_brulee/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/jelly_jab/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/fizzy/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/grandpa_fruitcake/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/brain_freeze/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/molten/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/floss/hero.json",   # 甜品英雄（2026-12-12）
 ]
 var hero_defs: Dictionary = {}   # 模型路径 -> hero.json 内容
 var hero_defs_ok: bool = false

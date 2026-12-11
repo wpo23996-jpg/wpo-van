@@ -98,8 +98,10 @@ func _contact(bone_pref: String) -> Vector3:
 	var side := "Left" if bone_pref == ".l" else "Right"
 	var bf := sk.find_bone("foot" + bone_pref)
 	if bf < 0: bf = sk.find_bone("mixamorig_" + side + "Foot")
+	if bf < 0: bf = sk.find_bone("mixamorig_Foot" + bone_pref.to_upper())   # Blender 绑的甜品英雄：mixamorig_Foot.L
 	var bt := sk.find_bone("toes" + bone_pref)
 	if bt < 0: bt = sk.find_bone("mixamorig_" + side + "ToeBase")
+	if bt < 0: bt = sk.find_bone("mixamorig_ToeBase" + bone_pref.to_upper())
 	if bf < 0 or bt < 0: return Vector3.ZERO
 	var xf := Transform3D.IDENTITY
 	var nd: Node = sk

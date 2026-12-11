@@ -59,6 +59,14 @@ const SKINS: Array = [
 # 名字、模型、大厅专属动作、朝向都读它的 hero.json；json 里可选写 "price"（宝石）、"rarity"（0 精良 1 史诗 2 传说）、"about"（一句介绍）。
 const HERO_DEFS: Array = [
 	"res://assets/zt/heroes/wine_cannon/hero.json",
+	"res://assets/zt/heroes/captain_wobble/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/madame_brulee/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/jelly_jab/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/fizzy/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/grandpa_fruitcake/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/brain_freeze/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/molten/hero.json",   # 甜品英雄（2026-12-12）
+	"res://assets/zt/heroes/floss/hero.json",   # 甜品英雄（2026-12-12）
 ]
 var hero_defs: Dictionary = {}   # 英雄 id -> hero.json 内容
 var HEROES: Array = [

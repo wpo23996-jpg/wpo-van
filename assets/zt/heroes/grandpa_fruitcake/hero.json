@@ -13,7 +13,7 @@
     "cheer": "cheer",
     "lobby": "lobby_idle"
   },
-  "attack_fire_s": 0.24,
+  "attack_fire_s": 0.233,
   "style": "melee",
   "lobby_yaw_deg": 20.0,
   "toon": {
@@ -23,8 +23,8 @@
     "rim_strength": 0.22,
     "saturation": 0.95
   },
-  "attack_label": "拐杖敲头",
+  "attack_label": "拐杖敲击",
   "price": 0,
   "rarity": 1,
-  "about": "没人要的圣诞水果蛋糕老爷爷，拄拐杖慢慢敲人，皮比谁都厚。"
+  "about": "没人要的圣诞水果蛋糕老爷爷，拄着拐杖也能敲人。"
 }
