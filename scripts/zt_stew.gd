@@ -18,6 +18,15 @@ const CARRY_SPD: float = K.CARRY_SPD
 const ESC_TAPS: int = K.ESC_TAPS
 const BOT_TAP_RATE: float = K.BOT_TAP_RATE
 const DROP_DMG: float = K.DROP_DMG
+# 果冻大乱炖的挣扎（用户 2026-12-12：不能太容易也不能太难；队友打抱布丁的人也能帮着挣）。
+# 依据：3 局人机实测抱着布丁走到盘子要 2~3 秒（就在盘边打倒）到 6~6.6 秒（从对面抱过来）。
+#   自己狂点（约 7 下/秒）要 5.5 秒左右才挣满：远路一直狂点刚好能挣脱，近路一个人挣不掉，要队友帮。
+#   队友打抱的人：打掉他 10% 的血 = 帮挣 25%（两三下就能帮上大忙）；打掉 45% 血他直接手一松布丁掉地上（不算挣脱，还能被再抱起）。
+# 只在单机果冻局用；联机仍用 zt_stew_k.gd 的 40 下 / 30%（服务器没改）。
+const PUD_ESC: float = 38.0          # 挣满要点几下
+const PUD_BOT_RATE: float = 4.5      # 人机每秒挣几下（约 8.4 秒，比真人狂点慢一点）
+const PUD_HELP: float = 95.0         # 队友打掉抱的人 100% 血 = 帮挣几下（10% 血 ≈ 9.5 下 = 25%）
+const PUD_DROP: float = 0.45         # 抱的人被打掉 45% 血就手松掉布丁
 const DROP_DUMP_T: float = K.DROP_DUMP_T
 const COOK_R: float = K.COOK_R
 const COOK_DOWN: float = K.COOK_DOWN
@@ -265,6 +274,7 @@ func _pud_burst(v: Dictionary, txt: String) -> void:
 func _lift(carrier: Dictionary, v: Dictionary) -> void:
 	carrier["carry_v"] = v
 	carrier["lift_t"] = 0.0
+	v["lift_clock"] = float(a.clock)
 	v["carried_by"] = carrier
 	v["safe"] = 99.0   # 被扛着的人不会再挨打（果冻：只是被打瘫、血没空的人也能扛）
 	v["esc"] = 0.0
@@ -329,12 +339,27 @@ func tap() -> void:
 
 
 # 有人挨打（_chef_hurt / _bot_hurt 里调）：扛人的人被打够了就把人掉下
+func esc_need() -> float:
+	return PUD_ESC if jel() else float(ESC_TAPS)
+
+
 func hurt(u: Dictionary, dmg: float) -> void:
 	if not carrying(u):
 		return
 	u["carry_hurt"] = float(u.get("carry_hurt", 0.0)) + dmg
 	var full: float = 100.0 if is_same(u, a.chef) else a.BOT_HP
-	if float(u["carry_hurt"]) >= full * DROP_DMG:
+	if jel():
+		# 队友打抱布丁的人：帮被抱的人挣扎
+		var v: Dictionary = u.get("carry_v", {})
+		v["esc"] = float(v.get("esc", 0.0)) + dmg / full * PUD_HELP
+		var sh: Variant = v.get("shell")
+		if sh is Node3D and is_instance_valid(sh):
+			a.jelly.pud_kick(sh)
+			a._pop((sh as Node3D).global_position + Vector3(randf_range(-0.4, 0.4), 1.4, 0), "帮挣！", Color(0.6, 1.0, 0.6), false)
+		if float(v["esc"]) >= esc_need():
+			_drop_carry(u, true)
+			return
+	if float(u["carry_hurt"]) >= full * (PUD_DROP if jel() else DROP_DMG):
 		_drop_carry(u)
 
 
@@ -372,14 +397,14 @@ func rules(dt: float) -> void:
 					a.jelly.pud_wobble(sh, a.clock, 0.6)
 			# 被扛的人挣扎（人机每点一下汤圆也扭一下，看得出在挣）
 			if not is_same(v, a.chef):
-				if randf() < BOT_TAP_RATE * dt * (6.0 if a.demo and OS.get_cmdline_user_args().has("--jesc") else 1.0):   # --jesc：录挣脱演出用，人机挣得快
+				if randf() < (PUD_BOT_RATE if jel() else BOT_TAP_RATE) * dt * (6.0 if a.demo and OS.get_cmdline_user_args().has("--jesc") else 1.0):   # --jesc：录挣脱演出用，人机挣得快
 					v["esc"] = float(v.get("esc", 0.0)) + 1.0
 					punch(sh)
 					if jel():
 						a.jelly.squirm(v)
 						if sh is Node3D and is_instance_valid(sh):
 							a.jelly.pud_kick(sh)
-			if float(v.get("esc", 0.0)) >= float(ESC_TAPS):
+			if float(v.get("esc", 0.0)) >= esc_need():
 				_drop_carry(u, true)
 				continue
 			# 到自家锅边：下锅
@@ -459,9 +484,9 @@ func bars() -> Array:
 			continue
 		var sh2: Variant = u.get("shell")
 		if sh2 is Node3D and is_instance_valid(sh2):
-			out.append({"at": (sh2 as Node3D).global_position, "f": clampf(float(u.get("esc", 0.0)) / float(ESC_TAPS), 0.0, 1.0), "me": is_same(u, a.chef)})
+			out.append({"at": (sh2 as Node3D).global_position, "f": clampf(float(u.get("esc", 0.0)) / esc_need(), 0.0, 1.0), "me": is_same(u, a.chef)})
 		elif jel():
-			out.append({"at": (u["node"] as Node3D).global_position + Vector3(0, 0.6, 0), "f": clampf(float(u.get("esc", 0.0)) / float(ESC_TAPS), 0.0, 1.0), "me": is_same(u, a.chef)})
+			out.append({"at": (u["node"] as Node3D).global_position + Vector3(0, 0.6, 0), "f": clampf(float(u.get("esc", 0.0)) / esc_need(), 0.0, 1.0), "me": is_same(u, a.chef)})
 	return out
 
 
@@ -478,6 +503,8 @@ func end_clean() -> void:
 
 
 func _cook(carrier: Dictionary, v: Dictionary, pot: Dictionary) -> void:
+	if a.demo:
+		print("ZTCARRY cook dur=", snappedf(float(a.clock) - float(v.get("lift_clock", a.clock)), 0.1), " esc=", snappedf(float(v.get("esc", 0.0)), 0.1))
 	if jel():
 		_carry_pose(carrier, false)
 	carrier["carry_v"] = {}
