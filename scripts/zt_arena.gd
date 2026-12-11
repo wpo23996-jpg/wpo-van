@@ -1101,6 +1101,13 @@ func _build_world() -> void:
 					fm.set_shader_parameter("color_cream2", (fc[1] as Color) * Color(fd, fd * 0.97, fd * 0.92))
 					fm.set_shader_parameter("color_sky", (fc[2] as Color) * Color(fd, fd, fd))
 					fm.set_shader_parameter("color_grout", (fc[3] as Color) * Color(fd, fd, fd))
+					var ftex: String = JellyMap.A + JellyMap.DIR + "floor_candy.jpg"
+					if ResourceLoader.exists(ftex):
+						# 用户出的手绘果冻地砖贴图：按这张图的地面色调色（贴图本身是糖果市集的薄荷青）
+						fm.set_shader_parameter("use_tex", true)
+						fm.set_shader_parameter("floor_tex", load(ftex))
+						var gcol: Color = fc[0]
+						fm.set_shader_parameter("tex_tint", Color(gcol.r / JellyMap.FLOOR_TEX_MEAN.r, gcol.g / JellyMap.FLOOR_TEX_MEAN.g, gcol.b / JellyMap.FLOOR_TEX_MEAN.b) * Color(fd, fd * 0.98, fd * 0.96))
 				fm.set_shader_parameter("grout_width", 0.016)
 				fm.set_shader_parameter("counter_front", -arena_d * 0.5 - 0.05)
 				fm.set_shader_parameter("side_counter_x", arena_w * 0.5 + 0.05)
@@ -1627,6 +1634,45 @@ func _c3_polish(root: Node, file: String) -> void:
 					m.rim = 0.35
 					m.rim_tint = 0.7
 				mi.set_surface_override_material(si, m)
+
+
+func _jelly_decals(rows: Array) -> void:
+	# 果冻主题：地上随手撒的奶油印、糖针、果酱印、糖豆（用户出的贴花图 jelly_map/decal_*.png），
+	# 平贴地面、按格子位置固定（每局一样），大约每 6 格一个；只是画面，不影响走路和碰撞
+	if jtheme.is_empty() or not _c3():
+		return
+	var names: Array = ["decal_cream", "decal_sprinkles", "decal_jam", "decal_dots"]
+	var mats: Array = []
+	for n in names:
+		var f: String = JellyMap.A + JellyMap.DIR + n + ".png"
+		if not ResourceLoader.exists(f):
+			return
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load(f)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.5
+		m.roughness = 0.8
+		mats.append(m)
+	for r in rows.size():
+		var row: String = rows[r]
+		for c in row.length():
+			if row.substr(c, 1) != ".":
+				continue
+			var hv: int = absi(hash(Vector2i(c * 7 + 3, r * 13 + 5)))
+			if hv % 6 != 0:
+				continue
+			var k: int = (hv / 6) % names.size()
+			var mi := MeshInstance3D.new()
+			var qm := QuadMesh.new()
+			var sz: float = 0.9 + float((hv / 24) % 5) * 0.14
+			qm.size = Vector2(sz, sz)
+			mi.mesh = qm
+			mi.material_override = mats[k]
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var p: Vector3 = _cell_pos(Vector2i(c, r))
+			mi.position = p + Vector3(float((hv / 120) % 7 - 3) * 0.15, 0.025, float((hv / 840) % 7 - 3) * 0.15)
+			mi.rotation_degrees = Vector3(-90.0, float(hv % 360), 0.0)
+			add_child(mi)
 
 
 var _jprop_mats: Dictionary = {}
@@ -2758,6 +2804,7 @@ func _build_map() -> void:
 	if big_map:
 		rows = GUARD_MAP_BIG if mode == "guard" else (SOCCER_MAP_BIG if mode == "soccer" else CHEESE_MAP_BIG)
 	c3_rows = rows
+	_jelly_decals(rows)
 	for r in ROWS:
 		var line: String = rows[r]
 		for c in COLS:

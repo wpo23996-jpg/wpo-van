@@ -33,7 +33,7 @@ const CAKE: Dictionary = {"焦糖后巷": "tt/cake_birthday.glb", "金汤大厅"
 const GROUND: Dictionary = {
 	"前厅备餐台": Color(0.40, 0.64, 0.64), "烧烤后巷": Color(0.52, 0.36, 0.28), "冷库通道": Color(0.56, 0.52, 0.74),
 	"面点工坊": Color(0.54, 0.38, 0.30), "海鲜档口": Color(0.74, 0.60, 0.44), "深夜总厨房": Color(0.30, 0.28, 0.50),
-	"金汤大厅": Color(0.48, 0.33, 0.26), "香料市集": Color(0.36, 0.60, 0.66), "奶酪地窖": Color(0.34, 0.44, 0.60),
+	"金汤大厅": Color(0.48, 0.33, 0.26), "香料市集": Color(0.263, 0.549, 0.543), "奶酪地窖": Color(0.34, 0.44, 0.60),
 	"绿茵厨房": Color(0.48, 0.66, 0.42), "炙热烤箱场": Color(0.40, 0.26, 0.22), "鼠王巢穴": Color(0.42, 0.30, 0.42),
 }
 
@@ -66,6 +66,8 @@ const ISLAND_TOP: Dictionary = {"绿茵厨房": Color(1.00, 0.62, 0.76), "冷库
 const JELLY_COLORS: Dictionary = {
 	"香料市集": {"jelly_jelly_cube": Color(0.42, 0.74, 1.00), "jelly_pudding_bar": Color(1.00, 0.72, 0.30)},
 }
+# 用户出的地面贴图（floor_candy.jpg）的平均色（sRGB），用来把贴图调成每张图自己的地面色
+const FLOOR_TEX_MEAN: Color = Color(0.263, 0.549, 0.543)
 const CREAM: Color = Color(1.00, 0.97, 0.91)
 const CREAM2: Color = Color(0.99, 0.95, 0.88)
 
