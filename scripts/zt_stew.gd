@@ -26,6 +26,11 @@ const POT_FILE: String = "kk/stew_pot.gltf"            # 先用 KayKit（CC0）�
 const POT_GLB: String = "stew_pot.glb"
 const DUMP_FILE: String = "kk/food_ingredient_bun.gltf" # 先用 KayKit 的面包团顶替汤圆壳；正式模型放 assets/zt/stew_dumpling.glb 自动替换
 const DUMP_GLB: String = "stew_dumpling.glb"
+# 果冻大乱炖（用户 2026-12-12：布丁不可能扔进锅里）：锅换成自家的大布丁盘，做好的布丁一个个摆在盘子上（盘上的布丁数 = 比分）。
+# 先用 KayKit（CC0）的盘子放大；正式模型放 assets/zt/pudding_plate.glb 自动替换
+const PLATE_FILE: String = "kk/plate.gltf"
+const PLATE_GLB: String = "pudding_plate.glb"
+const CARRY_POSE = preload("res://scripts/zt_carry_pose.gd")
 
 var a: Node = null
 var pots: Array = []          # [{pos, node, team}]
@@ -62,8 +67,17 @@ func setup() -> void:
 		var ring: MeshInstance3D = a._ring(Color(0.30, 0.62, 1.0, 0.9) if t == 0 else Color(1.0, 0.30, 0.28, 0.9), 1.9, 0.16)
 		ring.position = p + Vector3(0, 0.05, 0)
 		a.add_child(ring)
-		pots.append({"pos": p, "node": node, "team": t, "ring": ring})
+		pots.append({"pos": p, "node": node, "team": t, "ring": ring, "puds": []})
 	a.match_t = TIME
+
+
+# 果冻开了以后（arena 在 setup 之后才建果冻）：两口锅换成布丁盘
+func jel_setup() -> void:
+	for pot in pots:
+		var old: Variant = pot["node"]
+		if old is Node3D and is_instance_valid(old):
+			(old as Node3D).queue_free()
+		pot["node"] = a._prop3(PLATE_GLB if ResourceLoader.exists(a.A + PLATE_GLB) else PLATE_FILE, pot["pos"], 0.24, 0.0, 0.0)
 
 
 # 联机里自己在服务器的红队（右边）：自家锅（右边那口）也要显示成蓝色
@@ -169,6 +183,8 @@ func _drop_carry(carrier: Dictionary, escaped: bool = false) -> void:
 		return
 	carrier["carry_v"] = {}
 	v["carried_by"] = {}
+	if jel():
+		_carry_pose(carrier, false)
 	var land: Vector3 = a._push_out((carrier["pos"] as Vector3) + Vector3(randf_range(-1.0, 1.0), 0, randf_range(-1.0, 1.0)), 0.6)
 	v["pos"] = land
 	if escaped:
@@ -197,7 +213,7 @@ func _lift(carrier: Dictionary, v: Dictionary) -> void:
 	carrier["carry_hurt"] = 0.0
 	stat["lift"] += 1
 	stat["lift%d" % team_of(carrier)] = int(stat.get("lift%d" % team_of(carrier), 0)) + 1
-	a._pop((carrier["pos"] as Vector3) + Vector3(0, 2.6, 0), "扛起来了！", Color(1.0, 0.9, 0.4), true)
+	a._pop((carrier["pos"] as Vector3) + Vector3(0, 2.6, 0), ("抱起来了！" if jel() else "扛起来了！"), Color(1.0, 0.9, 0.4), true)
 	if is_same(v, a.chef):
 		a._say("你被扛走了！狂点屏幕挣脱")
 
@@ -247,6 +263,8 @@ func tap() -> void:
 	punch(c.get("shell"))
 	if jel():
 		a.jelly.squirm(c)
+		if c.get("shell") is Node3D:
+			a.jelly.pud_kick(c["shell"])
 	tap_flash = 1.0
 
 
@@ -263,6 +281,11 @@ func hurt(u: Dictionary, dmg: float) -> void:
 # 每帧：汤圆计时、被扛着跟着走、挣脱、下锅、计分、时间
 func rules(dt: float) -> void:
 	a.match_t -= dt
+	if jel():
+		for pot in pots:
+			var pa: Array = pot.get("puds", [])
+			for i in pa.size():
+				a.jelly.pud_wobble(pa[i], a.clock, 0.0, float(i) * 0.9 + float(pot["team"]) * 0.4)   # 盘子上的布丁也一直 Q 弹
 	for u in units():
 		var v: Dictionary = u.get("carry_v", {})
 		if not v.is_empty():
@@ -271,10 +294,20 @@ func rules(dt: float) -> void:
 			var sh: Variant = v.get("shell")
 			if sh is Node3D and is_instance_valid(sh):
 				var top: float = a._hero_h() * 0.72
+				var hold: Vector3 = (u["pos"] as Vector3) + Vector3(0, top + sin(a.clock * 18.0) * 0.06, 0)
 				if jel():
-					top = float(u.get("jh", a._hero_h() * 0.75)) * 1.05   # 布丁比汤圆大：举到扛人的人头顶上面，别挡住他（逐帧看到挡住身体）
-				(sh as Node3D).position = (u["pos"] as Vector3) + Vector3(0, top + sin(a.clock * 18.0) * 0.06, 0)
-				wobble(sh, true, a.clock)
+					# 扛的人两手在胸前抱住布丁，布丁夹在两臂之间（用户：布丁挂在头顶上不自然）
+					var cp = _carry_pose(u, true)
+					var hw: Vector3 = cp.hands if cp != null else Vector3.ZERO
+					var fw: Vector3 = Vector3(sin(float(u.get("yaw_show", u.get("yaw", 0.0)))), 0.0, cos(float(u.get("yaw_show", u.get("yaw", 0.0)))))
+					if hw != Vector3.ZERO and float(cp.amount) > 0.5:
+						hold = Vector3(hw.x, (u["pos"] as Vector3).y + maxf(0.15, hw.y - (u["pos"] as Vector3).y - 0.38), hw.z) + fw * 0.12
+					else:
+						hold = (u["pos"] as Vector3) + fw * 0.55 + Vector3(0, float(u.get("jh", a._hero_h() * 0.75)) * 0.3, 0)
+					(sh as Node3D).scale = Vector3.ONE * 0.72   # 抱在怀里比地上那块小一点，别把人整个挡住
+				(sh as Node3D).position = hold
+				if not jel():
+					wobble(sh, true, a.clock)   # 果冻：两手托着，不再左右甩，只是自己 Q 弹
 				if jel():
 					a.jelly.pud_wobble(sh, a.clock, 0.6)
 			# 被扛的人挣扎（人机每点一下汤圆也扭一下，看得出在挣）
@@ -284,6 +317,8 @@ func rules(dt: float) -> void:
 					punch(sh)
 					if jel():
 						a.jelly.squirm(v)
+						if sh is Node3D and is_instance_valid(sh):
+							a.jelly.pud_kick(sh)
 			if float(v.get("esc", 0.0)) >= float(ESC_TAPS):
 				_drop_carry(u, true)
 				continue
@@ -298,7 +333,7 @@ func rules(dt: float) -> void:
 			if sh2 is Node3D and is_instance_valid(sh2):
 				wobble(sh2, false, a.clock + float(a.bots.find(u)) * 0.7)
 				if jel():
-					a.jelly.pud_wobble(sh2, a.clock + float(a.bots.find(u)) * 0.7)
+					a.jelly.pud_wobble(sh2, a.clock, 0.0, float(a.bots.find(u)) * 0.7)
 			if float(u["dump"]) <= 0.0:
 				_revive(u, REVIVE_HP)
 				a._pop((u["pos"] as Vector3) + Vector3(0, 2.2, 0), "复活了！", Color(0.6, 1.0, 0.6), true)
@@ -335,6 +370,8 @@ static func wobble(sh: Variant, carried: bool, t: float) -> void:
 static func punch(sh: Variant) -> void:
 	if not (sh is Node3D and is_instance_valid(sh)):
 		return
+	if (sh as Node3D).has_meta("pud"):
+		return   # 布丁：挣一下由 jelly.pud_kick 猛弹（缩放在里面那层模型上，不动外层）
 	var n: Node3D = sh
 	var tw: Tween = n.create_tween()
 	tw.tween_property(n, "scale", Vector3(1.22, 0.78, 1.22), 0.05)
@@ -376,6 +413,8 @@ func end_clean() -> void:
 
 
 func _cook(carrier: Dictionary, v: Dictionary, pot: Dictionary) -> void:
+	if jel():
+		_carry_pose(carrier, false)
 	carrier["carry_v"] = {}
 	v["carried_by"] = {}
 	v["dump"] = 0.0
@@ -399,9 +438,61 @@ func _cook(carrier: Dictionary, v: Dictionary, pot: Dictionary) -> void:
 	_cook_score(carrier, v, team_of(carrier), pp)
 
 
+# 果冻大乱炖：布丁抛到自家布丁盘上，摆好留着（第 1 个放中间，后面围一圈）
+func _plate_land(sh: Node3D, pot: Dictionary) -> void:
+	var pp: Vector3 = pot["pos"]
+	var arr: Array = pot.get("puds", [])
+	var k: int = arr.size()
+	var off := Vector3.ZERO
+	if k > 0:
+		var ang: float = TAU * float(k - 1) / 6.0 + 0.4
+		off = Vector3(cos(ang), 0.0, sin(ang)) * 0.62
+	var land: Vector3 = pp + off + Vector3(0, 0.2, 0)
+	arr.append(sh)
+	pot["puds"] = arr
+	var tw: Tween = sh.create_tween()
+	tw.tween_property(sh, "position", (sh.position + land) * 0.5 + Vector3(0, 2.4, 0), 0.2).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(sh, "scale", Vector3.ONE * 0.62, 0.42)
+	tw.tween_property(sh, "position", land, 0.22).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		a.jelly.pud_kick(sh)   # 落到盘子上 Q 弹一下
+		a._sfx_k("jellyBoing", -6.0)
+		a._fx_parts("smoke", land + Vector3(0, 0.3, 0), 5, 2.4, 0.9, 0.4, 0.6, 180.0, 0.3)
+		a._burst(land + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.5), 14, 5.0))
+	var pn: Variant = pot["node"]
+	if pn is Node3D and is_instance_valid(pn):
+		var t2: Tween = (pn as Node3D).create_tween()
+		t2.tween_interval(0.42)
+		t2.tween_property(pn, "scale", Vector3(1.12, 0.8, 1.12), 0.08)
+		t2.tween_property(pn, "scale", Vector3.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# 扛布丁的人两手举过头顶托住（zt_carry_pose.gd）；放下时手慢慢落回
+func _carry_pose(u: Dictionary, on: bool) -> Variant:
+	var inst = u.get("inst")
+	if inst == null or not is_instance_valid(inst):
+		return null
+	var sks: Array = (inst as Node).find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return null
+	var sk: Skeleton3D = sks[0]
+	var m: Node = sk.get_node_or_null("ZtCarry")
+	if m == null and on:
+		m = CARRY_POSE.new()
+		m.name = "ZtCarry"
+		m.ref = u.get("turn")
+		sk.add_child(m)
+	if m != null:
+		m.target = 1.0 if on else 0.0
+	return m
+
+
 # 下锅的画面：汤圆抛进锅、锅身一弹、冒白汽水花（联机 pvp_arena_link 也用）
 func cook_fx(sh: Variant, pot: Dictionary) -> void:
 	var pp: Vector3 = pot["pos"]
+	if jel() and sh is Node3D and is_instance_valid(sh):
+		_plate_land(sh, pot)
+		return
 	if sh is Node3D and is_instance_valid(sh):
 		var tw: Tween = (sh as Node3D).create_tween()
 		tw.tween_property(sh, "position", pp + Vector3(0, 2.6, 0), 0.18).set_ease(Tween.EASE_OUT)
@@ -429,7 +520,7 @@ func _cook_score(carrier: Dictionary, v: Dictionary, team: int, pp: Vector3) -> 
 	else:
 		a.held_e += 1
 	a._pop(pp + Vector3(0, 3.0, 0), ("做成布丁！+1" if jel() else "下锅！+1"), Color(1.0, 0.86, 0.3) if team == 0 else Color(1.0, 0.5, 0.45), true)
-	a._say(("%s 把 %s 下锅了！" % [_name(carrier), _name(v)]))
+	a._say((("%s 把 %s 做成布丁端上盘了！" if jel() else "%s 把 %s 下锅了！") % [_name(carrier), _name(v)]))
 	if not carrier.has("cooks"):
 		carrier["cooks"] = 0
 	carrier["cooks"] = int(carrier["cooks"]) + 1

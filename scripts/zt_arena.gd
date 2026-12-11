@@ -916,6 +916,8 @@ func _ready() -> void:
 		net.attach(self)
 	if net == null and not replay_mode and _c3() and swap == null and not OS.get_cmdline_user_args().has("--nojelly"):   # 下锅也开：主推"果冻大乱炖"（用户 2026-12-12 选）
 		jelly = load("res://scripts/zt_jelly.gd").new(self)
+		if stew != null:
+			stew.jel_setup()   # 果冻大乱炖：锅换成布丁盘（stew.setup 跑的时候果冻还没开）
 	if replay_mode:
 		var rui: Node = load("res://scripts/zt_replay_ui.gd").new()
 		add_child(rui)

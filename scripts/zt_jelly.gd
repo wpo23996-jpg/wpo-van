@@ -1390,16 +1390,25 @@ func pud_spawn(at: Vector3) -> Node3D:
 
 
 # 布丁一直像果冻那样晃（压扁拉高交替）；kick > 0 时（挣一下）晃得更大
-static func pud_wobble(n: Variant, t: float, kick: float = 0.0) -> void:
+static func pud_wobble(n: Variant, t: float, kick: float = 0.0, ph: float = 0.0) -> void:
 	if not (n is Node3D and is_instance_valid(n)) or not (n as Node3D).has_meta("pud_base"):
 		return
 	var nd: Node3D = n
 	if float(t) - float(nd.get_meta("pud_t0", -9.0)) < 0.32:
 		return   # 冒出来的弹跳还没完
 	var m: Node3D = nd.get_child(0)
+	var kt: float = float(t) - float(nd.get_meta("pud_kick_t", -99.0))
+	if kt >= 0.0 and kt < 1.0:
+		kick = maxf(kick, 1.0 - kt)
 	# 用户 2026-12-12："一定要 QQ 弹弹的"：平时一直软软地压扁拉高，挣一下猛弹一下
-	var q: float = sin(t * 7.5) * 0.11 + sin(t * 12.3 + 0.8) * 0.04 + kick * sin(t * 28.0) * 0.26
+	var tp: float = t + ph
+	var q: float = sin(tp * 7.5) * 0.11 + sin(tp * 12.3 + 0.8) * 0.04 + kick * sin(tp * 28.0) * 0.26
 	m.scale = (nd.get_meta("pud_base") as Vector3) * Vector3(1.0 + q * 0.6, 1.0 - q, 1.0 + q * 0.6)
+
+
+func pud_kick(n: Node3D) -> void:
+	# 布丁落地 / 落到盘子上：猛弹几下再慢慢停（pud_wobble 读这个时间）
+	n.set_meta("pud_kick_t", float(a.clock))
 
 
 func pud_on() -> bool:
