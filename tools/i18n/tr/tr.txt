@@ -928,3 +928,7 @@
 927|Bir yemek pişirdi
 928|Fare Kralı'na rüşvet
 929|Takas Çorbası isabeti
+930|Jelly Rumble
+931|Jelly Rumble V1 Beta
+932|Jelly Rumble oynuyorum! Gel birlikte kapışalım!
+933|Davet kodum #{0} kodunu Oluştur → Öne Çıkan Paketler bölümüne gir. İlk maçından sonra ikimiz de Yıldız Kahraman paketini alırız.

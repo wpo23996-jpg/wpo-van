@@ -928,3 +928,7 @@
 927|Piatto cucinato
 928|Re dei Ratti corrotto
 929|Colpo di Zuppa Scambio
+930|Jelly Rumble
+931|Jelly Rumble V1 beta
+932|Sto giocando a Jelly Rumble! Vieni a fare a botte con me!
+933|Inserisci il mio codice invito #{0} in Crea → Pacchetti in evidenza. Dopo la tua prima partita, riceviamo entrambi il pacchetto Eroe Stellare.

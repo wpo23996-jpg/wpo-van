@@ -928,3 +928,7 @@
 927|Cooked a dish
 928|Bribed the Rat King
 929|Swap Soup hit
+930|Jelly Rumble
+931|Jelly Rumble V1 Beta
+932|I'm playing Jelly Rumble! Come wobble and brawl with me!
+933|Enter my invite code #{0} under Create → Featured Bundles. After your first match, we both get the Star Hero Bundle.

@@ -290,7 +290,7 @@ func _splash() -> void:
 		lt.size = Vector2(420, 210)
 		logo = lt
 	else:
-		var ll := _splash_label("灶台乱斗", 92, Color(1.0, 0.84, 0.18), 22, font)
+		var ll := _splash_label("果冻大乱斗", 92, Color(1.0, 0.84, 0.18), 22, font)
 		ll.size = Vector2(420, 120)
 		logo = ll
 	logo.position = Vector2(36, 22)

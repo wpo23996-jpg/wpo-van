@@ -3,7 +3,13 @@ config_version=5
 
 [application]
 
-config/name="灶台乱斗"
+config/name="Jelly Rumble"
+config/name_localized={
+"zh": "果冻大乱斗",
+"zh_CN": "果冻大乱斗",
+"zh_HK": "果凍大亂鬥",
+"zh_TW": "果凍大亂鬥"
+}
 config/icon="res://assets/zt/app_icon.png"
 boot_splash/bg_color=Color(0.0196, 0.0235, 0.1059, 1)
 boot_splash/image="res://assets/zt/shell/splash_boot.png"

@@ -928,3 +928,7 @@
 927|Plato cocinado
 928|Sobornó al Rey Rata
 929|Impacto de Sopa de Cambio
+930|Jelly Rumble
+931|Jelly Rumble V1 beta
+932|¡Estoy jugando a Jelly Rumble! ¡Ven a pelear conmigo!
+933|Introduce mi código de invitación #{0} en Crear → Lotes destacados. Tras tu primera partida, los dos recibimos el lote Héroe Estelar.

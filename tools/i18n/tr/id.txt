@@ -928,3 +928,7 @@
 927|Masak satu hidangan
 928|Menyuap Raja Tikus
 929|Kena Sup Tukar
+930|Jelly Rumble
+931|Jelly Rumble V1 Beta
+932|Aku lagi main Jelly Rumble! Ayo tawuran bareng!
+933|Masukkan kode undanganku #{0} di Buat → Paket Pilihan. Setelah pertandingan pertamamu, kita berdua dapat Paket Pahlawan Bintang.

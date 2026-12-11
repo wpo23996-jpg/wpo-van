@@ -928,3 +928,7 @@
 927|Fez um prato
 928|Subornou o Rei Rato
 929|Acerto da Sopa da Troca
+930|Jelly Rumble
+931|Jelly Rumble V1 beta
+932|Estou jogando Jelly Rumble! Vem brigar comigo!
+933|Digite meu código de convite #{0} em Criar → Pacotes em destaque. Depois da sua primeira partida, nós dois ganhamos o pacote Herói Estelar.

@@ -928,3 +928,7 @@
 927|Laget en rett
 928|Bestakk Rottekongen
 929|Byttesuppe-treff
+930|Jelly Rumble
+931|Jelly Rumble V1 beta
+932|Jeg spiller Jelly Rumble! Bli med og slåss!
+933|Skriv inn invitasjonskoden min #{0} under Lag → Utvalgte pakker. Etter din første kamp får vi begge Stjernehelt-pakken.

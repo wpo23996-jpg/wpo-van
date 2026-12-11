@@ -928,3 +928,7 @@
 927|Plat cuisiné
 928|Roi des rats soudoyé
 929|Soupe d'échange réussie
+930|Jelly Rumble
+931|Jelly Rumble V1 bêta
+932|Je joue à Jelly Rumble ! Viens te bagarrer avec moi !
+933|Entre mon code d'invitation #{0} dans Créer → Packs à la une. Après ton premier match, on reçoit tous les deux le pack Héros stellaire.

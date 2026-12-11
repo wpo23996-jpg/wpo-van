@@ -928,3 +928,7 @@
 927|Nấu xong một món
 928|Mua chuộc Vua Chuột
 929|Trúng súp hoán đổi
+930|Jelly Rumble
+931|Jelly Rumble V1 bản thử
+932|Mình đang chơi Jelly Rumble! Vào loạn đấu cùng mình nhé!
+933|Nhập mã mời #{0} của mình ở Tạo nhân vật → Gói nổi bật. Sau trận đầu tiên, cả hai ta đều nhận gói Anh Hùng Ngôi Sao.

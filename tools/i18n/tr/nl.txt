@@ -928,3 +928,7 @@
 927|Gerecht gemaakt
 928|Rattenkoning omgekocht
 929|Wisselsoep-treffer
+930|Jelly Rumble
+931|Jelly Rumble V1 bèta
+932|Ik speel Jelly Rumble! Kom mee knokken!
+933|Vul mijn uitnodigingscode #{0} in bij Maken → Uitgelichte bundels. Na je eerste potje krijgen we allebei de Sterrenheld-bundel.

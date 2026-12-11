@@ -8,9 +8,10 @@ const NATIVE: String = "ZtShareNative"
 
 
 static func text_for(tag: String) -> String:
-	var t: String = "我在玩《灶台乱斗》，一起来灶台大乱斗！"
+	# 分享文字不是界面控件，不会自动翻译，要手动按当前语言翻（这里不用 ZtLang：--script 工具里自动加载名字编译时还不存在）
+	var t: String = String(TranslationServer.translate("我在玩《果冻大乱斗》，快来一起乱斗！"))
 	if tag != "":
-		t += "进游戏在「捏角色 → 精选套装」填我的邀请码 #%s，打完第一局我们俩都送星际英雄套装。" % tag
+		t += ("" if TranslationServer.get_locale().substr(0, 2) in ["zh", "ja", "th"] else " ") + String(TranslationServer.translate("进游戏在「捏角色 → 精选套装」填我的邀请码 #%s，打完第一局我们俩都送星际英雄套装。" % tag))
 	return t
 
 

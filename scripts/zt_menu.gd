@@ -4308,7 +4308,7 @@ func _fill_settings() -> void:
 	how.position = Vector2(40, 290)
 	how.pressed.connect(_open.bind("help"))
 	settings_info.add_child(how)
-	var ver := _label("灶台乱斗 V1 测试版", 16, Color(0.75, 0.82, 1.0), 4)
+	var ver := _label("果冻大乱斗 V1 测试版", 16, Color(0.75, 0.82, 1.0), 4)
 	ver.position = Vector2(0, 392)
 	ver.size = Vector2(520, 24)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

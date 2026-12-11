@@ -43,6 +43,11 @@ test -s "$APP/$NAME"
 cp "$X/$NAME.pck" "$APP/"
 cp "$X/PrivacyInfo.xcprivacy" "$APP/" 2>/dev/null || true
 mkdir -p "$APP/en.lproj" && cp "$X/$NAME/en.lproj/InfoPlist.strings" "$APP/en.lproj/"
+# 桌面图标下的名字：默认 Jelly Rumble（en.lproj 由 Godot 按 config/name 生成），中文系统显示中文名
+for L in "zh-Hans:果冻大乱斗" "zh-Hant:果凍大亂鬥"; do
+  mkdir -p "$APP/${L%%:*}.lproj"
+  printf '/* Localized versions of Info.plist keys */\n\nCFBundleDisplayName = "%s";\n' "${L#*:}" > "$APP/${L%%:*}.lproj/InfoPlist.strings"
+done
 printf 'APPL????' > "$APP/PkgInfo"
 IC="$X/$NAME/Images.xcassets/AppIcon.appiconset"
 cp "$IC/Icon-120.png" "$APP/AppIcon60x60@2x.png"
@@ -51,7 +56,7 @@ cp "$IC/Icon-152.png" "$APP/AppIcon76x76@2x~ipad.png"
 cp "$IC/Icon-167.png" "$APP/AppIcon83.5x83.5@2x~ipad.png"
 # Info.plist：照导出的模板填变量，启动 storyboard 换成 UILaunchScreen
 P="$APP/Info.plist"
-sed -e "s/\$(INFOPLIST_KEY_CFBundleDisplayName)/灶台乱斗/" -e "s/\$(EXECUTABLE_NAME)/$NAME/" \
+sed -e "s/\$(INFOPLIST_KEY_CFBundleDisplayName)/Jelly Rumble/" -e "s/\$(EXECUTABLE_NAME)/$NAME/" \
     -e "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/com.wpo.zaotaibrawl/" -e "s/\$(PRODUCT_NAME)/$NAME/" \
     -e "s/\$(MARKETING_VERSION)/1.0/" -e "s/\$(CURRENT_PROJECT_VERSION)/$BUILD/" "$X/$NAME/$NAME-Info.plist" > "$P"
 python3 - "$P" <<'PY'

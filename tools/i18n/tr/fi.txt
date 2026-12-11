@@ -928,3 +928,7 @@
 927|Valmisti annoksen
 928|Lahjoi Rottakuninkaan
 929|Vaihtokeitto osui
+930|Jelly Rumble
+931|Jelly Rumble V1 beta
+932|Pelaan Jelly Rumblea! Tule mukaan mähinään!
+933|Syötä kutsukoodini #{0} kohdassa Luo → Suositut paketit. Ensimmäisen ottelusi jälkeen saamme molemmat Tähtisankari-paketin.

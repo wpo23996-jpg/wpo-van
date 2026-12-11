@@ -928,3 +928,7 @@
 927|Gericht gekocht
 928|Rattenkönig bestochen
 929|Tauschsuppe-Treffer
+930|Jelly Rumble
+931|Jelly Rumble V1 Beta
+932|Ich spiele Jelly Rumble! Komm und wackel-prügel mit!
+933|Gib meinen Einladungscode #{0} unter Erstellen → Top-Bundles ein. Nach deinem ersten Match bekommen wir beide das Sternenheld-Bundle.
