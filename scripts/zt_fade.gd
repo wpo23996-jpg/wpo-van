@@ -296,6 +296,9 @@ func _splash() -> void:
 	# 游戏名：有手绘标题图（assets/zt/ui/art/logo.png）就用图，没有先用美术字
 	var logo: Control
 	var logo_path: String = "res://assets/zt/ui/art/logo.png"
+	# 简中/繁中界面用中文 logo（果冻大乱斗），其他语言一律英文 Jelly Rumble
+	if TranslationServer.get_locale().begins_with("zh") and ResourceLoader.exists("res://assets/zt/ui/art/logo_zh.png"):
+		logo_path = "res://assets/zt/ui/art/logo_zh.png"
 	if ResourceLoader.exists(logo_path):
 		var lt := TextureRect.new()
 		lt.texture = load(logo_path)
