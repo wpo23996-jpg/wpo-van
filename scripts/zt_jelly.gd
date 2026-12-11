@@ -67,6 +67,12 @@ const K: Dictionary = {
 	"WAKE": 0.35,         # 踩队友的身体：队友早起来多久
 	# 果冻大乱炖（下锅升级，用户 2026-12-12 选为主推）
 	"STEW_LIE": 2.4,
+	"MELT_ON": false,     # 倒下化成一滩果冻（ebbae29）：用户 2026-12-12 说不是要这个，要整个人消失变成一块布丁 → 关掉
+	"STEW_FLOP_LIFT": false,   # 下锅模式被打瘫（没空血）也能扛：用户要"被击败才变布丁"，关掉
+	"PUD_H": 0.9,         # 布丁高度（米）
+	"PUD_TAPS": 18,       # 足球：变成布丁后点多少下屏幕复活
+	"PUD_AUTO": 9.0,      # 足球：一下不点也会在这么多秒后复活（新手不知道要点）
+	"PUD_BOT_RATE": 4.0,  # 足球：人机变布丁后每秒挣几下
 	"MELT_W": 0.45,       # 化成一滩：往两边摊开多少
 	"MELT_FLAT": 0.6,     # 化成一滩：压薄多少（0.6 = 只剩 40% 厚）
 	"BLOB_D": 1.0,        # 罩在身上那滩果冻的直径（× 身高；身体方向再 ×1.35）
@@ -269,7 +275,7 @@ func flop(u: Dictionary, pd: Vector3, heavy: bool, by_chef: bool) -> void:
 	u["fl"] = {"ph": "fly", "t": 0.0, "v": pd * float(K["V_HEAVY"] if heavy else K["V"]), "vy": float(K["VY_HEAVY"] if heavy else K["VY"]),
 		"y": 0.0, "bn": 0, "jug": 0, "yaw": yaw, "pitch": 0.0, "spin": -11.0 if heavy else 0.0, "lie": float(K["LIE"]),
 		"by_chef": by_chef, "src": a.atk_src, "bowled": [], "wall_t": 0.0, "quad": is_rat(u)}
-	if a.stew != null:
+	if a.stew != null and bool(K["STEW_FLOP_LIFT"]):
 		u["fl"]["lie"] = float(K["STEW_LIE"])   # 果冻大乱炖：打瘫后躺久一点，对手来得及扛
 	if is_rat(u):
 		u["fl"]["v"] = (u["fl"]["v"] as Vector3) * 0.75
@@ -351,7 +357,7 @@ func body_scale(u: Dictionary, dt: float) -> Vector3:
 func frame(u: Dictionary, dt: float) -> bool:
 	_mod(u)
 	u["jguard"] = maxf(0.0, float(u.get("jguard", 0.0)) - dt)
-	if a.stew != null and not (u.get("carried_by", {}) as Dictionary).is_empty():
+	if a.stew != null and not (u.get("carried_by", {}) as Dictionary).is_empty() and not (u.get("shell") is Node3D):
 		if mix_on:
 			_skin_tick(u, dt)
 		return _carried_frame(u, dt)   # 果冻大乱炖：被扛在头顶上
@@ -484,7 +490,7 @@ func _melt_scale(u: Dictionary, fl: Dictionary, dt: float) -> Vector3:
 	# 果冻大乱炖（用户 2026-12-12）：自己或对手被打倒后化成一滩摇摇晃晃的果冻，起身时再弹回人形。
 	# 不换模型：躺平的身体（模型本地 Z 是胸口朝向，躺下后朝天）压薄、往两边摊开，再一直慢慢晃；果冻皮加一层透粉光泽
 	var want: float = 0.0
-	if a.stew != null and mix_on and not bool(fl.get("quad", false)):
+	if a.stew != null and mix_on and bool(K["MELT_ON"]) and not bool(fl.get("quad", false)):
 		var ph: String = fl["ph"]
 		if ph == "lie" or (ph == "fly" and int(fl["bn"]) >= 1) or not (u.get("carried_by", {}) as Dictionary).is_empty():
 			want = 1.0
@@ -838,6 +844,7 @@ func slim_bar(u: Dictionary) -> bool:
 
 func tick(dt: float) -> void:
 	_jig_tick(dt)
+	_puds_tick(dt)
 	if not mix_on:
 		return
 	mix_t += dt
@@ -1263,6 +1270,8 @@ func ball_hit(u: Dictionary, vel: Vector3, kicker: Dictionary) -> bool:
 
 func liftable(u: Dictionary) -> bool:
 	# 被打瘫躺在地上（还没爬起来）就能被对手扛走
+	if not bool(K["STEW_FLOP_LIFT"]):
+		return false
 	return u.has("fl") and String((u["fl"] as Dictionary)["ph"]) == "lie" and float(u.get("down", 0.0)) <= 0.0
 
 
@@ -1348,3 +1357,141 @@ func stew_up(u: Dictionary) -> void:
 	if an != null and an.has_animation("idle"):
 		an.speed_scale = 1.0
 		an.play("idle", 0.15)
+
+
+# ---------- 打倒变布丁（用户 2026-12-12）
+# 被打倒（血空）的人整个消失，原地变成一块会晃的布丁；下锅模式里布丁被扛走下锅（zt_stew.gd），
+# 足球里布丁点屏幕挣扎，挣满就在原地复活（不回出生点）。布丁模型：Kenney Food Kit 的 pudding.glb（CC0），
+# 美术出了正式模型放 assets/zt/pudding.glb 自动替换
+const PUD_FILE: String = "kenney/pudding.glb"
+const PUD_GLB: String = "pudding.glb"
+var puds: Array = []          # 足球：变成布丁等复活的人
+
+
+func pud_spawn(at: Vector3) -> Node3D:
+	var n: Node3D = a._prop3(PUD_GLB if ResourceLoader.exists(a.A + PUD_GLB) else PUD_FILE, at, float(K["PUD_H"]), randf() * 360.0, 0.9)
+	if n == null:
+		return null
+	n.set_meta("pud", true)
+	var gl := ShaderMaterial.new()   # 果冻皮那层高光和边缘透光：看着亮晶晶、软软的
+	gl.shader = SKIN
+	for mn in n.find_children("*", "MeshInstance3D", true, false):
+		(mn as MeshInstance3D).material_overlay = gl
+	var m: Node3D = n.get_child(0) if n.get_child_count() > 0 else null
+	if m != null:
+		n.set_meta("pud_base", m.scale)
+		m.scale = (n.get_meta("pud_base") as Vector3) * Vector3(1.5, 0.3, 1.5)   # 冒出来：先扁扁的再弹起
+		var tw: Tween = m.create_tween()
+		tw.tween_property(m, "scale", n.get_meta("pud_base"), 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	n.set_meta("pud_t0", float(a.clock))
+	a._fx_parts("smoke", at + Vector3(0, 0.5, 0), 6, 3.0, 1.1, 0.45, 1.0, 180.0, 0.3)
+	a._sfx_k("jellySquish", -4.0)
+	return n
+
+
+# 布丁一直像果冻那样晃（压扁拉高交替）；kick > 0 时（挣一下）晃得更大
+static func pud_wobble(n: Variant, t: float, kick: float = 0.0) -> void:
+	if not (n is Node3D and is_instance_valid(n)) or not (n as Node3D).has_meta("pud_base"):
+		return
+	var nd: Node3D = n
+	if float(t) - float(nd.get_meta("pud_t0", -9.0)) < 0.32:
+		return   # 冒出来的弹跳还没完
+	var m: Node3D = nd.get_child(0)
+	# 用户 2026-12-12："一定要 QQ 弹弹的"：平时一直软软地压扁拉高，挣一下猛弹一下
+	var q: float = sin(t * 7.5) * 0.11 + sin(t * 12.3 + 0.8) * 0.04 + kick * sin(t * 28.0) * 0.26
+	m.scale = (nd.get_meta("pud_base") as Vector3) * Vector3(1.0 + q * 0.6, 1.0 - q, 1.0 + q * 0.6)
+
+
+func pud_on() -> bool:
+	return String(a.mode) == "soccer" and a.stew == null
+
+
+# 足球：被打倒 → 人消失、原地变布丁
+func pud_ko(u: Dictionary) -> void:
+	for e in puds:
+		if is_same(e["u"], u):
+			return
+	reset(u)
+	(u["node"] as Node3D).visible = false
+	u["down"] = 999.0   # 复活由这里管，原来的倒计时回出生点不走了
+	var at: Vector3 = u["pos"]
+	puds.append({"u": u, "node": pud_spawn(at), "f": 0.0, "kick": 0.0})
+	if is_same(u, a.chef):
+		a._say("你变成布丁了！狂点屏幕挣扎，挣满就在原地复活")
+
+
+func pud_tap() -> void:
+	for e in puds:
+		if is_same(e["u"], a.chef):
+			e["f"] = float(e["f"]) + 1.0 / float(K["PUD_TAPS"])
+			e["kick"] = 1.0
+			a._pop((a.chef["pos"] as Vector3) + Vector3(randf_range(-0.5, 0.5), 1.6, 0), "挣！", Color(1, 1, 1), false)
+			return
+
+
+func pud_bar(u: Dictionary) -> float:
+	# 头顶挣扎条进度（-1 表示不是布丁）
+	for e in puds:
+		if is_same(e["u"], u):
+			return clampf(float(e["f"]), 0.0, 1.0)
+	return -1.0
+
+
+func pud_bars() -> Array:
+	var out: Array = []
+	for e in puds:
+		var n = e["node"]
+		if n is Node3D and is_instance_valid(n):
+			out.append({"at": (n as Node3D).global_position, "f": clampf(float(e["f"]), 0.0, 1.0), "me": is_same(e["u"], a.chef)})
+	return out
+
+
+func _puds_tick(dt: float) -> void:
+	for e in puds.duplicate():
+		var u: Dictionary = e["u"]
+		u.erase("fl")
+		(u["node"] as Node3D).visible = false
+		e["f"] = float(e["f"]) + dt / float(K["PUD_AUTO"])
+		if not is_same(u, a.chef) and randf() < float(K["PUD_BOT_RATE"]) * dt:
+			e["f"] = float(e["f"]) + 1.0 / float(K["PUD_TAPS"])
+			e["kick"] = 1.0
+		e["kick"] = maxf(0.0, float(e["kick"]) - dt * 5.0)
+		pud_wobble(e["node"], float(a.clock), float(e["kick"]))
+		if float(e["f"]) >= 1.0:
+			_pud_up(e)
+
+
+func _pud_up(e: Dictionary) -> void:
+	# 挣满：在变成布丁的地方复活
+	puds.erase(e)
+	var u: Dictionary = e["u"]
+	var n = e["node"]
+	if n is Node3D and is_instance_valid(n):
+		(n as Node3D).queue_free()
+	var me: bool = is_same(u, a.chef)
+	u["down"] = 0.0
+	u["hp"] = 100.0 if me else a.BOT_HP
+	u["safe"] = 1.5
+	u["push"] = Vector3.ZERO
+	u["pos"] = a._push_out(u["pos"], 0.6)
+	var node: Node3D = u["node"]
+	node.position = u["pos"]
+	node.scale = Vector3.ONE
+	node.visible = true
+	reset(u)
+	u["jqv"] = 4.0   # 弹出来时拉长一下
+	var an: AnimationPlayer = u.get("anim")
+	if an != null and an.has_animation("idle"):
+		an.speed_scale = 1.0
+		an.play("idle", 0.1)
+	a._fx_parts("smoke", (u["pos"] as Vector3) + Vector3(0, 0.5, 0), 6, 3.0, 1.1, 0.45, 1.0, 180.0, 0.3)
+	a._pop((u["pos"] as Vector3) + Vector3(0, 2.2, 0), "复活了！", Color(0.6, 1.0, 0.6), true)
+	a._sfx_k("jellyBoing", -6.0 if me else -12.0)
+
+
+func pud_clear() -> void:
+	for e in puds:
+		var n = e["node"]
+		if n is Node3D and is_instance_valid(n):
+			(n as Node3D).queue_free()
+	puds.clear()

@@ -53,3 +53,8 @@
   - jellyBoing_000–002：Slanted《SpringBoing.wav》 https://freesound.org/people/Slanted/sounds/510496/
   - iceCrack_000：j_p_higgins《Ice Crack 1》 https://freesound.org/people/j_p_higgins/sounds/262635/
   - iceShatter_000：Aurelon《Break something (ice/glass/...)》 https://freesound.org/people/Aurelon/sounds/422633/
+
+## Kenney Food Kit 2.0 — 布丁（assets/zt/kenney/pudding.glb、kenney/Textures/colormap.png）
+- 作者 Kenney（www.kenney.nl），许可 CC0 1.0（License.txt 原文："Creative Commons Zero, CC0 … You can use this content for personal, educational, and commercial purposes."）
+- 文件取自 GitHub 上的第三方原样拷贝（Kenney 官网不在本环境网络白名单），SHA-256 c7a6b5f2…71396c 与原包 Git LFS 记录一致
+- 用途：果冻大乱炖 / 足球里被打倒变成的布丁（临时，正式模型放 assets/zt/pudding.glb 自动替换）

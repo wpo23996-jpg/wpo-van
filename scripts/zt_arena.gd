@@ -4223,6 +4223,8 @@ func _chef_hurt(dmg: float) -> void:
 		else:
 			chef["node"].visible = false
 		_burst(chef["pos"] + Vector3(0, 0.8, 0), Color(1, 1, 1), 20, 6.0)
+		if jelly != null and jelly.pud_on():
+			jelly.pud_ko(chef)   # 足球：不回出生点，原地变布丁，狂点屏幕复活
 		if mode == "cheese":
 			# 单人：掉一半；3v3：照荒野乱斗，掉自己身上带的全部（加成也跟着没了）
 			var lose: int = int(ceil(float(held) * 0.5)) if bots.is_empty() else mini(held, int(chef.get("carry", 0)))
@@ -5625,6 +5627,10 @@ func _input(ev: InputEvent) -> void:
 		return
 	if stew != null and ((ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed) or (ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo)):
 		stew.tap()   # 被扛着时狂点屏幕挣脱
+	if jelly != null and not jelly.puds.is_empty() and ((ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed) or (ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo)):
+		if jelly.pud_bar(chef) >= 0.0:
+			jelly.pud_tap()   # 足球：变成布丁时狂点屏幕，挣满原地复活
+			pud_flash = 1.0
 	var vs: Vector2 = get_viewport().get_visible_rect().size
 	if ev is InputEventScreenTouch:
 		var t: InputEventScreenTouch = ev
@@ -5953,11 +5959,20 @@ func _stew_hide_bar(b: Dictionary) -> bool:
 
 
 # 把对手下锅：被扛着的汤圆头上画挣扎条（照第五人格绑气球的挣扎进度）；自己被扛时屏幕下方再画一条大的
+var pud_flash: float = 0.0
+
+
 func _stew_bars() -> void:
 	var k: float = get_viewport().get_visible_rect().size.y / 720.0
 	var vs: Vector2 = get_viewport().get_visible_rect().size
-	stew.tap_flash = maxf(0.0, float(stew.tap_flash) - get_process_delta_time() * 6.0)
-	for e in stew.bars():
+	var tf: float = 0.0
+	if stew != null:
+		stew.tap_flash = maxf(0.0, float(stew.tap_flash) - get_process_delta_time() * 6.0)
+		tf = float(stew.tap_flash)
+	else:
+		pud_flash = maxf(0.0, pud_flash - get_process_delta_time() * 6.0)
+		tf = pud_flash
+	for e in (stew.bars() if stew != null else jelly.pud_bars()):
 		var f: float = float(e["f"])
 		# 画在扛人的人名字血条再往上一层，不和他的条叠在一起
 		var sp: Vector2 = cam.unproject_position((e["at"] as Vector3) + Vector3(0, _hero_h() * 0.28 + 1.9, 0))
@@ -5972,14 +5987,14 @@ func _stew_bars() -> void:
 		hud.draw_string(font, lp, lt, HORIZONTAL_ALIGNMENT_CENTER, 120.0 * k, int(14.0 * k), Color(1, 1, 1))
 		if bool(e["me"]):
 			# 自己被扛：屏幕下方中间一条大的挣扎条 + 狂点提示，点一下闪一下
-			var pul: float = 1.0 + 0.06 * float(stew.tap_flash)
+			var pul: float = 1.0 + 0.06 * tf
 			var bw: float = 380.0 * k * pul   # 窄一点、高一点：别压到右下角大招键
 			var br := Rect2(vs.x * 0.5 - bw * 0.5, vs.y - 230.0 * k, bw, 30.0 * k * pul)
 			hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), int(12.0 * k), Color(0.05, 0.06, 0.14), int(4.0 * k)), br.grow(4.0 * k))
 			if f > 0.01:
-				var fc: Color = Color(1.0, 0.78, 0.20).lerp(Color(0.40, 0.92, 0.36), f).lerp(Color(1, 1, 1), float(stew.tap_flash) * 0.5)
+				var fc: Color = Color(1.0, 0.78, 0.20).lerp(Color(0.40, 0.92, 0.36), f).lerp(Color(1, 1, 1), tf * 0.5)
 				hud.draw_style_box(_flat(fc, int(10.0 * k), Color(0, 0, 0, 0), 0), Rect2(br.position, Vector2(br.size.x * f, br.size.y)))
-			var pt: String = ZtLang.t("狂点屏幕挣脱！ %d%%" % int(round(f * 100.0)))
+			var pt: String = ZtLang.t(("狂点屏幕挣脱！ %d%%" if stew != null else "狂点屏幕复活！ %d%%") % int(round(f * 100.0)))
 			var tp := Vector2(br.position.x, br.position.y - 12.0 * k)
 			var tfs: int = int(30.0 * k * (1.0 + 0.05 * sin(clock * 14.0)))
 			hud.draw_string_outline(font, tp, pt, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, tfs, int(8.0 * k), Color(0.06, 0.07, 0.16))
@@ -6031,8 +6046,8 @@ func _draw_hud() -> void:
 			_lv_badge(bp, 80.0, int(b.get("lv", 1)), kb * 0.8, -1.0, foe_b)   # 牌缩小到 0.8，条宽按 64 / 0.8 换算
 			if jelly != null:
 				_jelly_pips(Vector2(bp.x, bp.y + 12.0 * kb), jelly.stacks(b), jelly.need_stacks(b), kb)
-	if stew != null:
-		_stew_bars()
+	if stew != null or (jelly != null and not jelly.puds.is_empty()):
+		_stew_bars()   # 足球变布丁也用这套挣扎条
 	if brew != null:
 		brew.draw_hud(hud, ins4)
 	if not bots.is_empty() and mode == "cheese":
@@ -7358,6 +7373,9 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 		an.speed_scale = an.get_animation("die").length / 1.05
 		an.play("die", 0.05)
 	var node: Node3D = b["node"]
+	if jelly != null and jelly.pud_on():
+		jelly.pud_ko(b)   # 足球：原地变布丁，挣满原地复活
+		return
 	var tw := node.create_tween()
 	tw.tween_interval(1.1 if jelly == null else 2.2)   # 果冻：先弹飞、躺一会儿再消失
 	tw.tween_property(node, "scale", Vector3.ONE * 0.05, 0.2)

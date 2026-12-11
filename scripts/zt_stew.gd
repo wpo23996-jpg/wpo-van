@@ -106,12 +106,15 @@ func zero(u: Dictionary) -> bool:
 	_drop_carry(u)            # 自己正扛着人：先把人掉下
 	stat["dump"] += 1
 	if jel():
-		# 果冻：人还在，瘫在地上（弹飞和躺下由 zt_jelly.gd 演），5 秒内没人扛就爬起来
-		u["shell"] = null
-		a._pop((u["pos"] as Vector3) + Vector3(0, 2.0, 0), "瘫成果冻了！", Color(1.0, 0.75, 0.9), true)
+		# 果冻大乱炖（用户 2026-12-12 改）：被打倒的人整个消失，原地变成一块会晃的布丁；
+		# 5 秒内没人扛就复活，被扛走时狂点屏幕挣扎
+		a.jelly.reset(u)
+		(u["node"] as Node3D).visible = false
+		u["shell"] = _shell(u["pos"])
+		a._pop((u["pos"] as Vector3) + Vector3(0, 2.0, 0), "变成布丁了！", Color(1.0, 0.86, 0.5), true)
 		a._sfx("boom")
 		if is_same(u, a.chef):
-			a._say("你被打瘫了！5 秒内被扛走就会被做成布丁，狂点屏幕挣脱")
+			a._say("你变成布丁了！5 秒内被扛走就会被下锅，狂点屏幕挣脱")
 		return true
 	var node: Node3D = u["node"]
 	node.visible = false
@@ -126,6 +129,8 @@ func zero(u: Dictionary) -> bool:
 
 
 func _shell(at: Vector3) -> Node3D:
+	if jel():
+		return a.jelly.pud_spawn(at)   # 果冻大乱炖：布丁（会像果冻一样晃）
 	var n: Node3D = null
 	if ResourceLoader.exists(a.A + DUMP_GLB):
 		n = a._prop3(DUMP_GLB, at, 1.2, randf() * 360.0, 1.0)
@@ -265,8 +270,13 @@ func rules(dt: float) -> void:
 			v["pos"] = u["pos"]
 			var sh: Variant = v.get("shell")
 			if sh is Node3D and is_instance_valid(sh):
-				(sh as Node3D).position = (u["pos"] as Vector3) + Vector3(0, a._hero_h() * 0.72 + sin(a.clock * 18.0) * 0.06, 0)
+				var top: float = a._hero_h() * 0.72
+				if jel():
+					top = float(u.get("jh", a._hero_h() * 0.75)) * 1.05   # 布丁比汤圆大：举到扛人的人头顶上面，别挡住他（逐帧看到挡住身体）
+				(sh as Node3D).position = (u["pos"] as Vector3) + Vector3(0, top + sin(a.clock * 18.0) * 0.06, 0)
 				wobble(sh, true, a.clock)
+				if jel():
+					a.jelly.pud_wobble(sh, a.clock, 0.6)
 			# 被扛的人挣扎（人机每点一下汤圆也扭一下，看得出在挣）
 			if not is_same(v, a.chef):
 				if randf() < BOT_TAP_RATE * dt:
@@ -287,6 +297,8 @@ func rules(dt: float) -> void:
 			var sh2: Variant = u.get("shell")
 			if sh2 is Node3D and is_instance_valid(sh2):
 				wobble(sh2, false, a.clock + float(a.bots.find(u)) * 0.7)
+				if jel():
+					a.jelly.pud_wobble(sh2, a.clock + float(a.bots.find(u)) * 0.7)
 			if float(u["dump"]) <= 0.0:
 				_revive(u, REVIVE_HP)
 				a._pop((u["pos"] as Vector3) + Vector3(0, 2.2, 0), "复活了！", Color(0.6, 1.0, 0.6), true)
