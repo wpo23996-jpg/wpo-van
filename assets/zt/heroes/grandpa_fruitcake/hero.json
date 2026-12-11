@@ -26,5 +26,6 @@
   "attack_label": "拐杖敲击",
   "price": 0,
   "rarity": 1,
-  "about": "没人要的圣诞水果蛋糕老爷爷，拄着拐杖也能敲人。"
+  "about": "没人要的圣诞水果蛋糕老爷爷，拄着拐杖也能敲人。",
+  "battle_head_scale": 0.85
 }

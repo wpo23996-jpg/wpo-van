@@ -57,6 +57,20 @@ static func spawn(def: Dictionary) -> Node3D:
 	return inst
 
 
+# 战斗里缩小大头（hero.json 写了 "battle_head_scale" 才生效，大厅不调用）
+static func battle_head(inst: Node3D, def: Dictionary) -> void:
+	var k: float = float(def.get("battle_head_scale", 1.0))
+	if inst == null or is_equal_approx(k, 1.0):
+		return
+	var sk: Skeleton3D = inst.find_child("Skeleton3D", true, false)
+	if sk == null:
+		return
+	var m: Node = load("res://assets/zt/heroes/zt_head_scale.gd").new()
+	m.name = "BattleHead"
+	m.k = k
+	sk.add_child(m)
+
+
 # 把 GLB 自带的贴图材质换成英雄着色（贴图不变，只换明暗方式）
 static func apply_toon(inst: Node, params: Dictionary) -> void:
 	var sh: Shader = load(TOON_SHADER)

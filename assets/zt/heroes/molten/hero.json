@@ -26,5 +26,6 @@
   "attack_label": "喷火枪",
   "price": 0,
   "rarity": 1,
-  "about": "熔岩巧克力大厨，拿喷火枪烤人。"
+  "about": "熔岩巧克力大厨，拿喷火枪烤人。",
+  "battle_head_scale": 0.85
 }

@@ -26,5 +26,6 @@
   "attack_label": "汽水喷射",
   "price": 0,
   "rarity": 1,
-  "about": "葡萄汽水冻小子，摇汽水罐喷人。"
+  "about": "葡萄汽水冻小子，摇汽水罐喷人。",
+  "battle_head_scale": 0.85
 }

@@ -26,5 +26,6 @@
   "attack_label": "甜甜圈连拳",
   "price": 0,
   "rarity": 1,
-  "about": "果酱甜甜圈拳王，双拳连打。"
+  "about": "果酱甜甜圈拳王，双拳连打。",
+  "battle_head_scale": 0.85
 }

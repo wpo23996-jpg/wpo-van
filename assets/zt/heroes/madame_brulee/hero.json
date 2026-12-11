@@ -26,5 +26,6 @@
   "attack_label": "烤盘拍击",
   "price": 0,
   "rarity": 1,
-  "about": "焦糖布蕾夫人，抡起烤盘拍人。"
+  "about": "焦糖布蕾夫人，抡起烤盘拍人。",
+  "battle_head_scale": 0.85
 }

@@ -26,5 +26,6 @@
   "attack_label": "冰铲猛挖",
   "price": 0,
   "rarity": 1,
-  "about": "蓝莓刨冰小子，挥冰铲把人冻得一激灵。"
+  "about": "蓝莓刨冰小子，挥冰铲把人冻得一激灵。",
+  "battle_head_scale": 0.85
 }

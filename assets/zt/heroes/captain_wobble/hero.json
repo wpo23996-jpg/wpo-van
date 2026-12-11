@@ -26,5 +26,6 @@
   "attack_label": "果冻模具拳",
   "price": 0,
   "rarity": 1,
-  "about": "樱桃果冻队长，戴果冻模具拳套正面硬刚。"
+  "about": "樱桃果冻队长，戴果冻模具拳套正面硬刚。",
+  "battle_head_scale": 0.85
 }

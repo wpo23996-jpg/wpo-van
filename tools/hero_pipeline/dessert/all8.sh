@@ -4,10 +4,10 @@ B=/tmp/bpyenv/bin/python; R=/tmp/rscripts/build_dessert.py; O=/tmp/rig/mx; G=/mn
 cd /tmp
 $B $R -- MadameBrulee 0 $O/MadameBrulee.glb /tmp/rig2 rew rot smoothback mx 2>&1 | grep -E "Error|Trace" -A2
 for n in JellyJab BrainFreeze Floss; do $B $R -- $n 0 $O/$n.glb /tmp/rig2 rew rot mx 2>&1 | grep -E "Error|Trace" -A2; done
-for n in CaptainWobble Molten; do $B $R -- $n 1 $O/$n.glb /tmp/rig mx 2>&1 | grep -E "Error|Trace" -A2; done
+for n in CaptainWobble Molten; do $B $R -- $n 1 $O/$n.glb /tmp/rig mx $([ $n = CaptainWobble ] && echo abd=38) 2>&1 | grep -E "Error|Trace" -A2; done
 for n in Fizzy GrandpaFruitcake; do $B $R -- $n 0 $O/$n.glb /tmp/rig mx 2>&1 | grep -E "Error|Trace" -A2; done
 run(){ $B $W -- $1 "$2" $3 $4 $O/$1_w.glb $5 $6 2>&1 | grep -E "Error|Trace" -A2; }
-run CaptainWobble $G/武器_果冻模具拳套_可直接用.glb glove2 0.17
+run CaptainWobble $G/武器_果冻模具拳套_可直接用.glb glove2 0.11
 run JellyJab $G/武器_甜甜圈拳套_可直接用.glb glove2 0.17
 run Fizzy $G/武器_汽水罐_可直接用.glb hold 0.2
 run MadameBrulee $G/武器_烤盘_可用_进游戏调亮.glb tray 0.26 lift=0.6 metal=0.6

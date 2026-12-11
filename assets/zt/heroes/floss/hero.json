@@ -26,5 +26,6 @@
   "attack_label": "棉花糖棒",
   "price": 0,
   "rarity": 1,
-  "about": "棉花糖小姑娘，看着软，糖一上头就暴走。"
+  "about": "棉花糖小姑娘，看着软，糖一上头就暴走。",
+  "battle_head_scale": 0.85
 }

@@ -2763,6 +2763,7 @@ func _make_chef() -> void:
 	if _c3() and hj != "":
 		chef_hero = ZtHero.load_def(hj)
 		inst = ZtHero.spawn(chef_hero) if not chef_hero.is_empty() else null
+		ZtHero.battle_head(inst, chef_hero)
 		if inst == null:
 			chef_hero = {}
 		else:

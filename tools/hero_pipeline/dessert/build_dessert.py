@@ -183,7 +183,7 @@ for pb in arm.pose.bones: pb.rotation_mode='QUATERNION'
 ABD={'LeftArm':-18,'RightArm':18}
 TAME={'Spine':0.55,'Spine1':0.55,'Spine2':0.55,'Neck':0.35,'Head':0.35}
 if MX or EXT:
-  ABD={'LeftArm':-10,'RightArm':10}; TAME={'Hips':0.8,'Spine':0.7,'Spine1':0.7,'Spine2':0.7,'Neck':0.4,'Head':0.35}
+  _ab=float(next((x[4:] for x in A[4:] if x.startswith('abd=')),10)); ABD={'LeftArm':-_ab,'RightArm':_ab}; TAME={'Hips':0.8,'Spine':0.7,'Spine1':0.7,'Spine2':0.7,'Neck':0.4,'Head':0.35}
 TB=arm.data.bones
 for sa in SA:
   f0,f1=[int(x) for x in sa.frame_range]
