@@ -24,8 +24,18 @@ const INTERIM: Dictionary = {
 	"jelly_ball": "",                                  # 足球 → 果冻球（没有合适的圆球甜品，先不换）
 }
 # 木箱位置的蛋糕口味（临时素材时按图换，和地砖色拉开）
-const CAKE: Dictionary = {"焦糖后巷": "tt/cake_chocolate.glb", "炙热烤箱场": "tt/cake_chocolate.glb", "鼠王巢穴": "tt/cake_chocolate.glb",
-	"金汤大厅": "tt/cake_birthday.glb", "面点工坊": "tt/cake_birthday.glb", "香料市集": "tt/cake_birthday.glb"}
+# 木箱位置的蛋糕口味（临时素材时按图换，和地面色拉开：棕色地面不用巧克力蛋糕）
+const CAKE: Dictionary = {"焦糖后巷": "tt/cake_birthday.glb", "金汤大厅": "tt/cake_birthday.glb", "深夜总厨房": "tt/cake_birthday.glb",
+	"鼠王巢穴": "tt/cake_birthday.glb", "冷库通道": "tt/cake_chocolate.glb", "奶酪地窖": "tt/cake_chocolate.glb", "海鲜档口": "tt/cake_chocolate.glb"}
+# 地面色（2026-12-12 对照同类商业手游实机：荒野乱斗糖果乐园、CookieRun: OvenSmash）：
+# 地面用压暗、低饱和、和主色互补的一种颜色，砖之间只差一点点；障碍物、草丛比地面亮、比地面艳，一眼跳出来。
+# 之前是奶油 + 果冻色的高对比棋盘，比障碍物还抢眼，障碍物（粉）又和地砖（粉）混在一起。
+const GROUND: Dictionary = {
+	"前厅备餐台": Color(0.40, 0.64, 0.64), "烧烤后巷": Color(0.52, 0.36, 0.28), "冷库通道": Color(0.56, 0.52, 0.74),
+	"面点工坊": Color(0.54, 0.38, 0.30), "海鲜档口": Color(0.74, 0.60, 0.44), "深夜总厨房": Color(0.30, 0.28, 0.50),
+	"金汤大厅": Color(0.48, 0.33, 0.26), "香料市集": Color(0.36, 0.60, 0.66), "奶酪地窖": Color(0.34, 0.44, 0.60),
+	"绿茵厨房": Color(0.48, 0.66, 0.42), "炙热烤箱场": Color(0.40, 0.26, 0.22), "鼠王巢穴": Color(0.42, 0.30, 0.42),
+}
 
 
 # 每张地图一个主题，键是 zt_arena.gd STAGE_NAMES 里的原名（显示名已由界面线程改成果冻名，见注释）。
@@ -48,6 +58,9 @@ const MAPS: Dictionary = {
 	# 收买鼠王（规则 ratking，底图是糖果争霸）
 	"鼠王巢穴": ["鼠王巢穴", Color(0.96, 0.78, 0.58), Color(0.42, 0.26, 0.20), Color(0.66, 0.44, 0.30), Color(1.00, 0.79, 0.24), Color(0.98, 0.60, 0.30)],
 }
+# 岛台顶层：默认用亮的主色；主色和地面同色系的图单独给（抹茶球场绿地配草莓粉）
+const ISLAND_TOP: Dictionary = {"绿茵厨房": Color(1.00, 0.62, 0.76), "冷库通道": Color(0.62, 0.92, 0.86), "奶酪地窖": Color(1.00, 0.80, 0.36),
+	"香料市集": Color(1.00, 0.66, 0.80), "前厅备餐台": Color(1.00, 0.66, 0.80)}
 const CREAM: Color = Color(1.00, 0.97, 0.91)
 const CREAM2: Color = Color(0.99, 0.95, 0.88)
 
@@ -64,18 +77,21 @@ const DRESS: Array = [
 static func theme(map_key: String) -> Dictionary:
 	var m: Array = MAPS.get(map_key, MAPS["前厅备餐台"])
 	var acc: Color = m[1]
+	var gr: Color = GROUND.get(map_key, Color(0.40, 0.64, 0.64))
 	var white := Color(1, 1, 1)
 	return {
 		"name": m[0],
-		"floor": [CREAM, CREAM2, acc, CREAM.lerp(acc, 0.55)],
+		# 地砖：[砖, 隔一块的砖, 条带砖, 砖缝]，都从地面色推出来，差别很小
+		"floor": [gr, gr.lightened(0.05), gr.lerp(acc, 0.22).darkened(0.04), gr.darkened(0.09)],
 		"kcol": {"wall": white.lerp(acc, 0.28), "tile": white.lerp(acc, 0.55), "trim": m[4],
 			"c3cab": m[2], "c3door": m[3], "c3top": CREAM, "c3handle": Color(1.00, 0.79, 0.24),
 			"c3brick": CREAM, "c3brick_d": acc.darkened(0.12)},
-		"island_top": m[5], "island_side": Color(1.00, 0.96, 0.86),
+		"island_top": ISLAND_TOP.get(map_key, acc.lightened(0.08)),   # 岛台顶层：亮的主色（地面变暗后，主色本身就和地面拉得开）
+		"island_side": Color(1.00, 0.96, 0.86),
 		"bush": Color(0.80, 1.40, 1.15),   # 草丛调成薄荷糖绿（正式果冻生菜丛到了就不走这里）
-		# 草丛重新上色成棉花糖色（亮/暗两端），绿底图换粉，其余图换薄荷，和地砖拉开
-		"bush_hi": Color(1.00, 0.84, 0.93) if acc.g > acc.r else Color(0.80, 1.00, 0.91),
-		"bush_lo": Color(0.92, 0.46, 0.68) if acc.g > acc.r else Color(0.32, 0.74, 0.64),
+		# 草丛重新上色成棉花糖色（亮/暗两端）：青绿色地面配粉，棕/紫地面配薄荷，和地面拉开
+		"bush_hi": Color(1.00, 0.84, 0.93) if gr.g > gr.r else Color(0.80, 1.00, 0.91),
+		"bush_lo": Color(0.92, 0.46, 0.68) if gr.g > gr.r else Color(0.32, 0.74, 0.64),
 		"key": map_key,
 	}
 
