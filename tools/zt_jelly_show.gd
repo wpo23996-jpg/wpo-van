@@ -88,6 +88,11 @@ func _unit(cfg: Dictionary, nm: String, at: Vector3, yaw: float, team: int) -> D
 	holder.position = at
 	turn.rotation.y = yaw
 	var u: Dictionary = {"node": holder, "turn": turn, "inst": inst, "anim": an, "pos": at, "yaw": yaw, "team": team, "name": nm, "hp": 120.0, "down": 0.0, "push": Vector3.ZERO}
+	if cfg.has("rat"):
+		u.erase("team")
+		u["max"] = 120.0
+		u["dead"] = false
+		inst.scale *= 0.8 / (2.3 * 0.94)   # 老鼠身高 RAT_V2_H 0.8
 	ar.bots.append(u)
 	return u
 
@@ -162,6 +167,11 @@ func _initialize() -> void:
 		ca = {"glb": "res://assets/zt/bots/cat.glb"}
 		cb = {"glb": "res://assets/zt/heroes/wine_cannon/wine_cannon.glb"}
 		cc = {"glb": "res://assets/zt/bots/king.glb"}
+	if OS.get_cmdline_user_args().has("--rat"):
+		# 守卫战的四脚老鼠（看翻肚皮）：A、B、C 全换成老鼠
+		ca = {"glb": "res://assets/zt/c3_rat_v2.glb", "rat": true}
+		cb = ca
+		cc = ca
 	var a := _unit(ca, "A", Vector3(-1.6, 0, 0.3), PI * 0.5, 1)
 	var b := _unit(cb, "B", Vector3(1.2, 0, -0.6), -PI * 0.5, 1)
 	var c := _unit(cc, "C", Vector3(3.1, 0, -0.9), -PI * 0.5, 1)
