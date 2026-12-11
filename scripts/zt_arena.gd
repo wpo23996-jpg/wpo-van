@@ -75,11 +75,11 @@ const CHEESE_MAP_JELLY_B: Array = [
 	".............ggg........",
 	".............MMMQ.......",
 	"...CCCK...IIII..........",
-	"...ggg..................",
-	".g....................g.",
+	"...ggg.........gg.......",
+	".g.......K.........Q..g.",
 	".g.....H....O.........g.",
-	".g....................g.",
-	"..................ggg...",
+	".g..Q.........K.......g.",
+	".......gg.........ggg...",
 	"..........IIII...KCCC...",
 	".......QMMM.............",
 	"........ggg.............",
@@ -2599,7 +2599,11 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 			holder.add_child(ring)
 			for i in 6:
 				var ang: float = TAU * float(i) / 6.0 + 0.3
-				_top("cheese_wedge", holder.position + Vector3(cos(ang) * 1.15, 0.0, sin(ang) * 1.0), 0.0, rad_to_deg(-ang))
+				if not jtheme.is_empty():
+					# 果冻主题：一圈换成糖果（用户 12-12：地图上奶酪相关全部换掉）；单独实例化（合批的 _deco 对这个 gltf 显示不对）
+					_c3_model(holder, JellyMap.file("candy_pickup", "tt/macaron_yellow.gltf"), Vector3(0.0, 0.22, 0.0), Vector3(cos(ang) * 1.15, 0.0, sin(ang) * 1.0), rad_to_deg(-ang))
+				else:
+					_top("cheese_wedge", holder.position + Vector3(cos(ang) * 1.15, 0.0, sin(ang) * 1.0), 0.0, rad_to_deg(-ang))
 		return holder
 	return holder
 

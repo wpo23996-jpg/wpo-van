@@ -11,9 +11,9 @@ render_mode cull_back;
 uniform sampler2D tex : source_color, filter_linear_mipmap;
 uniform vec4 jelly_color : source_color = vec4(1.0, 0.49, 0.69, 1.0);
 uniform float recolor = 0.0;
-uniform float wrap = 0.55;          // 包裹光照：0 = 普通漫反射
-uniform float inner_glow = 0.30;    // 内部透色强度
-uniform float edge_light = 0.55;    // 轮廓透光
+uniform float wrap = 0.30;          // 包裹光照：0 = 普通漫反射
+uniform float inner_glow = 0.10;    // 内部透色强度
+uniform float edge_light = 0.28;    // 轮廓透光
 uniform float spec_size = 0.93;     // 高光大小（越接近 1 越小）
 uniform float spec_power = 0.85;
 uniform float cut_below = -100.0;   // 世界高度低于它的部分不画（方块自带的底盘沉到地下后丢掉）
@@ -21,7 +21,15 @@ varying float world_y;
 uniform float kill_white = 0.0;      // 1 = 贴图里画死的白高光换成 kill_white_to（有的贴图高光形状像笑脸）
 uniform vec4 kill_white_to : source_color = vec4(0.36, 0.19, 0.12, 1.0);
 
+uniform float breathe = 0.018;   // 果冻待机轻轻起伏（每块相位不同），场景不再是死的
+
 void vertex() {
+	vec3 org = MODEL_MATRIX[3].xyz;
+	float ph = TIME * 2.2 + org.x * 0.83 + org.z * 1.37;
+	float k = sin(ph) * breathe;
+	// 只在模型自己的坐标里压扁/拉高（底部不动，保持贴地）
+	VERTEX.y *= 1.0 + k;
+	VERTEX.xz *= 1.0 - k * 0.5;
 	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
