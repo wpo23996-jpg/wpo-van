@@ -1108,6 +1108,7 @@ func _build_world() -> void:
 						fm.set_shader_parameter("floor_tex", load(ftex))
 						var gcol: Color = fc[0]
 						fm.set_shader_parameter("tex_tint", Color(gcol.r / JellyMap.FLOOR_TEX_MEAN.r, gcol.g / JellyMap.FLOOR_TEX_MEAN.g, gcol.b / JellyMap.FLOOR_TEX_MEAN.b) * Color(fd, fd * 0.98, fd * 0.96))
+						jfloor_mat = fm
 				fm.set_shader_parameter("grout_width", 0.016)
 				fm.set_shader_parameter("counter_front", -arena_d * 0.5 - 0.05)
 				fm.set_shader_parameter("side_counter_x", arena_w * 0.5 + 0.05)
@@ -1673,6 +1674,35 @@ func _jelly_decals(rows: Array) -> void:
 			mi.position = p + Vector3(float((hv / 120) % 7 - 3) * 0.15, 0.025, float((hv / 840) % 7 - 3) * 0.15)
 			mi.rotation_degrees = Vector3(-90.0, float(hv % 360), 0.0)
 			add_child(mi)
+
+
+var jfloor_mat: ShaderMaterial = null
+func _jelly_floor_patches(rows: Array) -> void:
+	# 地面分两种：障碍物周围（一格内）铺手绘方砖，其余是一整片连续地面（照参考游戏，不再满地棋盘格）
+	var plain_f: String = JellyMap.A + JellyMap.DIR + "floor_plain.jpg"
+	if jfloor_mat == null or not ResourceLoader.exists(plain_f):
+		return   # 还没有连续地面贴图（C3）：先满地铺砖。试过拿砖面放大当连续地面，和砖太像，看着像缺了砖
+	var w: int = COLS
+	var h: int = rows.size()
+	var img := Image.create(w, h, false, Image.FORMAT_R8)
+	for r in h:
+		var row: String = rows[r]
+		for c in mini(w, row.length()):
+			var on := false
+			for dr in [-1, 0, 1]:
+				for dc in [-1, 0, 1]:
+					var rr: int = r + dr
+					var cc: int = c + dc
+					if rr < 0 or rr >= h or cc < 0 or cc >= row.length():
+						continue
+					var ch: String = String(rows[rr]).substr(cc, 1)
+					if not (ch in [".", "H", "O", "g", "G"]):
+						on = true
+			img.set_pixel(c, r, Color(1, 1, 1) if on else Color(0, 0, 0))
+	jfloor_mat.set_shader_parameter("use_patch", true)
+	jfloor_mat.set_shader_parameter("plain_tex", load(plain_f))
+	jfloor_mat.set_shader_parameter("patch_mask", ImageTexture.create_from_image(img))
+	jfloor_mat.set_shader_parameter("grid_size", Vector2(w, h))
 
 
 var _jprop_mats: Dictionary = {}
@@ -2805,6 +2835,7 @@ func _build_map() -> void:
 		rows = GUARD_MAP_BIG if mode == "guard" else (SOCCER_MAP_BIG if mode == "soccer" else CHEESE_MAP_BIG)
 	c3_rows = rows
 	_jelly_decals(rows)
+	_jelly_floor_patches(rows)
 	for r in ROWS:
 		var line: String = rows[r]
 		for c in COLS:
