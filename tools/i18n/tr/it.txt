@@ -22,9 +22,9 @@
 21|Cantina del formaggio
 22|Cucina verde
 23|Campo del forno rovente
-24|Difesa dei fornelli
-25|Sfida del formaggio
-26|Calcio al formaggio
+24|Fortezza Budino
+25|Bottino di Caramelle
+26|Calcio Gelatina
 27|Tower defense d'azione · Resisti a 5 ondate
 28|Rissa del formaggio · Nebbia che si stringe, raccogline 10
 29|Campo cucina · Colpisci la palla di formaggio nel forno
@@ -160,7 +160,7 @@
 159|Premio finale +45
 160|Liv.30 sblocca: Chef mecha
 161|Missioni giornaliere
-162|Sconfiggi 15 ratti in Difesa dei fornelli
+162|Sconfiggi 15 ratti in Fortezza Budino
 163|Raccogli 50 formaggi in totale
 164|Piazza 4 torri di difesa
 165|Attiva Deluxe
@@ -301,7 +301,7 @@
 300|Invia
 301|L'online non è ancora attivo: è un'IA che risponde da sola
 302|Miele + peperoncino = critico al caramello!
-303|Sfida del formaggio: raccogli 10 formaggi e resisti per vincere.
+303|Bottino di Caramelle: raccogli 10 formaggi e resisti per vincere.
 304|Se vieni messo KO perdi il tuo formaggio. Attento.
 305|Tieni la super finché non è piena e ribalta la partita.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Info
 592|Dossier del Re dei ratti
 593|Numero {0}
-594|Ratti evoluti nella Difesa dei fornelli questa settimana
+594|Ratti evoluti nella Fortezza Budino questa settimana
 595|Rattodex
 596|Ancora nessuna informazione per questa pagina
 597|Mai affrontato
 598|Sconfitti: {0}
 599|Abilità
 600|Debolezza
-601|Si trova in: Difesa dei fornelli
+601|Si trova in: Fortezza Budino
 602|???
 603|SETTIMANA
 604|Campioni evolutivi
-605|Mai incontrato.\nIncontralo nella Difesa dei fornelli per sbloccare questa pagina.
-606|Nella Difesa dei fornelli questa settimana
+605|Mai incontrato.\nIncontralo nella Fortezza Budino per sbloccare questa pagina.
+606|Nella Fortezza Budino questa settimana
 607|Ratto fradicio
 608|Ratto coperchio
 609|Ratto scavatore
@@ -691,7 +691,7 @@
 690|Connessione al server delle classifiche…
 691|Il server delle classifiche non è ancora attivo: classifica mondiale non disponibile
 692|I distintivi vengono assegnati ogni settimana: {0} (tra {1}) · Gioca {2} partite classificate questa settimana per partecipare · Le partite contro l'IA non contano
-693|Formaggio vinto online questa settimana (vittoria 90, pareggio 40, sconfitta 15, +5 per ogni formaggio raccolto in Scontro di formaggio) · Si azzera {0}
+693|Formaggio vinto online questa settimana (vittoria 90, pareggio 40, sconfitta 15, +5 per ogni formaggio raccolto in Bottino di Caramelle) · Si azzera {0}
 694|Server delle classifiche irraggiungibile. Riprova più tardi
 695|Ancora nessuno. Gioca una partita online per entrare!
 696|Nessuno ha ancora vinto formaggio questa settimana
@@ -810,7 +810,7 @@
 809|Momenti salienti finiti
 810|Rivedi
 811|Replay completo
-812|Nella Pentola
+812|Stufato di Gelatina
 813|Trasformalo in gnocco · portalo nella tua pentola, vince chi arriva a 5
 814|Trasforma gli avversari in gnocchi e portali nella tua pentola! 5 nella pentola per vincere
 815|Fallo gnocco, in pentola!
@@ -841,7 +841,7 @@
 840|Cucinalo nel pentolone per scoprire l'effetto
 841|Primato mondiale
 842|Ancora nessuno
-843|Pentolone delle regole
+843|Pentolone Mescola
 844|Lancia ingredienti nel pentolone · Ogni piatto cambia le regole · Vince chi ne fa 5
 845|Lancia ingredienti nel pentolone per cucinare. Vince chi fa 5 piatti per primo!
 846|Lancia cibo, cambia le regole!
@@ -906,8 +906,8 @@
 905|Abbiamo corrotto il Re Ratto! Va contro i nemici
 906|Il Re Ratto ci si è rivoltato contro! Dagli formaggio per riprendertelo
 907|I nemici hanno corrotto il Re Ratto! Dagli formaggio per riprendertelo
-908|Zuppa scambia-corpi
-909|Calcio al formaggio · Colpisci un avversario con la zuppa e guida il suo corpo per 8 s
+908|Gelatina Scambia-corpi
+909|Calcio Gelatina · Colpisci un avversario con la zuppa e guida il suo corpo per 8 s
 910|Lancia la zuppa per guidare un avversario. Vince chi segna 2 gol!
 911|Colpisci un avversario, scambia i corpi!
 912|È comparsa una ciotola di zuppa scambia-corpi!

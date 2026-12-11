@@ -22,9 +22,9 @@
 21|Peynir Mahzeni
 22|Yeşil Mutfak
 23|Sıcak Fırın Sahası
-24|Ocak Savunması
-25|Peynir Kapışması
-26|Peynir Futbolu
+24|Puding Kalesi
+25|Şeker Hazinesi
+26|Jöle Vuruşu
 27|Aksiyon Kule Savunması · 5 dalgaya dayan
 28|Peynir Kavgası · Daralan sis, 10 tane topla
 29|Mutfak Sahası · Peynir topunu tavayla fırın kalesine vur
@@ -160,7 +160,7 @@
 159|Büyük Ödül +45
 160|Sv.30 açar: Mekanik Şef
 161|Günlük Görevler
-162|Ocak Savunması'nda 15 fare yen
+162|Puding Kalesi'nda 15 fare yen
 163|Toplam 50 peynir topla
 164|4 savunma kulesi yerleştir
 165|Lüksü Etkinleştir
@@ -301,7 +301,7 @@
 300|Gönder
 301|Çevrimiçi henüz açık değil: karşındaki YZ, otomatik cevap verir
 302|Bal ve biber karamel kritik vuruşu tetikler!
-303|Peynir Kapışması: 10 peynir topla ve dayan, kazan.
+303|Şeker Hazinesi: 10 peynir topla ve dayan, kazan.
 304|Nakavt olursan peynirini düşürürsün. Dikkat et.
 305|Süper dolana kadar bekle, oyunu çevir.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|İstihbarat
 592|Fare Kral Dosyası
 593|Sayı {0}
-594|Bu hafta Ocak Savunması'ndaki evrimleşmiş fareler
+594|Bu hafta Puding Kalesi'ndaki evrimleşmiş fareler
 595|Fare Ansiklopedisi
 596|Bu sayfa için henüz bilgi yok
 597|Henüz karşılaşılmadı
 598|Yenilen: {0}
 599|Hüner
 600|Zayıflık
-601|Görüldüğü yer: Ocak Savunması
+601|Görüldüğü yer: Puding Kalesi
 602|???
 603|HAFTA
 604|Evrim Örnekleri
-605|Henüz karşılaşılmadı.\nOcak Savunması'nda karşılaşınca bu sayfa açılır.
-606|Bu hafta Ocak Savunması'nda
+605|Henüz karşılaşılmadı.\nPuding Kalesi'nda karşılaşınca bu sayfa açılır.
+606|Bu hafta Puding Kalesi'nda
 607|Islak Fare
 608|Kapak Faresi
 609|Kazıcı Fare
@@ -691,7 +691,7 @@
 690|Sıralama sunucusuna bağlanılıyor…
 691|Sıralama sunucusu henüz açılmadı, dünya sıralaması görüntülenemiyor
 692|Rütbe rozetleri her hafta verilir: {0} ({1} kaldı) · Katılmak için bu hafta {2} dereceli maç oyna · Yapay zekâ maçları sayılmaz
-693|Bu hafta çevrimiçi maçlarda kazanılan peynir (galibiyet 90, beraberlik 40, mağlubiyet 15, Peynir Kapışması'nda alınan her peynir +5) · {0} sıfırlanır
+693|Bu hafta çevrimiçi maçlarda kazanılan peynir (galibiyet 90, beraberlik 40, mağlubiyet 15, Şeker Hazinesi'nda alınan her peynir +5) · {0} sıfırlanır
 694|Sıralama sunucusuna ulaşılamıyor. Sonra tekrar dene
 695|Burada henüz kimse yok. Listeye girmek için bir çevrimiçi maç oyna!
 696|Bu hafta henüz kimse peynir kazanmadı
@@ -810,7 +810,7 @@
 809|Öne çıkanlar bitti
 810|Yeniden izle
 811|Tam Tekrar
-812|Tencereye At
+812|Jöle Güveci
 813|Hamur topu yap · kendi tencerene taşı, 5'e ilk ulaşan kazanır
 814|Rakipleri hamur topu yap, kendi tencerene taşı! Tencerede 5 olan kazanır
 815|Hamur yap, tencereye at!
@@ -841,7 +841,7 @@
 840|Etkisini görmek için kazanda pişir
 841|Dünya ilki
 842|Henüz kimse
-843|Kazan Kuralları
+843|Karışık Kazan
 844|Kazana malzeme at · Her yemek kuralları değiştirir · İlk 5 yemeği yapan kazanır
 845|Kazana malzeme atıp yemek pişir. İlk 5 yemeği yapan kazanır!
 846|Yemek at, kuralları değiştir!
@@ -906,8 +906,8 @@
 905|Fare Kralı'na rüşvet verdik! Rakibin peşinde
 906|Fare Kralı bize döndü! Geri almak için peynir ver
 907|Rakip Fare Kralı'na rüşvet verdi! Geri almak için peynir ver
-908|Beden Değiştirme Çorbası
-909|Peynir Futbolu · Rakibe çorba sıçrat, 8 sn onun bedenini yönet
+908|Değiştirme Jölesi
+909|Jöle Vuruşu · Rakibe çorba sıçrat, 8 sn onun bedenini yönet
 910|Çorbayı sıçrat, rakibi yönet. İlk 2 golü atan kazanır!
 911|Rakibi vur, bedenleri değiş!
 912|Bir kase değiştirme çorbası belirdi!

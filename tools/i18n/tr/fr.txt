@@ -22,9 +22,9 @@
 21|Cave à fromage
 22|Cuisine verte
 23|Terrain du four brûlant
-24|Défense du fourneau
-25|Choc du fromage
-26|Foot fromage
+24|Fort Flan
+25|Trésor de Bonbons
+26|Frappe Gelée
 27|Tower defense d'action · Tiens 5 vagues de rats
 28|Bagarre fromagère · Brouillard qui rétrécit, récolte 10
 29|Terrain cuisine · Frappe la balle de fromage dans le four
@@ -160,7 +160,7 @@
 159|Récompense finale +45
 160|Niv.30 débloque : Chef méca
 161|Quêtes du jour
-162|Vaincs 15 rats en Défense du fourneau
+162|Vaincs 15 rats en Fort Flan
 163|Récolte 50 fromages au total
 164|Place 4 tours de défense
 165|Activer Deluxe
@@ -301,7 +301,7 @@
 300|Envoyer
 301|Le jeu en ligne arrive : c'est une IA qui répond toute seule
 302|Miel + piment = critique Caramel grillé !
-303|Choc du fromage : récolte 10 fromages et tiens bon pour gagner.
+303|Trésor de Bonbons : récolte 10 fromages et tiens bon pour gagner.
 304|Mis K.O., tu lâches ton fromage. Prudence.
 305|Garde ton super jusqu'à ce qu'il soit plein pour renverser la partie.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Infos
 592|Dossier du Roi des rats
 593|Numéro {0}
-594|Rats évolués en Défense du fourneau cette semaine
+594|Rats évolués en Fort Flan cette semaine
 595|Ratodex
 596|Pas encore d'infos pour cette page
 597|Jamais affronté
 598|Vaincus : {0}
 599|Talent
 600|Point faible
-601|Lieu : Défense du fourneau
+601|Lieu : Fort Flan
 602|???
 603|SEMAINE
 604|Échantillons d'évolution
-605|Jamais croisé.\nRencontrez-le en Défense du fourneau pour débloquer cette page.
-606|En Défense du fourneau cette semaine
+605|Jamais croisé.\nRencontrez-le en Fort Flan pour débloquer cette page.
+606|En Fort Flan cette semaine
 607|Rat trempé
 608|Rat couvercle
 609|Rat fouisseur
@@ -691,7 +691,7 @@
 690|Connexion au serveur de classement…
 691|Le serveur de classement n'est pas encore ouvert : classement mondial indisponible
 692|Badges attribués chaque semaine : {0} (dans {1}) · Jouez {2} parties classées cette semaine pour participer · Les parties contre l'IA ne comptent pas
-693|Fromage gagné en ligne cette semaine (victoire 90, nul 40, défaite 15, +5 par fromage ramassé au Choc du fromage) · Remise à zéro {0}
+693|Fromage gagné en ligne cette semaine (victoire 90, nul 40, défaite 15, +5 par fromage ramassé au Trésor de Bonbons) · Remise à zéro {0}
 694|Serveur de classement injoignable. Réessayez plus tard
 695|Personne encore. Jouez une partie en ligne pour y figurer !
 696|Personne n'a encore gagné de fromage cette semaine
@@ -810,7 +810,7 @@
 809|Temps forts terminés
 810|Revoir
 811|Rediffusion complète
-812|À la Marmite
+812|Ragoût de Gelée
 813|Transforme-le en boulette · porte-le à ta marmite, le premier à 5 gagne
 814|Transforme les adversaires en boulettes et porte-les à ta marmite ! 5 dans la marmite pour gagner
 815|En boulette, à la marmite !
@@ -841,7 +841,7 @@
 840|Cuisine-le dans la marmite pour voir son effet
 841|Première mondiale
 842|Personne pour l'instant
-843|Marmite à règles
+843|Marmite Mélange
 844|Jette des aliments dans la marmite · Chaque plat change les règles · 5 plats pour gagner
 845|Jette des aliments dans la marmite pour cuisiner. Le premier à 5 plats gagne !
 846|Jette, cuisine, change les règles !
@@ -906,8 +906,8 @@
 905|On a soudoyé le Roi Rat ! Il fonce sur l'ennemi
 906|Le Roi Rat s'est retourné contre nous ! Donne du fromage pour le récupérer
 907|L'ennemi a soudoyé le Roi Rat ! Donne du fromage pour le récupérer
-908|Soupe d'échange
-909|Foot fromage · Asperge un adversaire de soupe d'échange et contrôle son corps 8 s
+908|Gelée d'échange
+909|Frappe Gelée · Asperge un adversaire de soupe d'échange et contrôle son corps 8 s
 910|Lance la soupe d'échange pour contrôler un adversaire. 2 buts pour gagner !
 911|Asperge un adversaire, échange vos corps !
 912|Un bol de soupe d'échange est apparu !

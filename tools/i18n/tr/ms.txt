@@ -22,9 +22,9 @@
 21|Gudang Keju
 22|Dapur Hijau
 23|Lapangan Oven Panas
-24|Pertahanan Kompor
-25|Rebutan Keju
-26|Sepak Bola Keju
+24|Kubu Puding
+25|Rebutan Gula-gula
+26|Tendangan Jeli
 27|Tower defense aksi · Tahan 5 gelombang
 28|Tawuran keju · Kabut menyempit, kumpulkan 10
 29|Lapangan dapur · Pukul bola keju ke gawang oven
@@ -160,7 +160,7 @@
 159|Hadiah Akhir +45
 160|Lv.30 membuka: Cef Mecha
 161|Misi Harian
-162|Kalahkan 15 tikus di Pertahanan Kompor
+162|Kalahkan 15 tikus di Kubu Puding
 163|Kumpulkan total 50 keju
 164|Pasang 4 menara pertahanan
 165|Aktifkan Deluxe
@@ -301,7 +301,7 @@
 300|Hantar
 301|Dalam Talian belum tersedia: lawan bicaramu AI dan membalas otomatis
 302|Madu + cili = kritikal karamel!
-303|Rebutan Keju: kumpulkan 10 keju dan bertahan untuk menang.
+303|Rebutan Gula-gula: kumpulkan 10 keju dan bertahan untuk menang.
 304|Jika tumbang, kejumu jatuh. Berhati-hati.
 305|Simpan super sampai penuh lalu balikkan keadaan.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Risikan
 592|Fail Raja Tikus
 593|Edisi {0}
-594|Tikus evolusi dalam Pertahanan Kompor minggu ini
+594|Tikus evolusi dalam Kubu Puding minggu ini
 595|Ensiklopedia Tikus
 596|Belum ada maklumat untuk halaman ini
 597|Belum pernah dilawan
 598|Dikalahkan: {0}
 599|Kepakaran
 600|Kelemahan
-601|Muncul di: Pertahanan Kompor
+601|Muncul di: Kubu Puding
 602|???
 603|MINGGU INI
 604|Sampel Evolusi
-605|Belum pernah berjumpa.\nJumpainya dalam Pertahanan Kompor untuk membuka halaman ini.
-606|Muncul dalam Pertahanan Kompor minggu ini
+605|Belum pernah berjumpa.\nJumpainya dalam Kubu Puding untuk membuka halaman ini.
+606|Muncul dalam Kubu Puding minggu ini
 607|Tikus Basah
 608|Tikus Tudung Periuk
 609|Tikus Penggali
@@ -691,7 +691,7 @@
 690|Menyambung ke pelayan kedudukan…
 691|Pelayan kedudukan belum dibuka, papan global belum boleh dilihat
 692|Lencana diberi setiap minggu: {0} ({1} lagi) · Main {2} perlawanan kedudukan minggu ini untuk layak · Lawan AI tidak dikira
-693|Keju daripada perlawanan dalam talian minggu ini (menang 90, seri 40, kalah 15, +5 setiap keju dikutip dalam Rebut Keju) · Ditetapkan semula {0}
+693|Keju daripada perlawanan dalam talian minggu ini (menang 90, seri 40, kalah 15, +5 setiap keju dikutip dalam Rebutan Gula-gula) · Ditetapkan semula {0}
 694|Tidak dapat menyambung ke pelayan kedudukan. Cuba lagi nanti
 695|Belum ada sesiapa. Main satu perlawanan dalam talian untuk masuk!
 696|Belum ada yang dapat keju minggu ini
@@ -810,7 +810,7 @@
 809|Sorotan tamat
 810|Tonton lagi
 811|Main Semula Penuh
-812|Masuk Periuk
+812|Rebusan Jeli
 813|Jadikan ladu · pikul ke periuk sendiri, pertama capai 5 menang
 814|Jadikan lawan ladu dan pikul ke periuk sendiri! 5 dalam periuk menang
 815|Jadikan ladu, masuk periuk!
@@ -841,7 +841,7 @@
 840|Masak dalam periuk untuk lihat kesannya
 841|Pertama di dunia
 842|Belum ada
-843|Kawah Peraturan
+843|Periuk Campur Aduk
 844|Baling bahan ke dalam kawah · Setiap hidangan tukar peraturan · Siapa dulu 5 menang
 845|Baling bahan ke dalam kawah untuk memasak. Siapa dulu buat 5 hidangan menang!
 846|Baling makanan, tukar peraturan!
@@ -906,8 +906,8 @@
 905|Kita sogok Raja Tikus! Ia kejar lawan
 906|Raja Tikus berpaling tadah! Beri keju untuk rampas semula
 907|Lawan sogok Raja Tikus! Beri keju untuk rampas semula
-908|Sup Tukar Badan
-909|Bola Sepak Keju · Simbah lawan dengan Sup Tukar Badan dan kawal badannya 8 saat
+908|Jeli Tukar Badan
+909|Tendangan Jeli · Simbah lawan dengan Sup Tukar Badan dan kawal badannya 8 saat
 910|Simbah sup untuk kawal badan lawan. Pertama 2 gol menang!
 911|Simbah lawan, tukar badan!
 912|Semangkuk Sup Tukar Badan muncul!

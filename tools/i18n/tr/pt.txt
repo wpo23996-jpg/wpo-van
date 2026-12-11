@@ -22,9 +22,9 @@
 21|Adega de queijos
 22|Cozinha verde
 23|Campo do forno quente
-24|Defesa do fogão
-25|Disputa de queijo
-26|Futebol de queijo
+24|Fortaleza do Pudim
+25|Tesouro de Doces
+26|Chute Gelatina
 27|Tower defense de ação · Segure 5 ondas
 28|Briga de queijo · Névoa fechando, junte 10
 29|Quadra da cozinha · Rebata a bola de queijo para o gol-forno
@@ -160,7 +160,7 @@
 159|Prêmio final +45
 160|Nv.30 libera: Chef meca
 161|Missões diárias
-162|Derrote 15 ratos na Defesa do fogão
+162|Derrote 15 ratos na Fortaleza do Pudim
 163|Junte 50 queijos no total
 164|Coloque 4 torres de defesa
 165|Ativar Deluxe
@@ -301,7 +301,7 @@
 300|Enviar
 301|Online ainda não está no ar: é uma IA que responde sozinha
 302|Mel + pimenta = crítico de caramelo!
-303|Disputa de queijo: junte 10 queijos e segure para vencer.
+303|Tesouro de Doces: junte 10 queijos e segure para vencer.
 304|Se for nocauteado, você solta seu queijo. Cuidado.
 305|Guarde o super até encher e vire o jogo.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Informes
 592|Dossiê do Rei Rato
 593|Edição {0}
-594|Ratos evoluídos na Defesa do fogão esta semana
+594|Ratos evoluídos na Fortaleza do Pudim esta semana
 595|Ratodex
 596|Ainda sem informações nesta página
 597|Ainda não enfrentado
 598|Derrotados: {0}
 599|Habilidade
 600|Fraqueza
-601|Aparece em: Defesa do fogão
+601|Aparece em: Fortaleza do Pudim
 602|???
 603|SEMANA
 604|Amostras de evolução
-605|Ainda não encontrado.\nEncontre-o na Defesa do fogão para liberar esta página.
-606|Na Defesa do fogão esta semana
+605|Ainda não encontrado.\nEncontre-o na Fortaleza do Pudim para liberar esta página.
+606|Na Fortaleza do Pudim esta semana
 607|Rato encharcado
 608|Rato tampa
 609|Rato escavador
@@ -691,7 +691,7 @@
 690|Conectando ao servidor de ranking…
 691|O servidor de ranking ainda não está no ar; ranking global indisponível
 692|Insígnias são dadas toda semana: {0} (em {1}) · Jogue {2} partidas ranqueadas nesta semana para participar · Partidas contra IA não contam
-693|Queijo ganho online nesta semana (vitória 90, empate 40, derrota 15, +5 por queijo pego na Disputa do queijo) · Zera {0}
+693|Queijo ganho online nesta semana (vitória 90, empate 40, derrota 15, +5 por queijo pego no Tesouro de Doces) · Zera {0}
 694|Não foi possível conectar ao servidor de ranking. Tente mais tarde
 695|Ninguém aqui ainda. Jogue uma partida online para entrar!
 696|Ninguém ganhou queijo nesta semana
@@ -810,7 +810,7 @@
 809|Destaques encerrados
 810|Assistir de novo
 811|Replay completo
-812|Pra Panela
+812|Ensopado de Gelatina
 813|Vire um bolinho · leve pra sua panela, quem fizer 5 primeiro vence
 814|Transforme os rivais em bolinhos e leve pra sua panela! 5 na panela vence
 815|Vira bolinho, pra panela!
@@ -841,7 +841,7 @@
 840|Cozinhe na panela para ver o efeito
 841|Primeiro do mundo
 842|Ninguém ainda
-843|Caldeirão de regras
+843|Caldeirão Mistura
 844|Jogue ingredientes no caldeirão · Cada prato muda as regras · Quem fizer 5 vence
 845|Jogue ingredientes no caldeirão para cozinhar. Quem fizer 5 pratos primeiro vence!
 846|Jogue comida, mude as regras!
@@ -906,8 +906,8 @@
 905|Subornamos o Rei Rato! Ele vai atrás do rival
 906|O Rei Rato virou contra nós! Dê queijo para recuperá-lo
 907|O rival subornou o Rei Rato! Dê queijo para recuperá-lo
-908|Sopa da troca
-909|Futebol de queijo · Acerte um rival com a sopa da troca e controle o corpo dele por 8 s
+908|Gelatina da Troca
+909|Chute Gelatina · Acerte um rival com a sopa da troca e controle o corpo dele por 8 s
 910|Jogue a sopa da troca e controle um rival. Quem fizer 2 gols vence!
 911|Acerte um rival, troque de corpo!
 912|Apareceu uma tigela de sopa da troca!

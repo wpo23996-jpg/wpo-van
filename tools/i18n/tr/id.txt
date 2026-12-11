@@ -22,9 +22,9 @@
 21|Gudang Keju
 22|Dapur Hijau
 23|Lapangan Oven Panas
-24|Pertahanan Kompor
-25|Rebutan Keju
-26|Sepak Bola Keju
+24|Benteng Puding
+25|Rebutan Permen
+26|Tendangan Jeli
 27|Tower defense aksi · Tahan 5 gelombang
 28|Tawuran keju · Kabut menyempit, kumpulkan 10
 29|Lapangan dapur · Pukul bola keju ke gawang oven
@@ -160,7 +160,7 @@
 159|Hadiah Akhir +45
 160|Lv.30 membuka: Koki Mecha
 161|Misi Harian
-162|Kalahkan 15 tikus di Pertahanan Kompor
+162|Kalahkan 15 tikus di Benteng Puding
 163|Kumpulkan total 50 keju
 164|Pasang 4 menara pertahanan
 165|Aktifkan Deluxe
@@ -301,7 +301,7 @@
 300|Kirim
 301|Online belum tersedia: lawan bicaramu AI dan membalas otomatis
 302|Madu + cabai = kritikal karamel!
-303|Rebutan Keju: kumpulkan 10 keju dan bertahan untuk menang.
+303|Rebutan Permen: kumpulkan 10 keju dan bertahan untuk menang.
 304|Kalau tumbang, kejumu jatuh. Hati-hati.
 305|Simpan super sampai penuh lalu balikkan keadaan.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Intel
 592|Berkas Raja Tikus
 593|Edisi {0}
-594|Tikus evolusi di Pertahanan Kompor minggu ini
+594|Tikus evolusi di Benteng Puding minggu ini
 595|Ensiklopedia Tikus
 596|Belum ada info untuk halaman ini
 597|Belum pernah dilawan
 598|Dikalahkan: {0}
 599|Keahlian
 600|Kelemahan
-601|Muncul di: Pertahanan Kompor
+601|Muncul di: Benteng Puding
 602|???
 603|MINGGU INI
 604|Sampel Evolusi
-605|Belum pernah bertemu.\nTemui di Pertahanan Kompor untuk membuka halaman ini.
-606|Muncul di Pertahanan Kompor minggu ini
+605|Belum pernah bertemu.\nTemui di Benteng Puding untuk membuka halaman ini.
+606|Muncul di Benteng Puding minggu ini
 607|Tikus Basah
 608|Tikus Tutup Panci
 609|Tikus Penggali
@@ -691,7 +691,7 @@
 690|Menghubungkan ke server peringkat…
 691|Server peringkat belum aktif, jadi papan global belum bisa dilihat
 692|Lencana dibagikan tiap minggu: {0} ({1} lagi) · Main {2} pertandingan peringkat minggu ini untuk ikut · Lawan AI tidak dihitung
-693|Keju dari pertandingan online minggu ini (menang 90, seri 40, kalah 15, +5 tiap keju yang diambil di Rebut Keju) · Direset {0}
+693|Keju dari pertandingan online minggu ini (menang 90, seri 40, kalah 15, +5 tiap keju yang diambil di Rebutan Permen) · Direset {0}
 694|Tidak bisa terhubung ke server peringkat. Coba lagi nanti
 695|Belum ada siapa pun. Main satu pertandingan online untuk masuk!
 696|Belum ada yang dapat keju minggu ini
@@ -810,7 +810,7 @@
 809|Sorotan selesai
 810|Tonton lagi
 811|Tayangan Penuh
-812|Masuk Panci
+812|Rebusan Jeli
 813|Jadikan bakpao · panggul ke panci timmu, pertama ke 5 menang
 814|Jadikan lawan bakpao dan panggul ke panci timmu! 5 masuk panci menang
 815|Bakpao-kan, masukkan panci!
@@ -841,7 +841,7 @@
 840|Masak di panci untuk melihat efeknya
 841|Pertama di dunia
 842|Belum ada
-843|Kuali Aturan
+843|Kuali Campur Aduk
 844|Lempar bahan ke kuali · Tiap hidangan mengubah aturan · Pertama buat 5 menang
 845|Lempar bahan ke kuali untuk memasak. Yang pertama membuat 5 hidangan menang!
 846|Lempar makanan, ubah aturan!
@@ -906,8 +906,8 @@
 905|Kita menyuap Raja Tikus! Ia mengejar lawan
 906|Raja Tikus berbalik melawan kita! Beri keju untuk merebutnya kembali
 907|Lawan menyuap Raja Tikus! Beri keju untuk merebutnya kembali
-908|Sup Tukar Badan
-909|Sepak Bola Keju · Siram lawan dengan Sup Tukar Badan dan kendalikan tubuhnya 8 dtk
+908|Jeli Tukar Badan
+909|Tendangan Jeli · Siram lawan dengan Sup Tukar Badan dan kendalikan tubuhnya 8 dtk
 910|Siram Sup Tukar Badan untuk kendalikan lawan. Pertama 2 gol menang!
 911|Siram lawan, tukar badan!
 912|Semangkuk Sup Tukar Badan muncul!

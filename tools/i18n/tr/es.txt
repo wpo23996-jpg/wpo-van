@@ -22,9 +22,9 @@
 21|Bodega de quesos
 22|Cocina verde
 23|Campo del horno ardiente
-24|Defensa del fogón
-25|Choque de queso
-26|Fútbol de queso
+24|Fortaleza de Flan
+25|Botín de Caramelos
+26|Patada Gelatina
 27|Defensa de torres de acción · Aguanta 5 oleadas
 28|Pelea de queso · La niebla se cierra, junta 10
 29|Cancha de cocina · Golpea la bola de queso hacia el horno
@@ -160,7 +160,7 @@
 159|Recompensa final +45
 160|Nv.30 desbloquea: Chef meca
 161|Misiones diarias
-162|Derrota 15 ratas en Defensa del fogón
+162|Derrota 15 ratas en Fortaleza de Flan
 163|Consigue 50 quesos en total
 164|Coloca 4 torres de defensa
 165|Activar Deluxe
@@ -301,7 +301,7 @@
 300|Enviar
 301|El juego en línea aún no está activo: es una IA que responde sola
 302|¡Miel + chile = crítico de caramelo!
-303|Choque de queso: junta 10 quesos y aguanta para ganar.
+303|Botín de Caramelos: junta 10 quesos y aguanta para ganar.
 304|Si te derriban, sueltas tu queso. Ten cuidado.
 305|Guarda tu súper hasta llenarlo y da la vuelta a la partida.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Informe
 592|Expediente del Rey Rata
 593|Número {0}
-594|Ratas evolucionadas en Defensa del fogón esta semana
+594|Ratas evolucionadas en Fortaleza de Flan esta semana
 595|Ratadex
 596|Aún no hay información para esta página
 597|Aún no te has enfrentado
 598|Derrotadas: {0}
 599|Habilidad
 600|Debilidad
-601|Aparece en: Defensa del fogón
+601|Aparece en: Fortaleza de Flan
 602|???
 603|SEMANA
 604|Muestras de evolución
-605|Aún no la has visto.\nEncuéntrala en Defensa del fogón para desbloquear esta página.
-606|En Defensa del fogón esta semana
+605|Aún no la has visto.\nEncuéntrala en Fortaleza de Flan para desbloquear esta página.
+606|En Fortaleza de Flan esta semana
 607|Rata empapada
 608|Rata tapadera
 609|Rata excavadora
@@ -691,7 +691,7 @@
 690|Conectando con el servidor de clasificación…
 691|El servidor de clasificación aún no está activo; la clasificación global no está disponible
 692|Las insignias se otorgan cada semana: {0} (en {1}) · Juega {2} partidas clasificatorias esta semana para participar · Las partidas contra IA no cuentan
-693|Queso ganado online esta semana (victoria 90, empate 40, derrota 15, +5 por queso recogido en Batalla de queso) · Se reinicia {0}
+693|Queso ganado online esta semana (victoria 90, empate 40, derrota 15, +5 por queso recogido en Botín de Caramelos) · Se reinicia {0}
 694|No se puede conectar con el servidor de clasificación. Inténtalo más tarde
 695|Aún no hay nadie. ¡Juega una partida online para aparecer!
 696|Nadie ha ganado queso esta semana
@@ -810,7 +810,7 @@
 809|Destacados terminados
 810|Ver de nuevo
 811|Repetición completa
-812|Al Caldero
+812|Guiso de Gelatina
 813|Conviértelo en bola de masa · llévalo a tu caldero, gana quien llegue a 5
 814|¡Convierte a los rivales en bolas de masa y llévalos a tu caldero! 5 en el caldero ganan
 815|¡Hazlo bola y al caldero!
@@ -841,7 +841,7 @@
 840|Cocínalo en la olla para ver su efecto
 841|Primero mundial
 842|Nadie todavía
-843|Olla de reglas
+843|Olla Revoltijo
 844|Echa ingredientes a la olla · Cada plato cambia las reglas · Gana quien haga 5
 845|Echa ingredientes a la olla para cocinar. ¡Gana quien haga 5 platos primero!
 846|¡Echa comida, cambia las reglas!
@@ -906,8 +906,8 @@
 905|¡Sobornamos al Rey Rata! Va a por el rival
 906|¡El Rey Rata se volvió contra nosotros! Dale queso para recuperarlo
 907|¡El rival sobornó al Rey Rata! Dale queso para recuperarlo
-908|Sopa de cambio
-909|Fútbol de queso · Salpica a un rival con sopa de cambio y controla su cuerpo 8 s
+908|Gelatina de Cambio
+909|Patada Gelatina · Salpica a un rival con sopa de cambio y controla su cuerpo 8 s
 910|¡Lanza la sopa de cambio y controla a un rival! ¡Gana quien marque 2 goles!
 911|¡Salpica a un rival y cambia de cuerpo!
 912|¡Apareció un tazón de sopa de cambio!

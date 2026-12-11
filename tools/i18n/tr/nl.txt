@@ -22,9 +22,9 @@
 21|Kaaskelder
 22|Groene keuken
 23|Hete-ovenveld
-24|Fornuisverdediging
-25|Kaasclash
-26|Kaasvoetbal
+24|Puddingburcht
+25|Snoepschat
+26|Wiebeltrap
 27|Actie-torenverdediging · Houd 5 golven stand
 28|Kaasknokpartij · Krimpende mist, verzamel 10
 29|Keukenveld · Mep de kaasbal met de pan in de ovengoal
@@ -160,7 +160,7 @@
 159|Eindbeloning +45
 160|Lv.30 ontgrendelt: Mecha-chef
 161|Dagopdrachten
-162|Versla 15 ratten in Fornuisverdediging
+162|Versla 15 ratten in Puddingburcht
 163|Verzamel in totaal 50 kaas
 164|Plaats 4 verdedigingstorens
 165|Deluxe activeren
@@ -301,7 +301,7 @@
 300|Versturen
 301|Online is nog niet live: dit is een AI die automatisch antwoordt
 302|Honing plus peper geeft een karamel-voltreffer!
-303|Kaasclash: verzamel 10 kaas en houd vol om te winnen.
+303|Snoepschat: verzamel 10 kaas en houd vol om te winnen.
 304|Ga je knock-out, dan laat je je kaas vallen. Pas op.
 305|Spaar je super tot hij vol is en draai het spel om.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Info
 592|Rattenkoning-dossier
 593|Editie {0}
-594|Geëvolueerde ratten in Fornuisverdediging deze week
+594|Geëvolueerde ratten in Puddingburcht deze week
 595|Rattendex
 596|Nog geen info voor deze pagina
 597|Nog niet tegengekomen
 598|Verslagen: {0}
 599|Kunstje
 600|Zwakte
-601|Te vinden in: Fornuisverdediging
+601|Te vinden in: Puddingburcht
 602|???
 603|WEEK
 604|Evolutiestalen
-605|Nog niet ontmoet.\nKom hem tegen in Fornuisverdediging om deze pagina te ontgrendelen.
-606|Deze week in Fornuisverdediging
+605|Nog niet ontmoet.\nKom hem tegen in Puddingburcht om deze pagina te ontgrendelen.
+606|Deze week in Puddingburcht
 607|Natte rat
 608|Dekselrat
 609|Graafrat
@@ -691,7 +691,7 @@
 690|Verbinden met de ranglijstserver…
 691|De ranglijstserver is nog niet online; de wereldranglijst is niet beschikbaar
 692|Rangbadges worden wekelijks uitgereikt: {0} (over {1}) · Speel deze week {2} ranked potjes om mee te doen · Potjes tegen AI tellen niet
-693|Kaas verdiend in online potjes deze week (winst 90, gelijk 40, verlies 15, +5 per opgepakte kaas in Kaasgevecht) · Reset {0}
+693|Kaas verdiend in online potjes deze week (winst 90, gelijk 40, verlies 15, +5 per opgepakte kaas in Snoepschat) · Reset {0}
 694|Ranglijstserver niet bereikbaar. Probeer het later opnieuw
 695|Nog niemand hier. Speel een online potje om erop te komen!
 696|Deze week heeft nog niemand kaas verdiend
@@ -810,7 +810,7 @@
 809|Hoogtepunten afgelopen
 810|Opnieuw kijken
 811|Volledige herhaling
-812|In de Pan
+812|Gelei-stoofpot
 813|Sla tot knoedel · draag naar je eigen pan, eerst bij 5 wint
 814|Sla tegenstanders tot knoedels en draag ze naar je pan! 5 in de pan wint
 815|Knoedel ze, in de pan!
@@ -841,7 +841,7 @@
 840|Kook het in de pot om het effect te zien
 841|Wereldprimeur
 842|Nog niemand
-843|Pot vol regels
+843|Mengelmoespot
 844|Gooi ingrediënten in de pot · Elk gerecht verandert de regels · Eerst 5 wint
 845|Gooi ingrediënten in de pot om te koken. Wie eerst 5 gerechten maakt, wint!
 846|Gooi eten, verander de regels!
@@ -906,8 +906,8 @@
 905|We hebben de Rattenkoning omgekocht! Hij gaat op de vijand af
 906|De Rattenkoning keert zich tegen ons! Voer kaas om hem terug te winnen
 907|De vijand heeft de Rattenkoning omgekocht! Voer kaas om hem terug te winnen
-908|Wisselsoep
-909|Kaasvoetbal · Raak een tegenstander met wisselsoep en bestuur 8 s zijn lijf
+908|Wisselgelei
+909|Wiebeltrap · Raak een tegenstander met wisselsoep en bestuur 8 s zijn lijf
 910|Gooi wisselsoep en bestuur een tegenstander. Wie eerst 2 keer scoort, wint!
 911|Raak een tegenstander, wissel van lijf!
 912|Er is een kom wisselsoep verschenen!

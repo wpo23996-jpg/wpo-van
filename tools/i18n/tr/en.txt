@@ -26,7 +26,7 @@
 25|Candy Hoard
 26|Jiggle Kick
 27|Action Tower Defense · Build towers, survive 5 waves
-28|Candy Hoard · Shrinking fog, collect 10
+28|Cheese Brawl · Shrinking fog, collect 10
 29|Kitchen Pitch · Swing the pan to smash the cheese ball into the oven goal
 30|Campaign
 31|Nine kitchens, all the way to the Imperial Hall

@@ -22,9 +22,9 @@
 21|Ostekjeller
 22|Grønt kjøkken
 23|Varmovnsbanen
-24|Komfyrforsvar
-25|Ostekamp
-26|Ostefotball
+24|Puddingborgen
+25|Godteskatten
+26|Gelé-spark
 27|Action-tårnforsvar · Hold ut 5 bølger
 28|Osteslagsmål · Krympende tåke, samle 10
 29|Kjøkkenbane · Slå osteballen med pannen i ovnsmålet
@@ -160,7 +160,7 @@
 159|Sluttbelønning +45
 160|Nv.30 låser opp: Mecha-kokk
 161|Dagens oppdrag
-162|Beseir 15 rotter i Komfyrforsvar
+162|Beseir 15 rotter i Puddingborgen
 163|Samle totalt 50 oster
 164|Plasser 4 forsvarstårn
 165|Aktiver Deluxe
@@ -301,7 +301,7 @@
 300|Send
 301|Nettspill er ikke åpent ennå: dette er en KI som svarer selv
 302|Honning pluss chili gir karamell-kritisk!
-303|Ostekamp: samle 10 oster og hold ut for å vinne.
+303|Godteskatten: samle 10 oster og hold ut for å vinne.
 304|Blir du slått ut, mister du osten din. Vær forsiktig.
 305|Spar superen til den er full, og snu kampen.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Info
 592|Rottekongens mappe
 593|Utgave {0}
-594|Utviklede rotter i Komfyrforsvar denne uken
+594|Utviklede rotter i Puddingborgen denne uken
 595|Rotteleksikon
 596|Ingen info for denne siden ennå
 597|Ikke møtt ennå
 598|Beseiret: {0}
 599|Triks
 600|Svakhet
-601|Finnes i: Komfyrforsvar
+601|Finnes i: Puddingborgen
 602|???
 603|UKE
 604|Evolusjonsprøver
-605|Ikke møtt ennå.\nMøt den i Komfyrforsvar for å låse opp siden.
-606|I Komfyrforsvar denne uken
+605|Ikke møtt ennå.\nMøt den i Puddingborgen for å låse opp siden.
+606|I Puddingborgen denne uken
 607|Våt rotte
 608|Lokkrotte
 609|Graverotte
@@ -691,7 +691,7 @@
 690|Kobler til rangeringsserveren…
 691|Rangeringsserveren er ikke åpnet ennå, så verdenslisten er ikke tilgjengelig
 692|Rangmerker deles ut hver uke: {0} (om {1}) · Spill {2} rangerte kamper denne uken for å være med · Kamper mot AI teller ikke
-693|Ost vunnet i nettkamper denne uken (seier 90, uavgjort 40, tap 15, +5 per ost plukket opp i Ostekamp) · Nullstilles {0}
+693|Ost vunnet i nettkamper denne uken (seier 90, uavgjort 40, tap 15, +5 per ost plukket opp i Godteskatten) · Nullstilles {0}
 694|Får ikke kontakt med rangeringsserveren. Prøv igjen senere
 695|Ingen her ennå. Spill én nettkamp for å komme med!
 696|Ingen har vunnet ost denne uken
@@ -810,7 +810,7 @@
 809|Høydepunktene er ferdige
 810|Se igjen
 811|Hele reprisen
-812|I gryta
+812|Gelégryte
 813|Slå til en dumpling · bær den til gryta di, først til 5 vinner
 814|Slå motstanderne til dumplinger og bær dem til gryta di! 5 i gryta vinner
 815|Lag dumpling, i gryta!
@@ -841,7 +841,7 @@
 840|Lag den i gryta for å se effekten
 841|Verdens første
 842|Ingen ennå
-843|Regelgryta
+843|Miksegryta
 844|Kast ingredienser i gryta · Hver rett endrer reglene · Først til 5 vinner
 845|Kast ingredienser i gryta for å lage retter. Først til 5 retter vinner!
 846|Kast mat, endre reglene!
@@ -906,8 +906,8 @@
 905|Vi bestakk rottekongen! Den går etter motstanderne
 906|Rottekongen vendte seg mot oss! Gi ost for å vinne den tilbake
 907|Motstanderne bestakk rottekongen! Gi ost for å vinne den tilbake
-908|Byttesuppe
-909|Ostefotball · Sprut byttesuppe på en motstander og styr kroppen hans i 8 s
+908|Byttegelé
+909|Gelé-spark · Sprut byttesuppe på en motstander og styr kroppen hans i 8 s
 910|Sprut byttesuppe og styr en motstander. Først til 2 mål vinner!
 911|Treff en motstander, bytt kropp!
 912|En bolle byttesuppe dukket opp!

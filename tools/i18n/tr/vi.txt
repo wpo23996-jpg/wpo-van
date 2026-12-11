@@ -22,9 +22,9 @@
 21|Hầm phô mai
 22|Bếp xanh
 23|Sân lò nóng
-24|Thủ thành bếp lò
-25|Tranh phô mai
-26|Bóng đá phô mai
+24|Pháo đài Bánh flan
+25|Kho Kẹo
+26|Cú sút Thạch
 27|Thủ thành hành động · Xây tháp, giữ 5 đợt chuột
 28|Hỗn chiến phô mai · Sương độc thu hẹp, gom đủ 10
 29|Sân bếp · Vung chảo đánh bóng phô mai vào khung lò
@@ -160,7 +160,7 @@
 159|Thưởng cuối +45
 160|Cấp 30 mở: Đầu bếp Mecha
 161|Nhiệm vụ ngày
-162|Hạ 15 con chuột trong Thủ thành bếp lò
+162|Hạ 15 con chuột trong Pháo đài Bánh flan
 163|Tích lũy 50 phô mai
 164|Đặt 4 tháp phòng thủ
 165|Kích hoạt Cao cấp
@@ -301,7 +301,7 @@
 300|Gửi
 301|Chưa mở trực tuyến: đối phương là AI, sẽ tự trả lời
 302|Mật ong + ớt, kích hoạt chí mạng caramel!
-303|Tranh phô mai: giành 10 phô mai và giữ vững để thắng.
+303|Kho Kẹo: giành 10 phô mai và giữ vững để thắng.
 304|Bị hạ gục sẽ rơi phô mai đang cầm, cẩn thận nhé.
 305|Tích đầy tuyệt chiêu rồi tung, xoay chuyển cục diện.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Tình báo
 592|Hồ sơ Vua Chuột
 593|Số {0}
-594|Chuột tiến hóa trong Thủ thành bếp lò tuần này
+594|Chuột tiến hóa trong Pháo đài Bánh flan tuần này
 595|Bách khoa Chuột
 596|Trang này chưa có tin tình báo
 597|Chưa từng giao đấu
 598|Đã hạ: {0}
 599|Bản lĩnh
 600|Điểm yếu
-601|Xuất hiện ở: Thủ thành bếp lò
+601|Xuất hiện ở: Pháo đài Bánh flan
 602|???
 603|TUẦN NÀY
 604|Mẫu tiến hóa
-605|Chưa gặp.\nGặp nó trong Thủ thành bếp lò để mở trang này.
-606|Xuất hiện trong Thủ thành tuần này
+605|Chưa gặp.\nGặp nó trong Pháo đài Bánh flan để mở trang này.
+606|Xuất hiện trong Pháo đài Bánh flan tuần này
 607|Chuột Ướt
 608|Chuột Nắp Nồi
 609|Chuột Đào Hang
@@ -691,7 +691,7 @@
 690|Đang kết nối máy chủ xếp hạng…
 691|Máy chủ xếp hạng chưa mở, tạm thời chưa xem được bảng toàn cầu
 692|Huy hiệu hạng trao mỗi tuần: {0} (còn {1}) · Đánh đủ {2} trận xếp hạng tuần này mới được xét · Trận đấu AI không tính
-693|Phô mai nhận từ trận trực tuyến tuần này (thắng 90, hòa 40, thua 15, Tranh phô mai mỗi miếng nhặt được +5) · Làm mới {0}
+693|Phô mai nhận từ trận trực tuyến tuần này (thắng 90, hòa 40, thua 15, Kho Kẹo mỗi miếng nhặt được +5) · Làm mới {0}
 694|Không kết nối được máy chủ xếp hạng, thử lại sau nhé
 695|Bảng này chưa có ai. Đánh một trận trực tuyến là lên bảng!
 696|Tuần này chưa ai nhận được phô mai
@@ -810,7 +810,7 @@
 809|Điểm nhấn kết thúc
 810|Xem lại
 811|Phát lại toàn bộ
-812|Ném Vào Nồi
+812|Thạch Hầm Loạn
 813|Đánh thành bánh trôi · vác về nồi nhà, ai đủ 5 trước thắng
 814|Đánh đối thủ thành bánh trôi rồi vác về nồi nhà! Đủ 5 người vào nồi là thắng
 815|Thành bánh trôi, vác vào nồi!
@@ -841,7 +841,7 @@
 840|Nấu thử trong nồi để xem hiệu ứng
 841|Đầu tiên thế giới
 842|Chưa ai nấu
-843|Nồi Đổi Luật
+843|Nồi Thập Cẩm
 844|Ném nguyên liệu vào nồi · Mỗi món đổi luật cả sân · Ai nấu đủ 5 món trước thắng
 845|Ném nguyên liệu vào nồi để nấu món. Ai nấu đủ 5 món trước thắng!
 846|Ném đồ ăn, đổi luật chơi!
@@ -906,8 +906,8 @@
 905|Ta đã mua chuộc Vua Chuột! Nó đi cắn đối thủ
 906|Vua Chuột trở mặt lao về phía ta! Mau cho phô mai giành lại
 907|Đối thủ đã mua chuộc Vua Chuột! Mau cho phô mai giành lại
-908|Súp hoán đổi
-909|Bóng đá phô mai · Hắt súp hoán đổi trúng đối thủ, điều khiển cơ thể họ 8 giây
+908|Thạch Hoán Đổi
+909|Cú sút Thạch · Hắt súp hoán đổi trúng đối thủ, điều khiển cơ thể họ 8 giây
 910|Hắt súp để điều khiển đối thủ. Ai ghi 2 bàn trước thắng!
 911|Hắt trúng đối thủ, đổi thân xác!
 912|Một bát súp hoán đổi xuất hiện!

@@ -22,9 +22,9 @@
 21|Käsekeller
 22|Grüne Küche
 23|Heißofen-Feld
-24|Herdverteidigung
-25|Käse-Clash
-26|Käsefußball
+24|Puddingfestung
+25|Bonbon-Beute
+26|Wackel-Kick
 27|Action-Tower-Defense · 5 Wellen mit Türmen halten
 28|Käse-Keilerei · Giftnebel schrumpft, sammle 10
 29|Küchenplatz · Schlag den Käseball mit der Pfanne ins Ofentor
@@ -160,7 +160,7 @@
 159|Endbelohnung +45
 160|Lv.30 schaltet frei: Mecha-Koch
 161|Tagesaufgaben
-162|Besiege 15 Ratten in der Herdverteidigung
+162|Besiege 15 Ratten in der Puddingfestung
 163|Sammle insgesamt 50 Käse
 164|Platziere 4 Verteidigungstürme
 165|Deluxe aktivieren
@@ -301,7 +301,7 @@
 300|Senden
 301|Online noch nicht live: Das ist eine KI und antwortet automatisch
 302|Honig plus Chili löst Karamell-Kritisch aus!
-303|Käse-Clash: Sammle 10 Käse und halte durch, um zu gewinnen.
+303|Bonbon-Beute: Sammle 10 Käse und halte durch, um zu gewinnen.
 304|Wirst du umgehauen, verlierst du deinen Käse. Vorsicht.
 305|Spar dein Super auf, bis es voll ist, und dreh das Spiel.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Infos
 592|Rattenkönig-Akte
 593|Ausgabe {0}
-594|Evolutionsratten in der Herdverteidigung diese Woche
+594|Evolutionsratten in der Puddingfestung diese Woche
 595|Rattenlexikon
 596|Für diese Seite gibt es noch keine Infos
 597|Noch nicht bekämpft
 598|Besiegt: {0}
 599|Trick
 600|Schwäche
-601|Fundort: Herdverteidigung
+601|Fundort: Puddingfestung
 602|???
 603|WOCHE
 604|Evolutionsproben
-605|Noch nicht getroffen.\nBegegne ihr in der Herdverteidigung, um diese Seite freizuschalten.
-606|Diese Woche in der Herdverteidigung
+605|Noch nicht getroffen.\nBegegne ihr in der Puddingfestung, um diese Seite freizuschalten.
+606|Diese Woche in der Puddingfestung
 607|Nassratte
 608|Deckelratte
 609|Buddelratte
@@ -691,7 +691,7 @@
 690|Verbinde mit dem Ranglisten-Server…
 691|Der Ranglisten-Server ist noch nicht online, die Weltrangliste ist nicht verfügbar
 692|Rangabzeichen werden wöchentlich vergeben: {0} (in {1}) · Spiele diese Woche {2} Ranked-Matches, um teilzunehmen · KI-Matches zählen nicht
-693|Diese Woche online verdienter Käse (Sieg 90, Remis 40, Niederlage 15, +5 pro Käse im Käse-Kampf) · Zurückgesetzt {0}
+693|Diese Woche online verdienter Käse (Sieg 90, Remis 40, Niederlage 15, +5 pro Käse in Bonbon-Beute) · Zurückgesetzt {0}
 694|Ranglisten-Server nicht erreichbar. Versuch es später nochmal
 695|Noch niemand hier. Spiel ein Online-Match, um reinzukommen!
 696|Diese Woche hat noch niemand Käse verdient
@@ -810,7 +810,7 @@
 809|Highlights beendet
 810|Nochmal ansehen
 811|Ganze Wiederholung
-812|Ab in den Topf
+812|Wackelpudding-Eintopf
 813|Zum Knödel hauen · in den eigenen Topf tragen, wer zuerst 5 hat, gewinnt
 814|Hau Gegner zu Knödeln und trag sie in deinen Topf! 5 im Topf gewinnen
 815|Knödel machen, ab in den Topf!
@@ -841,7 +841,7 @@
 840|Koche es im Topf, um die Wirkung zu sehen
 841|Weltpremiere
 842|Noch niemand
-843|Topf-Regeln
+843|Mischmasch-Topf
 844|Zutaten in den Topf werfen · Jedes Gericht ändert die Regeln · Wer zuerst 5 hat, gewinnt
 845|Wirf Zutaten in den Topf und koche Gerichte. Wer zuerst 5 hat, gewinnt!
 846|Zutaten werfen, Regeln ändern!
@@ -906,8 +906,8 @@
 905|Wir haben den Rattenkönig bestochen! Er geht auf die Gegner los
 906|Der Rattenkönig ist übergelaufen! Füttere Käse, um ihn zurückzuholen
 907|Die Gegner haben den Rattenkönig bestochen! Füttere Käse, um ihn zurückzuholen
-908|Tauschsuppe
-909|Käsefußball · Triff einen Gegner mit Tauschsuppe und steuere 8 s seinen Körper
+908|Tausch-Wackelpudding
+909|Wackel-Kick · Triff einen Gegner mit Tauschsuppe und steuere 8 s seinen Körper
 910|Tauschsuppe werfen, Gegner steuern. Wer zuerst 2 Tore schießt, gewinnt!
 911|Gegner treffen, Körper tauschen!
 912|Eine Schüssel Tauschsuppe ist aufgetaucht!

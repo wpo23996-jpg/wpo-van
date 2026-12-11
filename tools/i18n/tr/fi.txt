@@ -22,9 +22,9 @@
 21|Juustokellari
 22|Vihreä keittiö
 23|Kuuman uunin kenttä
-24|Lieden puolustus
-25|Juustokahakka
-26|Juustojalkapallo
+24|Vanukaslinna
+25|Karkkiaarre
+26|Hyytelöpotku
 27|Toimintatornipuolustus · Kestä 5 aaltoa
 28|Juustorähinä · Kutistuva sumu, kerää 10
 29|Keittiökenttä · Lyö juustopallo pannulla uunimaaliin
@@ -160,7 +160,7 @@
 159|Loppupalkinto +45
 160|Taso 30 avaa: Mecha-kokki
 161|Päivän tehtävät
-162|Voita 15 rottaa Lieden puolustuksessa
+162|Voita 15 rottaa tilassa Vanukaslinna
 163|Kerää yhteensä 50 juustoa
 164|Aseta 4 puolustustornia
 165|Aktivoi Deluxe
@@ -301,7 +301,7 @@
 300|Lähetä
 301|Verkkopeli ei ole vielä auki: tämä on tekoäly, joka vastaa itse
 302|Hunaja ja chili laukaisevat karamellikriittisen!
-303|Juustokahakka: kerää 10 juustoa ja pidä ne voittaaksesi.
+303|Karkkiaarre: kerää 10 juustoa ja pidä ne voittaaksesi.
 304|Tyrmättynä pudotat juustosi. Ole varovainen.
 305|Säästä superisi, kunnes se on täynnä, ja käännä peli.
 306|Stove Brawl
@@ -592,19 +592,19 @@
 591|Tiedot
 592|Rottakuninkaan kansio
 593|Numero {0}
-594|Kehittyneet rotat Lieden puolustuksessa tällä viikolla
+594|Kehittyneet rotat tilassa Vanukaslinna tällä viikolla
 595|Rottahakemisto
 596|Tälle sivulle ei ole vielä tietoja
 597|Ei vielä kohdattu
 598|Voitettu: {0}
 599|Taito
 600|Heikkous
-601|Esiintyy: Lieden puolustus
+601|Esiintyy: Vanukaslinna
 602|???
 603|VIIKKO
 604|Evoluutionäytteet
-605|Ei vielä tavattu.\nKohtaa se Lieden puolustuksessa avataksesi sivun.
-606|Lieden puolustuksessa tällä viikolla
+605|Ei vielä tavattu.\nKohtaa se tilassa Vanukaslinna avataksesi sivun.
+606|Tilassa Vanukaslinna tällä viikolla
 607|Märkä rotta
 608|Kansirotta
 609|Kaivajarotta
@@ -691,7 +691,7 @@
 690|Yhdistetään tulospalvelimeen…
 691|Tulospalvelin ei ole vielä käytössä, joten maailman tulostaulua ei näy
 692|Tasomerkit jaetaan viikoittain: {0} (vielä {1}) · Pelaa tällä viikolla {2} ranked-ottelua osallistuaksesi · Tekoälyottelut eivät lasketa
-693|Tällä viikolla verkko-otteluista saatu juusto (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta Juustokahakassa poimitusta) · Nollautuu {0}
+693|Tällä viikolla verkko-otteluista saatu juusto (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta tilassa Karkkiaarre poimitusta) · Nollautuu {0}
 694|Tulospalvelimeen ei saada yhteyttä. Yritä myöhemmin uudelleen
 695|Täällä ei ole vielä ketään. Pelaa yksi verkko-ottelu päästäksesi listalle!
 696|Kukaan ei ole vielä saanut juustoa tällä viikolla
@@ -810,7 +810,7 @@
 809|Kohokohdat päättyivät
 810|Katso uudelleen
 811|Koko uusinta
-812|Pataan!
+812|Hyytelöpata
 813|Lyö nyytiksi · kanna omaan pataan, ensimmäinen 5:een voittaa
 814|Lyö vastustajat nyyteiksi ja kanna omaan pataan! 5 padassa voittaa
 815|Nyytiksi ja pataan!
@@ -841,7 +841,7 @@
 840|Kokkaa se padassa nähdäksesi vaikutuksen
 841|Maailman ensimmäinen
 842|Ei vielä kukaan
-843|Sääntöpata
+843|Sekoituspata
 844|Heitä aineksia pataan · Jokainen ruoka muuttaa sääntöjä · Ensin 5 voittaa
 845|Heitä aineksia pataan ja kokkaa. Ensimmäisenä 5 ruokaa tehnyt voittaa!
 846|Heitä ruokaa, muuta sääntöjä!
@@ -906,8 +906,8 @@
 905|Lahjoimme Rottakuninkaan! Se lähtee vastustajien perään
 906|Rottakuningas kääntyi meitä vastaan! Ruoki juustoa ja voita se takaisin
 907|Vastustajat lahjoivat Rottakuninkaan! Ruoki juustoa ja voita se takaisin
-908|Vaihtokeitto
-909|Juustofutis · Roiskaise vaihtokeittoa vastustajaan ja ohjaa hänen kehoaan 8 s
+908|Vaihtohyytelö
+909|Hyytelöpotku · Roiskaise vaihtokeittoa vastustajaan ja ohjaa hänen kehoaan 8 s
 910|Roiski vaihtokeittoa ja ohjaa vastustajaa. Ensimmäinen 2 maaliin voittaa!
 911|Osu vastustajaan, vaihda kehoa!
 912|Kentälle ilmestyi kulho vaihtokeittoa!
