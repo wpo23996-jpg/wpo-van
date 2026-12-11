@@ -421,7 +421,10 @@ var up_lab: Label = null
 var lv_tex: Texture2D = null
 const TOWER_LV_MAX: int = 3
 var cheese_icon: Texture2D
+var ball_icon: Texture2D   # 足球带球时攻击键上的球图标
 var fog_overlay_tex: Texture2D
+# 2026-12-12 奶酪争霸四角紫色毒雾框关掉：没有毒圈玩法，只是装饰，画面显得杂（要加回改 true）
+const FOG_FRAME: bool = false
 var toy_shader: Shader
 var tex_joy_bg: Texture2D
 var tex_joy_knob: Texture2D
@@ -819,7 +822,15 @@ func _ready() -> void:
 		var pl := AudioStreamPlayer.new()
 		add_child(pl)
 		sfx_players.append(pl)
-	cheese_icon = load(A + "ui/art/icon_cheese.png")
+	# 局内“糖果”图标：正式图 ui/art/icon_candy.png（⑮）到了自动用；没到先借选模式页的果冻糖果徽章，不再显示奶酪
+	if ResourceLoader.exists(A + "ui/art/icon_candy.png"):
+		cheese_icon = load(A + "ui/art/icon_candy.png")
+	elif ResourceLoader.exists(A + "ui/hex_cheese@2x.png"):
+		cheese_icon = load(A + "ui/hex_cheese@2x.png")
+	else:
+		cheese_icon = load(A + "ui/art/icon_cheese.png")
+	if ResourceLoader.exists(A + "ui/hex_soccer@2x.png"):
+		ball_icon = load(A + "ui/hex_soccer@2x.png")
 	if ResourceLoader.exists("res://shaders/toy_stylized.gdshader"):
 		toy_shader = load("res://shaders/toy_stylized.gdshader")
 	tex_joy_bg = load(A + "ui/btn_joy_bg.png")
@@ -6367,28 +6378,28 @@ func _draw_hud() -> void:
 	var vs0: Vector2 = get_viewport().get_visible_rect().size
 	if mode == "cheese":
 		# Soft-feathered glowing bubbly purple poison fog PNG frame matching Target #2!
-		if fog_overlay_tex != null and stew == null and brew == null:   # 把对手下锅没有毒雾，四角不画紫雾框
+		if FOG_FRAME and fog_overlay_tex != null and stew == null and brew == null:   # 把对手下锅没有毒雾，四角不画紫雾框
 			var pulse_s: float = 1.0 + sin(clock * 2.2) * 0.018
 			# 奶酪争霸 3D：毒雾边框放大一些，只压住四个角（和目标图一样），不盖住岛台和木箱
 			var f_sz: Vector2 = vs0 * pulse_s * (1.26 if _c3() else 1.0)
 			hud.draw_texture_rect(fog_overlay_tex, Rect2((vs0 - f_sz) * 0.5, f_sz), false)
 		var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0 + ins4.y, 260.0, 62.0)
-		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 18, Color(0.08, 0.1, 0.16), 3), pill)
+		hud.draw_style_box(_flat(Color(0.23, 0.14, 0.31, 0.9), 18, Color(0.11, 0.06, 0.16), 3), pill)
 		var s_ic: Texture2D = _score_icon()
 		if s_ic != null:
 			hud.draw_texture_rect(s_ic, Rect2(pill.position + Vector2(22, 6), Vector2(54, 50)), false)
 	elif mode == "soccer":
 		# Dark rounded score & timer pill matching Target #1!
 		var sp1 := Rect2(vs0.x * 0.5 - 128.0, 10.0 + ins4.y, 256.0, 58.0)
-		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 22, Color(0.06, 0.08, 0.14), 3), sp1)
+		hud.draw_style_box(_flat(Color(0.23, 0.14, 0.31, 0.9), 22, Color(0.11, 0.06, 0.16), 3), sp1)
 		var sp2 := Rect2(vs0.x * 0.5 - 66.0, 68.0 + ins4.y, 132.0, 38.0)
-		hud.draw_style_box(_flat(Color(0.16, 0.18, 0.28, 0.88), 16, Color(0.06, 0.08, 0.14), 3), sp2)
+		hud.draw_style_box(_flat(Color(0.23, 0.14, 0.31, 0.9), 16, Color(0.11, 0.06, 0.16), 3), sp2)
 		# 踢球方向：改成 3D 地面上的长条（_ball_view 里的 kick_line），这里不再画 2D 箭头
 		pass
 	if _c3() and mode != "guard" and chef.has("hp"):
 		# 照目标影片：左上角奶酪图标 + 绿色血条（主厨生命，满值显示 20/20）
 		var hb := Rect2(62.0 + ins4.x, 22.0 + ins4.y, 190.0, 32.0)
-		hud.draw_style_box(_flat(Color(0.10, 0.13, 0.24, 0.95), 9, Color(0.05, 0.06, 0.14), 3), hb.grow(3.0))
+		hud.draw_style_box(_flat(Color(0.23, 0.14, 0.31, 0.95), 9, Color(0.11, 0.06, 0.16), 3), hb.grow(3.0))
 		var hf: float = clampf(float(chef["hp"]) / 100.0, 0.0, 1.0)
 		if hf > 0.02:
 			hud.draw_style_box(_flat(Color(0.36, 0.86, 0.30), 7, Color(0, 0, 0, 0), 0), Rect2(hb.position, Vector2(hb.size.x * hf, hb.size.y)))
@@ -6396,7 +6407,8 @@ func _draw_hud() -> void:
 		var ht: String = "%d/20" % int(ceil(hf * 20.0))
 		hud.draw_string_outline(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, 6, Color(0.08, 0.10, 0.18))
 		hud.draw_string(font, hb.position + Vector2(0, 24), ht, HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, 22, Color(1, 1, 1))
-		hud.draw_texture_rect(cheese_icon, Rect2(Vector2(10 + ins4.x, 6 + ins4.y), Vector2(66, 60)), false)
+		if mode == "cheese":   # 糖果争霸才显示糖果图标；足球等模式这里只留血条
+			hud.draw_texture_rect(cheese_icon, Rect2(Vector2(12 + ins4.x, 6 + ins4.y), Vector2(62, 62)), false)
 		var ck: int = int(round((_cheese_k(chef) - 1.0) * 100.0))
 		if ck > 0:
 			# 身上奶酪的加成（像荒野乱斗能量方块）：血条下面一行金字
@@ -6420,9 +6432,9 @@ func _draw_hud() -> void:
 	var rk: Vector2 = rh + aim * AIM_KNOB
 	if tex_atk_knob != null:
 		hud.draw_texture_rect(tex_atk_knob, _jrect(rk, Vector2(46, 46), "aim"), false)
-	if mode == "soccer" and is_same(ball_holder, chef) and cheese_icon != null:
+	if mode == "soccer" and is_same(ball_holder, chef) and (ball_icon if ball_icon != null else cheese_icon) != null:
 		# 照荒野乱斗：带球时攻击键换成球的图标（这一下是踢球，不是挥锅）
-		hud.draw_texture_rect(cheese_icon, Rect2(rk - Vector2(40, 37), Vector2(80, 74)), false)
+		hud.draw_texture_rect(ball_icon if ball_icon != null else cheese_icon, Rect2(rk - Vector2(40, 40), Vector2(80, 80)), false)
 	var uh: Vector2 = _ult_home()
 	var charge: float = clampf(float(chef["energy"]) / 100.0, 0.0, 1.0)
 	var charged: bool = charge >= 1.0
@@ -8269,9 +8281,10 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 	tl.text = ("+%d" % trophy_delta) if trophy_delta >= 0 else str(trophy_delta)
 	tl.custom_minimum_size = Vector2(70, 0)
 	pay_row.add_child(tl)
-	if cheese_icon != null:
+	var coin_tex: Texture2D = load(A + "ui/jelly/coin@2x.png") if ResourceLoader.exists(A + "ui/jelly/coin@2x.png") else cheese_icon
+	if coin_tex != null:
 		var pi := TextureRect.new()
-		pi.texture = cheese_icon
+		pi.texture = coin_tex
 		pi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		pi.custom_minimum_size = Vector2(40, 36)

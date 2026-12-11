@@ -23,14 +23,15 @@ uniform sampler2D pat : repeat_enable, filter_linear_mipmap;
 uniform vec2 view = vec2(1280.0, 720.0);
 void fragment() {
 	vec2 uv = UV;
-	// 照目标影片取色：中间偏下最亮的天蓝，四角压暗
-	float d = length((uv - vec2(0.5, 0.62)) * vec2(1.0, 0.55));
-	vec3 col = mix(vec3(0.36, 0.79, 0.94), vec3(0.19, 0.53, 0.82), smoothstep(0.15, 0.65, d));
+	// 2026-12-12 用户：大厅配色要和加载海报一致。改成海报的傍晚色：角色身后暖橙粉逆光，往四周过渡到洋红、深葡萄紫
+	float d = length((uv - vec2(0.5, 0.56)) * vec2(1.0, 0.62));
+	vec3 col = mix(vec3(0.99, 0.62, 0.44), vec3(0.78, 0.30, 0.52), smoothstep(0.0, 0.34, d));
+	col = mix(col, vec3(0.30, 0.14, 0.40), smoothstep(0.30, 0.72, d));
 	// 影片里的厨房暗纹（平底锅、奶酪、叉子、厨师帽……），保持斜向匀速滚动
 	vec2 q = uv * view / 480.0;
 	q -= TIME * vec2(0.012, 0.008);
 	float mark = texture(pat, q).a;
-	col = mix(col, vec3(0.86, 0.95, 1.0), mark * 0.16);
+	col = mix(col, vec3(1.0, 0.86, 0.92), mark * 0.08);
 	COLOR = vec4(col, 1.0);
 }
 """
@@ -1286,7 +1287,7 @@ func _show_page(name_: String, instant: bool = false) -> void:
 	page = name_
 	# 全游戏 UI 统一：高饱和宝蓝->电光蓝渐变 + 持续斜向滚动厨房暗纹（严禁不同界面配色割裂）
 	var looks: Dictionary = {"home": ["", Color(0, 0, 0, 0), ""], "modes": ["", Color(0, 0, 0, 0), "选择战场"], "pass": ["", Color(0, 0, 0, 0), "厨神通行证"],
-		"workshop": ["", Color(0.05, 0.12, 0.32, 0.18), "炮塔工坊"], "shop": ["", Color(0.05, 0.12, 0.32, 0.18), "厨神商店"], "ranked": ["", Color(0, 0, 0, 0), "排位赛"]}
+		"workshop": ["", Color(0.16, 0.05, 0.20, 0.18), "炮塔工坊"], "shop": ["", Color(0.16, 0.05, 0.20, 0.18), "厨神商店"], "ranked": ["", Color(0, 0, 0, 0), "排位赛"]}
 	var blue: bool = String(looks[name_][0]) == ""
 	live_bg.visible = blue
 	bg.visible = not blue
@@ -1696,8 +1697,8 @@ func _build_home() -> void:
 	if not jelly_go:
 		gp = _vgrad(go, Rect2(985, 605, 274, 95), Color(1.0, 0.88, 0.22), Color(0.98, 0.78, 0.10), 6, Color(0.05, 0.05, 0.07), 3)
 		_vpanel(gp, Rect2(3, 66, 268, 26), Color(0.06, 0.06, 0.08), 3)
-	go.add_child(_pic(LC + "cheese.png", Vector2(10, 8), Vector2(58, 54)))
-	home_go_lab = _vlab(go, "开始对战", 42, Rect2(1047, 605, 206, 62), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 10)
+	# 2026-12-12 去掉按钮上的奶酪图（和果冻主题不符），字居中
+	home_go_lab = _vlab(go, "开始对战", 42, Rect2(995, 605, 254, 62), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 10)
 	home_go_diff = _vlab(go, "", 18, Rect2(995, 671, 252, 26), HORIZONTAL_ALIGNMENT_RIGHT, INK if jelly_go else Color(0.92, 0.92, 0.95), 0)
 	if jelly_go:
 		home_go_diff.position.x -= 24.0   # 果冻按钮右下角是圆的，字往里收一点
