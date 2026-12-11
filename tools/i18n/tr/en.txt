@@ -63,7 +63,7 @@
 62|Honey slow plus chili fire triggers a Caramel Sear crit!
 63|Meatballs on burning rats cause a "Sizzle Blast" with bigger splash
 64|Hit honey-slowed rats with meatballs to leave a Sticky Trap
-65|Break crates for cheese. Oil barrels explode when hit
+65|Break crates for candy. Oil barrels explode when hit
 66|Towers upgrade twice and change look when maxed
 67|Mute
 68|Sound
@@ -143,11 +143,11 @@
 142|Stage {0}
 143|Clear the previous stage to unlock
 144|Tower Defense · Stage {0} {1}  |  5 waves · Chili/Honey towers
-145|2 chests (300 cheese)
+145|2 chests (300 coins)
 146|50 Gems
 147|Flip Box
-148|100 Cheese
-149|150 Cheese
+148|100 Coins
+149|150 Coins
 150|10 Gems
 151|Chef Hat (Pass XP +100)
 152|Claimed
@@ -161,13 +161,13 @@
 160|Lv.30 unlocks: Mecha Chef
 161|Daily Quests
 162|Defeat 15 rats in Custard Keep
-163|Collect 50 cheese in total
+163|Pick up 50 candies in total
 164|Place 4 defense towers
 165|Activate Deluxe
 166|Deluxe active, time left: 14 days
 167|Deluxe Pass activated!
 168|Activate Deluxe to claim
-169|Flip Box: 400 cheese
+169|Flip Box: 400 coins
 170|Flip Box: 30 gems
 171|Flip Box: Pass XP +150
 172|Got: {0}
@@ -191,7 +191,7 @@
 190|Locked
 191|Clear stage {0} first
 192|Game Guide
-193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate nibble the pudding; lose all 20 and you lose\n· Break crates for cheese; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on pudding left; more stars, more rewards\n· Spend cheese in the Workshop to permanently upgrade towers
+193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate nibble the pudding; lose all 20 and you lose\n· Break crates for candy; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on pudding left; more stars, more rewards\n· Spend coins in the Workshop to permanently upgrade towers
 194|Chef Skins
 195|Create
 196|Mix your own\nhair, outfit, hat\nweapon, colors
@@ -199,7 +199,7 @@
 198|In Battle
 199|Select
 200|{0} Gems
-201|Cheese +100
+201|Coins +100
 202|Not enough gems
 203|Hero switched
 204|New skin equipped
@@ -215,24 +215,24 @@
 214|Max Level
 215|Upgrade Points ×{0}
 216|Upgrade ({0}      )
-217|Not enough cheese. Play a stage or check the shop
+217|Not enough coins. Play a stage or check the shop
 218|Upgraded! Takes effect next battle
 219|Daily Deal Box
-220|300 Gems + 500 Cheese
+220|300 Gems + 500 Coins
 221|Bought today
 222|¥12  70% OFF
-223|Daily Free Cheese
+223|Daily Free Coins
 224|Come back tomorrow
 225|Claim free
 226|60 Gems
 227|980 Gems
-228|1000 Cheese
-229|3000 Cheese
+228|1000 Coins
+229|3000 Coins
 230|Gem Top-up · Test
-231|Cheese & Boxes
-232|Legendary skins · Cheese · Upgrade points
+231|Coins & Boxes
+232|Legendary skins · Coins · Upgrade points
 233|Not enough gems. Top up above
-234|Cheese +{0}
+234|Coins +{0}
 235|Test Payment
 236|Beta test payment: no real money is charged, items arrive right away.\nWill be replaced by App Store purchases before release.
 237|Cancel
@@ -241,10 +241,10 @@
 240|Gems +{0} received
 241|Legendary Chef Skin
 242|Tower Upgrade Points
-243|A pile of cheese
+243|A pile of coins
 244|{0} · Added to Chef Skins
 245|×{0} · Free upgrade in the Tower Workshop
-246|+{0} Cheese
+246|+{0} Coins
 247|Collect
 248|Heating the pans… {0}%
 249|Wok Alliance
@@ -310,9 +310,9 @@
 309|Blazing Flip
 310|Knocked out! Dropped {0} candy, back in 3s
 311|Wave {0} incoming!
-312|Not enough cheese coins. Defeat rats to earn more
+312|Not enough candy. Defeat rats to earn more
 313|Tower Lv{0}
-314|Not enough cheese coins. Defeat rats and break crates to earn more
+314|Not enough candy. Defeat rats and break crates to earn more
 315|10 cheese! Hold on for {0}s
 316|Enemies have 10 cheese! Knock them out
 317|Chili Flamer  60
@@ -321,7 +321,7 @@
 320|Wave {0}/{1}
 321|Next wave: 0:{0}
 322|Rats left: {0}
-323|Cheese coins {0}
+323|Candy {0}
 324|Hold on {0}s!
 325|   Enemy needs {0}s
 326|SUPER
@@ -330,7 +330,7 @@
 329|"{0}" complete!
 330|"{0}" failed
 331|Held {0}/{1} · Repelled {2}
-332|Cheese {0} · Repelled {1}
+332|Candy {0} · Repelled {1}
 333|Play Again
 334|{0} knocked out {1}
 335|You
@@ -681,22 +681,22 @@
 680|{0}d {1}h
 681|{0}h {1}m
 682|Ranked
-683|Weekly Cheese
+683|Weekly Coins
 684|Global
 685|My Country
 686|Rank
 687|Tier Badge
 688|Rank Points
-689|Cheese This Week
+689|Coins This Week
 690|Connecting to the ranking server…
 691|The ranking server isn't live yet, so the global board isn't available
 692|Tier badges are awarded weekly: {0} (in {1}) · Play {2} ranked matches this week to qualify · Bot matches don't count
-693|Cheese earned in online matches this week (win 90, draw 40, loss 15, +5 per candy picked up in Candy Hoard) · Resets {0}
+693|Coins earned in online matches this week (win 90, draw 40, loss 15, +5 per candy picked up in Candy Hoard) · Resets {0}
 694|Can't reach the ranking server. Try again later
 695|No one on this board yet. Play an online match to get on it!
-696|No one has earned cheese this week
+696|No one has earned coins this week
 697|Play an online match to get ranked
-698|No cheese this week yet
+698|No coins this week yet
 699|Your rank appears once you're online
 700|Can't reach the ranking server
 701|Rename
@@ -714,7 +714,7 @@
 713|Country Rank
 714|Ranked Wins
 715|Ranked Matches
-716|Total Cheese
+716|Total Coins
 717|Past Tier Badges
 718|No past badges yet: play {0} ranked matches in a week and get your first one at Monday's award
 719|Shown once connected to the ranking server
@@ -767,8 +767,8 @@
 766|Rank Points {0}
 767|Next payout {0} (in {1})
 768|This week {0}/{1}
-769|Upgrade {0} Cheese
-770|Not enough Cheese
+769|Upgrade {0} Coins
+770|Not enough Coins
 771|Level {0}! Attack and HP +{1}%
 772|7-character code
 773|Team code must be 7 characters

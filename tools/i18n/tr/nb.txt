@@ -63,7 +63,7 @@
 62|Honningbremsing pluss chiliild gir karamell-kritisk!
 63|Kjøttboller på brennende rotter = «wokeksplosjon» med større område
 64|Kjøttboller på honningbremsede rotter etterlater en klissfelle
-65|Knus kasser for ost. Oljetønner eksploderer
+65|Knus kasser for godteri. Oljefat eksploderer
 66|Tårn kan oppgraderes to ganger og endrer utseende på maks
 67|Lydløs
 68|Lyd
@@ -143,11 +143,11 @@
 142|Brett {0}
 143|Fullfør forrige brett for å låse opp
 144|Tårnforsvar · Brett {0} {1}  |  5 bølger · Chili-/honningtårn
-145|2 kister (300 ost)
+145|2 kister (300 mynter)
 146|50 edelsteiner
 147|Overraskelsesboks
-148|100 ost
-149|150 ost
+148|100 mynter
+149|150 mynter
 150|10 edelsteiner
 151|Kokkelue (pass-XP +100)
 152|Hentet
@@ -161,13 +161,13 @@
 160|Nv.30 låser opp: Mecha-kokk
 161|Dagens oppdrag
 162|Beseir 15 rotter i Puddingborgen
-163|Samle totalt 50 oster
+163|Plukk opp 50 godterier totalt
 164|Plasser 4 forsvarstårn
 165|Aktiver Deluxe
 166|Deluxe aktiv, tid igjen: 14 dager
 167|Deluxe-pass aktivert!
 168|Aktiver Deluxe for å hente
-169|Overraskelsesboks: 400 ost
+169|Overraskelsesboks: 400 mynter
 170|Overraskelsesboks: 30 edelsteiner
 171|Overraskelsesboks: pass-XP +150
 172|Fikk: {0}
@@ -191,7 +191,7 @@
 190|Låst
 191|Fullfør brett {0} først
 192|Spillguide
-193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten gnager pudding; mister du alle 20, taper du\n· Knus kasser for ost; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med kjøttboller: klissfelle\n· 1–3 stjerner etter gjenværende pudding; flere stjerner, flere belønninger\n· Bruk ost i verkstedet for å oppgradere tårn for godt
+193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten gnager pudding; mister du alle 20, taper du\n· Knus kasser for godteri; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med kjøttboller: klissfelle\n· 1–3 stjerner etter gjenværende pudding; flere stjerner, flere belønninger\n· Bruk mynter i verkstedet for å oppgradere tårn for godt
 194|Kokkedrakter
 195|Lag
 196|Sett sammen selv\nfrisyre, klær, hatt\nvåpen, farger
@@ -199,7 +199,7 @@
 198|I kamp
 199|Velg
 200|{0} edelsteiner
-201|Ost +100
+201|Mynter +100
 202|For få edelsteiner
 203|Helt byttet
 204|Ny drakt på
@@ -215,24 +215,24 @@
 214|Maks nivå
 215|Oppgrader med poeng ×{0}
 216|Oppgrader ({0}      )
-217|For lite ost. Spill et brett eller sjekk butikken
+217|Ikke nok mynter. Spill et nivå eller se i butikken
 218|Oppgradert! Gjelder fra neste kamp
 219|Dagens tilbud
-220|300 edelsteiner + 500 ost
+220|300 edelsteiner + 500 mynter
 221|Kjøpt i dag
 222|¥12  -70 %
-223|Gratis ost i dag
+223|Daglige gratis mynter
 224|Kom tilbake i morgen
 225|Hent gratis
 226|60 edelsteiner
 227|980 edelsteiner
-228|1000 ost
-229|3000 ost
+228|1000 mynter
+229|3000 mynter
 230|Edelsteiner · Test
-231|Ost og bokser
-232|Legendariske drakter · Ost · Poeng
+231|Mynter og bokser
+232|Legendariske skins · Mynter · Poeng
 233|For få edelsteiner. Fyll på ovenfor
-234|Ost +{0}
+234|Mynter +{0}
 235|Testbetaling
 236|Beta-testbetaling: ingen ekte penger trekkes, alt kommer med en gang.\nByttes ut med App Store-kjøp før lansering.
 237|Avbryt
@@ -241,10 +241,10 @@
 240|Edelsteiner +{0} mottatt
 241|Legendarisk kokkedrakt
 242|Tårnoppgraderingspoeng
-243|En haug med ost
+243|En haug med mynter
 244|{0} · Lagt til i kokkedrakter
 245|×{0} · Gratis oppgradering i tårnverkstedet
-246|+{0} ost
+246|+{0} mynter
 247|Ta imot
 248|Varmer pannene… {0}%
 249|Wokalliansen
@@ -310,9 +310,9 @@
 309|Stor flammesving
 310|Slått ut! Mistet {0} godterier, tilbake om 3 s
 311|Bølge {0} kommer!
-312|For få ostemynter. Beseir rotter for å tjene mer
+312|Ikke nok godteri. Beseir rotter for å tjene mer
 313|Tårn nv{0}
-314|For få ostemynter. Beseir rotter og knus kasser
+314|Ikke nok godteri. Beseir rotter og knus kasser
 315|10 oster! Hold ut {0} s
 316|Motstanderne har 10 oster! Slå dem ut
 317|Chiliflamme  60
@@ -321,7 +321,7 @@
 320|Bølge {0}/{1}
 321|Neste bølge: 0:{0}
 322|Rotter igjen: {0}
-323|Ostemynter {0}
+323|Godteri {0}
 324|Hold ut {0} s!
 325|   Motstander: {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|«{0}» fullført!
 330|«{0}» mislyktes
 331|Holdt {0}/{1} · {2} slått tilbake
-332|Ost {0} · {1} slått tilbake
+332|Godteri {0} · {1} slått tilbake
 333|Spill igjen
 334|{0} slo ut {1}
 335|Du
@@ -681,22 +681,22 @@
 680|{0} d {1} t
 681|{0} t {1} min
 682|Rangert
-683|Ukens ost
+683|Ukens mynter
 684|Hele verden
 685|Mitt land
 686|Plass
 687|Rangmerke
 688|Rangpoeng
-689|Ost denne uken
+689|Mynter denne uken
 690|Kobler til rangeringsserveren…
 691|Rangeringsserveren er ikke åpnet ennå, så verdenslisten er ikke tilgjengelig
 692|Rangmerker deles ut hver uke: {0} (om {1}) · Spill {2} rangerte kamper denne uken for å være med · Kamper mot AI teller ikke
-693|Ost tjent i nettkamper denne uken (seier 90, uavgjort 40, tap 15, +5 per godteri plukket opp i Godteskatten) · Nullstilles {0}
+693|Mynter tjent i nettkamper denne uken (seier 90, uavgjort 40, tap 15, +5 per godteri plukket opp i Godteskatten) · Nullstilles {0}
 694|Får ikke kontakt med rangeringsserveren. Prøv igjen senere
 695|Ingen her ennå. Spill én nettkamp for å komme med!
-696|Ingen har vunnet ost denne uken
+696|Ingen har tjent mynter denne uken
 697|Spill én nettkamp for å komme på listen
-698|Ingen ost denne uken ennå
+698|Ingen mynter denne uken ennå
 699|Plassen din vises når du er på nett
 700|Får ikke kontakt med rangeringsserveren
 701|Gi nytt navn
@@ -714,7 +714,7 @@
 713|Plass i landet
 714|Rangerte seire
 715|Rangerte kamper
-716|Ost totalt
+716|Mynter totalt
 717|Tidligere rangmerker
 718|Ingen tidligere merker ennå: spill {0} rangerte kamper i en uke, så får du det første på mandag
 719|Vises når rangeringsserveren er tilkoblet
@@ -767,8 +767,8 @@
 766|Rangpoeng {0}
 767|Neste utdeling {0} (om {1})
 768|Denne uken {0}/{1}
-769|Oppgrader {0} ost
-770|Ikke nok ost
+769|Oppgrader {0} mynter
+770|Ikke nok mynter
 771|Nivå {0}! Angrep og HP +{1}%
 772|Kode på 7 tegn
 773|Lagkoden har 7 tegn

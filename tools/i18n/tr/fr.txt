@@ -63,7 +63,7 @@
 62|Miel + feu de piment = coup critique Caramel grillé !
 63|Une boulette sur un rat en feu = « Sauté explosif », zone plus grande
 64|Boulette sur un rat ralenti au miel = piège collant
-65|Casse les caisses pour du fromage. Les barils d'huile explosent
+65|Casse les caisses pour des bonbons. Les barils d'huile explosent
 66|Les tours s'améliorent deux fois et changent d'aspect au max
 67|Muet
 68|Son
@@ -143,11 +143,11 @@
 142|Niveau {0}
 143|Termine le niveau précédent pour débloquer
 144|Tower defense · Niveau {0} {1}  |  5 vagues · Tours piment/miel
-145|2 coffres (300 fromages)
+145|2 coffres (300 pièces)
 146|50 gemmes
 147|Boîte surprise
-148|100 fromages
-149|150 fromages
+148|100 pièces
+149|150 pièces
 150|10 gemmes
 151|Toque (XP du pass +100)
 152|Récupéré
@@ -161,13 +161,13 @@
 160|Niv.30 débloque : Chef méca
 161|Quêtes du jour
 162|Vaincs 15 rats en Fort Flan
-163|Récolte 50 fromages au total
+163|Ramasse 50 bonbons au total
 164|Place 4 tours de défense
 165|Activer Deluxe
 166|Deluxe actif, temps restant : 14 j
 167|Pass Deluxe activé !
 168|Active Deluxe pour récupérer
-169|Boîte surprise : 400 fromages
+169|Boîte surprise : 400 pièces
 170|Boîte surprise : 30 gemmes
 171|Boîte surprise : XP du pass +150
 172|Obtenu : {0}
@@ -191,7 +191,7 @@
 190|Verrouillé
 191|Termine d'abord le niveau {0}
 192|Guide du jeu
-193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée grignotent le flan ; perds les 20 et c'est fini\n· Casse les caisses pour du fromage ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux boulettes : piège collant\n· 1 à 3 étoiles selon le flan restant ; plus d'étoiles, plus de récompenses\n· Le fromage améliore les tours pour de bon à l'atelier
+193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée grignotent le flan ; perds les 20 et c'est fini\n· Casse les caisses pour des bonbons ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux boulettes : piège collant\n· 1 à 3 étoiles selon le flan restant ; plus d'étoiles, plus de récompenses\n· Les pièces améliorent les tours pour de bon à l'atelier
 194|Tenues du chef
 195|Créer
 196|Compose ton style\ncoiffure, tenue, chapeau\narme, couleurs
@@ -199,7 +199,7 @@
 198|En combat
 199|Choisir
 200|{0} gemmes
-201|Fromage +100
+201|Pièces +100
 202|Pas assez de gemmes
 203|Héros changé
 204|Nouvelle tenue équipée
@@ -215,24 +215,24 @@
 214|Niveau max
 215|Améliorer avec points ×{0}
 216|Améliorer ({0}      )
-217|Pas assez de fromage. Joue un niveau ou passe à la boutique
+217|Pas assez de pièces. Joue un niveau ou passe à la boutique
 218|Amélioré ! Actif au prochain combat
 219|Coffret du jour
-220|300 gemmes + 500 fromages
+220|300 gemmes + 500 pièces
 221|Acheté aujourd'hui
 222|¥12  -70 %
-223|Fromage gratuit du jour
+223|Pièces gratuites du jour
 224|Reviens demain
 225|Gratuit
 226|60 gemmes
 227|980 gemmes
-228|1000 fromages
-229|3000 fromages
+228|1000 pièces
+229|3000 pièces
 230|Gemmes · Test
-231|Fromage et boîtes
-232|Tenues légendaires · Fromage · Points
+231|Pièces et boîtes
+232|Skins légendaires · Pièces · Points
 233|Pas assez de gemmes. Recharge ci-dessus
-234|Fromage +{0}
+234|Pièces +{0}
 235|Paiement test
 236|Paiement de test : aucun vrai débit, tout arrive aussitôt.\nSera remplacé par les achats App Store avant la sortie.
 237|Annuler
@@ -241,10 +241,10 @@
 240|Gemmes +{0} reçues
 241|Tenue de chef légendaire
 242|Points d'amélioration
-243|Un tas de fromage
+243|Un tas de pièces
 244|{0} · Ajouté aux tenues
 245|×{0} · Amélioration gratuite à l'atelier
-246|+{0} fromages
+246|+{0} pièces
 247|Récupérer
 248|On chauffe les poêles… {0}%
 249|Alliance du wok
@@ -310,9 +310,9 @@
 309|Grand sauté ardent
 310|K.O. ! {0} bonbons perdus, retour dans 3 s
 311|Vague {0} en approche !
-312|Pas assez de pièces fromage. Bats des rats pour en gagner
+312|Pas assez de bonbons. Bats des rats pour en gagner
 313|Tour niv.{0}
-314|Pas assez de pièces fromage. Bats des rats et casse des caisses
+314|Pas assez de bonbons. Bats des rats et casse des caisses
 315|10 fromages ! Tiens {0} s
 316|L'adversaire a 10 fromages ! Mets-les K.O.
 317|Lance-piment  60
@@ -321,7 +321,7 @@
 320|Vague {0}/{1}
 321|Vague suivante : 0:{0}
 322|Rats restants : {0}
-323|Pièces fromage {0}
+323|Bonbons {0}
 324|Tiens {0} s !
 325|   Adversaire : {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|« {0} » réussi !
 330|« {0} » échoué
 331|Tenu {0}/{1} · {2} repoussés
-332|Fromage {0} · {1} repoussés
+332|Bonbons {0} · {1} repoussés
 333|Rejouer
 334|{0} a mis K.O. {1}
 335|Toi
@@ -681,22 +681,22 @@
 680|{0} j {1} h
 681|{0} h {1} min
 682|Classé
-683|Fromage de la semaine
+683|Pièces de la semaine
 684|Monde
 685|Mon pays
 686|Rang
 687|Badge de rang
 688|Points de rang
-689|Fromage cette semaine
+689|Pièces cette semaine
 690|Connexion au serveur de classement…
 691|Le serveur de classement n'est pas encore ouvert : classement mondial indisponible
 692|Badges attribués chaque semaine : {0} (dans {1}) · Jouez {2} parties classées cette semaine pour participer · Les parties contre l'IA ne comptent pas
-693|Fromage gagné en ligne cette semaine (victoire 90, nul 40, défaite 15, +5 par bonbon ramassé dans Trésor de Bonbons) · Réinitialisé {0}
+693|Pièces gagnées en ligne cette semaine (victoire 90, nul 40, défaite 15, +5 par bonbon ramassé dans Trésor de Bonbons) · Réinitialisé {0}
 694|Serveur de classement injoignable. Réessayez plus tard
 695|Personne encore. Jouez une partie en ligne pour y figurer !
-696|Personne n'a encore gagné de fromage cette semaine
+696|Personne n'a encore gagné de pièces cette semaine
 697|Jouez une partie en ligne pour être classé
-698|Pas encore de fromage cette semaine
+698|Pas encore de pièces cette semaine
 699|Votre rang s'affiche une fois en ligne
 700|Serveur de classement injoignable
 701|Renommer
@@ -714,7 +714,7 @@
 713|Rang national
 714|Victoires classées
 715|Parties classées
-716|Fromage total
+716|Pièces au total
 717|Anciens badges
 718|Aucun ancien badge : jouez {0} parties classées dans la semaine pour obtenir le premier lundi
 719|Affiché une fois connecté au serveur de classement
@@ -767,8 +767,8 @@
 766|Points de rang {0}
 767|Prochain bilan {0} (dans {1})
 768|Cette semaine {0}/{1}
-769|Améliorer {0} fromage
-770|Pas assez de fromage
+769|Améliorer {0} pièces
+770|Pas assez de pièces
 771|Niveau {0} ! Attaque et PV +{1}%
 772|Code à 7 caractères
 773|Le code d'équipe fait 7 caractères

@@ -63,7 +63,7 @@
 62|Bal yavaşlatması ve biber ateşi karamel kritik vuruşu tetikler!
 63|Yanan farelere köfte = daha geniş alanlı "sac patlaması"
 64|Balla yavaşlamış farelere köfte yapışkan tuzak bırakır
-65|Sandıkları kırınca peynir çıkar. Yağ varilleri patlar
+65|Şeker için sandıkları kır. Yağ varilleri patlar
 66|Kuleler iki kez yükseltilir, en üst seviyede görünümleri değişir
 67|Sessiz
 68|Ses
@@ -143,11 +143,11 @@
 142|Bölüm {0}
 143|Önceki bölümü bitirince açılır
 144|Kule Savunması · Bölüm {0} {1}  |  5 dalga · Biber/bal kuleleri
-145|2 sandık (300 peynir)
+145|2 sandık (300 altın)
 146|50 Mücevher
 147|Sürpriz Kutu
-148|100 Peynir
-149|150 Peynir
+148|100 altın
+149|150 altın
 150|10 Mücevher
 151|Şef şapkası (paso XP +100)
 152|Alındı
@@ -161,13 +161,13 @@
 160|Sv.30 açar: Mekanik Şef
 161|Günlük Görevler
 162|Puding Kalesi'nda 15 fare yen
-163|Toplam 50 peynir topla
+163|Toplam 50 şeker topla
 164|4 savunma kulesi yerleştir
 165|Lüksü Etkinleştir
 166|Lüks etkin, kalan süre: 14 gün
 167|Lüks Paso etkinleşti!
 168|Almak için Lüksü etkinleştir
-169|Sürpriz Kutu: 400 peynir
+169|Sürpriz kutu: 400 altın
 170|Sürpriz Kutu: 30 mücevher
 171|Sürpriz Kutu: paso XP +150
 172|Kazanılan: {0}
@@ -191,7 +191,7 @@
 190|Kilitli
 191|Önce bölüm {0}'i bitir
 192|Oyun Rehberi
-193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Altın kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca peynir çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, köfteyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede peynirle kuleleri kalıcı olarak yükselt
+193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Altın kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca şeker çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, köfteyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede altınla kuleleri kalıcı olarak yükselt
 194|Şef Görünümleri
 195|Oluştur
 196|Kendin birleştir\nsaç, kıyafet, şapka\nsilah, renkler
@@ -199,7 +199,7 @@
 198|Savaşta
 199|Seç
 200|{0} Mücevher
-201|Peynir +100
+201|Altın +100
 202|Mücevher yetersiz
 203|Kahraman değişti
 204|Yeni görünüm giyildi
@@ -215,24 +215,24 @@
 214|Maks. Seviye
 215|Puanla yükselt ×{0}
 216|Yükselt ({0}      )
-217|Peynir yetersiz. Bir bölüm oyna ya da dükkâna bak
+217|Yeterli altın yok. Bir bölüm oyna ya da mağazaya bak
 218|Yükseltildi! Sonraki savaşta geçerli
 219|Günün Fırsat Kutusu
-220|300 Mücevher + 500 Peynir
+220|300 mücevher + 500 altın
 221|Bugün alındı
 222|¥12  %70 İNDİRİM
-223|Günlük Bedava Peynir
+223|Günlük bedava altın
 224|Yarın gel
 225|Bedava al
 226|60 Mücevher
 227|980 Mücevher
-228|1000 Peynir
-229|3000 Peynir
+228|1000 altın
+229|3000 altın
 230|Mücevher Yükle · Test
-231|Peynir ve Kutular
-232|Efsanevi görünümler · Peynir · Puanlar
+231|Altın ve kutular
+232|Efsanevi kostümler · Altın · Puan
 233|Mücevher yetersiz. Yukarıdan yükle
-234|Peynir +{0}
+234|Altın +{0}
 235|Test Ödemesi
 236|Beta test ödemesi: gerçek para çekilmez, her şey hemen gelir.\nÇıkıştan önce App Store satın alımlarıyla değiştirilecek.
 237|İptal
@@ -241,10 +241,10 @@
 240|Mücevher +{0} alındı
 241|Efsanevi Şef Görünümü
 242|Kule Yükseltme Puanı
-243|Bir yığın peynir
+243|Bir yığın altın
 244|{0} · Şef görünümlerine eklendi
 245|×{0} · Kule Atölyesinde bedava yükseltme
-246|+{0} Peynir
+246|+{0} altın
 247|Al
 248|Tavalar ısınıyor… %{0}
 249|Wok İttifakı
@@ -310,9 +310,9 @@
 309|Büyük Alev Savuruşu
 310|Yere serildin! {0} şeker düştü, 3 sn sonra dönüş
 311|{0}. dalga geliyor!
-312|Peynir parası yetersiz. Fare yenerek kazan
+312|Yeterli şeker yok. Daha fazlası için fareleri yen
 313|Kule Sv{0}
-314|Peynir parası yetersiz. Fare yen, sandık kır
+314|Yeterli şeker yok. Fareleri yen ve sandıkları kır
 315|10 peynir! {0} sn dayan
 316|Rakipte 10 peynir var! Nakavt et
 317|Biber Alevi  60
@@ -321,7 +321,7 @@
 320|Dalga {0}/{1}
 321|Sonraki dalga: 0:{0}
 322|Kalan fare: {0}
-323|Peynir parası {0}
+323|Şeker {0}
 324|{0} sn dayan!
 325|   Rakip: {0} sn
 326|SÜPER
@@ -330,7 +330,7 @@
 329|"{0}" tamamlandı!
 330|"{0}" başarısız
 331|Korunan {0}/{1} · Püskürtülen {2}
-332|Peynir {0} · Püskürtülen {1}
+332|Şeker {0} · Püskürtülen {1}
 333|Tekrar Oyna
 334|{0}, {1} oyuncusunu nakavt etti
 335|Sen
@@ -681,22 +681,22 @@
 680|{0} g {1} sa
 681|{0} sa {1} dk
 682|Dereceli
-683|Haftalık Peynir
+683|Haftanın altını
 684|Dünya
 685|Ülkem
 686|Sıra
 687|Rütbe Rozeti
 688|Rütbe Puanı
-689|Bu Haftaki Peynir
+689|Bu haftaki altın
 690|Sıralama sunucusuna bağlanılıyor…
 691|Sıralama sunucusu henüz açılmadı, dünya sıralaması görüntülenemiyor
 692|Rütbe rozetleri her hafta verilir: {0} ({1} kaldı) · Katılmak için bu hafta {2} dereceli maç oyna · Yapay zekâ maçları sayılmaz
-693|Bu hafta çevrim içi maçlarda kazanılan peynir (galibiyet 90, beraberlik 40, mağlubiyet 15, Şeker Hazinesi'nde toplanan her şeker için +5) · Sıfırlanma {0}
+693|Bu hafta çevrim içi maçlarda kazanılan altın (galibiyet 90, beraberlik 40, mağlubiyet 15, Şeker Hazinesi'nde toplanan her şeker için +5) · Sıfırlanma {0}
 694|Sıralama sunucusuna ulaşılamıyor. Sonra tekrar dene
 695|Burada henüz kimse yok. Listeye girmek için bir çevrimiçi maç oyna!
-696|Bu hafta henüz kimse peynir kazanmadı
+696|Bu hafta henüz kimse altın kazanmadı
 697|Sıralamaya girmek için bir çevrimiçi maç oyna
-698|Bu hafta henüz peynir yok
+698|Bu hafta henüz altın yok
 699|Sıran çevrimiçi olunca görünür
 700|Sıralama sunucusuna ulaşılamıyor
 701|Ad değiştir
@@ -714,7 +714,7 @@
 713|Ülke Sırası
 714|Dereceli Galibiyet
 715|Dereceli Maç
-716|Toplam Peynir
+716|Toplam altın
 717|Geçmiş Rütbe Rozetleri
 718|Henüz geçmiş rozet yok: bir haftada {0} dereceli maç oyna, ilkini pazartesi al
 719|Sıralama sunucusuna bağlanınca görünür
@@ -767,8 +767,8 @@
 766|Rütbe Puanı {0}
 767|Sonraki dağıtım {0} ({1} kaldı)
 768|Bu hafta {0}/{1}
-769|Yükselt {0} peynir
-770|Yeterli peynir yok
+769|Yükselt {0} altın
+770|Yeterli altın yok
 771|Seviye {0}! Saldırı ve can +{1}%
 772|7 karakterli kod
 773|Takım kodu 7 karakterdir

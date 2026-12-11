@@ -63,7 +63,7 @@
 62|Miele che rallenta + fuoco di peperoncino = critico al caramello!
 63|Polpette sui ratti in fiamme = «saltato esplosivo» con area maggiore
 64|Polpette sui ratti col miele lasciano una trappola appiccicosa
-65|Rompi le casse per il formaggio. I barili d'olio esplodono
+65|Rompi le casse per avere caramelle. I barili d'olio esplodono
 66|Le torri si potenziano due volte e al massimo cambiano aspetto
 67|Muto
 68|Suono
@@ -143,11 +143,11 @@
 142|Livello {0}
 143|Completa il livello precedente per sbloccare
 144|Tower defense · Livello {0} {1}  |  5 ondate · Torri peperoncino/miele
-145|2 forzieri (300 formaggi)
+145|2 forzieri (300 monete)
 146|50 gemme
 147|Scatola sorpresa
-148|100 formaggi
-149|150 formaggi
+148|100 monete
+149|150 monete
 150|10 gemme
 151|Cappello da chef (PE pass +100)
 152|Riscattato
@@ -161,13 +161,13 @@
 160|Liv.30 sblocca: Chef mecha
 161|Missioni giornaliere
 162|Sconfiggi 15 ratti in Fortezza Budino
-163|Raccogli 50 formaggi in totale
+163|Raccogli 50 caramelle in totale
 164|Piazza 4 torri di difesa
 165|Attiva Deluxe
 166|Deluxe attivo, tempo rimasto: 14 giorni
 167|Pass Deluxe attivato!
 168|Attiva Deluxe per riscattare
-169|Scatola sorpresa: 400 formaggi
+169|Scatola sorpresa: 400 monete
 170|Scatola sorpresa: 30 gemme
 171|Scatola sorpresa: PE pass +150
 172|Ottenuto: {0}
@@ -191,7 +191,7 @@
 190|Bloccato
 191|Completa prima il livello {0}
 192|Guida al gioco
-193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rosicchiano il budino; persi tutti e 20 hai perso\n· Rompi le casse per il formaggio; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le polpette: trappola appiccicosa\n· Da 1 a 3 stelle in base al budino rimasto; più stelle, più premi\n· Usa il formaggio in officina per potenziare le torri per sempre
+193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rosicchiano il budino; persi tutti e 20 hai perso\n· Rompi le casse per le caramelle; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le polpette: trappola appiccicosa\n· Da 1 a 3 stelle in base al budino rimasto; più stelle, più premi\n· Usa le monete in officina per potenziare le torri per sempre
 194|Skin dello chef
 195|Crea
 196|Combina a piacere\ncapelli, abiti, cappello\narma, colori
@@ -199,7 +199,7 @@
 198|In battaglia
 199|Scegli
 200|{0} gemme
-201|Formaggio +100
+201|Monete +100
 202|Gemme insufficienti
 203|Eroe cambiato
 204|Nuova skin indossata
@@ -215,24 +215,24 @@
 214|Livello max
 215|Potenzia con punti ×{0}
 216|Potenzia ({0}      )
-217|Formaggio insufficiente. Gioca un livello o guarda il negozio
+217|Monete insufficienti. Gioca un livello o guarda il negozio
 218|Potenziato! Attivo dalla prossima battaglia
 219|Offerta del giorno
-220|300 gemme + 500 formaggi
+220|300 gemme + 500 monete
 221|Acquistato oggi
 222|¥12  -70%
-223|Formaggio gratis del giorno
+223|Monete gratis del giorno
 224|Torna domani
 225|Riscatta gratis
 226|60 gemme
 227|980 gemme
-228|1000 formaggi
-229|3000 formaggi
+228|1000 monete
+229|3000 monete
 230|Ricarica gemme · Test
-231|Formaggio e scatole
-232|Skin leggendarie · Formaggio · Punti
+231|Monete e scatole
+232|Skin leggendarie · Monete · Punti
 233|Gemme insufficienti. Ricarica sopra
-234|Formaggio +{0}
+234|Monete +{0}
 235|Pagamento di prova
 236|Pagamento di prova: nessun addebito reale, tutto arriva subito.\nPrima dell'uscita sarà sostituito dagli acquisti App Store.
 237|Annulla
@@ -241,10 +241,10 @@
 240|Gemme +{0} ricevute
 241|Skin chef leggendaria
 242|Punti potenziamento torri
-243|Un mucchio di formaggio
+243|Un mucchio di monete
 244|{0} · Aggiunto alle skin
 245|×{0} · Potenziamento gratis in officina
-246|+{0} formaggi
+246|+{0} monete
 247|Raccogli
 248|Scaldiamo le padelle… {0}%
 249|Alleanza del wok
@@ -310,9 +310,9 @@
 309|Gran saltata infuocata
 310|Steso! Perse {0} caramelle, rientri tra 3 s
 311|Arriva l'ondata {0}!
-312|Monete formaggio insufficienti. Sconfiggi ratti per guadagnarne
+312|Caramelle insufficienti. Sconfiggi i ratti per guadagnarne
 313|Torre Liv{0}
-314|Monete formaggio insufficienti. Sconfiggi ratti e rompi casse
+314|Caramelle insufficienti. Sconfiggi i ratti e rompi le casse
 315|10 formaggi! Resisti {0} s
 316|Gli avversari hanno 10 formaggi! Mettili KO
 317|Peperoncino fiamma  60
@@ -321,7 +321,7 @@
 320|Ondata {0}/{1}
 321|Prossima ondata: 0:{0}
 322|Ratti rimasti: {0}
-323|Monete formaggio {0}
+323|Caramelle {0}
 324|Resisti {0} s!
 325|   Avversari: {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|«{0}» completato!
 330|«{0}» fallito
 331|Tenuti {0}/{1} · {2} respinti
-332|Formaggio {0} · {1} respinti
+332|Caramelle {0} · {1} respinti
 333|Gioca ancora
 334|{0} ha messo KO {1}
 335|Tu
@@ -681,22 +681,22 @@
 680|{0} g {1} h
 681|{0} h {1} min
 682|Classificata
-683|Formaggio settimanale
+683|Monete della settimana
 684|Mondo
 685|Il mio paese
 686|Posizione
 687|Distintivo di rango
 688|Punti rango
-689|Formaggio questa settimana
+689|Monete di questa settimana
 690|Connessione al server delle classifiche…
 691|Il server delle classifiche non è ancora attivo: classifica mondiale non disponibile
 692|I distintivi vengono assegnati ogni settimana: {0} (tra {1}) · Gioca {2} partite classificate questa settimana per partecipare · Le partite contro l'IA non contano
-693|Formaggio vinto online questa settimana (vittoria 90, pareggio 40, sconfitta 15, +5 per ogni caramella raccolta in Bottino di Caramelle) · Si azzera {0}
+693|Monete guadagnate online questa settimana (vittoria 90, pareggio 40, sconfitta 15, +5 per ogni caramella raccolta in Bottino di Caramelle) · Si azzera {0}
 694|Server delle classifiche irraggiungibile. Riprova più tardi
 695|Ancora nessuno. Gioca una partita online per entrare!
-696|Nessuno ha ancora vinto formaggio questa settimana
+696|Nessuno ha ancora guadagnato monete questa settimana
 697|Gioca una partita online per entrare in classifica
-698|Ancora niente formaggio questa settimana
+698|Ancora nessuna moneta questa settimana
 699|La tua posizione appare quando sei online
 700|Server delle classifiche irraggiungibile
 701|Rinomina
@@ -714,7 +714,7 @@
 713|Posizione nazionale
 714|Vittorie classificate
 715|Partite classificate
-716|Formaggio totale
+716|Monete totali
 717|Distintivi passati
 718|Ancora nessun distintivo passato: gioca {0} classificate in una settimana e ricevi il primo lunedì
 719|Visibile dopo la connessione al server delle classifiche
@@ -767,8 +767,8 @@
 766|Punti rango {0}
 767|Prossima assegnazione {0} (tra {1})
 768|Questa settimana {0}/{1}
-769|Potenzia {0} formaggio
-770|Formaggio insufficiente
+769|Migliora {0} monete
+770|Monete insufficienti
 771|Livello {0}! Attacco e PS +{1}%
 772|Codice di 7 caratteri
 773|Il codice squadra ha 7 caratteri

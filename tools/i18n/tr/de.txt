@@ -63,7 +63,7 @@
 62|Honig-Verlangsamung plus Chili-Feuer löst Karamell-Kritisch aus!
 63|Fleischbällchen auf brennende Ratten = „Wok-Explosion“ mit mehr Fläche
 64|Fleischbällchen auf honiglangsame Ratten hinterlassen eine Klebefalle
-65|Kisten zerschlagen gibt Käse. Ölfässer explodieren
+65|Kisten zerschlagen gibt Bonbons. Ölfässer explodieren
 66|Türme lassen sich zweimal verbessern und ändern dann ihr Aussehen
 67|Stumm
 68|Ton
@@ -143,11 +143,11 @@
 142|Level {0}
 143|Vorheriges Level abschließen zum Freischalten
 144|Tower-Defense · Level {0} {1}  |  5 Wellen · Chili-/Honigtürme
-145|2 Truhen (300 Käse)
+145|2 Truhen (300 Münzen)
 146|50 Edelsteine
 147|Wunderbox
-148|100 Käse
-149|150 Käse
+148|100 Münzen
+149|150 Münzen
 150|10 Edelsteine
 151|Kochmütze (Pass-EP +100)
 152|Abgeholt
@@ -161,13 +161,13 @@
 160|Lv.30 schaltet frei: Mecha-Koch
 161|Tagesaufgaben
 162|Besiege 15 Ratten in der Puddingfestung
-163|Sammle insgesamt 50 Käse
+163|Sammle insgesamt 50 Bonbons
 164|Platziere 4 Verteidigungstürme
 165|Deluxe aktivieren
 166|Deluxe aktiv, Restzeit: 14 Tage
 167|Deluxe-Pass aktiviert!
 168|Erst Deluxe aktivieren
-169|Wunderbox: 400 Käse
+169|Wunderbox: 400 Münzen
 170|Wunderbox: 30 Edelsteine
 171|Wunderbox: Pass-EP +150
 172|Erhalten: {0}
@@ -191,7 +191,7 @@
 190|Gesperrt
 191|Erst Level {0} abschließen
 192|Spielanleitung
-193|· Links ziehen zum Bewegen, rechts auf die Pfanne tippen zum Schlagen\n· Auf freien Boden tippen für einen Turm, auf einen Turm zum Verbessern oder Abbauen\n· Ratten am goldenen Tor knabbern Pudding weg; sind alle 20 weg, verlierst du\n· Kisten zerschlagen gibt Käse; Ölfässer explodieren\n· Mit Honig verlangsamen, mit Chili anzünden: Karamell-Röstung\n· Mit Honig verlangsamen, mit Fleischbällchen treffen: Klebefalle\n· 1–3 Sterne je nach übrigem Pudding; mehr Sterne, mehr Belohnung\n· Käse verbessert Türme dauerhaft in der Werkstatt
+193|· Links ziehen zum Bewegen, rechts auf die Pfanne tippen zum Schlagen\n· Auf freien Boden tippen für einen Turm, auf einen Turm zum Verbessern oder Abbauen\n· Ratten am goldenen Tor knabbern Pudding weg; sind alle 20 weg, verlierst du\n· Kisten zerschlagen gibt Bonbons; Ölfässer explodieren\n· Mit Honig verlangsamen, mit Chili anzünden: Karamell-Röstung\n· Mit Honig verlangsamen, mit Fleischbällchen treffen: Klebefalle\n· 1–3 Sterne je nach übrigem Pudding; mehr Sterne, mehr Belohnung\n· Münzen verbessern Türme dauerhaft in der Werkstatt
 194|Koch-Skins
 195|Erstellen
 196|Selbst kombinieren\nFrisur, Kleidung, Hut\nWaffe, Farben
@@ -199,7 +199,7 @@
 198|Im Einsatz
 199|Auswählen
 200|{0} Edelsteine
-201|Käse +100
+201|Münzen +100
 202|Zu wenig Edelsteine
 203|Held gewechselt
 204|Neuer Skin angelegt
@@ -215,24 +215,24 @@
 214|Max. Level
 215|Mit Punkten verbessern ×{0}
 216|Verbessern ({0}      )
-217|Zu wenig Käse. Spiel ein Level oder schau im Shop
+217|Zu wenig Münzen. Spiel ein Level oder schau im Shop
 218|Verbessert! Ab dem nächsten Kampf aktiv
 219|Tagesangebot
-220|300 Edelsteine + 500 Käse
+220|300 Edelsteine + 500 Münzen
 221|Heute gekauft
 222|¥12  70 % RABATT
-223|Täglicher Gratis-Käse
+223|Tägliche Gratis-Münzen
 224|Morgen wieder
 225|Gratis holen
 226|60 Edelsteine
 227|980 Edelsteine
-228|1000 Käse
-229|3000 Käse
+228|1000 Münzen
+229|3000 Münzen
 230|Edelsteine · Test
-231|Käse & Boxen
-232|Legendäre Skins · Käse · Punkte
+231|Münzen & Boxen
+232|Legendäre Skins · Münzen · Punkte
 233|Zu wenig Edelsteine. Oben aufladen
-234|Käse +{0}
+234|Münzen +{0}
 235|Testzahlung
 236|Beta-Testzahlung: Es wird kein echtes Geld abgebucht, alles kommt sofort an.\nVor dem Release durch App-Store-Käufe ersetzt.
 237|Abbrechen
@@ -241,10 +241,10 @@
 240|Edelsteine +{0} erhalten
 241|Legendärer Koch-Skin
 242|Turm-Verbesserungspunkte
-243|Ein Haufen Käse
+243|Ein Haufen Münzen
 244|{0} · Zu den Koch-Skins hinzugefügt
 245|×{0} · Gratis-Upgrade in der Turmwerkstatt
-246|+{0} Käse
+246|+{0} Münzen
 247|Einsammeln
 248|Pfannen heizen… {0}%
 249|Wok-Allianz
@@ -310,9 +310,9 @@
 309|Flammen-Wurf
 310|Umgehauen! {0} Bonbons verloren, zurück in 3 s
 311|Welle {0} kommt!
-312|Zu wenig Käsemünzen. Besiege Ratten, um mehr zu verdienen
+312|Zu wenig Bonbons. Besiege Ratten, um mehr zu verdienen
 313|Turm Lv{0}
-314|Zu wenig Käsemünzen. Besiege Ratten und zerschlag Kisten
+314|Zu wenig Bonbons. Besiege Ratten und zerschlag Kisten
 315|10 Käse! Halte {0} s durch
 316|Gegner hat 10 Käse! Hau sie um
 317|Chili-Flamme  60
@@ -321,7 +321,7 @@
 320|Welle {0}/{1}
 321|Nächste Welle: 0:{0}
 322|Ratten übrig: {0}
-323|Käsemünzen {0}
+323|Bonbons {0}
 324|Halte {0} s durch!
 325|   Gegner braucht {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|„{0}“ geschafft!
 330|„{0}“ gescheitert
 331|Gehalten {0}/{1} · {2} abgewehrt
-332|Käse {0} · {1} abgewehrt
+332|Bonbons {0} · {1} abgewehrt
 333|Nochmal
 334|{0} hat {1} umgehauen
 335|Du
@@ -681,22 +681,22 @@
 680|{0} T {1} Std.
 681|{0} Std. {1} Min.
 682|Ranked
-683|Käse der Woche
+683|Münzen der Woche
 684|Weltweit
 685|Mein Land
 686|Platz
 687|Rangabzeichen
 688|Rangpunkte
-689|Käse diese Woche
+689|Münzen diese Woche
 690|Verbinde mit dem Ranglisten-Server…
 691|Der Ranglisten-Server ist noch nicht online, die Weltrangliste ist nicht verfügbar
 692|Rangabzeichen werden wöchentlich vergeben: {0} (in {1}) · Spiele diese Woche {2} Ranked-Matches, um teilzunehmen · KI-Matches zählen nicht
-693|Diese Woche online verdienter Käse (Sieg 90, Remis 40, Niederlage 15, +5 pro Bonbon in Bonbon-Beute) · Zurückgesetzt {0}
+693|Diese Woche online verdiente Münzen (Sieg 90, Remis 40, Niederlage 15, +5 pro Bonbon in Bonbon-Beute) · Zurückgesetzt {0}
 694|Ranglisten-Server nicht erreichbar. Versuch es später nochmal
 695|Noch niemand hier. Spiel ein Online-Match, um reinzukommen!
-696|Diese Woche hat noch niemand Käse verdient
+696|Diese Woche hat noch niemand Münzen verdient
 697|Spiel ein Online-Match, um gelistet zu werden
-698|Diese Woche noch kein Käse
+698|Diese Woche noch keine Münzen
 699|Dein Platz erscheint, sobald du online bist
 700|Ranglisten-Server nicht erreichbar
 701|Umbenennen
@@ -714,7 +714,7 @@
 713|Landesrang
 714|Ranked-Siege
 715|Ranked-Matches
-716|Käse insgesamt
+716|Münzen insgesamt
 717|Frühere Rangabzeichen
 718|Noch keine früheren Abzeichen: Spiele {0} Ranked-Matches in einer Woche, dann gibt's am Montag das erste
 719|Wird angezeigt, sobald der Ranglisten-Server verbunden ist
@@ -767,8 +767,8 @@
 766|Rangpunkte {0}
 767|Nächste Wertung {0} (in {1})
 768|Diese Woche {0}/{1}
-769|Aufwerten {0} Käse
-770|Nicht genug Käse
+769|Aufwerten {0} Münzen
+770|Nicht genug Münzen
 771|Stufe {0}! Angriff und LP +{1}%
 772|7-stelliger Code
 773|Der Teamcode hat 7 Zeichen

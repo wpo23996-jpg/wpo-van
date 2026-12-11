@@ -63,7 +63,7 @@
 62|¡Miel que ralentiza + fuego de chile = crítico de caramelo!
 63|Albóndigas sobre ratas en llamas = «salteado explosivo» con más área
 64|Albóndigas sobre ratas con miel dejan una trampa pegajosa
-65|Rompe cajas para conseguir queso. Los barriles de aceite explotan
+65|Rompe cajas para conseguir caramelos. Los barriles de aceite explotan
 66|Las torres mejoran dos veces y cambian de aspecto al máximo
 67|Silencio
 68|Sonido
@@ -143,11 +143,11 @@
 142|Nivel {0}
 143|Supera el nivel anterior para desbloquear
 144|Defensa de torres · Nivel {0} {1}  |  5 oleadas · Torres de chile/miel
-145|2 cofres (300 quesos)
+145|2 cofres (300 monedas)
 146|50 gemas
 147|Caja sorpresa
-148|100 quesos
-149|150 quesos
+148|100 monedas
+149|150 monedas
 150|10 gemas
 151|Gorro de chef (XP del pase +100)
 152|Reclamado
@@ -161,13 +161,13 @@
 160|Nv.30 desbloquea: Chef meca
 161|Misiones diarias
 162|Derrota 15 ratas en Fortaleza de Flan
-163|Consigue 50 quesos en total
+163|Recoge 50 caramelos en total
 164|Coloca 4 torres de defensa
 165|Activar Deluxe
 166|Deluxe activo, tiempo restante: 14 días
 167|¡Pase Deluxe activado!
 168|Activa Deluxe para reclamar
-169|Caja sorpresa: 400 quesos
+169|Caja sorpresa: 400 monedas
 170|Caja sorpresa: 30 gemas
 171|Caja sorpresa: XP del pase +150
 172|Obtenido: {0}
@@ -191,7 +191,7 @@
 190|Bloqueado
 191|Supera primero el nivel {0}
 192|Guía del juego
-193|· Arrastra a la izquierda para moverte, toca la sartén a la derecha para golpear\n· Toca suelo libre para construir una torre, toca una torre para mejorarla o reciclarla\n· Las ratas que llegan a la puerta dorada mordisquean el flan; si pierdes los 20, pierdes\n· Rompe cajas para conseguir queso; los barriles de aceite explotan\n· Ralentiza con miel y prende con chile: caramelo tostado\n· Ralentiza con miel y golpea con albóndigas: trampa pegajosa\n· De 1 a 3 estrellas según el flan restante; más estrellas, más premios\n· Usa el queso en el taller para mejorar torres para siempre
+193|· Arrastra a la izquierda para moverte, toca la sartén a la derecha para golpear\n· Toca suelo libre para construir una torre, toca una torre para mejorarla o reciclarla\n· Las ratas que llegan a la puerta dorada mordisquean el flan; si pierdes los 20, pierdes\n· Rompe cajas para conseguir caramelos; los barriles de aceite explotan\n· Ralentiza con miel y prende con chile: caramelo tostado\n· Ralentiza con miel y golpea con albóndigas: trampa pegajosa\n· De 1 a 3 estrellas según el flan restante; más estrellas, más premios\n· Usa las monedas en el taller para mejorar torres para siempre
 194|Aspectos de chef
 195|Crear
 196|Combina a tu gusto\npeinado, ropa, gorro\narma, colores
@@ -199,7 +199,7 @@
 198|En combate
 199|Elegir
 200|{0} gemas
-201|Queso +100
+201|Monedas +100
 202|Faltan gemas
 203|Héroe cambiado
 204|Nuevo aspecto equipado
@@ -215,24 +215,24 @@
 214|Nivel máx.
 215|Mejorar con puntos ×{0}
 216|Mejorar ({0}      )
-217|Falta queso. Juega un nivel o mira la tienda
+217|No tienes suficientes monedas. Juega un nivel o mira la tienda
 218|¡Mejorado! Se aplica en la próxima batalla
 219|Caja oferta del día
-220|300 gemas + 500 quesos
+220|300 gemas + 500 monedas
 221|Comprado hoy
 222|¥12  -70 %
-223|Queso gratis diario
+223|Monedas gratis del día
 224|Vuelve mañana
 225|Reclamar gratis
 226|60 gemas
 227|980 gemas
-228|1000 quesos
-229|3000 quesos
+228|1000 monedas
+229|3000 monedas
 230|Recarga de gemas · Prueba
-231|Queso y cajas
-232|Aspectos legendarios · Queso · Puntos
+231|Monedas y cajas
+232|Skins legendarias · Monedas · Puntos
 233|Faltan gemas. Recarga arriba
-234|Queso +{0}
+234|Monedas +{0}
 235|Pago de prueba
 236|Pago de prueba: no se cobra dinero real, todo llega al instante.\nSe cambiará por compras de App Store antes del lanzamiento.
 237|Cancelar
@@ -241,10 +241,10 @@
 240|Gemas +{0} recibidas
 241|Aspecto de chef legendario
 242|Puntos de mejora de torre
-243|Un montón de queso
+243|Un montón de monedas
 244|{0} · Añadido a aspectos de chef
 245|×{0} · Mejora gratis en el taller de torres
-246|+{0} quesos
+246|+{0} monedas
 247|Recoger
 248|Calentando sartenes… {0}%
 249|Alianza del wok
@@ -310,9 +310,9 @@
 309|Gran salteado ardiente
 310|¡Derribado! Soltaste {0} caramelos, vuelves en 3 s
 311|¡Llega la oleada {0}!
-312|Faltan monedas de queso. Derrota ratas para ganar más
+312|No tienes suficientes caramelos. Derrota ratas para ganar más
 313|Torre Nv{0}
-314|Faltan monedas de queso. Derrota ratas y rompe cajas
+314|No tienes suficientes caramelos. Derrota ratas y rompe cajas
 315|¡10 quesos! Aguanta {0} s
 316|¡El rival tiene 10 quesos! Derríbalos
 317|Lanzallamas chile  60
@@ -321,7 +321,7 @@
 320|Oleada {0}/{1}
 321|Próxima oleada: 0:{0}
 322|Ratas restantes: {0}
-323|Monedas de queso {0}
+323|Caramelos {0}
 324|¡Aguanta {0} s!
 325|   Al rival le faltan {0} s
 326|SÚPER
@@ -330,7 +330,7 @@
 329|¡«{0}» superado!
 330|«{0}» fallido
 331|Resistido {0}/{1} · {2} repelidas
-332|Queso {0} · {1} repelidas
+332|Caramelos {0} · {1} repelidas
 333|Jugar otra vez
 334|{0} derribó a {1}
 335|Tú
@@ -681,22 +681,22 @@
 680|{0} d {1} h
 681|{0} h {1} min
 682|Clasificatoria
-683|Queso semanal
+683|Monedas de la semana
 684|Global
 685|Mi país
 686|Puesto
 687|Insignia de rango
 688|Puntos de rango
-689|Queso esta semana
+689|Monedas esta semana
 690|Conectando con el servidor de clasificación…
 691|El servidor de clasificación aún no está activo; la clasificación global no está disponible
 692|Las insignias se otorgan cada semana: {0} (en {1}) · Juega {2} partidas clasificatorias esta semana para participar · Las partidas contra IA no cuentan
-693|Queso ganado online esta semana (victoria 90, empate 40, derrota 15, +5 por caramelo recogido en Botín de Caramelos) · Se reinicia {0}
+693|Monedas ganadas en partidas online esta semana (victoria 90, empate 40, derrota 15, +5 por caramelo recogido en Botín de Caramelos) · Se reinicia {0}
 694|No se puede conectar con el servidor de clasificación. Inténtalo más tarde
 695|Aún no hay nadie. ¡Juega una partida online para aparecer!
-696|Nadie ha ganado queso esta semana
+696|Nadie ha ganado monedas esta semana
 697|Juega una partida online para clasificarte
-698|Aún sin queso esta semana
+698|Aún no tienes monedas esta semana
 699|Tu puesto aparece cuando estés conectado
 700|Servidor de clasificación no disponible
 701|Cambiar nombre
@@ -714,7 +714,7 @@
 713|Puesto nacional
 714|Victorias clasificatorias
 715|Partidas clasificatorias
-716|Queso total
+716|Monedas totales
 717|Insignias anteriores
 718|Aún no tienes insignias anteriores: juega {0} clasificatorias en una semana y recibe la primera el lunes
 719|Se muestra al conectar con el servidor de clasificación
@@ -767,8 +767,8 @@
 766|Puntos de rango {0}
 767|Próximo reparto {0} (en {1})
 768|Esta semana {0}/{1}
-769|Mejorar {0} queso
-770|No tienes suficiente queso
+769|Mejorar {0} monedas
+770|Monedas insuficientes
 771|¡Nivel {0}! Ataque y vida +{1}%
 772|Código de 7 caracteres
 773|El código de equipo tiene 7 caracteres

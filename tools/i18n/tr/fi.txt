@@ -63,7 +63,7 @@
 62|Hunajan hidastus ja chilin tuli laukaisevat karamellikriittisen!
 63|Lihapulla palavaan rottaan = ”wokkiräjähdys”, isompi alue
 64|Lihapulla hunajan hidastamaan rottaan jättää tahmeansa
-65|Riko laatikoita saadaksesi juustoa. Öljytynnyrit räjähtävät
+65|Riko laatikoita saadaksesi karkkia. Öljytynnyrit räjähtävät
 66|Tornit voi päivittää kahdesti, ja maksimissa ulkonäkö muuttuu
 67|Mykistä
 68|Ääni
@@ -143,11 +143,11 @@
 142|Taso {0}
 143|Läpäise edellinen taso avataksesi
 144|Tornipuolustus · Taso {0} {1}  |  5 aaltoa · Chili-/hunajatornit
-145|2 arkkua (300 juustoa)
+145|2 arkkua (300 kolikkoa)
 146|50 jalokiveä
 147|Yllätyslaatikko
-148|100 juustoa
-149|150 juustoa
+148|100 kolikkoa
+149|150 kolikkoa
 150|10 jalokiveä
 151|Kokinhattu (passin XP +100)
 152|Lunastettu
@@ -161,13 +161,13 @@
 160|Taso 30 avaa: Mecha-kokki
 161|Päivän tehtävät
 162|Voita 15 rottaa tilassa Vanukaslinna
-163|Kerää yhteensä 50 juustoa
+163|Kerää yhteensä 50 karkkia
 164|Aseta 4 puolustustornia
 165|Aktivoi Deluxe
 166|Deluxe aktiivinen, aikaa jäljellä: 14 pv
 167|Deluxe-passi aktivoitu!
 168|Aktivoi Deluxe lunastaaksesi
-169|Yllätyslaatikko: 400 juustoa
+169|Yllätyslaatikko: 400 kolikkoa
 170|Yllätyslaatikko: 30 jalokiveä
 171|Yllätyslaatikko: passin XP +150
 172|Saatu: {0}
@@ -191,7 +191,7 @@
 190|Lukittu
 191|Läpäise ensin taso {0}
 192|Peliopas
-193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi juustoa; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Juustolla päivität torneja pysyvästi pajassa
+193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi karkkia; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Kolikoilla päivität torneja pysyvästi pajassa
 194|Kokkiasut
 195|Luo
 196|Yhdistele itse\nkampaus, asu, hattu\nase, värit
@@ -199,7 +199,7 @@
 198|Taistelussa
 199|Valitse
 200|{0} jalokiveä
-201|Juusto +100
+201|Kolikot +100
 202|Ei tarpeeksi jalokiviä
 203|Sankari vaihdettu
 204|Uusi asu päällä
@@ -215,24 +215,24 @@
 214|Maksimitaso
 215|Päivitä pisteillä ×{0}
 216|Päivitä ({0}      )
-217|Ei tarpeeksi juustoa. Pelaa taso tai katso kauppa
+217|Kolikot eivät riitä. Pelaa taso tai katso kauppaa
 218|Päivitetty! Voimassa seuraavasta taistelusta
 219|Päivän tarjous
-220|300 jalokiveä + 500 juustoa
+220|300 jalokiveä + 500 kolikkoa
 221|Ostettu tänään
 222|¥12  -70 %
-223|Päivän ilmainen juusto
+223|Päivän ilmaiset kolikot
 224|Tule huomenna
 225|Lunasta ilmaiseksi
 226|60 jalokiveä
 227|980 jalokiveä
-228|1000 juustoa
-229|3000 juustoa
+228|1000 kolikkoa
+229|3000 kolikkoa
 230|Jalokivet · Testi
-231|Juusto ja laatikot
-232|Legendaariset asut · Juusto · Pisteet
+231|Kolikot ja laatikot
+232|Legendaariset asut · Kolikot · Pisteet
 233|Ei tarpeeksi jalokiviä. Lataa yllä
-234|Juusto +{0}
+234|Kolikot +{0}
 235|Testimaksu
 236|Beetan testimaksu: oikeaa rahaa ei veloiteta, kaikki tulee heti.\nKorvataan App Store -ostoilla ennen julkaisua.
 237|Peruuta
@@ -241,10 +241,10 @@
 240|Jalokivet +{0} saatu
 241|Legendaarinen kokkiasu
 242|Tornien päivityspisteet
-243|Kasa juustoa
+243|Kasa kolikoita
 244|{0} · Lisätty kokkiasuihin
 245|×{0} · Ilmainen päivitys tornipajassa
-246|+{0} juustoa
+246|+{0} kolikkoa
 247|Ota
 248|Pannut lämpenevät… {0}%
 249|Wokkiliitto
@@ -310,9 +310,9 @@
 309|Suuri liekkiheitto
 310|Kaaduit! Pudotit {0} karkkia, takaisin 3 s päästä
 311|Aalto {0} tulee!
-312|Ei tarpeeksi juustokolikoita. Voita rottia ansaitaksesi
+312|Karkit eivät riitä. Voita rottia ansaitaksesi lisää
 313|Torni taso {0}
-314|Ei tarpeeksi juustokolikoita. Voita rottia ja riko laatikoita
+314|Karkit eivät riitä. Voita rottia ja riko laatikoita
 315|10 juustoa! Kestä {0} s
 316|Vastustajilla on 10 juustoa! Tyrmää heidät
 317|Chililiekki  60
@@ -321,7 +321,7 @@
 320|Aalto {0}/{1}
 321|Seuraava aalto: 0:{0}
 322|Rottia jäljellä: {0}
-323|Juustokolikot {0}
+323|Karkit {0}
 324|Kestä {0} s!
 325|   Vastustaja: {0} s
 326|SUPER
@@ -330,7 +330,7 @@
 329|”{0}” läpäisty!
 330|”{0}” epäonnistui
 331|Pidetty {0}/{1} · {2} torjuttu
-332|Juusto {0} · {1} torjuttu
+332|Karkit {0} · Torjuttu {1}
 333|Pelaa uudelleen
 334|{0} tyrmäsi pelaajan {1}
 335|Sinä
@@ -681,22 +681,22 @@
 680|{0} pv {1} t
 681|{0} t {1} min
 682|Ranked
-683|Viikon juusto
+683|Viikon kolikot
 684|Maailma
 685|Oma maa
 686|Sija
 687|Tasomerkki
 688|Rankipisteet
-689|Juusto tällä viikolla
+689|Kolikot tällä viikolla
 690|Yhdistetään tulospalvelimeen…
 691|Tulospalvelin ei ole vielä käytössä, joten maailman tulostaulua ei näy
 692|Tasomerkit jaetaan viikoittain: {0} (vielä {1}) · Pelaa tällä viikolla {2} ranked-ottelua osallistuaksesi · Tekoälyottelut eivät lasketa
-693|Tällä viikolla verkko-otteluista saatu juusto (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta tilassa Karkkiaarre poimitusta karkista) · Nollautuu {0}
+693|Tällä viikolla verkko-otteluista ansaitut kolikot (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta tilassa Karkkiaarre poimitusta karkista) · Nollautuu {0}
 694|Tulospalvelimeen ei saada yhteyttä. Yritä myöhemmin uudelleen
 695|Täällä ei ole vielä ketään. Pelaa yksi verkko-ottelu päästäksesi listalle!
-696|Kukaan ei ole vielä saanut juustoa tällä viikolla
+696|Kukaan ei ole vielä ansainnut kolikoita tällä viikolla
 697|Pelaa yksi verkko-ottelu päästäksesi listalle
-698|Ei vielä juustoa tällä viikolla
+698|Ei vielä kolikoita tällä viikolla
 699|Sijoituksesi näkyy, kun olet verkossa
 700|Tulospalvelimeen ei saada yhteyttä
 701|Nimeä uudelleen
@@ -714,7 +714,7 @@
 713|Maan sija
 714|Ranked-voitot
 715|Ranked-ottelut
-716|Juusto yhteensä
+716|Kolikot yhteensä
 717|Aiemmat tasomerkit
 718|Ei vielä aiempia merkkejä: pelaa {0} ranked-ottelua viikossa, niin saat ensimmäisen maanantaina
 719|Näkyy, kun tulospalvelin on yhdistetty
@@ -767,8 +767,8 @@
 766|Rankipisteet {0}
 767|Seuraava jako {0} (vielä {1})
 768|Tällä viikolla {0}/{1}
-769|Päivitä {0} juustoa
-770|Juustoa ei ole tarpeeksi
+769|Päivitä {0} kolikkoa
+770|Kolikot eivät riitä
 771|Taso {0}! Hyökkäys ja HP +{1}%
 772|7-merkkinen koodi
 773|Tiimikoodissa on 7 merkkiä

@@ -63,7 +63,7 @@
 62|Madu memperlambat + api cabai = kritikal karamel!
 63|Bakso ke tikus terbakar = "tumis meledak" dengan area lebih luas
 64|Bakso ke tikus bermadu meninggalkan jebakan lengket
-65|Pecahkan peti untuk keju. Tong minyak meledak
+65|Hancurkan peti untuk dapat permen. Tong minyak meledak
 66|Menara bisa ditingkatkan dua kali dan berubah rupa saat maksimal
 67|Bisu
 68|Suara
@@ -143,11 +143,11 @@
 142|Tahap {0}
 143|Selesaikan tahap sebelumnya untuk membuka
 144|Tower defense · Tahap {0} {1}  |  5 gelombang · Menara cabai/madu
-145|2 peti (300 keju)
+145|2 peti harta (300 koin)
 146|50 Permata
 147|Kotak Kejutan
-148|100 Keju
-149|150 Keju
+148|100 Koin
+149|150 Koin
 150|10 Permata
 151|Topi koki (XP pass +100)
 152|Sudah diklaim
@@ -161,13 +161,13 @@
 160|Lv.30 membuka: Koki Mecha
 161|Misi Harian
 162|Kalahkan 15 tikus di Benteng Puding
-163|Kumpulkan total 50 keju
+163|Pungut total 50 permen
 164|Pasang 4 menara pertahanan
 165|Aktifkan Deluxe
 166|Deluxe aktif, sisa waktu: 14 hari
 167|Pass Deluxe aktif!
 168|Aktifkan Deluxe untuk klaim
-169|Kotak Kejutan: 400 keju
+169|Kotak kejutan: 400 koin
 170|Kotak Kejutan: 30 permata
 171|Kotak Kejutan: XP pass +150
 172|Dapat: {0}
@@ -191,7 +191,7 @@
 190|Terkunci
 191|Selesaikan tahap {0} dulu
 192|Panduan Permainan
-193|· Geser kiri untuk bergerak, ketuk wajan di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas menggerogoti puding; habis 20, kamu kalah\n· Pecahkan peti untuk keju; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar bakso: jebakan lengket\n· 1–3 bintang sesuai sisa puding; makin banyak bintang, makin banyak hadiah\n· Pakai keju di bengkel untuk meningkatkan menara selamanya
+193|· Geser kiri untuk bergerak, ketuk wajan di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas menggerogoti puding; habis 20, kamu kalah\n· Pecahkan peti untuk permen; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar bakso: jebakan lengket\n· 1–3 bintang sesuai sisa puding; makin banyak bintang, makin banyak hadiah\n· Pakai koin di bengkel untuk meningkatkan menara selamanya
 194|Kostum Koki
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
@@ -199,7 +199,7 @@
 198|Bertugas
 199|Pilih
 200|{0} Permata
-201|Keju +100
+201|Koin +100
 202|Permata kurang
 203|Pahlawan diganti
 204|Kostum baru dipakai
@@ -215,24 +215,24 @@
 214|Level Maks
 215|Tingkatkan dgn poin ×{0}
 216|Tingkatkan ({0}      )
-217|Keju kurang. Main satu tahap atau cek toko
+217|Koin tidak cukup. Mainkan level atau lihat toko
 218|Berhasil! Berlaku di pertarungan berikutnya
 219|Kotak Promo Harian
-220|300 Permata + 500 Keju
+220|300 permata + 500 koin
 221|Dibeli hari ini
 222|¥12  DISKON 70%
-223|Keju Gratis Harian
+223|Koin gratis harian
 224|Kembali besok
 225|Klaim gratis
 226|60 Permata
 227|980 Permata
-228|1000 Keju
-229|3000 Keju
+228|1000 Koin
+229|3000 Koin
 230|Isi Permata · Uji
-231|Keju & Kotak
-232|Kostum legendaris · Keju · Poin
+231|Koin & kotak
+232|Skin legendaris · Koin · Poin
 233|Permata kurang. Isi ulang di atas
-234|Keju +{0}
+234|Koin +{0}
 235|Pembayaran Uji
 236|Pembayaran uji beta: tidak ada uang asli yang ditarik, item langsung masuk.\nAkan diganti pembelian App Store sebelum rilis.
 237|Batal
@@ -241,10 +241,10 @@
 240|Permata +{0} diterima
 241|Kostum Koki Legendaris
 242|Poin Peningkatan Menara
-243|Setumpuk keju
+243|Setumpuk koin
 244|{0} · Ditambahkan ke kostum
 245|×{0} · Peningkatan gratis di Bengkel Menara
-246|+{0} Keju
+246|+{0} Koin
 247|Ambil
 248|Memanaskan wajan… {0}%
 249|Aliansi Wajan
@@ -310,9 +310,9 @@
 309|Tumis Api Besar
 310|Tumbang! {0} permen jatuh, kembali dalam 3 dtk
 311|Gelombang {0} datang!
-312|Koin keju kurang. Kalahkan tikus untuk mendapatkannya
+312|Permen tidak cukup. Kalahkan tikus untuk dapat lebih
 313|Menara Lv{0}
-314|Koin keju kurang. Kalahkan tikus dan pecahkan peti
+314|Permen tidak cukup. Kalahkan tikus dan hancurkan peti
 315|10 keju! Bertahan {0} dtk
 316|Lawan punya 10 keju! Tumbangkan mereka
 317|Api Cabai  60
@@ -321,7 +321,7 @@
 320|Gelombang {0}/{1}
 321|Gelombang berikutnya: 0:{0}
 322|Sisa tikus: {0}
-323|Koin keju {0}
+323|Permen {0}
 324|Bertahan {0} dtk!
 325|   Lawan: {0} dtk
 326|SUPER
@@ -330,7 +330,7 @@
 329|"{0}" selesai!
 330|"{0}" gagal
 331|Bertahan {0}/{1} · Mengusir {2}
-332|Keju {0} · Mengusir {1}
+332|Permen {0} · Dihalau {1}
 333|Main Lagi
 334|{0} menumbangkan {1}
 335|Kamu
@@ -681,22 +681,22 @@
 680|{0} h {1} j
 681|{0} j {1} m
 682|Peringkat
-683|Keju Mingguan
+683|Koin mingguan
 684|Global
 685|Negaraku
 686|Posisi
 687|Lencana Peringkat
 688|Poin Peringkat
-689|Keju Minggu Ini
+689|Koin minggu ini
 690|Menghubungkan ke server peringkat…
 691|Server peringkat belum aktif, jadi papan global belum bisa dilihat
 692|Lencana dibagikan tiap minggu: {0} ({1} lagi) · Main {2} pertandingan peringkat minggu ini untuk ikut · Lawan AI tidak dihitung
-693|Keju dari pertandingan online minggu ini (menang 90, seri 40, kalah 15, +5 tiap permen yang diambil di Rebutan Permen) · Direset {0}
+693|Koin dari pertandingan online minggu ini (menang 90, seri 40, kalah 15, +5 tiap permen yang diambil di Rebutan Permen) · Direset {0}
 694|Tidak bisa terhubung ke server peringkat. Coba lagi nanti
 695|Belum ada siapa pun. Main satu pertandingan online untuk masuk!
-696|Belum ada yang dapat keju minggu ini
+696|Belum ada yang dapat koin minggu ini
 697|Main satu pertandingan online untuk masuk peringkat
-698|Belum ada keju minggu ini
+698|Belum ada koin minggu ini
 699|Posisimu muncul saat online
 700|Tidak bisa terhubung ke server peringkat
 701|Ganti nama
@@ -714,7 +714,7 @@
 713|Peringkat Negara
 714|Menang Peringkat
 715|Total Pertandingan Peringkat
-716|Total Keju
+716|Total koin
 717|Lencana Sebelumnya
 718|Belum ada lencana sebelumnya: main {0} pertandingan peringkat dalam seminggu, dapatkan yang pertama hari Senin
 719|Tampil setelah terhubung ke server peringkat
@@ -767,8 +767,8 @@
 766|Poin Peringkat {0}
 767|Pembagian berikutnya {0} ({1} lagi)
 768|Minggu ini {0}/{1}
-769|Tingkatkan {0} keju
-770|Keju tidak cukup
+769|Tingkatkan {0} koin
+770|Koin tidak cukup
 771|Level {0}! Serangan dan HP +{1}%
 772|Kode tim 7 karakter
 773|Kode tim terdiri dari 7 karakter

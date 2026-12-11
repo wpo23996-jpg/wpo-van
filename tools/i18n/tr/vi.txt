@@ -63,7 +63,7 @@
 62|Mật ong làm chậm + lửa ớt = chí mạng caramel!
 63|Thịt viên trúng chuột đang cháy gây "xào nổ chảo gang", lan rộng hơn
 64|Thịt viên trúng chuột dính mật ong để lại bẫy kéo sợi
-65|Đập thùng gỗ lấy phô mai, thùng dầu đập là nổ
+65|Đập thùng gỗ để lấy kẹo. Thùng dầu đập là nổ
 66|Tháp nâng cấp được hai lần, tối đa sẽ đổi ngoại hình
 67|Tắt tiếng
 68|Âm thanh
@@ -143,11 +143,11 @@
 142|Màn {0}
 143|Qua màn trước để mở khóa
 144|Thủ thành · Màn {0} {1}  |  5 đợt chuột · Tháp ớt/mật ong
-145|2 rương (300 phô mai)
+145|2 rương (300 xu)
 146|50 Đá quý
 147|Hộp bí ẩn
-148|100 Phô mai
-149|150 Phô mai
+148|100 xu
+149|150 xu
 150|10 Đá quý
 151|Mũ đầu bếp (KN thẻ +100)
 152|Đã nhận
@@ -161,13 +161,13 @@
 160|Cấp 30 mở: Đầu bếp Mecha
 161|Nhiệm vụ ngày
 162|Hạ 15 con chuột trong Pháo đài Bánh flan
-163|Tích lũy 50 phô mai
+163|Nhặt tổng cộng 50 viên kẹo
 164|Đặt 4 tháp phòng thủ
 165|Kích hoạt Cao cấp
 166|Đã kích hoạt Cao cấp, còn lại: 14 ngày
 167|Đã kích hoạt Thẻ Cao cấp!
 168|Kích hoạt Cao cấp mới nhận được
-169|Hộp bí ẩn: 400 phô mai
+169|Hộp bất ngờ: 400 xu
 170|Hộp bí ẩn: 30 đá quý
 171|Hộp bí ẩn: KN thẻ +150
 172|Nhận được: {0}
@@ -191,7 +191,7 @@
 190|Chưa mở
 191|Qua màn {0} trước
 192|Hướng dẫn
-193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy phô mai; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng phô mai ở xưởng để nâng tháp vĩnh viễn
+193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy kẹo; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng xu ở xưởng để nâng tháp vĩnh viễn
 194|Trang phục đầu bếp
 195|Tạo nhân vật
 196|Tự phối\ntóc, áo, mũ\nvũ khí, màu
@@ -199,7 +199,7 @@
 198|Đang ra trận
 199|Chọn ra trận
 200|{0} Đá quý
-201|Phô mai +100
+201|Xu +100
 202|Không đủ đá quý
 203|Đã đổi nhân vật ra trận
 204|Đã thay trang phục mới
@@ -215,24 +215,24 @@
 214|Đã tối đa
 215|Nâng bằng điểm ×{0}
 216|Nâng cấp ({0}      )
-217|Không đủ phô mai, đánh một màn hoặc xem cửa hàng
+217|Không đủ xu. Hãy chơi một màn hoặc xem cửa hàng
 218|Nâng cấp thành công, áp dụng từ trận sau
 219|Hộp ưu đãi ngày
-220|300 Đá quý + 500 Phô mai
+220|300 đá quý + 500 xu
 221|Đã mua hôm nay
 222|¥12  Giảm 70%
-223|Phô mai miễn phí mỗi ngày
+223|Xu miễn phí mỗi ngày
 224|Mai quay lại
 225|Nhận miễn phí
 226|60 Đá quý
 227|980 Đá quý
-228|1000 Phô mai
-229|3000 Phô mai
+228|1000 xu
+229|3000 xu
 230|Nạp đá quý · Thử
-231|Phô mai & hộp
-232|Trang phục huyền thoại · Phô mai · Điểm
+231|Xu và hộp
+232|Trang phục huyền thoại · Xu · Điểm
 233|Không đủ đá quý, có thể nạp ở trên
-234|Phô mai +{0}
+234|Xu +{0}
 235|Thanh toán thử
 236|Thanh toán thử: không trừ tiền thật, xác nhận là nhận ngay.\nTrước khi phát hành sẽ đổi sang mua hàng App Store.
 237|Hủy
@@ -241,10 +241,10 @@
 240|Đã nhận +{0} đá quý
 241|Trang phục huyền thoại
 242|Điểm nâng tháp
-243|Cả đống phô mai
+243|Một đống xu
 244|{0} · Đã thêm vào trang phục
 245|×{0} · Nâng miễn phí một cấp ở xưởng tháp
-246|+{0} Phô mai
+246|+{0} xu
 247|Nhận
 248|Đang làm nóng chảo… {0}%
 249|Liên minh Chảo gang
@@ -310,9 +310,9 @@
 309|Đại xóc chảo lửa
 310|Bị hạ! Rơi {0} viên kẹo, quay lại sau 3 giây
 311|Đợt {0} đến rồi!
-312|Không đủ xu phô mai, hạ chuột để kiếm
+312|Không đủ kẹo. Hạ chuột để kiếm thêm
 313|Tháp Cấp {0}
-314|Không đủ xu phô mai, hạ chuột và đập thùng để kiếm
+314|Không đủ kẹo. Hạ chuột và đập thùng gỗ
 315|Đủ 10 miếng! Trụ {0} giây
 316|Đối thủ đủ 10 miếng! Mau hạ gục họ
 317|Ớt phun lửa  60
@@ -321,7 +321,7 @@
 320|Đợt {0}/{1}
 321|Đợt sau: 0:{0}
 322|Chuột còn lại: {0}
-323|Xu phô mai {0}
+323|Kẹo {0}
 324|Trụ {0} giây!
 325|   Đối thủ còn {0} giây
 326|Tuyệt chiêu
@@ -330,7 +330,7 @@
 329|Hoàn thành "{0}"!
 330|"{0}" thất bại
 331|Giữ được {0}/{1} · Đẩy lùi {2} con
-332|Phô mai {0} miếng · Đẩy lùi {1} con
+332|Kẹo {0} · Đẩy lùi {1}
 333|Chơi lại
 334|{0} hạ gục {1}
 335|Bạn
@@ -681,22 +681,22 @@
 680|{0} ngày {1} giờ
 681|{0} giờ {1} phút
 682|Xếp hạng
-683|Phô mai tuần
+683|Xu trong tuần
 684|Toàn cầu
 685|Nước tôi
 686|Hạng
 687|Huy hiệu hạng
 688|Điểm hạng
-689|Phô mai tuần này
+689|Xu tuần này
 690|Đang kết nối máy chủ xếp hạng…
 691|Máy chủ xếp hạng chưa mở, tạm thời chưa xem được bảng toàn cầu
 692|Huy hiệu hạng trao mỗi tuần: {0} (còn {1}) · Đánh đủ {2} trận xếp hạng tuần này mới được xét · Trận đấu AI không tính
-693|Phô mai kiếm được từ trận online tuần này (thắng 90, hòa 40, thua 15, +5 mỗi viên kẹo nhặt trong Kho Kẹo) · Đặt lại {0}
+693|Xu kiếm được từ trận trực tuyến tuần này (thắng 90, hòa 40, thua 15, +5 mỗi viên kẹo nhặt trong Kho Kẹo) · Đặt lại {0}
 694|Không kết nối được máy chủ xếp hạng, thử lại sau nhé
 695|Bảng này chưa có ai. Đánh một trận trực tuyến là lên bảng!
-696|Tuần này chưa ai nhận được phô mai
+696|Tuần này chưa ai kiếm được xu
 697|Đánh một trận trực tuyến là lên bảng
-698|Tuần này chưa có phô mai
+698|Tuần này chưa có xu
 699|Kết nối mạng để hiện hạng của bạn
 700|Không kết nối được máy chủ xếp hạng
 701|Đổi tên
@@ -714,7 +714,7 @@
 713|Hạng quốc gia
 714|Trận thắng xếp hạng
 715|Tổng trận xếp hạng
-716|Tổng phô mai
+716|Tổng số xu
 717|Huy hiệu hạng trước đây
 718|Chưa có huy hiệu trước đây: mỗi tuần đánh đủ {0} trận xếp hạng, thứ Hai trao là có cái đầu tiên
 719|Hiển thị sau khi kết nối máy chủ xếp hạng
@@ -767,8 +767,8 @@
 766|Điểm hạng {0}
 767|Lần trao tiếp {0} (còn {1})
 768|Tuần này {0}/{1}
-769|Nâng cấp {0} phô mai
-770|Không đủ phô mai
+769|Nâng cấp {0} xu
+770|Không đủ xu
 771|Cấp {0}! Tấn công và máu +{1}%
 772|Mã đội 7 ký tự
 773|Mã đội gồm 7 ký tự
