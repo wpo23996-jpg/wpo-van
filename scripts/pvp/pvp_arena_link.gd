@@ -130,6 +130,8 @@ func attach(a: Node) -> void:
 		if not client.net_event.is_connected(_on_event):
 			client.net_event.connect(_on_event)
 		my_prev = arena.get("chef")["pos"]
+		if mode == "stew" and arena.get("stew") != null:
+			arena.get("stew").recolor(my_team)   # 和下面联机开局一样：自家锅显示蓝圈
 		var at0: float = float(Engine.get_meta("zt_replay_at", 0.0))
 		if at0 > 0.0:
 			client.call("jump", at0)

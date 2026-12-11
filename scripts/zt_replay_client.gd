@@ -40,6 +40,7 @@ var dec_b: Array = []
 var ended: bool = false
 var link: Node = null
 var fl_keys: Array = []
+var swap_mate: int = -1          # 换身汤：我正在开的身体（pvp_client 同名字段）
 
 
 func open(rid: String) -> bool:
@@ -96,14 +97,27 @@ func jump(to: float) -> void:
 		ev_i += 1
 		if int(e[1]) == W.EV_CRATE and link != null:
 			link.call("_break_crate", (e[2] as Dictionary)["cell"], false)
+		elif _is_state_ev(e):
+			last_state = e
 	ended = t >= t_end
 	_apply()
+	# 跳过去的这段里最后一条“整体状态”事件（大锅换规则每秒一条的锅和规则状态）补发一次，画面才对得上
+	if not last_state.is_empty():
+		net_event.emit(int(last_state[1]), last_state[2])
+		last_state = []
+
+
+var last_state: Array = []
+
+
+func _is_state_ev(e: Array) -> bool:
+	return int(e[1]) == 28 and e[2] is Dictionary and int((e[2] as Dictionary).get("k", -1)) == 0
 
 
 func _decode(i: int) -> Array:
 	var f: Array = frames[i]
 	var w: Dictionary = RP.unpack_world(f[1])
-	var slots: Array = RP.unpack16(f[2], RP.SLOT_K)
+	var slots: Array = RP.unpack16(f[2], RP.slot_k(int(data.get("v", RP.VERSION))))
 	var rats: Dictionary = {}
 	for r in RP.unpack16(f[3], RP.RAT_K):
 		rats[int(r[0])] = r
@@ -112,7 +126,7 @@ func _decode(i: int) -> Array:
 	var tb: PackedByteArray = f[6]
 	for k in tb.size() / 3:
 		tus.append({"pad": tb[k * 3], "kind": tb[k * 3 + 1], "lv": tb[k * 3 + 2]})
-	return [float(f[0]), w, slots, rats, chs, f[5], tus]
+	return [float(f[0]), w, slots, rats, chs, f[5], tus, f[7] if f.size() > 7 else {}]
 
 
 func _apply() -> void:
@@ -138,6 +152,19 @@ func _apply() -> void:
 	for k2 in ["hold_left", "time", "safe_r"]:
 		w[k2] = lerpf(float(wa.get(k2, 0.0)), float(wb.get(k2, 0.0)), f)
 	w["phase"] = maxi(2, int(w["phase"]))
+	# 新玩法的局面（鼠王 king、换身汤 swap……）：按录制时的样子原样放回
+	var ex: Dictionary = a[7] if a.size() > 7 else {}
+	for k3 in ex:
+		w[k3] = ex[k3]
+	# 换身汤：我正在开哪个身体（和 pvp_client 收快照时一样算）
+	swap_mate = -1
+	if ex.has("swap"):
+		var my: int = int(info.get("slot", 0))
+		for pr in (ex["swap"] as Dictionary).get("pairs", []):
+			if int(pr["a"]) == my:
+				swap_mate = int(pr["b"])
+			elif int(pr["b"]) == my:
+				swap_mate = int(pr["a"])
 	world = w
 	# 人
 	var sa: Array = a[2]
@@ -155,6 +182,7 @@ func _apply() -> void:
 			"atk_n": int(ra[5]), "ult_n": int(ra[6]), "lv": int(ra[7]), "carry": int(ra[8]), "kos": int(ra[9]), "deaths": int(ra[10]),
 			"ammo": float(ra[11]), "ult": float(ra[12]), "xp": float(ra[13]), "hid": ra.size() > 14 and int(ra[14]) == 1, "moving": pa.distance_to(pb) > 0.01}
 		# 新玩法状态位（下锅模式的 dump_on/carried/carrying……）按录制时的名字放回快照
+		(nr[s] as Dictionary)["team"] = int(ra[16]) if ra.size() > 16 else (0 if (s < 3 or String(info.get("mode", "")) == "guard") else 1)
 		var fl: int = int(ra[15]) if ra.size() > 15 else 0
 		for bi in fl_keys.size():
 			(nr[s] as Dictionary)[String(fl_keys[bi])] = (fl & (1 << bi)) != 0

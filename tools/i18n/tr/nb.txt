@@ -924,3 +924,7 @@
 923|Byttet {0}
 924|Klassiske moduser
 925|Nye moduser
+926|{0} retter på rad
+927|Laget en rett
+928|Bestakk Rottekongen
+929|Byttesuppe-treff

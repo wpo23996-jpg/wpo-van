@@ -924,3 +924,7 @@
 923|Swapped {0}
 924|Classic Modes
 925|New Modes
+926|Served {0} dishes in a row
+927|Cooked a dish
+928|Bribed the Rat King
+929|Swap Soup hit

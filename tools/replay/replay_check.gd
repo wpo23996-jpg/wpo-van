@@ -61,6 +61,16 @@ func _process(_dt: float) -> bool:
 		log_t = t
 		var w: Dictionary = cl.get("world")
 		print("RPCHECK t=%.1f/%.1f slots=%d rats=%d cheeses=%d score=%s time=%.0f chef=%s" % [t, float(cl.get("t_end")), (cl.get("render") as Dictionary).size(), (cl.get("rats_r") as Dictionary).size(), (cl.get("cheeses_r") as Array).size(), str(w.get("score")), float(w.get("time", 0)), str((sc.get("chef")["pos"] as Vector3).snapped(Vector3(0.1, 0.1, 0.1)))])
+		# 新玩法：换身汤（换身对数、汤碗、我在开谁）、收买鼠王（雇主、喂了几块）、大锅（当前规则）
+		var extra: String = ""
+		if sc.get("swap") != null:
+			extra += " swap_pairs=%d bowl=%s mate=%d" % [(sc.get("swap").pairs as Array).size(), str(sc.get("swap").bowl_on), int(cl.get("swap_mate"))]
+		if sc.get("king") != null:
+			extra += " king_owner=%d fed=%s" % [int(sc.get("king").owner), str(sc.get("king").fed)]
+		if sc.get("brew") != null:
+			extra += " brew_eff=%s" % str(sc.get("brew").get("eff"))
+		if extra != "":
+			print("RPCHECK_X t=%.1f%s" % [t, extra])
 	if not shots.is_empty() and t >= float(shots[0]):
 		var nm: String = "%s/rp_%03d.png" % [out, int(shots[0])]
 		shots.pop_front()

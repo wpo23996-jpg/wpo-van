@@ -924,3 +924,7 @@
 923|Échangé {0}
 924|Modes classiques
 925|Nouveaux modes
+926|{0} plats d'affilée
+927|Plat cuisiné
+928|Roi des rats soudoyé
+929|Soupe d'échange réussie

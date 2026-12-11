@@ -924,3 +924,7 @@
 923|Vaihdettu {0}
 924|Klassiset tilat
 925|Uudet tilat
+926|{0} annosta putkeen
+927|Valmisti annoksen
+928|Lahjoi Rottakuninkaan
+929|Vaihtokeitto osui

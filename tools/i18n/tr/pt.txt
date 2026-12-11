@@ -924,3 +924,7 @@
 923|Trocado {0}
 924|Modos clássicos
 925|Novos modos
+926|{0} pratos seguidos
+927|Fez um prato
+928|Subornou o Rei Rato
+929|Acerto da Sopa da Troca

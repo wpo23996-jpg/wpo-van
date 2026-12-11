@@ -1,0 +1,34 @@
+# 新玩法战绩/回放/高光自检（2026-12-11）：存档里最新 6 局（行号从 1 起）依次是 单机大锅、联机大锅、联机鼠王、联机换身汤、单机鼠王、单机换身汤
+wait 60
+tapwin 200 60
+wait 50
+tap 战绩记录
+wait 120
+shot 战绩列表_新玩法
+tapnode BattleHL1
+untilscene zt_arena 300
+wait 20
+expect 高光 1/
+shot 大锅高光_第1段
+until 高光 2/ 900
+wait 10
+shot 大锅高光_第2段
+tapnode ReplayBack
+wait 150
+tap 战绩记录
+wait 120
+tapnode BattleReplay4
+untilscene zt_arena 300
+wait 270
+shot 联机换身汤_回放
+tapnode ReplayBack
+wait 150
+tap 战绩记录
+wait 120
+tapnode BattleHL5
+untilscene zt_arena 300
+wait 30
+shot 单机鼠王_高光
+tapnode ReplayBack
+wait 150
+shot 回到大厅

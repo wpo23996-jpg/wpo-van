@@ -924,3 +924,7 @@
 923|Scambiato {0}
 924|Modalità classiche
 925|Nuove modalità
+926|{0} piatti di fila
+927|Piatto cucinato
+928|Re dei Ratti corrotto
+929|Colpo di Zuppa Scambio

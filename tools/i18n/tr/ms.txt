@@ -924,3 +924,7 @@
 923|Bertukar {0}
 924|Mod Klasik
 925|Mod Baharu
+926|{0} hidangan berturut-turut
+927|Masak satu hidangan
+928|Rasuah Raja Tikus
+929|Kena Sup Tukar

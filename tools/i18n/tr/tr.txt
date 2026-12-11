@@ -924,3 +924,7 @@
 923|Değişti {0}
 924|Klasik Modlar
 925|Yeni Modlar
+926|Art arda {0} yemek
+927|Bir yemek pişirdi
+928|Fare Kralı'na rüşvet
+929|Takas Çorbası isabeti

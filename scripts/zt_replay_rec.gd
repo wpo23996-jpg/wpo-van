@@ -196,12 +196,12 @@ func _frame_online() -> Array:
 	for s in n_slots:
 		var rs: Dictionary = client.render.get(s, {})
 		if rs.is_empty():
-			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0])
+			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 			continue
 		var p: Vector3 = rs["pos"]
 		sv.append_array([p.x, p.z, wrapf(float(rs.get("yaw", 0.0)), -PI, PI), float(rs.get("hp", 0.0)), 1 if bool(rs.get("down", false)) else 0,
 			int(rs.get("atk_n", 0)) % 30000, int(rs.get("ult_n", 0)) % 30000, int(rs.get("lv", 1)), int(rs.get("carry", 0)),
-			int(rs.get("kos", 0)), int(rs.get("deaths", 0)), float(rs.get("ammo", 0.0)), float(rs.get("ult", 0.0)), float(rs.get("xp", 0.0)), 1 if bool(rs.get("hid", false)) else 0, _flags_online(rs)])
+			int(rs.get("kos", 0)), int(rs.get("deaths", 0)), float(rs.get("ammo", 0.0)), float(rs.get("ult", 0.0)), float(rs.get("xp", 0.0)), 1 if bool(rs.get("hid", false)) else 0, _flags_online(rs), int(rs.get("team", 0 if s < 3 else 1))])
 	var rv: Array = []
 	for id in client.rats_r:
 		var r: Dictionary = client.rats_r[id]
@@ -213,7 +213,7 @@ func _frame_online() -> Array:
 	for tu in client.turrets_r:
 		tv.append_array([int(tu["pad"]), int(tu["kind"]), int(tu["lv"])])
 	var bp: Vector3 = client.ball_r
-	return [snappedf(t, 0.001), RP.pack_world(wd), RP.pack16(sv, RP.SLOT_K), RP.pack16(rv, RP.RAT_K), RP.pack16(cv, RP.CH_K), Vector2(bp.x, bp.z), tv]
+	return [snappedf(t, 0.001), RP.pack_world(wd), RP.pack16(sv, RP.SLOT_K), RP.pack16(rv, RP.RAT_K), RP.pack16(cv, RP.CH_K), Vector2(bp.x, bp.z), tv, _extras_online(w)]
 
 
 func _slot_of(d: Variant) -> int:
@@ -260,16 +260,16 @@ func _frame_local() -> Array:
 	for s in slots.size():
 		var d: Dictionary = slots[s]
 		if d.is_empty():
-			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0])
+			sv.append_array([0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 			continue
 		var p: Vector3 = d["pos"]
 		if s == 0:
 			sv.append_array([p.x, p.z, wrapf(float(d.get("yaw", 0.0)), -PI, PI), float(d["hp"]), 1 if float(d["down"]) > 0.0 else 0,
 				int(atk_n.get(0, 0)), int(ult_n.get(0, 0)), int(a.get("lv")), int(d.get("carry", 0)), int(a.get("me_k")), int(a.get("me_d")),
-				float(d.get("ammo", 3.0)), clampf(float(d.get("energy", 0.0)) / 100.0, 0.0, 1.0), float(a.get("xp")), 1 if bool(d.get("hid", false)) else 0, _flags_local(d)])
+				float(d.get("ammo", 3.0)), clampf(float(d.get("energy", 0.0)) / 100.0, 0.0, 1.0), float(a.get("xp")), 1 if bool(d.get("hid", false)) else 0, _flags_local(d), _team_local(s, d)])
 		else:
 			sv.append_array([p.x, p.z, wrapf(float(d.get("yaw", 0.0)), -PI, PI), float(d["hp"]) * _bot_hp_k(), 1 if float(d["down"]) > 0.0 else 0,
-				int(atk_n.get(s, 0)), 0, int(d.get("lv", 1)), int(d.get("carry", 0)), int(d.get("k", 0)), int(d.get("d", 0)), 3.0, 0.0, 0.0, 1 if bool(d.get("hid", false)) else 0, _flags_local(d)])
+				int(atk_n.get(s, 0)), 0, int(d.get("lv", 1)), int(d.get("carry", 0)), int(d.get("k", 0)), int(d.get("d", 0)), 3.0, 0.0, 0.0, 1 if bool(d.get("hid", false)) else 0, _flags_local(d), _team_local(s, d)])
 	var rv: Array = []
 	for r in a.get("rats"):
 		if bool(r["dead"]):
@@ -289,7 +289,7 @@ func _frame_local() -> Array:
 		if tw is Dictionary:
 			tv.append_array([i, ["chili", "honey", "meat"].find(String(tw["kind"])), int(tw.get("lv", 1))])
 	var bp: Vector3 = a.get("ball_pos")
-	return [snappedf(t, 0.001), RP.pack_world(wd), RP.pack16(sv, RP.SLOT_K), RP.pack16(rv, RP.RAT_K), RP.pack16(cv, RP.CH_K), Vector2(bp.x, bp.z), tv]
+	return [snappedf(t, 0.001), RP.pack_world(wd), RP.pack16(sv, RP.SLOT_K), RP.pack16(rv, RP.RAT_K), RP.pack16(cv, RP.CH_K), Vector2(bp.x, bp.z), tv, _extras_local()]
 
 
 func _id(d: Dictionary, key: String) -> int:
@@ -619,3 +619,49 @@ func _stew_detect() -> void:
 func ev(kind: int, d: Dictionary) -> void:
 	if not online and not done:
 		_ev(kind, d)
+
+
+
+# ---------------- 新玩法的局面（每帧一份，原样存） ----------------
+# 联机：快照里老玩法以外的局面字段（鼠王 king、换身汤 swap……以后新模式加的也自动记）
+const BASE_WORLD: Array = ["score", "score0", "score1", "hold_team", "hold_left", "time", "safe_r", "wave", "waves_n", "lives", "lives_max", "gold", "phase", "ball_holder", "ball_v", "turrets"]
+
+
+func _extras_online(w: Dictionary) -> Dictionary:
+	var ex: Dictionary = {}
+	for k in w:
+		if not BASE_WORLD.has(String(k)):
+			var v: Variant = w[k]
+			ex[k] = (v as Dictionary).duplicate(true) if v is Dictionary else ((v as Array).duplicate(true) if v is Array else v)
+	return ex
+
+
+# 人机局：规则对象有 rp_world() 就用它（返回和联机快照同格式的字典，如 {"king": {...}}）；
+# 收买鼠王、换身汤这里按它们的字段照服务器快照（pvp_king / pvp_swap 的 get_snap）拼出来
+func _extras_local() -> Dictionary:
+	if rule == "":
+		return {}
+	var ro: Variant = a.get(rule) if rule != "ratking" else a.get("king")
+	if ro is Object and (ro as Object).has_method("rp_world"):
+		return (ro as Object).call("rp_world")
+	if rule == "ratking" and ro != null:
+		return {"king": {"pos": ro.pos, "yaw": ro.yaw, "mv": float(ro.moving) > 0.1, "owner": int(ro.owner), "fed": [int(ro.fed[0]), int(ro.fed[1])]}}
+	if rule == "swap" and ro != null:
+		var shots: Array = []
+		for sh in ro.shots:
+			shots.append(sh["pos"])
+		var prs: Array = []
+		for p in ro.pairs:
+			prs.append({"a": _slot_of(p["a"]), "b": _slot_of(p["b"]), "t": float(p["t"])})
+		return {"swap": {"on": bool(ro.bowl_on), "pos": ro.bowl_pos, "holder": _slot_of(ro.holder), "shots": shots, "pairs": prs}}
+	return {}
+
+
+# 人机局每个座位的队伍（和联机快照一样：换身汤换身中两人队伍互换）
+func _team_local(s: int, d: Dictionary) -> int:
+	var base: int = 0 if (s < 3 or String(a.get("mode")) == "guard") else 1
+	if rule == "swap":
+		var ro: Variant = a.get("swap")
+		if ro != null and bool(ro.swapped(d)):
+			return 1 - base
+	return base

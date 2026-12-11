@@ -12,12 +12,17 @@ extends RefCounted
 const DIR: String = "user://zt_battles/"
 const LOG: String = "user://zt_battles/log.json"
 const KEEP: int = 25
-const VERSION: int = 3   # 3：每个座位多一列状态位；2 的旧回放也能读（没有状态位）
+const VERSION: int = 4   # 3：每个座位多一列状态位；4：再多一列队伍（换身汤换身时队伍互换）、每帧多一份新玩法局面（鼠王、汤碗……）。2、3 的旧回放也能读
 const HZ: float = 15.0
 
-# 每个座位一帧记这些（int16，乘了倍数）：x z 朝向 血量 倒地 出手次数 大招次数 等级 身上奶酪 击倒 被击倒 弹药 大招能量 经验 藏在草里 状态位
+# 每个座位一帧记这些（int16，乘了倍数）：x z 朝向 血量 倒地 出手次数 大招次数 等级 身上奶酪 击倒 被击倒 弹药 大招能量 经验 藏在草里 状态位 队伍
 # 状态位：新玩法的人物开关（下锅模式的汤圆/被扛/扛人……），哪一位是什么记在回放 meta["fl_keys"]，录制时遇到新的就往后加
-const SLOT_K: Array = [100.0, 100.0, 1000.0, 10.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 100.0, 1000.0, 10.0, 1.0, 1.0]
+const SLOT_K: Array = [100.0, 100.0, 1000.0, 10.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 100.0, 1000.0, 10.0, 1.0, 1.0, 1.0]
+
+
+# 旧版本回放每个座位的列数不同（2：15 列，3：16 列，4：17 列），解码要用当时的列数
+static func slot_k(v: int) -> Array:
+	return SLOT_K.slice(0, 15 if v <= 2 else (16 if v == 3 else 17))
 # 老鼠：编号 x z 朝向 血量比例 叼着奶酪 进化种类(-1=普通) 看得见
 const RAT_K: Array = [1.0, 100.0, 100.0, 1000.0, 1000.0, 1.0, 1.0, 1.0]
 # 奶酪：编号 x z 起点x 起点z 还在飞
@@ -122,7 +127,7 @@ static func load_replay(id: String) -> Dictionary:
 	if f == null:
 		return {}
 	var v: Variant = f.get_var()
-	if not (v is Dictionary) or not (int((v as Dictionary).get("v", 0)) in [2, VERSION]):
+	if not (v is Dictionary) or not (int((v as Dictionary).get("v", 0)) in [2, 3, VERSION]):
 		return {}
 	return v
 
@@ -182,7 +187,7 @@ static func leave() -> void:
 # 从回放记录里自动挑出“我”的精彩片段：打完一局时算一次存进战绩（entry["hl"]），旧战绩没有就看的时候补算。
 # 挑法：把我做的事按时间排开，彼此相隔不到 4 秒的算一段（一段最长 10 秒），按分数取最好的最多 5 段，每段前留 3 秒、后留 2 秒：
 #   我击倒对手 2 分（2 个=双杀、3 个=三杀）；我进球 4 分（最后持球/踢球的是我）；我方进球 1.5 分；
-#   我把对手下锅 4 分、扛起汤圆 0.8 分；我打死老鼠 0.7 分（3 只起叫“清场”）；我捡奶酪 0.35 分；我放大招 0.6 分；赢下这局的最后几秒 1 分。
+#   我把对手下锅 4 分、扛起汤圆 0.8 分；我做出一道菜 3 分、往锅里扔料 0.3 分；我喂完 5 秒内鼠王倒戈到我方 2.5 分、喂一次 0.5 分；我泼中换身 2.5 分；我打死老鼠 0.7 分（3 只起叫“清场”）；我捡奶酪 0.35 分；我放大招 0.6 分；赢下这局的最后几秒 1 分。
 #   一段满 2 分才算高光（也就是至少一次击倒，或者大招连着打死好几只老鼠这种）。
 # 结果是 [{a 开始秒, b 结束秒, p 最精彩那一刻, k 标题原文, n 数量, s 分数}]，按时间先后排。
 const HL_GAP: float = 4.0
@@ -192,7 +197,7 @@ const HL_POST: float = 2.0
 const HL_MAX: int = 5
 const HL_TOTAL: float = 45.0
 const HL_MIN_SCORE: float = 2.0
-const HL_W: Dictionary = {"ko": 2.0, "goal": 4.0, "tgoal": 1.5, "rat": 0.7, "pick": 0.35, "ult": 0.6, "win": 1.0, "cook": 4.0, "lift": 0.8}
+const HL_W: Dictionary = {"ko": 2.0, "goal": 4.0, "tgoal": 1.5, "rat": 0.7, "pick": 0.35, "ult": 0.6, "win": 1.0, "cook": 4.0, "lift": 0.8, "dish": 3.0, "feed": 0.5, "buy": 2.5, "swap": 2.5, "ingr": 0.3}
 
 
 static func highlights(rp: Dictionary) -> Array:
@@ -212,7 +217,7 @@ static func highlights(rp: Dictionary) -> Array:
 	var ult0: int = -1
 	var fi: int = 0
 	while fi < frames.size():
-		var rows: Array = unpack16(frames[fi][2], SLOT_K)
+		var rows: Array = unpack16(frames[fi][2], slot_k(int(rp.get("v", VERSION))))
 		if me < rows.size() and int(rows[me][4]) >= 0:
 			var u: int = int(rows[me][6])
 			if ult0 >= 0 and u > ult0:
@@ -222,6 +227,7 @@ static func highlights(rp: Dictionary) -> Array:
 	# 事件
 	var rat_hit: Dictionary = {}   # 老鼠编号 -> 我最后一次打它的时间
 	var last_touch: int = -1       # 足球：最后踢球的人
+	var fed_t: float = -99.0       # 收买鼠王：我上次喂鼠王的时间
 	for e in events:
 		var et: float = float(e[0])
 		var k: int = int(e[1])
@@ -242,6 +248,21 @@ static func highlights(rp: Dictionary) -> Array:
 					c.append([et, "pick"])
 			8:   # 踢球
 				last_touch = int(d.get("slot", -1))
+			28:  # 大锅换规则：1 = 扔食材进锅，2 = 做出一道菜（slot 是最后放料的人）
+				if int(d.get("slot", -1)) == me:
+					if int(d.get("k", -1)) == 2:
+						c.append([et, "dish"])
+					elif int(d.get("k", -1)) == 1:
+						c.append([et, "ingr"])
+			27:  # 收买鼠王：0 = 喂（a 座位），1 = 鼠王倒戈到 a 这队
+				if int(d.get("k", -1)) == 0 and int(d.get("a", -1)) == me:
+					c.append([et, "feed"])
+					fed_t = et
+				elif int(d.get("k", -1)) == 1 and int(d.get("a", -1)) == my_team and et - fed_t <= 5.0:
+					c.append([et, "buy"])
+			29:  # 换身汤：1 = 换身开始（a 是泼汤的人）
+				if int(d.get("k", -1)) == 1 and int(d.get("a", -1)) == me:
+					c.append([et, "swap"])
 			26:  # 把对手下锅：1 = 扛起来，4 = 下锅（a 是扛人的人）
 				if int(d.get("a", -1)) == me:
 					if int(d.get("k", -1)) == 4:
@@ -332,6 +353,14 @@ static func _holder_before(frames: Array, et: float) -> int:
 
 # 段落标题：用原文（界面上再翻译），n 是数字（模板里的 %d）
 static func _hl_title(n: Dictionary) -> Array:
+	if int(n.get("dish", 0)) >= 2:
+		return ["连出 %d 道菜", int(n["dish"])]
+	if int(n.get("dish", 0)) == 1:
+		return ["做出一道菜", 0]
+	if int(n.get("buy", 0)) > 0:
+		return ["收买了鼠王", 0]
+	if int(n.get("swap", 0)) > 0:
+		return ["泼中换身", 0]
 	if int(n.get("cook", 0)) >= 2:
 		return ["连下 %d 锅", int(n["cook"])]
 	if int(n.get("cook", 0)) == 1:

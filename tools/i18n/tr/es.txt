@@ -924,3 +924,7 @@
 923|Cambiado {0}
 924|Modos clásicos
 925|Modos nuevos
+926|{0} platos seguidos
+927|Plato cocinado
+928|Sobornó al Rey Rata
+929|Impacto de Sopa de Cambio

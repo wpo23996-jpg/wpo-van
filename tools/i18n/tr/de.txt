@@ -924,3 +924,7 @@
 923|Getauscht {0}
 924|Klassische Modi
 925|Neue Modi
+926|{0} Gerichte in Folge
+927|Gericht gekocht
+928|Rattenkönig bestochen
+929|Tauschsuppe-Treffer

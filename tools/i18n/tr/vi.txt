@@ -924,3 +924,7 @@
 923|Hoán đổi {0}
 924|Chế độ cổ điển
 925|Chế độ mới
+926|Liên tiếp {0} món
+927|Nấu xong một món
+928|Mua chuộc Vua Chuột
+929|Trúng súp hoán đổi
