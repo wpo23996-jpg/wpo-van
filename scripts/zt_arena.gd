@@ -73,15 +73,15 @@ const CHEESE_MAP_BIG: Array = [
 const CHEESE_MAP_JELLY_B: Array = [
 	"gggg....................",
 	".............ggg........",
-	".............CCC........",
-	"...CCCT...IIII..........",
+	".............MMMQ.......",
+	"...CCCK...IIII..........",
 	"...ggg..................",
 	".g....................g.",
 	".g.....H....O.........g.",
 	".g....................g.",
 	"..................ggg...",
-	"..........IIII...TCCC...",
-	"........CCC.............",
+	"..........IIII...KCCC...",
+	".......QMMM.............",
 	"........ggg.............",
 	"....................gggg"]
 # 奶酪足球 3v3 大地图 24 × 13：两边球门在左右墙正中，障碍物关于场地中心点对称（两队公平）
@@ -1060,6 +1060,9 @@ func _build_world() -> void:
 					# 果冻主题（对照荒野乱斗糖果乐园、OvenSmash）：落地影子清楚、边缘不糊，物件压得住地面
 					sun.shadow_opacity = 0.78
 					sun.shadow_blur = 1.1
+					# 果冻件着色器用包裹光照，背光面也吃阴影，默认偏移下顶面会出斜条纹（阴影粉刺）：偏移加大
+					sun.shadow_bias = 0.06
+					sun.shadow_normal_bias = 2.6
 	add_child(sun)
 	cam = Camera3D.new()
 	cam.fov = 34.0
@@ -1711,7 +1714,7 @@ func _jelly_floor_patches(rows: Array) -> void:
 		return   # 还没有连续地面贴图（C3）：先满地铺砖。试过拿砖面放大当连续地面，和砖太像，看着像缺了砖
 	var w: int = COLS
 	var h: int = rows.size()
-	var img := Image.create(w, h, false, Image.FORMAT_R8)
+	var img := Image.create(w, h, false, Image.FORMAT_RG8)   # R = 这一格铺砖，G = 这一格是实心障碍物（脚下压暗用）
 	for r in h:
 		var row: String = rows[r]
 		for c in mini(w, row.length()):
@@ -1725,7 +1728,8 @@ func _jelly_floor_patches(rows: Array) -> void:
 					var ch: String = String(rows[rr]).substr(cc, 1)
 					if not (ch in [".", "H", "O", "g", "G"]):
 						on = true
-			img.set_pixel(c, r, Color(1, 1, 1) if on else Color(0, 0, 0))
+			var solid: bool = not (row.substr(c, 1) in [".", "H", "O", "g", "G", "B"])
+			img.set_pixel(c, r, Color(1.0 if on else 0.0, 1.0 if solid else 0.0, 0.0))
 	jfloor_mat.set_shader_parameter("use_patch", true)
 	jfloor_mat.set_shader_parameter("plain_tex", load(plain_f))
 	jfloor_mat.set_shader_parameter("patch_mask", ImageTexture.create_from_image(img))
@@ -1743,6 +1747,16 @@ func _jelly_prop_mat(tex: Texture2D, file: String) -> ShaderMaterial:
 	mat.set_shader_parameter("tex", tex)
 	var col: Color = jtheme.get("jelly_" + file.get_file().get_basename(), Color(0, 0, 0, 0))
 	mat.set_shader_parameter("recolor", 0.0 if col.a == 0.0 else 1.0)
+	if file.get_file() == "jelly_cube.glb":
+		mat.set_shader_parameter("cut_below", 0.01)
+	if file.get_file() == "caramel_block.glb":
+		# 焦糖块贴图上的白高光和下面一道弧线，进游戏后看着像一张咧嘴笑的脸（版权红线：不要带脸的东西）：把贴图里的白高光涂成巧克力色，高光交给着色器
+		mat.set_shader_parameter("kill_white", 1.0)
+		mat.set_shader_parameter("kill_white_to", Color(0.36, 0.19, 0.12))
+	if file.get_file() == "marsh_wall.glb" or file.get_file() == "lolli_post.glb":
+		# 奶油色棉花糖本身就很亮，果冻透光那套会把它冲成一块白，粉色夹心也看不见：透光、边缘光调低
+		mat.set_shader_parameter("inner_glow", 0.06)
+		mat.set_shader_parameter("edge_light", 0.18)
 	if col.a > 0.0:
 		mat.set_shader_parameter("jelly_color", col)
 	_jprop_mats[key] = mat
@@ -2498,7 +2512,7 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 	if _c3() and (kind == "stack" or kind == "honey" or kind == "lowwall"):
 		_cheese_block(holder, kind, c)
 		return holder
-	if kind == "island" or kind == "crate":
+	if kind == "island" or kind == "crate" or kind == "marsh" or kind == "caramel" or kind == "lolli":
 		if _use_3d():
 			# 3D 场景里障碍物用现有的正式模型，按一格（2×2）的碰撞体积放置
 			if _c3():
@@ -2617,13 +2631,27 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 			if jtheme.is_empty() or not JellyMap.has_own("pudding_bar"):
 				_c3_island_tone(piv)
 		_c3_shadow(holder, Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), Vector2(len_x + 0.5, 2.0))
+	elif kind == "lolli":
+		# 棒棒糖柱：2.9 米高（俯视下看着和方块差不多大），糖盘约 1.8 米宽；碰撞仍是一格
+		var lp: Node3D = _c3_model(holder, JellyMap.DIR + "lolli_post.glb", Vector3(0.0, 2.9, 0.0), Vector3.ZERO, 0.0)
+		if lp != null:
+			# 俯视镜头下竖直的糖盘只看得到一条扁边，像蘑菇：整根往后仰一点，糖盘正对镜头
+			lp.rotation_degrees.x = -24.0
+			_lod_bias(lp, C3_BLOCK_LOD_BIAS)
+		_contact_shadow(holder, 1.7)
+	elif kind == "marsh" or kind == "caramel":
+		# 棉花糖枕头墙 / 焦糖块：一格宽、和果冻方块差不多高，摆正（连成墙）
+		var mw: Node3D = _c3_model(holder, JellyMap.DIR + ("marsh_wall.glb" if kind == "marsh" else "caramel_block.glb"), Vector3(1.96, 1.40 if kind == "marsh" else 1.36, 1.96), Vector3.ZERO, 0.0)
+		if mw != null:
+			_lod_bias(mw, C3_BLOCK_LOD_BIAS)
+		_contact_shadow(holder, 2.3)
 	elif kind == "crate":
 		# 成对的大小木箱：大箱靠左后，小箱靠右前，转角各差几度
 		var cr_f: String = _c3_file("c3_crate.glb", "block_crate.glb")
 		var a: Node3D = null
 		if not jtheme.is_empty() and JellyMap.file("jelly_cube", "") != "":
 			# 果冻主题：木箱换成果冻方块（没有正式模型时临时用蛋糕；蛋糕是圆的，按一格宽、到胸口高放）
-			a = _c3_model(holder, JellyMap.cube(jtheme, cr_f), Vector3(1.96, 1.40, 1.96) if JellyMap.has_own("jelly_cube") else Vector3(1.72, 1.40, 1.72), Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))   # 正式果冻方块是方的，摆正（用户要整齐）
+			a = _c3_model(holder, JellyMap.cube(jtheme, cr_f), Vector3(1.96 / JCUBE_BODY_W, 1.40 / (1.0 - JCUBE_PLATE), 1.96 / JCUBE_BODY_W) if JellyMap.has_own("jelly_cube") else Vector3(1.72, 1.40, 1.72), Vector3(0.0, -1.40 / (1.0 - JCUBE_PLATE) * JCUBE_PLATE, 0.0) if JellyMap.has_own("jelly_cube") else Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))   # 正式果冻方块是方的，摆正（用户要整齐）
 		else:
 			a = _c3_model(holder, cr_f, Vector3(1.72, 1.72, 1.72), Vector3(0.0, 0.0, 0.0), 0.0)
 		# 核对影片：影片里是一格一只大木箱，没有旁边的小木箱
@@ -2641,7 +2669,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var b2: Node3D = null
 		if not jtheme.is_empty():
 			# 果冻主题：大果冻方块上叠一只小果冻（临时：蛋糕上放纸杯蛋糕）
-			a2 = _c3_model(holder, JellyMap.cube(jtheme, st_f), Vector3(1.4, 1.1, 1.4), Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))
+			a2 = _c3_model(holder, JellyMap.cube(jtheme, st_f), Vector3(1.4 / JCUBE_BODY_W, 1.1 / (1.0 - JCUBE_PLATE), 1.4 / JCUBE_BODY_W) if JellyMap.has_own("jelly_cube") else Vector3(1.4, 1.1, 1.4), Vector3(0.0, -1.1 / (1.0 - JCUBE_PLATE) * JCUBE_PLATE, 0.0) if JellyMap.has_own("jelly_cube") else Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))
 			b2 = _c3_model(holder, JellyMap.file("jelly_cube_small", st_f), Vector3(0.0, 0.9, 0.0), Vector3(0.0, 1.1, 0.0), 20.0)
 		else:
 			a2 = _c3_model(holder, st_f, Vector3(1.3, 1.3, 1.3), Vector3(0.0, 0.0, 0.0), 0.0)
@@ -2748,6 +2776,10 @@ func _c3_file(new_file: String, old_file: String) -> String:
 	return new_file if ResourceLoader.exists(A + new_file) else old_file
 
 
+# 用户的果冻方块（A1）自带一块奶油色底盘（模型底部 8% 高、比方块宽一圈），放在地图上像摆在托盘上、和地面接不上。
+# 把模型往地下沉一个底盘高，着色器把地面以下的部分丢掉（cut_below），方块直接从地里“长”出来
+const JCUBE_PLATE := 0.08     # 底盘占模型高度
+const JCUBE_BODY_W := 0.88    # 方块本体宽 / 底盘宽
 func _c3_model(holder: Node3D, file: String, size: Vector3, offset: Vector3, yaw: float) -> Node3D:
 	# 把一个正式模型放进 holder：size 的 x / y / z 为 0 时按 y 等比缩放；底部贴地，水平居中在 offset
 	var ps: PackedScene = _scene(file)
@@ -2873,8 +2905,17 @@ func _build_map() -> void:
 			if ch == "I":
 				blocks[cell] = _block("island", cell)
 				solid[cell] = "island"
-			elif ch == "C":
-				blocks[cell] = _block("crate", cell)
+			elif ch == "C" or ((ch == "M" or ch == "K" or ch == "Q") and _c3()):
+				# M = 棉花糖枕头墙（用户 A11，2026-12-12）：玩法和木箱完全一样（挡路、能打碎），只是换个样子，让一张图的障碍物有几种
+				# K = 焦糖块（用户 A12），同样按木箱算
+				var bk: String = "crate"
+				if ch == "M" and JellyMap.has_own("marsh_wall"):
+					bk = "marsh"
+				elif ch == "K" and JellyMap.has_own("caramel_block"):
+					bk = "caramel"
+				elif ch == "Q" and JellyMap.has_own("lolli_post"):
+					bk = "lolli"   # Q = 棒棒糖柱（用户 A13），放在墙头当收尾
+				blocks[cell] = _block(bk, cell)
 				solid[cell] = "crate"
 				crate_hp[cell] = 3
 			elif ch == "T" and _c3():
@@ -3026,6 +3067,7 @@ func _make_chef() -> void:
 	if inst == null:
 		inst = load(A + file).instantiate()
 	turn.add_child(inst)
+	chef_model = String(chef_hero.get("model", "")) if file == "<hero>" else A + file
 	# 新英雄可在 hero.json 里写 fit_k 缩小（捏角色是大头身，同样高度看起来比机甲主厨大很多）
 	_fit(inst, 0.98 if art_legacy else _hero_h() * (float(chef_hero.get("fit_k", 1.0)) if file == "<hero>" else 1.0))
 	if file == "hero_mech_chef.glb":
@@ -6173,7 +6215,7 @@ func _hud_text() -> void:
 		var sleft: int = int(ceil(maxf(soccer_t, 0.0)))
 		sub_lab.text = "%d:%02d" % [sleft / 60, sleft % 60]
 	else:
-		top_lab.text = "      %d / %d" % [held, _goal_n()]
+		top_lab.text = "" if team_top else "      %d / %d" % [held, _goal_n()]
 		var left: int = int(ceil(maxf(match_t, 0.0)))
 		sub_lab.text = ("撑住 %d 秒！" % int(ceil(count_t))) if count_t >= 0.0 else ("%d:%02d" % [left / 60, left % 60])
 		if (stew != null and bool(stew.overtime)) or (brew != null and bool(brew.overtime)):
@@ -6344,7 +6386,8 @@ func _draw_hud() -> void:
 		_stew_bars()   # 足球变布丁也用这套挣扎条
 	if brew != null:
 		brew.draw_hud(hud, ins4)
-	if not bots.is_empty() and mode == "cheese":
+	_team_hud_tick()
+	if not bots.is_empty() and mode == "cheese" and not team_top:
 		# 顶部对手队奶酪数：红色小牌，贴在我方计数右边
 		var kt: float = get_viewport().get_visible_rect().size.y / 720.0
 		var vsz: Vector2 = get_viewport().get_visible_rect().size
@@ -6384,11 +6427,14 @@ func _draw_hud() -> void:
 			# 奶酪争霸 3D：毒雾边框放大一些，只压住四个角（和目标图一样），不盖住岛台和木箱
 			var f_sz: Vector2 = vs0 * pulse_s * (1.26 if _c3() else 1.0)
 			hud.draw_texture_rect(fog_overlay_tex, Rect2((vs0 - f_sz) * 0.5, f_sz), false)
-		var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0 + ins4.y, 260.0, 62.0)
-		hud.draw_style_box(_flat(Color(0.23, 0.14, 0.31, 0.9), 18, Color(0.11, 0.06, 0.16), 3), pill)
-		var s_ic: Texture2D = _score_icon()
-		if s_ic != null:
-			hud.draw_texture_rect(s_ic, Rect2(pill.position + Vector2(22, 6), Vector2(54, 50)), false)
+		if team_top:
+			_team_bars(vs0)
+		else:
+			var pill := Rect2(vs0.x * 0.5 - 130.0, 12.0 + ins4.y, 260.0, 62.0)
+			hud.draw_style_box(_flat(Color(0.23, 0.14, 0.31, 0.9), 18, Color(0.11, 0.06, 0.16), 3), pill)
+			var s_ic: Texture2D = _score_icon()
+			if s_ic != null:
+				hud.draw_texture_rect(s_ic, Rect2(pill.position + Vector2(22, 6), Vector2(54, 50)), false)
 	elif mode == "soccer":
 		# Dark rounded score & timer pill matching Target #1!
 		var sp1 := Rect2(vs0.x * 0.5 - 128.0, 10.0 + ins4.y, 256.0, 58.0)
@@ -6397,7 +6443,15 @@ func _draw_hud() -> void:
 		hud.draw_style_box(_flat(Color(0.23, 0.14, 0.31, 0.9), 16, Color(0.11, 0.06, 0.16), 3), sp2)
 		# 踢球方向：改成 3D 地面上的长条（_ball_view 里的 kick_line），这里不再画 2D 箭头
 		pass
-	if _c3() and mode != "guard" and chef.has("hp"):
+	if team_top and chef.has("hp"):
+		# 新顶部：左上不再放主角血条（血量在头顶），只把身上糖果加成写在蓝色进度条下面
+		var ck2: int = int(round((_cheese_k(chef) - 1.0) * 100.0))
+		if ck2 > 0:
+			var bt2: String = ZtLang.t("攻击 +%d%%  血量 +%d%%" % [ck2, ck2])
+			var bp2 := Vector2(96.0 + ins4.x, 76.0 + ins4.y)
+			hud.draw_string_outline(font, bp2, bt2, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0.20, 0.10, 0.02))
+			hud.draw_string(font, bp2, bt2, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.88, 0.30))
+	elif _c3() and mode != "guard" and chef.has("hp"):
 		# 照目标影片：左上角奶酪图标 + 绿色血条（主厨生命，满值显示 20/20）
 		var hb := Rect2(62.0 + ins4.x, 22.0 + ins4.y, 190.0, 32.0)
 		hud.draw_style_box(_flat(Color(0.23, 0.14, 0.31, 0.95), 9, Color(0.11, 0.06, 0.16), 3), hb.grow(3.0))
@@ -6946,6 +7000,10 @@ const HERO_DEFS: Array = [
 ]
 var hero_defs: Dictionary = {}   # 模型路径 -> hero.json 内容
 var hero_defs_ok: bool = false
+var chef_model: String = ""     # 玩家模型路径（顶部头像用）
+var team_ui: Array = []          # 顶部两侧头像格：[{panel, pic, num, dim, cd, who}]
+var team_built: bool = false
+var team_top: bool = false       # 3v3 顶部改成两条队伍进度条（学参考影片）
 var chef_hero: Dictionary = {}   # 玩家这局用的新英雄（大厅写入 Engine meta zt_hero_json，或测试参数 --hero=路径）；空 = 机甲主厨
 var hero_arg: String = ""
 const BOT_ALLY_MODELS: Array = ["res://assets/zt/hero_flame.glb", "res://assets/zt/heroes/wine_cannon/wine_cannon.glb", "res://assets/zt/bots/cat.glb", "res://assets/zt/bots/chef_apron.glb", "res://assets/zt/bots/chef_toon.glb"]
@@ -6955,6 +7013,146 @@ const ZT_SKILL = preload("res://scripts/pvp/zt_skill.gd")
 const BODY_GAP: float = 1.4   # 两个角色中心的最小距离
 const BOT_RED := "shader_type spatial;\nuniform sampler2D tex : source_color, filter_linear_mipmap;\nvoid fragment() {\n\tvec3 c = texture(tex, UV).rgb;\n\tfloat sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));\n\tALBEDO = vec3(c.b, c.g * mix(1.0, 0.55, clamp(sat * 2.0, 0.0, 1.0)), c.r) * 0.94;\n\tROUGHNESS = 0.7;\n\tMETALLIC = 0.0;\n\tSPECULAR = 0.18;\n}\n"
 var bot_red: Shader = null
+
+
+func _team_hud_build() -> void:
+	# 学参考影片的顶部：两条队伍进度条（左蓝右红，中间计时），两侧竖排每个人的头像（用各自 3D 模型拍的半身照）。
+	# 头像下的小牌：奶酪争霸=身上带的糖果数；死了头像变灰、显示复活倒计时
+	team_ui.clear()
+	if not _c3() or mode == "guard" or bots.is_empty() or replay_mode:
+		return
+	team_top = mode == "cheese"
+	if team_top and sub_lab != null:
+		sub_lab.position.y = 16.0
+		sub_lab.add_theme_font_size_override("font_size", 30)
+		sub_lab.add_theme_color_override("font_color", Color(1, 1, 1))
+	var por: Node = load("res://scripts/zt_portrait.gd").new()
+	add_child(por)
+	var who: Array = [chef]
+	for b in bots:
+		if int(b["team"]) == 0:
+			who.append(b)
+	for b in bots:
+		if int(b["team"]) == 1:
+			who.append(b)
+	for w in who:
+		var foe: bool = not is_same(w, chef) and int(w["team"]) == 1
+		var pn := Panel.new()
+		pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pn.size = Vector2(54, 54)
+		var tc: Color = Color(0.93, 0.26, 0.33) if foe else Color(0.25, 0.62, 0.98)
+		pn.add_theme_stylebox_override("panel", _flat(Color(0.23, 0.14, 0.31, 0.92), 12, tc.darkened(0.45), 3))
+		ui.add_child(pn)
+		var hi := Panel.new()   # 队伍色的底边厚度带（和果冻按钮一样的“底边深色带”）
+		hi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hi.position = Vector2(3, 40)
+		hi.size = Vector2(48, 11)
+		hi.add_theme_stylebox_override("panel", _flat(tc, 8, Color(0, 0, 0, 0), 0))
+		pn.add_child(hi)
+		var pic := TextureRect.new()
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.position = Vector2(4, 3)
+		pic.size = Vector2(46, 46)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pn.add_child(pic)
+		var mp: String = chef_model if is_same(w, chef) else String(w.get("model", ""))
+		por.want(mp, pic)
+		var dim := ColorRect.new()
+		dim.color = Color(0.08, 0.04, 0.12, 0.62)
+		dim.position = Vector2(3, 3)
+		dim.size = Vector2(48, 48)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dim.visible = false
+		pn.add_child(dim)
+		var cd := _text(26, Color(1, 1, 1), 6)
+		cd.size = Vector2(54, 54)
+		cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		dim.add_child(cd)
+		cd.position = Vector2(-3, -3)
+		var num := _text(20, Color(1, 1, 1), 6)
+		num.size = Vector2(30, 26)
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var nb := Panel.new()
+		nb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nb.size = Vector2(30, 26)
+		nb.add_theme_stylebox_override("panel", _flat(Color(1.0, 0.79, 0.24), 9, Color(0.42, 0.22, 0.05), 3))
+		nb.add_child(num)
+		num.add_theme_color_override("font_color", Color(0.30, 0.13, 0.04))
+		num.add_theme_constant_override("outline_size", 0)
+		pn.add_child(nb)
+		nb.position = Vector2(-10, 34) if foe else Vector2(34, 34)
+		if is_same(w, chef):
+			pn.add_theme_stylebox_override("panel", _flat(Color(0.23, 0.14, 0.31, 0.92), 12, Color(1.0, 0.86, 0.30), 4))   # 自己：金边
+		team_ui.append({"panel": pn, "pic": pic, "num": num, "nb": nb, "dim": dim, "cd": cd, "who": w, "foe": foe})
+
+
+func _team_hud_tick() -> void:
+	if not team_built and ui != null and sub_lab != null:
+		team_built = true
+		_team_hud_build()
+	if team_ui.is_empty():
+		return
+	var ins4: Vector4 = _ins()
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var li: int = 0
+	var ri: int = 0
+	var y0: float = (96.0 if team_top else 84.0) + ins4.y
+	for t in team_ui:
+		var pn: Panel = t["panel"]
+		var w: Dictionary = t["who"]
+		if bool(t["foe"]):
+			pn.position = Vector2(vs.x - 14.0 - ins4.x - 54.0, y0 + 62.0 * float(ri))
+			ri += 1
+		else:
+			pn.position = Vector2(14.0 + ins4.x, y0 + 62.0 * float(li))
+			li += 1
+		var dn: float = float(w.get("down", 0.0))
+		(t["dim"] as ColorRect).visible = dn > 0.0
+		(t["cd"] as Label).text = str(int(ceil(dn))) if dn > 0.0 else ""
+		var c: int = int(w.get("carry", 0))
+		(t["nb"] as Panel).visible = mode == "cheese" and stew == null and brew == null and c > 0
+		(t["num"] as Label).text = str(c)
+
+
+func _team_bars(vs: Vector2) -> void:
+	# 顶部两条队伍进度条：左边我方蓝、右边对手红，中间留给计时（学参考影片的顶栏，配色用果冻规范）
+	var ins4: Vector4 = _ins()
+	var goal: float = float(maxi(_goal_n(), 1))
+	var mine: float = float(held)
+	var theirs: float = float(held_e)
+	var top: float = 10.0 + ins4.y
+	var half: float = vs.x * 0.5
+	var lw: float = half - 86.0 - (14.0 + ins4.x)
+	var lr := Rect2(14.0 + ins4.x, top, lw, 46.0)
+	var rr := Rect2(half + 86.0, top, lw, 46.0)
+	var ic: Texture2D = _score_icon()
+	for side in 2:
+		var r: Rect2 = lr if side == 0 else rr
+		var col: Color = Color(0.25, 0.62, 0.98) if side == 0 else Color(0.93, 0.26, 0.33)
+		var f: float = clampf((mine if side == 0 else theirs) / goal, 0.0, 1.0)
+		hud.draw_style_box(_flat(Color(0.23, 0.14, 0.31, 0.94), 16, col.darkened(0.55), 4), r)
+		var inner := Rect2(r.position + Vector2(56, 9), Vector2(r.size.x - 66 - 70, 26))
+		if side == 1:
+			inner.position.x = r.position.x + 80.0
+		hud.draw_style_box(_flat(Color(0.12, 0.06, 0.17, 1.0), 10, Color(0, 0, 0, 0), 0), inner)
+		if f > 0.01:
+			var fw: float = maxf(20.0, inner.size.x * f)
+			var fr := Rect2(inner.position, Vector2(fw, inner.size.y))
+			if side == 1:
+				fr.position.x = inner.end.x - fw
+			hud.draw_style_box(_flat(col, 10, Color(0, 0, 0, 0), 0), fr)
+			hud.draw_style_box(_flat(col.darkened(0.25), 10, Color(0, 0, 0, 0), 0), Rect2(fr.position + Vector2(0, fr.size.y - 7), Vector2(fr.size.x, 7)))
+			hud.draw_style_box(_flat(Color(1, 1, 1, 0.38), 5, Color(0, 0, 0, 0), 0), Rect2(fr.position + Vector2(6, 4), Vector2(maxf(0.0, fr.size.x - 12), 6)))
+		var ip := Vector2(r.position.x + 6, top - 2) if side == 0 else Vector2(r.end.x - 56, top - 2)
+		if ic != null:
+			hud.draw_texture_rect(ic, Rect2(ip, Vector2(50, 50)), false)
+		var txt: String = "%d/%d" % [int(mine if side == 0 else theirs), int(goal)]
+		var tp := Vector2(inner.end.x + 4, top + 33) if side == 0 else Vector2(r.position.x + 4, top + 33)
+		hud.draw_string_outline(font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, 70, 26, 6, Color(0.10, 0.05, 0.14))
+		hud.draw_string(font, tp, txt, HORIZONTAL_ALIGNMENT_CENTER, 70, 26, Color(1, 1, 1))
 
 
 func _spawn_bots() -> void:
@@ -7073,7 +7271,7 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 	var yaw0: float = PI * 0.5 if team == 0 else -PI * 0.5
 	turn.rotation.y = yaw0
 	bots.append({"node": holder, "turn": turn, "inst": inst, "anim": anim, "team": team, "idx": idx, "name": bname, "home": p, "pos": p, "yaw": yaw0,
-		"hp": BOT_HP, "down": 0.0, "safe": 1.0, "cd": randf_range(0.3, 0.9), "push": Vector3.ZERO, "carry": 0, "stuck": 0.0, "side_t": 0.0, "side": Vector3.ZERO, "atk_t": 0.0, "stride": stride_w, "hero": hdef})
+		"model": own if has_own else A + file, "hp": BOT_HP, "down": 0.0, "safe": 1.0, "cd": randf_range(0.3, 0.9), "push": Vector3.ZERO, "carry": 0, "stuck": 0.0, "side_t": 0.0, "side": Vector3.ZERO, "atk_t": 0.0, "stride": stride_w, "hero": hdef})
 
 
 func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
