@@ -377,7 +377,7 @@ func _chase_fit(m: Node3D, h: float) -> void:
 	var first: bool = true
 	for n in m.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n
-		var b: AABB = m.global_transform.affine_inverse() * mi.global_transform * mi.get_aabb()
+		var b: AABB = _rel_xf(m, mi) * mi.get_aabb()
 		box = b if first else box.merge(b)
 		first = false
 	if first or box.size.y < 0.001:
@@ -649,3 +649,14 @@ func _process(_dt: float) -> void:
 		seen = cur
 		busy = true
 		_reveal()
+
+
+static func _rel_xf(root: Node3D, n: Node3D) -> Transform3D:
+	# n 相对 root 的变换（逐级乘本地变换）：模型还没进场景树时也能量，不会报 get_global_transform 的 !is_inside_tree
+	var xf := Transform3D.IDENTITY
+	var c: Node = n
+	while c != null and c != root:
+		if c is Node3D:
+			xf = (c as Node3D).transform * xf
+		c = c.get_parent()
+	return xf

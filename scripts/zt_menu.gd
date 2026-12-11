@@ -671,7 +671,7 @@ func _stage(show: float, with_chef: bool, skin_id: String = "classic", close: bo
 			for hn in model.find_children("*", "MeshInstance3D", true, false):
 				var hmi: MeshInstance3D = hn
 				if hmi.mesh != null:
-					var hab: AABB = model.global_transform.affine_inverse() * hmi.global_transform * hmi.mesh.get_aabb()
+					var hab: AABB = _rel_xf(model, hmi) * hmi.mesh.get_aabb()
 					hb = hab if hf else hb.merge(hab)
 					hf = false
 			if not hf and hb.size.y > 0.001:
@@ -5785,3 +5785,14 @@ func _chat_send(t: String) -> void:
 	await get_tree().create_timer(randf_range(0.8, 1.6)).timeout
 	if chat_ch == ch:
 		_chat_push(who, String(AI_REPLY.pick_random()))
+
+
+static func _rel_xf(root: Node3D, n: Node3D) -> Transform3D:
+	# n 相对 root 的变换（逐级乘本地变换）：模型还没进场景树时也能量，不会报 get_global_transform 的 !is_inside_tree
+	var xf := Transform3D.IDENTITY
+	var c: Node = n
+	while c != null and c != root:
+		if c is Node3D:
+			xf = (c as Node3D).transform * xf
+		c = c.get_parent()
+	return xf
