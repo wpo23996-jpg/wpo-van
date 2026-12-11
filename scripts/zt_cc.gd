@@ -171,32 +171,34 @@ const OFFHANDS: Array = [
 # 可选颜色（衣服主色 / 发色 / 肤色）。第 0 个 = 保持原色
 const OUTFIT_COLORS: Array = [null, Color("#e8463c"), Color("#ff9a1f"), Color("#f5d03a"), Color("#9bd24a"), Color("#4cc46a"), Color("#2fb3c9"), Color("#3a7de8"), Color("#8c5ae0"), Color("#ec5fa8"), Color("#8b5a3c"), Color("#3c3f4a"), Color("#f2efe6"), Color("#7fe0c8"), Color("#23366e"), Color("#8e2a3a"), Color("#d9a520"), Color("#c3a8f0"), Color("#ffb08a"), Color("#1f7a6e"), Color("#c6e83a")]
 const HAIR_COLORS: Array = [null, Color("#2b2320"), Color("#6b3f24"), Color("#c9772f"), Color("#f2cf68"), Color("#e8e3da"), Color("#e2483f"), Color("#3f8ce8"), Color("#4cc46a"), Color("#e36bb6"), Color("#9a6ae0"), Color("#9fc4e8"), Color("#7fe0b8"), Color("#ff6a2a"), Color("#23366e"), Color("#f7c6dc"), Color("#22a3a3")]
-const SKIN_COLORS: Array = [null, Color("#ffe3cc"), Color("#f1c39c"), Color("#d39a6c"), Color("#a86c45"), Color("#6e4329"), Color("#9fd27a"), Color("#8fc7ee"), Color("#c9a7f0"), Color("#f5a3a3")]
+const SKIN_COLORS: Array = [null, Color("#ffe3cc"), Color("#f1c39c"), Color("#d39a6c"), Color("#a86c45"), Color("#6e4329"), Color("#9fd27a"), Color("#8fc7ee"), Color("#c9a7f0"), Color("#f5a3a3"), Color("#fff6ea"), Color("#ffe27a"), Color("#ff7eb0"), Color("#e8364f"), Color("#3ba7f0"), Color("#7ed957"), Color("#8e5cf0"), Color("#ffb06a")]  # 10 起：果冻主题的糖果色（只往后加）
 const TOON: Dictionary = {"shadow_level": 0.80, "lit_level": 1.04, "wrap_soft": 0.55, "rim_strength": 0.22, "saturation": 0.95}
 
-# 预设角色：捏脸页的起点
+# 预设角色：捏脸页的起点（果冻主题：头全是甜品/果冻）
 const PRESETS: Array = [
-	["锅铲少女", {"head": "Rogue", "body": "Rogue", "legs": "Rogue", "hat": "none", "face": "none", "back": "Rogue_Cape", "weapon": "pan", "offhand": "none", "outfit": 1, "hair": 0, "skin": 0}],
-	["扳手大叔", {"head": "Engineer", "body": "Engineer", "legs": "Engineer", "hat": "none", "face": "Engineer_Goggles", "back": "Engineer_Backpack", "weapon": "wrench", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["紫袍法师", {"head": "Mage", "body": "Mage", "legs": "Mage", "hat": "Mage_Hat", "face": "none", "back": "Mage_Cape", "weapon": "staff", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["铁甲骑士", {"head": "Knight", "body": "Knight", "legs": "Knight", "hat": "Knight_Helmet", "face": "none", "back": "Knight_Cape", "weapon": "sword", "offhand": "shield_round", "outfit": 0, "hair": 0, "skin": 0}],
-	["魔法少女", {"head": "MagicalGirl", "body": "MagicalGirl", "legs": "MagicalGirl", "hat": "none", "face": "none", "back": "none", "weapon": "girl_wand", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["墨镜司机", {"head": "Driver", "body": "Driver", "legs": "Driver", "hat": "none", "face": "Driver_Sunglasses", "back": "none", "weapon": "pistol", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["炸弹小丑", {"head": "Clown", "body": "Clown", "legs": "Clown", "hat": "Clown_Hat", "face": "none", "back": "none", "weapon": "clown_bomb", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["恐龙仔", {"head": "MonsterCostume", "body": "MonsterCostume", "legs": "MonsterCostume", "hat": "none", "face": "none", "back": "none", "weapon": "knife", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["忍者", {"head": "Ninja", "body": "Ninja", "legs": "Ninja", "hat": "none", "face": "Ninja_Mask", "back": "none", "weapon": "katana", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["太空员", {"head": "SpaceRanger", "body": "SpaceRanger", "legs": "SpaceRanger", "hat": "none", "face": "none", "back": "SpaceRanger_Jetpack", "weapon": "space_rifle", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["精灵小子", {"head": "Helper_A", "body": "Helper_A", "legs": "Helper_A", "hat": "Helper_A_Hat", "face": "none", "back": "none", "weapon": "candycane", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["熊帽猛男", {"head": "Barbarian", "body": "Barbarian", "legs": "Barbarian", "hat": "Barbarian_BearHat", "face": "none", "back": "none", "weapon": "axe2", "offhand": "none", "outfit": 0, "hair": 0, "skin": 3}],
-	["药水女巫", {"head": "Witch", "body": "Witch", "legs": "Witch", "hat": "Witch_Hat", "face": "none", "back": "none", "weapon": "potion_red", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["飞盘厨娘", {"head": "Protagonist_A", "body": "Farmer", "legs": "Farmer", "hat": "none", "face": "none", "back": "none", "weapon": "plate", "offhand": "none", "outfit": 2, "hair": 4, "skin": 0}],
-	["狼人吉他手", {"head": "Werewolf_Wolf", "body": "Werewolf_Wolf", "legs": "Werewolf_Wolf", "hat": "none", "face": "none", "back": "none", "weapon": "guitar", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["拾荒者", {"head": "Hoarder", "body": "Hoarder", "legs": "Hoarder", "hat": "none", "face": "Hoarder_FaceMask", "back": "Hoarder_Backpack", "weapon": "grenade", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["伐木大叔", {"head": "Werewolf_Man", "body": "Werewolf_Man", "legs": "Werewolf_Man", "hat": "none", "face": "none", "back": "none", "weapon": "wood_axe", "offhand": "barndoor", "outfit": 0, "hair": 0, "skin": 0}],
+	["樱桃果冻侠", {"head": "J_cherry", "body": "Rogue", "legs": "Rogue", "hat": "none", "face": "none", "back": "Rogue_Cape", "weapon": "pan", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["青柠扳手", {"head": "J_lime", "body": "Engineer", "legs": "Engineer", "hat": "none", "face": "none", "back": "Engineer_Backpack", "weapon": "wrench", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["葡萄法师", {"head": "J_grape", "body": "Mage", "legs": "Mage", "hat": "none", "face": "none", "back": "Mage_Cape", "weapon": "staff", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["布丁骑士", {"head": "D_pudding", "body": "Knight", "legs": "Knight", "hat": "none", "face": "none", "back": "Knight_Cape", "weapon": "sword", "offhand": "shield_round", "outfit": 0, "hair": 0, "skin": 0}],
+	["马卡龙魔法", {"head": "D_macaron_pink", "body": "MagicalGirl", "legs": "MagicalGirl", "hat": "none", "face": "none", "back": "none", "weapon": "girl_wand", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["苏打司机", {"head": "J_soda", "body": "Driver", "legs": "Driver", "hat": "none", "face": "none", "back": "none", "weapon": "pistol", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["纸杯小丑", {"head": "D_cupcake", "body": "Clown", "legs": "Clown", "hat": "none", "face": "none", "back": "none", "weapon": "clown_bomb", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["柠檬忍者", {"head": "J_lemon", "body": "Ninja", "legs": "Ninja", "hat": "none", "face": "none", "back": "none", "weapon": "katana", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["泡芙精灵", {"head": "D_cream_puff", "body": "Helper_A", "legs": "Helper_A", "hat": "none", "face": "none", "back": "none", "weapon": "candycane", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["甜甜圈猛男", {"head": "D_donut_pink", "body": "Barbarian", "legs": "Barbarian", "hat": "none", "face": "none", "back": "none", "weapon": "axe2", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["草莓药水", {"head": "J_berry", "body": "Witch", "legs": "Witch", "hat": "none", "face": "none", "back": "none", "weapon": "potion_red", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["飞盘厨娘", {"head": "J_peach", "body": "Farmer", "legs": "Farmer", "hat": "none", "face": "none", "back": "none", "weapon": "plate", "offhand": "none", "outfit": 2, "hair": 0, "skin": 0}],
+	["肉桂吉他手", {"head": "D_cinnamon", "body": "Werewolf_Man", "legs": "Werewolf_Man", "hat": "none", "face": "none", "back": "none", "weapon": "guitar", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["拾荒薄荷", {"head": "J_mint", "body": "Hoarder", "legs": "Hoarder", "hat": "none", "face": "none", "back": "Hoarder_Backpack", "weapon": "grenade", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["蛋糕块伐木工", {"head": "J_peach", "body": "Farmer", "legs": "Farmer", "hat": "none", "face": "none", "back": "none", "weapon": "wood_axe", "offhand": "barndoor", "outfit": 0, "hair": 0, "skin": 0}],
+	["柠檬马卡龙", {"head": "D_macaron_yellow", "body": "Protagonist_B", "legs": "Protagonist_B", "hat": "none", "face": "none", "back": "Protagonist_B_Backpack", "weapon": "honey_jar", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["巧克力甜甜圈", {"head": "D_donut_choc", "body": "Survivalist", "legs": "Survivalist", "hat": "none", "face": "none", "back": "none", "weapon": "crossbow", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["草莓蛋糕", {"head": "D_cake_berry", "body": "Cleric", "legs": "Cleric", "hat": "none", "face": "none", "back": "none", "weapon": "holy_book", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	# 精选套装（BUNDLES）里的推荐搭配：没解锁时格子上挂锁
-	["暗夜伯爵", {"head": "Vampire", "body": "Vampire", "legs": "Vampire", "hat": "none", "face": "none", "back": "Vampire_Wings", "weapon": "vampire_sword", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["夜视狙击手", {"head": "Marksman", "body": "Marksman", "legs": "Marksman", "hat": "none", "face": "Marksman_NightvisionGoggles", "back": "none", "weapon": "rifle", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
-	["超级英雄", {"head": "Superhero", "body": "Superhero", "legs": "Superhero", "hat": "none", "face": "none", "back": "Superhero_Cape", "weapon": "minigun", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["暗夜伯爵", {"head": "D_cake_choc", "body": "Vampire", "legs": "Vampire", "hat": "none", "face": "none", "back": "Vampire_Wings", "weapon": "vampire_sword", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["夜视狙击手", {"head": "J_soda", "body": "Marksman", "legs": "Marksman", "hat": "none", "face": "none", "back": "none", "weapon": "rifle", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["星际马卡龙", {"head": "D_macaron_blue", "body": "SpaceRanger", "legs": "SpaceRanger", "hat": "none", "face": "none", "back": "SpaceRanger_Jetpack", "weapon": "space_rifle", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["超级英雄", {"head": "J_cherry", "body": "Superhero", "legs": "Superhero", "hat": "none", "face": "none", "back": "Superhero_Cape", "weapon": "minigun", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 ]
 
 # 精选套装（用户 2026-12-11）：比较酷、比较帅的零件先不免费给。
@@ -205,9 +207,9 @@ const PRESETS: Array = [
 const SAVE_UNLOCK: String = "user://zt_save.cfg"
 const BUNDLES: Dictionary = {
 	"share": {"name": "暗夜猎手套装", "how": "分享游戏就送",
-		"parts": ["Vampire", "Vampire_Wings", "vampire_sword", "Marksman", "Marksman_NightvisionGoggles", "rifle"]},
+		"parts": ["D_cake_choc", "Vampire", "Vampire_Wings", "vampire_sword", "Marksman", "rifle"]},
 	"invite": {"name": "星际英雄套装", "how": "好友填你的邀请码并打完第一局联机，你们俩都送",
-		"parts": ["SpaceRanger", "SpaceRanger_Helmet", "SpaceRanger_Jetpack", "space_blade", "space_rifle", "Superhero", "Superhero_Cape", "minigun"]},
+		"parts": ["D_macaron_blue", "SpaceRanger", "SpaceRanger_Jetpack", "space_blade", "space_rifle", "Superhero", "Superhero_Cape", "minigun"]},
 }
 const CFG_KEYS: Array = ["head", "body", "legs", "hat", "face", "back", "weapon", "offhand"]
 
@@ -234,14 +236,15 @@ static func options(cat: String) -> Array:
 	var m: Dictionary = meta()
 	match cat:
 		"head":
-			for x in m.get("heads", []):
-				if not HIDE_PARTS.has(String(x["id"])): out.append([String(x["id"]), label(String(x["id"]))])
+			# 果冻主题（2026-12-12）：头就是甜品，人头不再给选（见 DESSERT_HEADS）
+			for d in DESSERT_HEADS:
+				out.append([String(d[0]), String(d[1])])
 		"body":
 			for x in m.get("bodies", []):
-				if not HIDE_PARTS.has(String(x["id"])): out.append([String(x["id"]), label(String(x["id"]))])
+				if not HIDE_PARTS.has(String(x["id"])) and not JELLY_HIDE.has(String(x["id"])): out.append([String(x["id"]), label(String(x["id"]))])
 		"legs":
 			for x in m.get("legs", []):
-				if not HIDE_PARTS.has(String(x["id"])): out.append([String(x["id"]), label(String(x["id"]))])
+				if not HIDE_PARTS.has(String(x["id"])) and not JELLY_HIDE.has(String(x["id"])): out.append([String(x["id"]), label(String(x["id"]))])
 		"hat", "face":
 			out.append(["none", "不戴"])
 			for x in m.get("headwear", []):
@@ -251,13 +254,51 @@ static func options(cat: String) -> Array:
 		"back":
 			out.append(["none", "不背"])
 			for x in m.get("back", []):
-				if not HIDE_PARTS.has(String(x["id"])):
+				if not HIDE_PARTS.has(String(x["id"])) and not JELLY_HIDE.has(String(x["id"])):
 					out.append([String(x["id"]), label(String(x["id"]))])
 		"weapon":
 			for w in WEAPONS: out.append([String(w[0]), String(w[1])])
 		"offhand":
 			for w in OFFHANDS: out.append([String(w[0]), String(w[1])])
 	return out
+
+
+# ---------- 果冻主题（用户 2026-12-12：游戏改成果冻甜品主题，捏的角色要融进去）
+# 头就是甜品（和 8 个甜品英雄同一条规矩：头是甜品、不露人类肤色），人头全部不再给选。
+# 甜品头：[id, 名字, 模型, 旋转（度）, 宽度倍数（相对原来人头）, 眼睛高度（0 底 1 顶）, 眼睛往前推（相对半宽）, 手的颜色]
+# 模型来自 Tiny Treats（CC0）和 Kenney Food Kit（CC0），见 THIRD_PARTY.md；正式的果冻头等用户出图后按同样方式加进来。
+const DESSERT_HEADS: Array = [
+	["J_cherry", "樱桃果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#e8364f")],
+	["J_lime", "青柠果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#7ed957")],
+	["J_grape", "葡萄果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#8e5cf0")],
+	["J_soda", "苏打果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#3ba7f0")],
+	["J_lemon", "柠檬果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#ffc93c")],
+	["J_peach", "蜜桃果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#ff9a5a")],
+	["J_berry", "草莓果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#ff7eb0")],
+	["J_mint", "薄荷果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#5fe0c8")],
+	["D_pudding", "焦糖布丁", "res://assets/zt/kenney/pudding.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#ffd27a")],
+	["D_cupcake", "纸杯蛋糕", "res://assets/zt/tt/cupcake.glb", Vector3.ZERO, 0.95, 0.28, 1.0, Color("#ff9fc4")],
+	["D_macaron_pink", "草莓马卡龙", "res://assets/zt/tt/macaron_pink.gltf", Vector3.ZERO, 1.05, 0.5, 1.0, Color("#ff9fc4")],
+	["D_macaron_blue", "蓝莓马卡龙", "res://assets/zt/tt/macaron_blue.gltf", Vector3.ZERO, 1.05, 0.5, 1.0, Color("#8fd0ff")],
+	["D_macaron_yellow", "柠檬马卡龙", "res://assets/zt/tt/macaron_yellow.gltf", Vector3.ZERO, 1.05, 0.5, 1.0, Color("#ffe27a")],
+	["D_cream_puff", "泡芙", "res://assets/zt/tt/cream_puff.gltf", Vector3.ZERO, 1.0, 0.42, 1.0, Color("#ffe6b0")],
+	["D_donut_pink", "粉霜甜甜圈", "res://assets/zt/tt/donut_pink.glb", Vector3(90, 0, 0), 1.0, 0.5, 1.0, Color("#ffb06a")],
+	["D_donut_choc", "巧克力甜甜圈", "res://assets/zt/tt/donut_chocolate.glb", Vector3(90, 0, 0), 1.0, 0.5, 1.0, Color("#c98a55")],
+	["D_cinnamon", "肉桂卷", "res://assets/zt/tt/cinnamon_roll.glb", Vector3(90, 0, 0), 1.0, 0.5, 1.0, Color("#e8b070")],
+	["D_cake_choc", "巧克力蛋糕", "res://assets/zt/tt/cake_chocolate.glb", Vector3.ZERO, 1.05, 0.42, 1.0, Color("#8a5232")],
+	["D_cake_berry", "草莓蛋糕", "res://assets/zt/tt/cake_strawberry.glb", Vector3.ZERO, 1.05, 0.42, 1.0, Color("#ffd0dc")],
+]
+# 和果冻甜品主题明显不搭的旧零件先收起（狼人毛身、恐龙、机器人、野人兽皮），id 不删，存档里有的会换掉
+const JELLY_HIDE: Array = ["Werewolf_Wolf", "Monster", "MonsterCostume", "Robot_One", "Robot_Two", "Caveman"]
+# 人头上的零件（量身高用的隐形参照头：甜品头挂在骨头上不算身高，留一颗人头隐形占位，所有甜品头身高一致）
+const REF_HEAD: String = "Rogue"
+
+
+static func dessert_row(id: String) -> Array:
+	for d in DESSERT_HEADS:
+		if String(d[0]) == id:
+			return d
+	return []
 
 
 static func default_cfg() -> Dictionary:
@@ -294,6 +335,8 @@ const BODY_EXTRAS: Dictionary = {"CombatMech": ["CombatMech_ShoulderLeft", "Comb
 static func hat_ok(head: String, hat: String) -> bool:
 	if hat == "none":
 		return true
+	if not dessert_row(head).is_empty():
+		return false   # 帽子是照人头做的，戴在甜品头上会悬空或插进去
 	if HAT_ONLY.has(hat):
 		return (HAT_ONLY[hat] as Array).has(head)
 	return not NO_HAT_HEADS.has(head)
@@ -408,8 +451,11 @@ static func cfg_lock(cfg: Dictionary) -> String:
 static func sanitize(cfg: Dictionary) -> Dictionary:
 	var base: Dictionary = default_cfg()
 	for k in CFG_KEYS:
-		if lock_of(String(cfg.get(k, ""))) != "":
+		if lock_of(String(cfg.get(k, ""))) != "" or JELLY_HIDE.has(String(cfg.get(k, ""))):
 			cfg[k] = base[k]
+	if dessert_row(String(cfg.get("head", ""))).is_empty():
+		cfg["head"] = base["head"]   # 果冻主题以前存的人头：换成甜品头
+	cfg["face"] = "none"   # 眼镜面罩也是照人头做的
 	if not hat_ok(String(cfg.get("head", "")), String(cfg.get("hat", "none"))):
 		cfg["hat"] = "none"
 	if not offhand_ok(cfg):
@@ -426,7 +472,8 @@ static func dress(inst: Node3D, def: Dictionary) -> void:
 	var cfg: Dictionary = def.get("cc", {})
 	var keep: Dictionary = {}
 	var head: String = String(cfg.get("head", ""))
-	for m in _meshes("heads", head): keep[String(m)] = "head"
+	var drow: Array = dessert_row(head)
+	for m in _meshes("heads", REF_HEAD if not drow.is_empty() else head): keep[String(m)] = "head"
 	for m in _meshes("bodies", String(cfg.get("body", ""))): keep[String(m)] = "body"
 	for ex in BODY_EXTRAS.get(String(cfg.get("body", "")), []):
 		for m in _meshes("back", String(ex)): keep[String(m)] = "body"
@@ -442,6 +489,8 @@ static func dress(inst: Node3D, def: Dictionary) -> void:
 	var oc = _pick(OUTFIT_COLORS, int(cfg.get("outfit", 0)))
 	var hc = _pick(HAIR_COLORS, int(cfg.get("hair", 0)))
 	var sc = _pick(SKIN_COLORS, int(cfg.get("skin", 0)))
+	if not drow.is_empty() and (sc == null or int(cfg.get("skin", 0)) <= 5):
+		sc = drow[7]   # 甜品头不露人类肤色：手默认跟头一个颜色（选了非人类的颜色就用选的）
 	var masks: Dictionary = meta().get("masks", {})
 	for mn in inst.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = mn
@@ -456,8 +505,12 @@ static func dress(inst: Node3D, def: Dictionary) -> void:
 				p.free()
 			continue
 		_toon(mi, sh, nm, masks.get(nm, {}), oc, hc if String(keep[nm]) == "head" else null, sc)
+		if not drow.is_empty() and String(keep[nm]) == "head":
+			mi.visible = false   # 隐形参照头：只用来让量身高和以前一致
 	# 武器、盾挂在手上的 handslot 骨头（KayKit 的武器原点就是握把，挂上去不用再调位置）
 	var sk: Skeleton3D = inst.find_child("Skeleton3D", true, false)
+	if sk != null and not drow.is_empty():
+		_dessert_head(inst, sk, drow, sh)
 	if sk != null:
 		_hold(sk, "handslot.r", String(w[2]), sh)
 		_hold(sk, "handslot.l", oh, sh)
@@ -554,3 +607,166 @@ static func _toon(mi: MeshInstance3D, sh: Shader, nm: String, mk: Dictionary, oc
 			m.set_shader_parameter("skin_mask", int(mk["skin"]))
 			m.set_shader_parameter("skin_color", sc)
 		mi.set_surface_override_material(si, m)
+
+
+# ---------- 甜品头：挂在 head 骨上，大小和位置照隐形参照头量；贴一对竖椭圆黑眼（和甜品英雄同一套脸）
+
+const JELLY_HEAD_SHADER: String = "res://assets/zt/cc/cc_jelly_head.gdshader"
+
+
+static func _dessert_head(inst: Node3D, sk: Skeleton3D, d: Array, sh: Shader) -> void:
+	var bi: int = sk.find_bone("head")
+	var ps: PackedScene = load(String(d[2])) if ResourceLoader.exists(String(d[2])) else null
+	if bi < 0 or ps == null:
+		return
+	# 参照头在骨架空间里的大小（KayKit 的网格不带自身变换，顶点就是骨架空间）
+	var ref := AABB()
+	var got := false
+	for m in _meshes("heads", REF_HEAD):
+		var mi: MeshInstance3D = inst.find_child(String(m), true, false)
+		if mi != null and mi.mesh != null:
+			ref = mi.mesh.get_aabb() if not got else ref.merge(mi.mesh.get_aabb())
+			got = true
+	if not got:
+		return
+	var bone_rest: Transform3D = sk.get_bone_global_rest(bi)
+	# 甜品模型拍平：所有网格按累计变换挂到一个节点下，量出包围盒
+	var src: Node3D = ps.instantiate()
+	var holder := Node3D.new()
+	holder.name = "DessertMeshes"
+	var rot := Basis.from_euler(Vector3(deg_to_rad(d[3].x), deg_to_rad(d[3].y), deg_to_rad(d[3].z)))
+	var box := AABB()
+	var first := true
+	var meshes: Array = []
+	for mn in src.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		var xf: Transform3D = Transform3D.IDENTITY
+		var nd: Node = mi
+		while nd != null and nd != src:
+			xf = (nd as Node3D).transform * xf
+			nd = nd.get_parent()
+		xf = Transform3D(rot, Vector3.ZERO) * xf
+		mi.owner = null
+		mi.get_parent().remove_child(mi)
+		mi.transform = xf
+		holder.add_child(mi)
+		meshes.append(mi)
+		var a: AABB = xf * mi.get_aabb()
+		box = a if first else box.merge(a)
+		first = false
+	src.free()
+	if first:
+		holder.free()
+		return
+	# 目标：宽度 = 参照头宽度 × 倍数，底边放在参照头底部往上一点（脖子处），前后居中
+	var k: float = ref.size.x * float(d[4]) / maxf(box.size.x, 0.0001)
+	var neck := Vector3(ref.get_center().x, ref.position.y + ref.size.y * 0.06, ref.get_center().z)
+	holder.transform = Transform3D(Basis.from_scale(Vector3.ONE * k), -Vector3(box.get_center().x, box.position.y, box.get_center().z) * k)
+	var ba := BoneAttachment3D.new()
+	ba.name = "DessertHead"
+	ba.bone_name = "head"
+	sk.add_child(ba)
+	var wob := Node3D.new()
+	wob.name = "Wobble"
+	wob.set_script(load("res://scripts/zt_cc_wobble.gd"))
+	wob.transform = bone_rest.affine_inverse() * Transform3D(Basis.IDENTITY, neck)
+	ba.add_child(wob)
+	wob.add_child(holder)
+	var jelly: bool = String(d[0]).begins_with("J_")
+	for mi in meshes:
+		mi.name = "Head_" + String(d[0])
+		if jelly:
+			var jm := ShaderMaterial.new()
+			jm.shader = load(JELLY_HEAD_SHADER)
+			jm.set_shader_parameter("base", d[7])
+			jm.set_shader_parameter("bottom_y", box.position.y)
+			jm.set_shader_parameter("top_y", box.end.y)
+			for si in (mi as MeshInstance3D).mesh.get_surface_count():
+				(mi as MeshInstance3D).set_surface_override_material(si, jm)
+		else:
+			_toon(mi, sh, String(mi.name), {}, null, null, null)
+	# 脸：一对竖椭圆黑眼 + 左上白点，贴在正面（前方 = 骨架 +Z）；按模型表面实际位置贴（从正前方打一条线找表面）
+	var hw: float = box.size.x * k * 0.5
+	var hh: float = box.size.y * k
+	var ey: float = hh * float(d[5])
+	var tris: PackedVector3Array = _tris(holder, meshes)
+	for side in [-1.0, 1.0]:
+		var fz: float = _front_z(tris, side * hw * 0.3, ey, box.size.z * k * 0.5) * float(d[6]) - hw * 0.025
+		var eye := MeshInstance3D.new()
+		var em := SphereMesh.new()
+		em.radius = 0.5
+		em.height = 1.0
+		em.radial_segments = 16
+		em.rings = 8
+		eye.mesh = em
+		eye.material_override = _mat_eye()
+		eye.name = "Head_eye"
+		eye.transform = Transform3D(Basis.from_scale(Vector3(hw * 0.2, hw * 0.29, hw * 0.08)), Vector3(side * hw * 0.3, ey, fz))
+		wob.add_child(eye)
+		var dot := MeshInstance3D.new()
+		var dm := SphereMesh.new()
+		dm.radius = 0.5
+		dm.height = 1.0
+		dm.radial_segments = 8
+		dm.rings = 4
+		dot.mesh = dm
+		dot.material_override = _mat_white()
+		dot.name = "Head_eyedot"
+		dot.transform = Transform3D(Basis.from_scale(Vector3.ONE * hw * 0.08), Vector3(side * hw * 0.3 - hw * 0.04, ey + hw * 0.07, fz + hw * 0.035))
+		wob.add_child(dot)
+
+
+static func _mat_eye() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color("#2b1630")
+	return m
+
+
+static func _mat_white() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1, 1, 1)
+	return m
+
+
+# 甜品头所有三角形（Wobble 节点坐标）
+static func _tris(holder: Node3D, meshes: Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for m in meshes:
+		var mi: MeshInstance3D = m
+		var xf: Transform3D = holder.transform * mi.transform
+		for si in mi.mesh.get_surface_count():
+			var arr: Array = mi.mesh.surface_get_arrays(si)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			if idx.is_empty():
+				for i in v.size():
+					out.append(xf * v[i])
+			else:
+				for i in idx:
+					out.append(xf * v[i])
+	return out
+
+
+# 从正前方沿 -Z 打到 (x, y) 的最前面那个表面的 z；打不到就用包围盒前面
+static func _front_z(tris: PackedVector3Array, x: float, y: float, fallback: float) -> float:
+	var best: float = -INF
+	var p := Vector2(x, y)
+	for i in range(0, tris.size() - 2, 3):
+		var a: Vector3 = tris[i]
+		var b: Vector3 = tris[i + 1]
+		var c: Vector3 = tris[i + 2]
+		var v0 := Vector2(b.x - a.x, b.y - a.y)
+		var v1 := Vector2(c.x - a.x, c.y - a.y)
+		var v2 := p - Vector2(a.x, a.y)
+		var den: float = v0.x * v1.y - v1.x * v0.y
+		if absf(den) < 1e-12:
+			continue
+		var u: float = (v2.x * v1.y - v1.x * v2.y) / den
+		var w: float = (v0.x * v2.y - v2.x * v0.y) / den
+		if u < 0.0 or w < 0.0 or u + w > 1.0:
+			continue
+		var z: float = a.z + u * (b.z - a.z) + w * (c.z - a.z)
+		best = maxf(best, z)
+	return best if best > -INF else fallback

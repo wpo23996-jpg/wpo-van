@@ -63,3 +63,7 @@
 - Tiny Treats - Baked Goods（Isa Lousberg，CC0）：cake_strawberry、cake_chocolate、cake_birthday、cupcake、donut_pink、donut_chocolate、cinnamon_roll、cake_strawberry_slic、waffle_stacked、cake_birthday_slice（.glb，原文件改名去掉编号）。来源 https://poly.pizza/bundle/Baked-Goods-gzJE55OWCR ，由用户用另一个 AI 逐个下载后转来；poly.pizza 标注 CC0。
 - Tiny Treats - Bakery Interior 1.1 FREE（Isa Lousberg，CC0，包内 License.txt 原文见 tt/License_TinyTreats_BakeryInterior_CC0.txt）：macaron_yellow/pink/blue、pastry_stand_A/B_decorated、cookie_jar、cream_puff（.gltf + .bin + tiny_treats_texture_1.png，原样）。来源 https://tinytreats.itch.io/bakery-interior
 - 用途：木箱临时换蛋糕（按图换口味）、叠箱顶纸杯蛋糕、糖果争霸拾取物临时用黄马卡龙、守卫战奶酪台临时用甜品展示架、三面台面摆甜品。场中金锅临时用上面的 Kenney 布丁（代码上金色）。用户的正式模型放 assets/zt/jelly_map/<槽位>.glb 后自动替换。
+
+## 捏角色的甜品头（2026-12-12 果冻主题）
+- 甜品头直接用上面列出的 Tiny Treats（CC0）和 Kenney Food Kit 布丁（CC0）模型，挂在角色的 head 骨上。
+- `cc/jelly_mold.glb`：果冻模具头，本项目自己用 Blender 脚本生成（tools/cc/make_jelly_mold.py），颜色由 cc/cc_jelly_head.gdshader 上。临时用，等正式果冻头模型替换。
