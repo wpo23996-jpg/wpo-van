@@ -4,6 +4,7 @@ extends Control
 const NAMES: Array = ["前厅入门竞技场", "烈焰烧烤竞技场", "食材加工工坊", "冰霜冷库竞技场", "中央料理竞技场", "地下酒窖迷宫", "焦糖甜品熔炉", "机械传送厨房", "终极御膳大殿", "首领挑战：鼠王角斗场", "中央抢奶酪 + 跨服偷袭", "主厨自由颠勺（厨神反击）", "无尽鼠潮 + 全球榜冲分"]
 const Outfit = preload("res://scripts/zt_skin.gd")
 const JellyPress = preload("res://scripts/zt_jelly_press.gd")
+const JellySkin = preload("res://scripts/zt_jelly_skin.gd")
 const LOBBY: String = "res://assets/zt/ui/lobby/"
 const ARENA_NAMES: Dictionary = {
 	"guard": ["前厅备餐台", "烧烤后巷", "冷库通道", "面点工坊", "海鲜档口", "深夜总厨房"],
@@ -73,9 +74,10 @@ var owned_heroes: Array = ["hero_mech_chef", "hero_chili", "hero_honey"]
 const RARITY: Array = [["精良", Color(0.25, 0.55, 0.98)], ["史诗", Color(0.66, 0.38, 0.98)], ["传说", Color(1.0, 0.72, 0.16)]]
 const MODE_ART: Array = ["mode_campaign.png", "mode_boss.png", "mode_steal.png", "mode_chef.png", "mode_endless.png"]
 const TIPS: Array = ["蜂蜜减速搭配辣椒火焰可触发焦糖炙烤暴击！", "肉丸砸中着火的老鼠会「铁板爆炒」，溅射更大", "蜂蜜减速后用肉丸砸中，会留下拔丝陷阱", "敲碎木箱能拿奶酪，油桶一敲就炸", "炮塔可以升两级，升满后外形会变"]
-const INK := Color(0.05, 0.05, 0.09)
-const NAVY := Color(0.16, 0.18, 0.26)
-const SLATE := Color(0.24, 0.27, 0.37)
+# 界面果冻化（2026-12-12）：描边从纯黑换成梅子色，深色面板从藏青换成葡萄紫（画风规范）
+const INK := Color(0.169, 0.086, 0.188)
+const NAVY := Color(0.227, 0.137, 0.314)
+const SLATE := Color(0.306, 0.204, 0.44)
 const CREAM := Color(0.97, 0.93, 0.82)
 const YELLOW := Color(1.0, 0.78, 0.16)
 const CORAL := Color(0.93, 0.42, 0.3)
@@ -301,8 +303,25 @@ func _btn(text: String, size: Vector2, col: Color, font_size: int, skew: float =
 	b.add_theme_font_override("font", font)
 	b.add_theme_font_size_override("font_size", font_size)
 	for st in ["normal", "hover", "pressed", "disabled"]:
+		var jb: StyleBox = JellySkin.button(col, size, st)   # 有果冻美术图就用图，没有照旧纯色
+		if jb != null:
+			b.add_theme_stylebox_override(st, jb)
+			continue
 		var c: Color = col.darkened(0.12) if st == "pressed" else (col.darkened(0.5) if st == "disabled" else col)
 		b.add_theme_stylebox_override(st, _box(c, 14, INK, 5, 3 if st == "pressed" else depth, skew))
+	if (text == "×" or text == "✕") and JellySkin.close_icon() != null:
+		# 关闭键整颗换成基准图里的红色叉叉软糖
+		b.text = ""
+		var empty := StyleBoxEmpty.new()
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			b.add_theme_stylebox_override(st, empty)
+		var xi := TextureRect.new()
+		xi.texture = JellySkin.close_icon()
+		xi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		xi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		xi.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		xi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(xi)
 	var bright: bool = col.v > 0.6 and col.s < 0.35
 	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(st, INK if bright else Color(1, 1, 1))
@@ -321,7 +340,7 @@ func bind_juicy_button(b: BaseButton) -> void:
 func _btn_down(b: Control) -> void:
 	JellyPress.press(b)
 	# a wash of white over the button while it is held
-	if b is Button and not b.has_node("glint"):
+	if b is Button and not b.has_node("glint") and not ((b as Button).get_theme_stylebox("normal") is StyleBoxTexture) and (b as Button).text != "":
 		var glint := Panel.new()
 		glint.name = "glint"
 		glint.add_theme_stylebox_override("panel", _box(Color(1, 1, 1, 0.22), 14, Color(0, 0, 0, 0), 0))
@@ -1627,8 +1646,10 @@ func _build_home() -> void:
 		_vtap(sg, func(): set_meta("social_search", true); _open("friends"))
 	# bottom left: the pass card
 	home_banner = _vgroup(bl, Rect2(10, 556, 354, 140))
-	var banner := _vgrad(home_banner, Rect2(20, 580, 330, 115), Color(0.98, 0.82, 0.36), Color(0.95, 0.74, 0.25), 6, Color(0.62, 0.4, 0.1), 2)
-	_shine(banner, 2.4)
+	var banner: Panel = _vjelly(home_banner, Rect2(20, 580, 330, 115), YELLOW)
+	if banner == null:
+		banner = _vgrad(home_banner, Rect2(20, 580, 330, 115), Color(0.98, 0.82, 0.36), Color(0.95, 0.74, 0.25), 6, Color(0.62, 0.4, 0.1), 2)
+		_shine(banner, 2.4)
 	_vlab(home_banner, "厨神通行证", 30, Rect2(124, 588, 200, 42), HORIZONTAL_ALIGNMENT_LEFT)
 	var pbar := _vpanel(home_banner, Rect2(95, 652, 245, 26), Color(0.2, 0.23, 0.31), 2)
 	home_pass_fill = _vpanel(pbar, Rect2(0, 0, 57, 26), Color(0.94, 0.64, 0.2), 2)
@@ -1670,12 +1691,18 @@ func _build_home() -> void:
 	_vtap(info_g, _show_page.bind("modes", false))
 	var go := _vgroup(br, Rect2(985, 605, 274, 95))
 	# 照荒野乱斗大厅的对战按钮：黄底、白字粗黑边、左边一个奖励图标，底部一条黑底，靠右写「难度：疯狂」
-	var gp := _vgrad(go, Rect2(985, 605, 274, 95), Color(1.0, 0.88, 0.22), Color(0.98, 0.78, 0.10), 6, Color(0.05, 0.05, 0.07), 3)
-	_vpanel(gp, Rect2(3, 66, 268, 26), Color(0.06, 0.06, 0.08), 3)
+	var gp: Panel = _vjelly(go, Rect2(985, 605, 274, 95), YELLOW)
+	var jelly_go: bool = gp != null
+	if not jelly_go:
+		gp = _vgrad(go, Rect2(985, 605, 274, 95), Color(1.0, 0.88, 0.22), Color(0.98, 0.78, 0.10), 6, Color(0.05, 0.05, 0.07), 3)
+		_vpanel(gp, Rect2(3, 66, 268, 26), Color(0.06, 0.06, 0.08), 3)
 	go.add_child(_pic(LC + "cheese.png", Vector2(10, 8), Vector2(58, 54)))
 	home_go_lab = _vlab(go, "开始对战", 42, Rect2(1047, 605, 206, 62), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 10)
-	home_go_diff = _vlab(go, "", 18, Rect2(995, 671, 252, 26), HORIZONTAL_ALIGNMENT_RIGHT, Color(0.92, 0.92, 0.95), 0)
-	_shine(gp, 3.2)
+	home_go_diff = _vlab(go, "", 18, Rect2(995, 671, 252, 26), HORIZONTAL_ALIGNMENT_RIGHT, INK if jelly_go else Color(0.92, 0.92, 0.95), 0)
+	if jelly_go:
+		home_go_diff.position.x -= 24.0   # 果冻按钮右下角是圆的，字往里收一点
+	else:
+		_shine(gp, 3.2)
 	_vtap(go, _start_battle)
 	# 按钮正上方的难度条：黑底，两头蓝方块白箭头，中间金字写难度
 	home_diff_bar = _vgroup(br, Rect2(985, 566, 274, 36))
@@ -1786,6 +1813,20 @@ func _vgrad(parent: Control, rect: Rect2, top: Color, bottom: Color, radius: int
 	var mid := _vpanel(base, Rect2(Vector2(bw, rect.size.y * 0.55 - 1.0), Vector2(rect.size.x - bw * 2, rect.size.y * 0.12)), top.lerp(bottom, 0.5), 0)
 	mid.modulate.a = 0.9
 	return base
+
+
+func _vjelly(parent: Control, rect: Rect2, col: Color) -> Panel:
+	# 大厅大块按钮的果冻版：有果冻美术图就用九宫格图，没有返回 null（调用方照旧画渐变方块）
+	var sb: StyleBox = JellySkin.button(col, rect.size, "normal")
+	if sb == null:
+		return null
+	var p := Panel.new()
+	p.position = rect.position - parent.position if parent.get_meta("v", false) else rect.position
+	p.size = rect.size
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", sb)
+	parent.add_child(p)
+	return p
 
 
 func _vgroup(parent: Control, rect: Rect2) -> Control:
@@ -4328,7 +4369,8 @@ func _popup_root(name_: String, title: String, size: Vector2) -> Panel:
 	veil.visible = false
 	add_child(veil)
 	var card := Panel.new()
-	card.add_theme_stylebox_override("panel", _box(NAVY, 22, INK, 6, 8))
+	var jp: StyleBox = JellySkin.panel("dark")
+	card.add_theme_stylebox_override("panel", jp if jp != null else _box(NAVY, 22, INK, 6, 8))
 	card.set_anchors_preset(Control.PRESET_CENTER)
 	card.position = -size * 0.5 + Vector2(0, 24)
 	card.size = size

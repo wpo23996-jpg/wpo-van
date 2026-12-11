@@ -1,0 +1,102 @@
+extends RefCounted
+# 界面果冻化（2026-12-12）：按钮、弹窗面板换成用户出的果冻美术图（assets/zt/ui/jelly/，由 tools/jelly_ui/cut_base.py 从
+# “UI 基准图”切出来）。九宫格拉伸：圆角、描边、左上角高光、底边厚度带都保持原图大小，只拉中间。
+# 图不在时返回 null，调用方照旧用原来的纯色方块，不会出现空白或破图。
+
+const DIR: String = "res://assets/zt/ui/jelly/"
+const PLUM := Color(0.169, 0.086, 0.188)   # 规范里的梅子色描边 #2B1630
+static var _cache: Dictionary = {}
+
+
+static func _tex(file: String) -> Texture2D:
+	if _cache.has(file):
+		return _cache[file]
+	var t: Texture2D = null
+	if ResourceLoader.exists(DIR + file):
+		t = load(DIR + file)
+	_cache[file] = t
+	return t
+
+
+static func kind_for(col: Color) -> String:
+	# 按原来按钮的底色归到最近的一种果冻按钮
+	if col.a < 0.5:
+		return ""
+	if col.s < 0.22:
+		if col.v > 0.85:
+			return "cream"
+		return "slate"
+	var h: float = col.h * 360.0
+	if h < 20.0 or h >= 330.0:
+		return "red"
+	if h < 70.0:
+		return "yellow"
+	if h < 160.0:
+		return "green"
+	if h < 250.0:
+		return "blue" if col.v > 0.5 else "slate"
+	return "purple"
+
+
+static func button(col: Color, size: Vector2, state: String) -> StyleBox:
+	var kind: String = kind_for(col)
+	if kind == "":
+		return null
+	if kind == "cream":
+		return panel("cream", state) if size.y >= 72.0 else null
+	var hgt: int = 48
+	if size.y >= 92.0:
+		hgt = 96
+	elif size.y >= 68.0:
+		hgt = 72
+	var t: Texture2D = _tex("btn_%s_%d.png" % [kind, hgt])
+	if t == null:
+		return null
+	var sb := StyleBoxTexture.new()
+	sb.texture = t
+	var h: float = float(hgt)
+	var round_ends: bool = kind == "yellow"   # 黄色是两头全圆的长条，其余是圆角方
+	sb.texture_margin_left = h * (0.56 if round_ends else 0.44)
+	sb.texture_margin_right = h * (0.5 if round_ends else 0.34)
+	sb.texture_margin_top = h * 0.44
+	sb.texture_margin_bottom = h * 0.48
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2 + h * 0.1   # 字放在底边厚度带上面
+	if state == "pressed":
+		sb.modulate_color = Color(0.86, 0.86, 0.9)
+	elif state == "disabled":
+		sb.modulate_color = Color(0.55, 0.55, 0.62)
+	return sb
+
+
+static func panel(kind: String, state: String = "normal") -> StyleBox:
+	var t: Texture2D = _tex("panel_%s.png" % kind)
+	if t == null:
+		return null
+	var sb := StyleBoxTexture.new()
+	sb.texture = t
+	if kind == "dark":
+		sb.texture_margin_left = 30
+		sb.texture_margin_right = 30
+		sb.texture_margin_top = 92   # 顶上那条浅紫标题栏整条保留
+		sb.texture_margin_bottom = 36
+	else:
+		sb.texture_margin_left = 30
+		sb.texture_margin_right = 30
+		sb.texture_margin_top = 30
+		sb.texture_margin_bottom = 36
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 10
+	if state == "pressed":
+		sb.modulate_color = Color(0.88, 0.88, 0.9)
+	elif state == "disabled":
+		sb.modulate_color = Color(0.6, 0.6, 0.66)
+	return sb
+
+
+static func close_icon() -> Texture2D:
+	return _tex("btn_close.png")
