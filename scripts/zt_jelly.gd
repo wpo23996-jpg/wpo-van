@@ -37,6 +37,36 @@ const K: Dictionary = {
 	"CROWD_N": 4,         # 身边 CROWD_R 米内站着这么多人算混战
 	"CROWD_R": 4.0,
 	"CROWD_K": 0.5,       # 混战里和玩家无关的挨打，晃动幅度乘这个
+	# 第三轮（用户 2026-12-12 选的三个新玩法）
+	# ③ 血量写在身上：血越少越软（晃得越大）、越发白发透；混战时别人头顶只留一根细条
+	"LOW_AMP": 0.8,       # 空血时挨打晃动幅度最多再加多少倍
+	"LOW_HP": 0.35,       # 低于这个血量，站着也会自己发抖
+	# ① 冷热：地图上刷辣椒和冰沙，捡到后 ELEM_T 秒内打人带热 / 带冷
+	"ELEM_T": 9.0,
+	"PICK_RE": 10.0,      # 被捡走后几秒在别处再刷
+	"HEAT_MAX": 3,        # 热最多叠几层；每层移动慢 HEAT_SPD；2 层以上少挨一下就被打瘫
+	"HEAT_T": 4.0,        # 热多久散掉
+	"HEAT_SPD": 0.12,
+	"PUDDLE_R": 1.4,      # 带着 2 层以上热被打瘫，原地化成一滩黏地：半径、持续、踩上去的速度
+	"PUDDLE_T": 5.0,
+	"PUDDLE_SPD": 0.55,
+	"COLD_N": 2,          # 冷叠到几层冻住（冻住：不能动不能打，不会被打瘫）
+	"COLD_T": 4.5,
+	"ICE_T": 2.2,         # 冻多久
+	"SHATTER": 0.15,      # 冻住时挨一下不带冷的打 → 碎冰：额外掉最大血量的这么多，并直接被打瘫
+	# ② 弹床：踩到躺着的人（队友或对手）弹起来，空中能越过岛台，落地砸一下周围的对手
+	"HOP_VY": 9.0,
+	"HOP_G": 21.0,
+	"HOP_SPD": 1.2,       # 弹起来时水平移动快一点
+	"HOP_R": 0.95,        # 离躺着的人多近算踩上
+	"HOP_CD": 0.6,
+	"HOP_BOT_CD": 3.0,    # 人机踩完多久才会再踩（免得一群人机在尸体上蹦个不停）
+	"POUND_R": 2.0,       # 落地砸地范围和伤害（最大血量比例）
+	"POUND_DMG": 0.05,
+	"STEP_DMG": 0.04,     # 踩对手的身体：对手掉的血
+	"WAKE": 0.35,         # 踩队友的身体：队友早起来多久
+	# 果冻大乱炖（下锅升级，用户 2026-12-12 选为主推）
+	"STEW_LIE": 2.4,      # 被打瘫（没空血）躺多久：这段时间里对手站旁边按住攻击 0.5 秒就能扛走
 }
 
 const BONES = preload("res://scripts/zt_jelly_bones.gd")
@@ -157,12 +187,29 @@ func hit(u: Dictionary, dmg: float, push: Vector3, by_chef: bool, ko: bool = fal
 	# 混战不乱：身边挤着一堆人时，和玩家无关的挨打（不是玩家打的、挨打的也不是玩家）晃小一点，玩家打出来的照样晃满
 	var mine: bool = by_chef or is_same(u, a.chef)
 	var amp: float = 1.0 if mine or not crowd_on or _crowd(u["pos"]) < int(K["CROWD_N"]) else float(K["CROWD_K"])
+	if mix_on:
+		amp *= 1.0 + float(K["LOW_AMP"]) * (1.0 - hp_frac(u))   # 血量写在身上：越没血越软
 	if m != null:
 		m.kick(pd, (4.0 + 14.0 * frac) * amp)
 	u["jqv"] = float(u.get("jqv", 0.0)) - (2.6 + 9.0 * frac) * amp   # 整个人压扁一下
+	if mix_on:
+		a._sfx_k("jellySquish", -9.0 if mine else -17.0)   # 果冻"啵唧"声（freesound CC0）
 	var now: float = float(a.clock)
 	if ko and is_rat(u) and not dead.has(u):
 		dead.append(u)
+	if ko and u.has("ice"):
+		u.erase("ice")
+		if m != null:
+			m.influence = 1.0
+	var el: String = _elem_of(by_chef) if mix_on else ""
+	if u.has("ice"):
+		if el != "cold":
+			_shatter(u, pd, by_chef)   # 冻住时挨一下不带冷的打：碎冰
+		return
+	if el != "":
+		_apply_elem(u, el, ko)
+		if u.has("ice"):
+			return   # 这一下把人冻住了：冻住时不会被打瘫
 	if is_rat(u) and String(u.get("evo", "")) != "" and not ko:
 		return   # 进化鼠（结茧、钻地、叠罗汉）有自己的状态，只晃不瘫，免得打乱它们的计时
 	if u.has("fl"):
@@ -184,7 +231,7 @@ func hit(u: Dictionary, dmg: float, push: Vector3, by_chef: bool, ko: bool = fal
 	else:
 		u["jst"] = 1
 	u["jlast"] = now
-	var need: int = int(K["RAT_STACKS"] if rat else K["STACKS"])
+	var need: int = need_stacks(u)
 	if ko or heavy or int(u["jst"]) >= need:
 		if crowd_on and not ko and not mine and _flops_near(u["pos"]) >= int(K["CAP"]):
 			# 名额满了：这一下只晃不瘫，层数停在差一下的位置
@@ -201,14 +248,25 @@ func stacks(u: Dictionary) -> int:
 	return int(u.get("jst", 0))
 
 
+func need_stacks(u: Dictionary) -> int:
+	var n: int = int(K["RAT_STACKS"] if is_rat(u) else K["STACKS"])
+	if heat(u) >= 2:
+		n -= 1   # 热了身体变软：少挨一下就瘫
+	return n
+
+
 func flop(u: Dictionary, pd: Vector3, heavy: bool, by_chef: bool) -> void:
 	u["jst"] = 0
+	if mix_on and heat(u) >= 2 and not is_rat(u):
+		_puddle(u["pos"])   # 带着热被打瘫：化成一滩黏地
 	var yaw: float = atan2(-pd.x, -pd.z)   # 脸朝打来的方向，往后仰着飞出去
 	if is_rat(u):
 		yaw = float(u.get("yaw", yaw))   # 老鼠四脚着地：不转身，侧翻成肚皮朝天
 	u["fl"] = {"ph": "fly", "t": 0.0, "v": pd * float(K["V_HEAVY"] if heavy else K["V"]), "vy": float(K["VY_HEAVY"] if heavy else K["VY"]),
 		"y": 0.0, "bn": 0, "jug": 0, "yaw": yaw, "pitch": 0.0, "spin": -11.0 if heavy else 0.0, "lie": float(K["LIE"]),
 		"by_chef": by_chef, "src": a.atk_src, "bowled": [], "wall_t": 0.0, "quad": is_rat(u)}
+	if a.stew != null:
+		u["fl"]["lie"] = float(K["STEW_LIE"])   # 果冻大乱炖：打瘫后躺久一点，对手来得及扛
 	if is_rat(u):
 		u["fl"]["v"] = (u["fl"]["v"] as Vector3) * 0.75
 		u["fl"]["vy"] = float(u["fl"]["vy"]) * 0.8
@@ -230,6 +288,8 @@ func flop(u: Dictionary, pd: Vector3, heavy: bool, by_chef: bool) -> void:
 		an.speed_scale = 0.5
 		an.play("idle", 0.1)
 	a._sfx_k("impactSoft_heavy", -6.0 if by_chef or is_same(u, a.chef) else -11.0)
+	if mix_on:
+		a._sfx_k("jellyBoing", -10.0 if by_chef or is_same(u, a.chef) else -16.0)
 	if a.demo:
 		print("ZTJELLY flop who=", "chef" if is_same(u, a.chef) else String(u.get("name", "?")), " heavy=", heavy, " t=", snappedf(float(a.clock), 0.1), " f=", Engine.get_process_frames(), " bones=", m.bone_count() if m != null else -1)
 
@@ -251,12 +311,17 @@ func _pop_cheese(u: Dictionary, pd: Vector3) -> void:
 
 func reset(u: Dictionary) -> void:
 	u.erase("fl")
+	u.erase("ice")
+	u.erase("hop")
+	u["heat"] = 0
+	u["cold"] = 0
 	u["jst"] = 0
 	u["jq"] = 0.0
 	u["jqv"] = 0.0
 	var m = _mod(u)
 	if m != null:
 		m.limp = 0.0
+		m.influence = 1.0
 	var node: Node3D = u.get("node")
 	if node != null:
 		node.position.y = 0.0
@@ -281,6 +346,16 @@ func body_scale(u: Dictionary, dt: float) -> Vector3:
 func frame(u: Dictionary, dt: float) -> bool:
 	_mod(u)
 	u["jguard"] = maxf(0.0, float(u.get("jguard", 0.0)) - dt)
+	if a.stew != null and not (u.get("carried_by", {}) as Dictionary).is_empty():
+		if mix_on:
+			_skin_tick(u, dt)
+		return _carried_frame(u, dt)   # 果冻大乱炖：被扛在头顶上
+	if mix_on:
+		_skin_tick(u, dt)
+		if u.has("ice"):
+			return _ice_frame(u, dt)
+		if not u.has("fl"):
+			_low_quiver(u, dt)
 	if not u.has("fl"):
 		return false
 	var fl: Dictionary = u["fl"]
@@ -316,6 +391,7 @@ func frame(u: Dictionary, dt: float) -> bool:
 					fl["walled"] = true
 					_side_hurt(u, _maxhp(u) * float(K["WALL_DMG"]), n, fl)
 				a._sfx_k("impactSoft_medium", -8.0)
+				jiggle(block_at(fixed - n * 1.0), 2.0 + vin * 0.5, -n)   # 撞到的岛台 / 木箱也 Q 弹一下
 				a._fx_parts("smoke", fixed + Vector3(0.0, 0.7, 0.0) - n * 0.4, 4, 2.0, 0.8, 0.35, 0.5, 180.0, 0.2)
 		pos = fixed
 		fl["v"] = v
@@ -353,7 +429,7 @@ func frame(u: Dictionary, dt: float) -> bool:
 			if m != null:
 				m.wobble(3.0)
 			u["jqv"] = float(u.get("jqv", 0.0)) + 2.0
-		if float(u.get("down", 0.0)) <= 0.0 and not bool(u.get("dead", false)) and float(fl["t"]) >= float(fl["lie"]):
+		if float(u.get("down", 0.0)) <= 0.0 and not bool(u.get("dead", false)) and float(fl["t"]) >= float(fl["lie"]) and not (a.stew != null and float(u.get("dump", 0.0)) > 0.0):
 			fl["ph"] = "up"
 			fl["t"] = 0.0
 			fl["p0"] = float(fl["pitch"])
@@ -453,3 +529,729 @@ func _bowl(u: Dictionary, fl: Dictionary, pos: Vector3) -> void:
 			a._sfx_k("impactSoft_heavy", -6.0)
 			if crowd_on:
 				break
+
+
+# ================= 第三轮：血量写在身上 / 冷热 / 弹床（用户 2026-12-12 选的三个新玩法） =================
+# --nomix 关掉这一轮的三样（录对比用）
+
+const SKIN = preload("res://assets/shaders/zt_jelly_skin.gdshader")
+const PICK_FILES: Dictionary = {"hot": "chili_a.glb", "cold": "cc/w/Gem_Small.glb"}   # 冰沙暂时借宝石模型罩一层冰（缺正式的冰块道具模型，已列给用户）
+
+var mix_on: bool = not OS.get_cmdline_user_args().has("--nomix")
+var picks: Array = []        # {"el", "node", "ring", "pos", "re"(>0 = 等着重刷)}
+var puddles: Array = []      # {"pos", "t", "node"}
+var mix_t: float = 0.0
+
+
+func hp_frac(u: Dictionary) -> float:
+	return clampf(float(u.get("hp", 1.0)) / maxf(1.0, _maxhp(u)), 0.0, 1.0)
+
+
+func heat(u: Dictionary) -> int:
+	if float(a.clock) > float(u.get("heat_t", -99.0)):
+		return 0
+	return int(u.get("heat", 0))
+
+
+func cold(u: Dictionary) -> int:
+	if float(a.clock) > float(u.get("cold_t", -99.0)):
+		return 0
+	return int(u.get("cold", 0))
+
+
+func frozen(u: Dictionary) -> bool:
+	return u.has("ice")
+
+
+func elem(u: Dictionary) -> String:
+	# 这个人手上带着什么：辣椒（hot）/ 冰沙（cold）/ 没有
+	if float(a.clock) > float(u.get("el_t", -99.0)):
+		return ""
+	return String(u.get("el", ""))
+
+
+func _elem_of(by_chef: bool) -> String:
+	var att = a.chef if by_chef else a.atk_src
+	if not (att is Dictionary) or (att as Dictionary).is_empty():
+		return ""
+	return elem(att)
+
+
+func _apply_elem(u: Dictionary, el: String, ko: bool) -> void:
+	var now: float = float(a.clock)
+	var at: Vector3 = (u["pos"] as Vector3) + Vector3(0.0, 1.1, 0.0)
+	if el == "hot":
+		if cold(u) > 0:
+			u["cold"] = 0   # 热把冷化掉
+		u["heat"] = mini(int(K["HEAT_MAX"]), heat(u) + 1)
+		u["heat_t"] = now + float(K["HEAT_T"])
+		a._kglow("flare_01", at, 1.8, Color(1.0, 0.45, 0.1, 0.9), 0.22, false, 1.6)
+	elif el == "cold":
+		if heat(u) > 0:
+			u["heat"] = 0   # 冷把热压下去
+			return
+		u["cold"] = cold(u) + 1
+		u["cold_t"] = now + float(K["COLD_T"])
+		a._kglow("star_07", at, 1.6, Color(0.55, 0.85, 1.0, 0.9), 0.22, false, 1.5)
+		if int(u["cold"]) >= int(K["COLD_N"]) and not ko and not u.has("fl"):
+			_freeze(u)
+
+
+func _freeze(u: Dictionary) -> void:
+	u["cold"] = 0
+	u["ice"] = float(K["ICE_T"])
+	u["jst"] = 0
+	u["push"] = Vector3.ZERO
+	if is_same(u, a.chef):
+		u["vel"] = Vector3.ZERO
+		u["state"] = "idle"
+	var m = _mod(u)
+	if m != null:
+		m.limp = 0.0
+		m.influence = 0.0   # 冻住：骨头不晃，硬邦邦
+	var an: AnimationPlayer = u.get("anim")
+	if an != null:
+		an.speed_scale = 0.0   # 冻住：动作停在这一帧
+	a._sfx_k("iceCrack", -6.0)
+	a._kglow("star_06", (u["pos"] as Vector3) + Vector3(0.0, 1.0, 0.0), 3.0, Color(0.7, 0.92, 1.0, 0.95), 0.3, false, 1.7)
+	a._fx_parts("spark", (u["pos"] as Vector3) + Vector3(0.0, 1.0, 0.0), 8, 4.0, 0.7, 0.25, 0.0, 180.0, 0.0)
+	if a.demo:
+		print("ZTMIX freeze who=", _who(u), " t=", snappedf(float(a.clock), 0.1))
+
+
+func _ice_frame(u: Dictionary, dt: float) -> bool:
+	u["ice"] = float(u["ice"]) - dt
+	var node: Node3D = u["node"]
+	node.position = Vector3((u["pos"] as Vector3).x, 0.0, (u["pos"] as Vector3).z)
+	if float(u["ice"]) <= 0.0:
+		_thaw(u)
+		return false
+	# 冻着时身体硬邦邦：不晃、不压扁，只有快化的最后 0.4 秒抖一抖
+	var turn: Node3D = u["turn"]
+	var shake: float = 0.0 if float(u["ice"]) > 0.4 else sin(float(a.clock) * 60.0) * 0.04
+	turn.rotation = Vector3(0.0, float(u.get("yaw", 0.0)), shake) if not is_rat(u) else Vector3(0.0, float(u.get("yaw", 0.0)), shake)
+	u["jq"] = 0.0
+	u["jqv"] = 0.0
+	return true
+
+
+func _thaw(u: Dictionary) -> void:
+	u.erase("ice")
+	var an: AnimationPlayer = u.get("anim")
+	if an != null:
+		an.speed_scale = 1.0
+	var m = _mod(u)
+	if m != null:
+		m.influence = 1.0
+		m.wobble(6.0)
+	u["jqv"] = float(u.get("jqv", 0.0)) + 3.0
+	u["jguard"] = 1.0
+
+
+func _shatter(u: Dictionary, pd: Vector3, by_chef: bool) -> void:
+	# 冰 + 打 = 碎：冻住的人挨一下不带冷的打，冰壳碎掉，额外掉血并被直接打瘫（队伍配合：一个冻，一个打）
+	u.erase("ice")
+	var an: AnimationPlayer = u.get("anim")
+	if an != null:
+		an.speed_scale = 1.0
+	var sm = _mod(u)
+	if sm != null:
+		sm.influence = 1.0
+	var at: Vector3 = (u["pos"] as Vector3) + Vector3(0.0, 1.0, 0.0)
+	a._kglow("star_07", at, 4.2, Color(0.75, 0.95, 1.0, 1.0), 0.35, false, 1.8)
+	a._fx_parts("spark", at, 16, 9.0, 1.0, 0.3, 0.0, 180.0, 0.0)
+	a._sfx_k("iceShatter", -3.0)
+	a._sfx_k("impactPunch_heavy", -8.0)
+	if is_same(u, a.chef) or by_chef:
+		a.shake = maxf(float(a.shake), 0.3)
+	if a.demo:
+		print("ZTMIX shatter who=", _who(u), " by_chef=", by_chef, " t=", snappedf(float(a.clock), 0.1))
+	_side_hurt(u, _maxhp(u) * float(K["SHATTER"]), pd, {"src": a.atk_src, "by_chef": by_chef})
+	if not u.has("fl") and float(u.get("hp", 1.0)) > 0.0 and not bool(u.get("dead", false)):
+		flop(u, pd, true, by_chef)
+
+
+func spd_k(u: Dictionary) -> float:
+	# 移动速度倍数：冻住 0；热每层慢一点；踩在黏地上更慢
+	if not mix_on:
+		return 1.0
+	if u.has("ice"):
+		return 0.0
+	var k: float = 1.0 - float(K["HEAT_SPD"]) * float(heat(u))
+	for pu in puddles:
+		if (pu["pos"] as Vector3).distance_to(u["pos"]) < float(K["PUDDLE_R"]):
+			k *= float(K["PUDDLE_SPD"])
+			break
+	return k
+
+
+func can_act(u: Dictionary) -> bool:
+	return not u.has("ice")
+
+
+func _puddle(at: Vector3) -> void:
+	var mi: MeshInstance3D = a._kglow("smoke_07", Vector3(at.x, 0.05, at.z), float(K["PUDDLE_R"]) * 2.3, Color(1.0, 0.50, 0.15, 0.85), 0.0, true)
+	puddles.append({"pos": Vector3(at.x, 0.0, at.z), "t": float(K["PUDDLE_T"]), "node": mi})
+	if a.demo:
+		print("ZTMIX puddle t=", snappedf(float(a.clock), 0.1))
+
+
+# ---------- 果冻皮（血量写在身上 + 冷热的颜色）
+
+func _skin(u: Dictionary) -> ShaderMaterial:
+	if u.has("jskin"):
+		return u["jskin"]
+	var sm := ShaderMaterial.new()
+	sm.shader = SKIN
+	u["jskin"] = sm
+	var inst = u.get("inst")
+	if inst != null and is_instance_valid(inst):
+		for mn in (inst as Node).find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = mn
+			mi.material_overlay = sm
+			mi.set_meta("jskin", sm)   # 挨打闪白之后 _unflash 按这个还原，不是清空
+	return sm
+
+
+func _skin_tick(u: Dictionary, dt: float) -> void:
+	var sm: ShaderMaterial = _skin(u)
+	var k: float = 1.0 - exp(-dt * 8.0)
+	var hp_s: float = lerpf(float(u.get("sk_hp", 1.0)), hp_frac(u), k)
+	var he_s: float = lerpf(float(u.get("sk_he", 0.0)), float(heat(u)) / float(K["HEAT_MAX"]), k)
+	var co_s: float = lerpf(float(u.get("sk_co", 0.0)), float(cold(u)) / float(K["COLD_N"]), k)
+	var fr_s: float = lerpf(float(u.get("sk_fr", 0.0)), 1.0 if u.has("ice") else 0.0, 1.0 - exp(-dt * 16.0))
+	if absf(hp_s - float(u.get("sk_hp", -1.0))) > 0.002:
+		sm.set_shader_parameter("hp", hp_s)
+	if absf(he_s - float(u.get("sk_he", -1.0))) > 0.002:
+		sm.set_shader_parameter("heat", he_s)
+	if absf(co_s - float(u.get("sk_co", -1.0))) > 0.002:
+		sm.set_shader_parameter("cold", co_s)
+	if absf(fr_s - float(u.get("sk_fr", -1.0))) > 0.002:
+		sm.set_shader_parameter("frozen", fr_s)
+	u["sk_hp"] = hp_s
+	u["sk_he"] = he_s
+	u["sk_co"] = co_s
+	u["sk_fr"] = fr_s
+
+
+func _low_quiver(u: Dictionary, dt: float) -> void:
+	# 快没血时站着也一直发抖（越少抖得越密），一眼看出谁快倒了
+	var f: float = hp_frac(u)
+	if f >= float(K["LOW_HP"]) or f <= 0.0:
+		return
+	u["jlq"] = float(u.get("jlq", 0.0)) - dt
+	if float(u["jlq"]) > 0.0:
+		return
+	var low: float = 1.0 - f / float(K["LOW_HP"])
+	u["jlq"] = lerpf(0.55, 0.28, low)
+	var m = _mod(u)
+	if m != null:
+		m.wobble(1.0 + 1.6 * low)
+	u["jqv"] = float(u.get("jqv", 0.0)) - (0.6 + 1.2 * low)
+
+
+func slim_bar(u: Dictionary) -> bool:
+	# 混战时别人头顶只画一根细血条（名字、等级、数字都不画），血量主要看身上
+	return mix_on and crowd_on and not is_same(u, a.chef) and _crowd(u["pos"]) >= int(K["CROWD_N"])
+
+
+# ---------- 每帧一次：道具刷新和拾取、黏地、弹床
+
+func tick(dt: float) -> void:
+	_jig_tick(dt)
+	if not mix_on:
+		return
+	mix_t += dt
+	_picks_tick(dt)
+	for pu in puddles.duplicate():
+		pu["t"] = float(pu["t"]) - dt
+		var mi = pu["node"]
+		if float(pu["t"]) <= 0.0:
+			if mi != null and is_instance_valid(mi):
+				mi.queue_free()
+			puddles.erase(pu)
+		elif float(pu["t"]) < 0.8 and mi != null and is_instance_valid(mi):
+			((mi as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = 0.85 * float(pu["t"]) / 0.8
+	_hops(dt)
+	for u in _walkers():
+		_el_ring(u)
+
+
+func _walkers() -> Array:
+	var out: Array = []
+	if not a.chef.is_empty():
+		out.append(a.chef)
+	out.append_array(a.bots)
+	return out
+
+
+func _el_ring(u: Dictionary) -> void:
+	# 手上带着辣椒 / 冰沙的人脚下有一圈对应颜色的光（打出去的每一下都带热 / 带冷）
+	var el: String = elem(u)
+	var ring = u.get("el_ring")
+	if el == "" or float(u.get("down", 0.0)) > 0.0:
+		if ring != null and is_instance_valid(ring):
+			ring.queue_free()
+		u.erase("el_ring")
+		return
+	if ring == null or not is_instance_valid(ring) or String(u.get("el_ring_k", "")) != el:
+		if ring != null and is_instance_valid(ring):
+			ring.queue_free()
+		ring = a._kglow("circle_02", u["pos"], 2.2, Color(1.0, 0.42, 0.10, 0.9) if el == "hot" else Color(0.50, 0.85, 1.0, 0.9), 0.0, true)
+		u["el_ring"] = ring
+		u["el_ring_k"] = el
+	if ring != null:
+		var left: float = float(u.get("el_t", 0.0)) - float(a.clock)
+		(ring as Node3D).visible = left > 2.0 or fmod(left, 0.3) > 0.12   # 快没了闪一闪
+		(ring as Node3D).position = (u["pos"] as Vector3) + Vector3(0.0, 0.06 + hop_y(u), 0.0)
+		(ring as Node3D).rotation.y = float(a.clock) * 2.0
+
+
+func _free_spot() -> Vector3:
+	var cols: int = int(a.COLS)
+	var rows: int = int(a.ROWS)
+	for _try in 40:
+		var c := Vector2i(randi_range(int(cols * 0.25), int(cols * 0.75) - 1), randi_range(1, rows - 2))
+		if a.solid.has(c):
+			continue
+		var p: Vector3 = a._cell_pos(c)
+		var ok: bool = true
+		for pk in picks:
+			if (pk["pos"] as Vector3).distance_to(p) < 4.0:
+				ok = false
+		if ok:
+			return p
+	return a._cell_pos(Vector2i(cols / 2, rows / 2))
+
+
+func _picks_tick(dt: float) -> void:
+	if picks.is_empty():
+		for el in ["hot", "cold"]:
+			picks.append({"el": el, "node": null, "ring": null, "pos": Vector3.ZERO, "re": 1.5 if el == "hot" else 2.5})
+	for pk in picks:
+		if float(pk["re"]) > 0.0:
+			pk["re"] = float(pk["re"]) - dt
+			if float(pk["re"]) <= 0.0:
+				_spawn_pick(pk)
+			continue
+		var node: Node3D = pk["node"]
+		if node == null or not is_instance_valid(node):
+			pk["re"] = 1.0
+			continue
+		node.position = (pk["pos"] as Vector3) + Vector3(0.0, 0.55 + sin(mix_t * 3.0) * 0.15, 0.0)
+		node.rotation.y = mix_t * 1.6
+		for u in _walkers():
+			if float(u.get("down", 0.0)) > 0.0 or u.has("fl") or u.has("ice"):
+				continue
+			if (u["pos"] as Vector3).distance_to(pk["pos"]) < 1.15:
+				_take(pk, u)
+				break
+
+
+func _spawn_pick(pk: Dictionary) -> void:
+	pk["pos"] = _free_spot()
+	var holder := Node3D.new()
+	a.add_child(holder)
+	var ps: PackedScene = a._scene(String(PICK_FILES[pk["el"]]))
+	if ps != null:
+		var inst: Node3D = ps.instantiate()
+		holder.add_child(inst)
+		a._fit(inst, 0.85 if pk["el"] == "hot" else 0.7)
+		if pk["el"] == "cold":
+			var ice := ShaderMaterial.new()
+			ice.shader = SKIN
+			ice.set_shader_parameter("frozen", 1.0)
+			for mn in inst.find_children("*", "MeshInstance3D", true, false):
+				(mn as MeshInstance3D).material_overlay = ice
+	pk["node"] = holder
+	var ring: MeshInstance3D = a._kglow("circle_02", (pk["pos"] as Vector3) + Vector3(0.0, 0.05, 0.0), 1.8, Color(1.0, 0.45, 0.12, 0.8) if pk["el"] == "hot" else Color(0.5, 0.85, 1.0, 0.8), 0.0, true)
+	pk["ring"] = ring
+	holder.scale = Vector3.ONE * 0.2
+	var tw := holder.create_tween()
+	tw.tween_property(holder, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _take(pk: Dictionary, u: Dictionary) -> void:
+	u["el"] = pk["el"]
+	u["el_t"] = float(a.clock) + float(K["ELEM_T"])
+	var at: Vector3 = pk["pos"]
+	if pk["node"] != null and is_instance_valid(pk["node"]):
+		(pk["node"] as Node).queue_free()
+	if pk["ring"] != null and is_instance_valid(pk["ring"]):
+		(pk["ring"] as Node).queue_free()
+	pk["node"] = null
+	pk["ring"] = null
+	pk["re"] = float(K["PICK_RE"])
+	a._pop(at + Vector3(0.0, 1.8, 0.0), "辣椒！" if pk["el"] == "hot" else "冰沙！", Color(1.0, 0.55, 0.2) if pk["el"] == "hot" else Color(0.6, 0.9, 1.0), false)
+	a._sfx_k("powerUp2", -8.0 if is_same(u, a.chef) else -14.0)
+	if a.demo:
+		print("ZTMIX pick ", pk["el"], " who=", _who(u), " t=", snappedf(float(a.clock), 0.1))
+
+
+func bot_pick(b: Dictionary) -> Vector3:
+	# 人机：手上没东西、附近 7 米有辣椒或冰沙就顺路去捡
+	if not mix_on:
+		return Vector3.INF
+	# 先看 8 米内有没有被冻住的对手：冲过去打碎（冰 + 打 = 碎，队友配合）；自己带着冰沙的不去（自己打不碎）
+	if elem(b) != "cold":
+		for o in _all():
+			if o.has("ice") and _team(o) != _team(b) and (o["pos"] as Vector3).distance_to(b["pos"]) < 8.0:
+				return o["pos"]
+	if elem(b) != "":
+		return Vector3.INF
+	var best: Vector3 = Vector3.INF
+	var bd: float = 7.0
+	for pk in picks:
+		if float(pk["re"]) > 0.0:
+			continue
+		var d: float = (pk["pos"] as Vector3).distance_to(b["pos"])
+		if d < bd:
+			bd = d
+			best = pk["pos"]
+	return best
+
+
+# ---------- 弹床
+
+func hop_y(u: Dictionary) -> float:
+	if not u.has("hop"):
+		return 0.0
+	return float((u["hop"] as Dictionary)["y"])
+
+
+func hop_high(u: Dictionary) -> bool:
+	# 弹得够高时能越过岛台（只拦外墙）
+	return hop_y(u) > 0.7
+
+
+func hop_spd(u: Dictionary) -> float:
+	return float(K["HOP_SPD"]) if u.has("hop") else 1.0
+
+
+func room_clamp(p: Vector3, r: float) -> Vector3:
+	p.x = clampf(p.x, -float(a.COLS) * 0.5 * a.CELL + r, float(a.COLS) * 0.5 * a.CELL - r)
+	p.z = clampf(p.z, -float(a.ROWS) * 0.5 * a.CELL + r, float(a.ROWS) * 0.5 * a.CELL - r)
+	return p
+
+
+func _hops(dt: float) -> void:
+	var bodies: Array = []
+	for o in _all():
+		if o.has("fl") and String((o["fl"] as Dictionary)["ph"]) == "lie" and (o.get("carried_by", {}) as Dictionary).is_empty():
+			bodies.append(o)
+	for u in _walkers():
+		u["hop_cd"] = maxf(0.0, float(u.get("hop_cd", 0.0)) - dt)
+		if u.has("hop"):
+			var h: Dictionary = u["hop"]
+			h["vy"] = float(h["vy"]) - float(K["HOP_G"]) * dt
+			h["y"] = float(h["y"]) + float(h["vy"]) * dt
+			if float(h["y"]) <= 0.0 and float(h["vy"]) < 0.0:
+				_land(u)
+			continue
+		if bodies.is_empty() or float(u.get("down", 0.0)) > 0.0 or u.has("fl") or u.has("ice") or float(u["hop_cd"]) > 0.0:
+			continue
+		for o in bodies:
+			if is_same(o, u):
+				continue
+			if a.stew != null and _team(o) != _team(u):
+				continue   # 果冻大乱炖：躺着的对手是要扛走的，踩上去不弹
+			var d: Vector3 = (o["pos"] as Vector3) - (u["pos"] as Vector3)
+			d.y = 0.0
+			if d.length() < float(K["HOP_R"]):
+				_launch(u, o)
+				break
+
+
+func _launch(u: Dictionary, body: Dictionary) -> void:
+	if is_same(u, a.chef):
+		demo_hop_t = 7.0
+	u["hop"] = {"y": 0.01, "vy": float(K["HOP_VY"])}
+	u["hop_cd"] = float(K["HOP_CD"]) if is_same(u, a.chef) else float(K["HOP_BOT_CD"])
+	u["jqv"] = float(u.get("jqv", 0.0)) + 4.0   # 起跳拉长
+	# 被踩的身体：压扁、晃
+	body["jqv"] = float(body.get("jqv", 0.0)) - 7.0
+	var bm = _mod(body)
+	if bm != null:
+		bm.wobble(7.0)
+	var mine: bool = is_same(u, a.chef)
+	if _team(body) == _team(u):
+		var fl: Dictionary = body["fl"]
+		fl["lie"] = float(fl["lie"]) - float(K["WAKE"])   # 踩队友：把他踩醒得早一点
+	else:
+		var keep: Dictionary = a.atk_src
+		a.atk_src = {} if mine else u
+		_side_hurt(body, _maxhp(body) * float(K["STEP_DMG"]), Vector3.ZERO, {"src": a.atk_src, "by_chef": mine})
+		a.atk_src = keep
+	a._sfx_k("jellyBoing", -5.0 if mine else -12.0)
+	a._sfx_k("impactSoft_medium", -8.0 if mine else -14.0)
+	a._fx_parts("smoke", (body["pos"] as Vector3) + Vector3(0.0, 0.3, 0.0), 4, 2.0, 0.7, 0.35, 0.5, 180.0, 0.2)
+	if a.demo:
+		print("ZTMIX hop who=", _who(u), " on=", _who(body), " ally=", _team(body) == _team(u), " t=", snappedf(float(a.clock), 0.1))
+
+
+func _land(u: Dictionary) -> void:
+	u.erase("hop")
+	u["jqv"] = float(u.get("jqv", 0.0)) - 5.5   # 落地压扁
+	var m = _mod(u)
+	if m != null:
+		m.wobble(4.0)
+	var at: Vector3 = u["pos"]
+	var mine: bool = is_same(u, a.chef)
+	var t: int = _team(u)
+	a._kglow("circle_03", at + Vector3(0.0, 0.06, 0.0), float(K["POUND_R"]) * 2.0, Color(1.0, 0.75, 0.9, 0.8), 0.35, true, 1.3)
+	a._fx_parts("smoke", at + Vector3(0.0, 0.2, 0.0), 6, 3.0, 0.8, 0.4, 0.5, 180.0, 0.3)
+	a._sfx_k("impactSoft_heavy", -6.0 if mine else -12.0)
+	if mine:
+		a.shake = maxf(float(a.shake), 0.18)
+	jiggle_near(at, 2.6, 3.0)
+	var keep: Dictionary = a.atk_src
+	a.atk_src = {} if mine else u
+	var hit_n: int = 0
+	for o in _all():
+		if _team(o) == t or o.has("fl") or float(o.get("down", 0.0)) > 0.0 or bool(o.get("dead", false)):
+			continue
+		var d: Vector3 = (o["pos"] as Vector3) - at
+		d.y = 0.0
+		if d.length() < float(K["POUND_R"]):
+			hit_n += 1
+			_side_hurt(o, _maxhp(o) * float(K["POUND_DMG"]), d.normalized() if d.length() > 0.05 else Vector3.FORWARD, {"src": a.atk_src, "by_chef": mine})
+	a.atk_src = keep
+	if a.demo:
+		print("ZTMIX land who=", _who(u), " pound=", hit_n, " t=", snappedf(float(a.clock), 0.1))
+
+
+func _who(u: Dictionary) -> String:
+	if is_same(u, a.chef):
+		return "chef"
+	return String(u.get("name", "rat" if is_rat(u) else "?"))
+
+
+var demo_hop_t: float = 0.0
+
+
+func demo(dt: float) -> bool:
+	# 只给 --demo 录屏用：主角顺路去捡道具、去踩躺着的人（真人玩家自己走）
+	if not mix_on:
+		return false
+	var c: Dictionary = a.chef
+	if c.has("fl") or c.has("ice") or c.has("hop") or float(c.get("down", 0.0)) > 0.0:
+		return false
+	if String(a.mode) == "soccer" and is_same(a.ball_holder, c) and OS.get_cmdline_user_args().has("--jshow"):
+		# 录屏演示（--jshow）：拿到球就朝 3–10 米内的对手射，拍"球砸人被弹倒"
+		for o in a.bots:
+			if int(o["team"]) == 1 and not o.has("fl") and float(o["down"]) <= 0.0:
+				var to: Vector3 = (o["pos"] as Vector3) - (c["pos"] as Vector3)
+				to.y = 0.0
+				if to.length() > 3.0 and to.length() < 10.0:
+					a.atk_dir = to.normalized()
+					a.atk_buf = 0.12
+					a.joy = Vector2.ZERO
+					return true
+	demo_hop_t = maxf(0.0, demo_hop_t - dt)
+	var here: Vector3 = c["pos"]
+	var goal: Vector3 = Vector3.INF
+	if demo_hop_t <= 0.0:
+		for o in _all():
+			if o.has("fl") and String((o["fl"] as Dictionary)["ph"]) == "lie" and (o["pos"] as Vector3).distance_to(here) < 6.0:
+				goal = o["pos"]
+				break
+	if goal == Vector3.INF and elem(c) == "":
+		var bd: float = 12.0
+		for pk in picks:
+			if float(pk["re"]) <= 0.0 and (pk["pos"] as Vector3).distance_to(here) < bd:
+				bd = (pk["pos"] as Vector3).distance_to(here)
+				goal = pk["pos"]
+	if goal == Vector3.INF:
+		return false
+	var d: Vector3 = goal - here
+	d.y = 0.0
+	if d.length() < 0.3:
+		return false
+	a.joy = Vector2(d.x, d.z).normalized()
+	return true
+
+
+# ================= 场景物件也果冻（用户 2026-12-12：炮台、建筑物也要 Q 弹） =================
+# 不换模型：给物件的节点加一个压扁拉伸弹簧（和角色身体同一种），被撞、被砸、开炮时来回 Q 弹几下
+
+var jig: Array = []   # {"node", "base_s", "base_r", "q", "qv", "dir"}
+
+
+func jiggle(node, amt: float, dir: Vector3 = Vector3.ZERO) -> void:
+	if node == null or not is_instance_valid(node) or not (node is Node3D):
+		return
+	var e: Dictionary = {}
+	for j in jig:
+		if is_same(j["node"], node):
+			e = j
+			break
+	if e.is_empty():
+		e = {"node": node, "base_s": (node as Node3D).scale, "base_r": (node as Node3D).rotation, "q": 0.0, "qv": 0.0, "dir": Vector3.ZERO}
+		jig.append(e)
+	e["qv"] = float(e["qv"]) - amt
+	dir.y = 0.0
+	if dir.length() > 0.01:
+		e["dir"] = dir.normalized()
+
+
+func block_at(p: Vector3):
+	if not a.has_method("_pos_cell"):
+		return null   # 近景演示的假战场没有格子
+	var c: Vector2i = a._pos_cell(p)
+	return a.blocks.get(c)
+
+
+func jiggle_near(at: Vector3, r: float, amt: float) -> void:
+	# 落地砸地、撞墙时把附近的岛台、木箱、炮台都震一下
+	var c0: Vector2i = a._pos_cell(at)
+	var n: int = int(ceil(r / a.CELL))
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			var c := Vector2i(c0.x + dx, c0.y + dz)
+			if not a.blocks.has(c):
+				continue
+			var d: Vector3 = a._cell_pos(c) - at
+			d.y = 0.0
+			if d.length() < r + a.CELL * 0.5:
+				jiggle(a.blocks[c], amt * (1.0 - clampf(d.length() / (r + a.CELL), 0.0, 0.8)), d)
+	if "pads" in a:
+		for p in a.pads:
+			if p["tower"] != null and ((p["pos"] as Vector3) - at).length() < r + 1.0:
+				jiggle((p["tower"] as Dictionary)["inst"], amt)   # 炮台不歪（它自己会转向瞄准）
+
+
+func _jig_tick(dt: float) -> void:
+	for e in jig.duplicate():
+		var node = e["node"]
+		if node == null or not is_instance_valid(node):
+			jig.erase(e)
+			continue
+		var q: float = float(e["q"])
+		var qv: float = float(e["qv"])
+		var steps: int = maxi(1, int(ceil(dt / 0.005)))
+		var h: float = dt / float(steps)
+		for _i in steps:
+			qv += (-q * 170.0 - qv * 5.0) * h   # 比人软一点、晃得久一点
+			q += qv * h
+		q = clampf(q, -0.28, 0.28)
+		e["q"] = q
+		e["qv"] = qv
+		var n3: Node3D = node
+		var bs: Vector3 = e["base_s"]
+		var br: Vector3 = e["base_r"]
+		if absf(q) < 0.002 and absf(qv) < 0.02:
+			n3.scale = bs
+			n3.rotation = br
+			jig.erase(e)
+			continue
+		n3.scale = Vector3(bs.x * (1.0 - q * 0.5), bs.y * (1.0 + q), bs.z * (1.0 - q * 0.5))
+		var d: Vector3 = e["dir"]
+		if d.length() > 0.01:
+			# 被从一侧撞到：顶上往另一侧歪一下再弹回（底下贴地不动，转轴在底部）
+			n3.rotation = Vector3(br.x + d.z * q * 0.35, br.y, br.z - d.x * q * 0.35)
+
+
+# 足球：射出去的球砸到对手 → 对手被弹倒（用户 2026-12-12：对手可以趁机偷袭）
+func ball_hit(u: Dictionary, vel: Vector3, kicker: Dictionary) -> bool:
+	if u.has("fl") or u.has("ice") or float(u.get("down", 0.0)) > 0.0:
+		return false
+	var sp: float = vel.length()
+	var heavy: bool = sp > 15.0
+	var keep: Dictionary = a.atk_src
+	var mine: bool = is_same(kicker, a.chef)
+	a.atk_src = {} if mine else kicker
+	var m = _mod(u)
+	if m != null:
+		m.kick(vel.normalized(), 10.0)
+	u["jqv"] = float(u.get("jqv", 0.0)) - 6.0
+	flop(u, vel.normalized(), heavy, mine)
+	_side_hurt(u, _maxhp(u) * 0.06, vel.normalized(), {"src": a.atk_src, "by_chef": mine})
+	a.atk_src = keep
+	a._sfx_k("jellySquish", -6.0)
+	if a.demo:
+		print("ZTMIX ballhit who=", _who(u), " sp=", snappedf(sp, 0.1), " t=", snappedf(float(a.clock), 0.1))
+	return true
+
+
+
+# ================= 果冻大乱炖（下锅模式 + 果冻身体） =================
+
+func liftable(u: Dictionary) -> bool:
+	# 被打瘫躺在地上（还没爬起来）就能被对手扛走
+	return u.has("fl") and String((u["fl"] as Dictionary)["ph"]) == "lie" and float(u.get("down", 0.0)) <= 0.0
+
+
+func _carried_frame(u: Dictionary, dt: float) -> bool:
+	var c: Dictionary = u["carried_by"]
+	var m = _mod(u)
+	if m != null:
+		m.limp = minf(1.0, m.limp + dt * 4.0)   # 手脚头软软地垂下来
+	if not u.has("fl"):
+		u["fl"] = {"ph": "lie", "t": 0.0, "v": Vector3.ZERO, "vy": 0.0, "y": 0.0, "bn": 3, "jug": 9, "yaw": 0.0, "pitch": -1.42, "spin": 0.0,
+			"lie": 99.0, "by_chef": false, "src": {}, "bowled": [], "wall_t": 0.0, "quad": false}
+	var fl: Dictionary = u["fl"]
+	fl["ph"] = "lie"
+	fl["t"] = 0.0
+	fl["v"] = Vector3.ZERO
+	var cy: float = float(c.get("yaw_show", c.get("yaw", 0.0)))
+	var yaw: float = cy + PI * 0.5   # 横着扛在肩上
+	fl["yaw"] = yaw
+	fl["pitch"] = lerp_angle(float(fl["pitch"]), -1.42, 1.0 - exp(-dt * 12.0))
+	var pos: Vector3 = c["pos"]
+	u["pos"] = pos
+	u["yaw"] = yaw
+	u["yaw_show"] = yaw
+	var node: Node3D = u["node"]
+	var turn: Node3D = u["turn"]
+	var h: float = a._hero_h() * 0.80 + hop_y(c) + sin(float(a.clock) * 18.0) * 0.05
+	# 身体中心对准扛人的人头顶（和躺地上一样把转轴挪半个身长）
+	node.position = pos + Vector3(0.0, h, 0.0) + _body_off(u, fl)
+	turn.rotation = Vector3(float(fl["pitch"]), yaw, sin(float(a.clock) * 9.0) * 0.18)
+	turn.scale = body_scale(u, dt) * a._fat_size(u, dt)
+	turn.position = Vector3.ZERO
+	node.visible = true
+	return true
+
+
+func squirm(u: Dictionary) -> void:
+	# 被扛着狂点挣扎：整个人扭一下
+	var m = _mod(u)
+	if m != null:
+		m.wobble(5.0)
+	u["jqv"] = float(u.get("jqv", 0.0)) - 3.0
+
+
+func stew_drop(u: Dictionary, land: Vector3) -> void:
+	# 扛人的人被打：头顶上的人摔下来，软趴趴弹两下接着躺
+	if not u.has("fl"):
+		return
+	var fl: Dictionary = u["fl"]
+	var from: Vector3 = u["pos"]
+	fl["ph"] = "fly"
+	fl["t"] = 0.0
+	fl["y"] = a._hero_h() * 0.8
+	fl["vy"] = 1.5
+	fl["bn"] = 0
+	fl["spin"] = 0.0
+	var d: Vector3 = land - from
+	d.y = 0.0
+	fl["v"] = d.normalized() * 2.5 if d.length() > 0.05 else Vector3.ZERO
+	fl["lie"] = 99.0   # 还是汤圆（dump）的话躺到 dump 走完；dump 由 zt_stew 管
+	u["pos"] = from
+
+
+func stew_up(u: Dictionary) -> void:
+	# 挣脱 / 原地复活：从躺着弹起来
+	if not u.has("fl"):
+		return
+	var fl: Dictionary = u["fl"]
+	if String(fl["ph"]) == "up":
+		return
+	fl["ph"] = "up"
+	fl["t"] = 0.0
+	fl["y"] = 0.0
+	fl["p0"] = float(fl["pitch"])
+	var an: AnimationPlayer = u.get("anim")
+	if an != null and an.has_animation("idle"):
+		an.speed_scale = 1.0
+		an.play("idle", 0.15)

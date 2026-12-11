@@ -912,7 +912,7 @@ func _ready() -> void:
 		net = load("res://scripts/pvp/pvp_arena_link.gd").new()
 		add_child(net)
 		net.attach(self)
-	if net == null and not replay_mode and _c3() and stew == null and swap == null and not OS.get_cmdline_user_args().has("--nojelly"):
+	if net == null and not replay_mode and _c3() and swap == null and not OS.get_cmdline_user_args().has("--nojelly"):   # 下锅也开：主推"果冻大乱炖"（用户 2026-12-12 选）
 		jelly = load("res://scripts/zt_jelly.gd").new(self)
 	if replay_mode:
 		var rui: Node = load("res://scripts/zt_replay_ui.gd").new()
@@ -3167,6 +3167,8 @@ func _nearest_rat(from: Vector3, reach: float) -> Dictionary:
 func _chef(dt: float) -> void:
 	var holder: Node3D = chef["node"]
 	var anim: AnimationPlayer = chef["anim"]
+	if jelly != null:
+		jelly.tick(dt)   # 冷热道具、黏地、弹床（每帧一次）
 	var j_flop: bool = jelly != null and jelly.frame(chef, dt)
 	if chef["down"] > 0.0:
 		chef["down"] -= dt
@@ -3192,11 +3194,14 @@ func _chef(dt: float) -> void:
 	_regen(chef, 100.0, dt)
 	chef["ammo"] = minf(3.0, float(chef["ammo"]) + dt / 1.1)
 	var mv := Vector3(joy.x, 0.0, joy.y)
-	var desired: Vector3 = mv * 6.2 * _fat_mv(chef) * (stew.mv(chef) if stew != null else 1.0) * (brew.spd(chef) if brew != null else 1.0)
+	var desired: Vector3 = mv * 6.2 * _fat_mv(chef) * (stew.mv(chef) if stew != null else 1.0) * (brew.spd(chef) if brew != null else 1.0) * ((jelly.spd_k(chef) * jelly.hop_spd(chef)) if jelly != null else 1.0)
 	chef["vel"] = chef["vel"].lerp(desired, 1.0 - exp(-dt * (11.0 if mv.length() > 0.05 else 14.0) * (brew.acc() if brew != null else 1.0)))
 	var c_push: Vector3 = chef.get("push", Vector3.ZERO)
 	chef["push"] = c_push.lerp(Vector3.ZERO, 1.0 - exp(-dt * 9.0))
-	chef["pos"] = _push_out(chef["pos"] + (chef["vel"] + c_push) * dt, 0.6)
+	if jelly != null and jelly.hop_high(chef):
+		chef["pos"] = jelly.room_clamp(chef["pos"] + (chef["vel"] + c_push) * dt, 0.6)   # 果冻弹床：弹在空中能越过岛台
+	else:
+		chef["pos"] = _push_out(chef["pos"] + (chef["vel"] + c_push) * dt, 0.6)
 	_fat_door_fx(chef)
 	if chef["state"] != "attack" and mv.length() > 0.1:
 		chef["yaw"] = lerp_angle(chef["yaw"], atan2(mv.x, mv.z), 1.0 - exp(-dt * 16.0))
@@ -3329,7 +3334,7 @@ func _chef(dt: float) -> void:
 		else:
 			anim.speed_scale = 1.0
 		chef["yaw_show"] = lerp_angle(float(chef.get("yaw_show", chef["yaw"])), float(chef["yaw"]), 1.0 - exp(-dt * 13.0))
-		holder.position = chef["pos"]
+		holder.position = chef["pos"] + Vector3(0.0, jelly.hop_y(chef) if jelly != null else 0.0, 0.0)
 		if _c3():
 			_lively(chef, turn_n, dt, spd, float(chef["yaw_show"]), (float(chef["t"]) / 0.36) if chef["state"] == "attack" and not bool(chef.get("ult_end", false)) else -1.0)
 		else:
@@ -3808,7 +3813,7 @@ func _level_up() -> void:
 func _unflash(lit: Array) -> void:
 	for mi in lit:
 		if is_instance_valid(mi):
-			mi.material_overlay = null
+			mi.material_overlay = mi.get_meta("jskin") if mi.has_meta("jskin") else null   # 果冻皮：闪白完还原
 
 
 # ---------- rats
@@ -3947,7 +3952,7 @@ func _rats(dt: float) -> void:
 		r["chew"] = chew
 		var to: Vector3 = target - pos
 		to.y = 0.0
-		var speed: float = float(r["speed"]) * (0.45 if float(r["slow"]) > 0.0 else 1.0)
+		var speed: float = float(r["speed"]) * (0.45 if float(r["slow"]) > 0.0 else 1.0) * (jelly.spd_k(r) if jelly != null else 1.0)
 		if evo != null:
 			speed *= evo.speed_k(r)
 		if to.length() > 0.05:
@@ -4445,6 +4450,9 @@ func _towers(dt: float) -> void:
 		else:
 			_tower_lob(p, t, info, target, "meat")
 		# 出手时塔身一缩一弹（投石机往后仰再甩回来）
+		if jelly != null:
+			jelly.jiggle(inst, 5.0 if kind == "meat" else 3.2)   # 果冻：开炮时炮台 Q 弹几下（代替下面的一缩一弹）
+			continue
 		var base_s: Vector3 = t.get("base_s", inst.scale)
 		t["base_s"] = base_s
 		var tw := inst.create_tween()
@@ -6004,6 +6012,11 @@ func _draw_hud() -> void:
 					break
 				lift += 0.85
 			used.append(cam.unproject_position(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift + _fat_up(b), 0)))
+			var slim: bool = jelly != null and jelly.slim_bar(b)
+			if slim:
+				# 混战：只留一根细血条，名字、等级、数字都不画（血量看身上的果冻皮）
+				_bar(b["pos"] + Vector3(0, _hero_h() + 0.9 + _fat_up(b), 0), 38.0, float(b["hp"]) / BOT_HP, Color(0.95, 0.25, 0.25) if foe_b else Color(0.30, 0.62, 1.0))
+				continue
 			var bp: Vector2 = _bar(b["pos"] + Vector3(0, _hero_h() + 0.9 + lift + _fat_up(b), 0), 64.0, float(b["hp"]) / BOT_HP, Color(0.95, 0.25, 0.25) if foe_b else Color(0.30, 0.62, 1.0))
 			var kb: float = get_viewport().get_visible_rect().size.y / 720.0
 			var fs: int = int(13.0 * kb)   # 照参考影片：别人头顶的名字和血条都很小，不抢人物
@@ -6013,7 +6026,7 @@ func _draw_hud() -> void:
 			_hp_num(bp, int(maxf(0.0, float(b["hp"])) * HP_SHOW * 100.0 / BOT_HP * 1.72), kb)
 			_lv_badge(bp, 80.0, int(b.get("lv", 1)), kb * 0.8, -1.0, foe_b)   # 牌缩小到 0.8，条宽按 64 / 0.8 换算
 			if jelly != null:
-				_jelly_pips(Vector2(bp.x, bp.y + 12.0 * kb), jelly.stacks(b), int(jelly.K["STACKS"]), kb)
+				_jelly_pips(Vector2(bp.x, bp.y + 12.0 * kb), jelly.stacks(b), jelly.need_stacks(b), kb)
 	if stew != null:
 		_stew_bars()
 	if brew != null:
@@ -6035,7 +6048,7 @@ func _draw_hud() -> void:
 			_hp_num(p, int(maxf(0.0, float(chef["hp"])) * HP_SHOW), get_viewport().get_visible_rect().size.y / 720.0)
 		if jelly != null and _c3():
 			var kj: float = get_viewport().get_visible_rect().size.y / 720.0
-			_jelly_pips(Vector2(p.x, p.y + 40.0 * kj), jelly.stacks(chef), int(jelly.K["STACKS"]), kj)
+			_jelly_pips(Vector2(p.x, p.y + 40.0 * kj), jelly.stacks(chef), jelly.need_stacks(chef), kj)
 		for i in 3:
 			if _c3():
 				var k2: float = get_viewport().get_visible_rect().size.y / 720.0
@@ -6347,6 +6360,8 @@ func _demo(_dt: float) -> void:
 		return
 	if swap != null and swap.demo(_dt):
 		return
+	if jelly != null and jelly.demo(_dt):
+		return   # 演示：去捡辣椒 / 冰沙、踩躺着的人弹起来
 	if fat_show >= 0.0 and mode == "cheese" and not fat_doors.is_empty():
 		_fat_show_demo(_dt)
 		return
@@ -7064,6 +7079,11 @@ func _bots(dt: float) -> void:
 				goal = sp["goal"]   # 换身汤：去捡汤 / 拿着汤去找人泼
 				stop_r = float(sp.get("stop", 0.5))
 				hunt_b = true
+		if jelly != null and not (mode == "soccer" and is_same(ball_holder, b)):
+			var pg: Vector3 = jelly.bot_pick(b)
+			if pg != Vector3.INF:
+				goal = pg   # 果冻冷热：附近有辣椒 / 冰沙就顺路去捡
+				stop_r = 0.3
 		var b_carry: bool = (mode == "soccer" and is_same(ball_holder, b)) or (stew != null and stew.carrying(b))
 		var foe: Dictionary = _soccer_foe(b) if mode == "soccer" and not b_carry else _bot_foe(b, 5.0 if mode == "guard" else (2.6 if mode == "soccer" else float(plan.get("engage", 3.2))))
 		if foe.is_empty() and (goal - pos).length() < 3.0 and not hunt_b and not (mode == "soccer" and goal.distance_to(ball_pos) < 1.6):
@@ -7139,7 +7159,7 @@ func _bots(dt: float) -> void:
 				b["side_t"] = float(b["side_t"]) - dt
 				dir = (dir * 0.4 + b["side"]).normalized()
 			# 起步有加速，不是一下子满速；出手时不急停，只是慢下来边走边打
-			var v_want: float = BOT_SPEED * (0.4 if float(b["atk_t"]) > 0.0 else 1.0) * lerpf(0.88, 1.06, clampf((float(bot_k[int(b["team"])]) - 0.5) / 0.75, 0.0, 1.0)) * _fat_mv(b) * (stew.mv(b) if stew != null else 1.0) * (brew.spd(b) if brew != null else 1.0)
+			var v_want: float = BOT_SPEED * (0.4 if float(b["atk_t"]) > 0.0 else 1.0) * lerpf(0.88, 1.06, clampf((float(bot_k[int(b["team"])]) - 0.5) / 0.75, 0.0, 1.0)) * _fat_mv(b) * (stew.mv(b) if stew != null else 1.0) * (brew.spd(b) if brew != null else 1.0) * ((jelly.spd_k(b) * jelly.hop_spd(b)) if jelly != null else 1.0)
 			# 越吃越胖：胖子前面 1.6 米是窄门就绕开（会卡两秒），除非要去的地方就在门里
 			if int(b.get("carry", 0)) >= FAT.DOOR_N and not fat_doors.is_empty() and float(b["side_t"]) <= 0.0:
 				var ahead: Vector2i = _pos_cell(pos + dir * 1.6)
@@ -7202,10 +7222,10 @@ func _bots(dt: float) -> void:
 					_fat_bump(b, o, -gn)
 					pos += gn * ov2 * 0.5
 					o["pos"] = _push_out((o["pos"] as Vector3) - gn * ov2 * 0.5, 0.55)
-					(o["node"] as Node3D).position = o["pos"]
+					(o["node"] as Node3D).position = (o["pos"] as Vector3) + Vector3(0.0, jelly.hop_y(o) if jelly != null else 0.0, 0.0)
 		pos = _push_out(pos, 0.55)
 		b["pos"] = pos
-		b["node"].position = pos
+		b["node"].position = pos + Vector3(0.0, jelly.hop_y(b) if jelly != null else 0.0, 0.0)
 		_fat_door_fx(b)
 		b["yaw_show"] = lerp_angle(float(b.get("yaw_show", b["yaw"])), float(b["yaw"]), 1.0 - exp(-dt * 13.0))
 		_lively(b, b["turn"], dt, v_now, float(b["yaw_show"]), (1.0 - float(b["atk_t"]) / ATTACK_TIME) if float(b["atk_t"]) > 0.0 else -1.0)
@@ -8184,9 +8204,21 @@ func _soccer_rules(dt: float) -> void:
 		if bn.length() > 0.001:
 			bn = bn.normalized()
 			var vn: float = ball_vel.dot(bn)
+			if jelly != null and vn < -4.0:
+				jelly.jiggle(jelly.block_at(ball_pos - bn * 1.0), 1.5 - vn * 0.25, -bn)   # 球撞到的岛台 / 木箱 Q 弹
 			if vn < 0.0:
 				ball_vel -= bn * vn * (1.0 + BALL_BOUNCE)
 			ball_pos = bp1
+		if jelly != null and ball_vel.length() > 9.0 and ball_lock < 0.3:
+			# 果冻：射出去的快球砸到对手（踢球人的对手），对手被弹倒，球往回弹一点
+			for u in ([chef] + bots):
+				if u.is_empty() or _ball_team(u) == _ball_team(ball_kicker) or ball_kicker.is_empty():
+					continue
+				var bd: Vector3 = (u["pos"] as Vector3) - ball_pos
+				bd.y = 0.0
+				if bd.length() < 1.0 and jelly.ball_hit(u, ball_vel, ball_kicker):
+					ball_vel = -ball_vel * 0.25 + Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(-1.5, 1.5))
+					break
 		_ball_pickup()
 	var lim_x: float = float(COLS) * CELL * 0.5 - 0.8
 	var lim_z: float = float(ROWS) * CELL * 0.5 - 0.8

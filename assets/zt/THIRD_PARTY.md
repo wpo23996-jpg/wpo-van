@@ -45,3 +45,11 @@
 
 ## 标题美术字（assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf）
 - 站酷庆科黄油体 ZCOOL QingKe HuangYou，SIL OFL 1.1（可商用），取自 github.com/google/fonts（ofl/zcoolqingkehuangyou），授权文件 assets/fonts/OFL_ZCOOLQingKeHuangYou.txt。用于匹配成功横带、VS 地图名和队名行。
+
+## 果冻音效（sfx/k/jellySquish_*、jellyBoing_*、iceCrack_000、iceShatter_000）
+- 均取自 freesound.org，CC0 公共领域授权（可商用，无需署名），用 ffmpeg 截取片段、淡出、统一响度：
+  - jellySquish_000：qubodup《Slime Squish》 https://freesound.org/people/qubodup/sounds/442772/
+  - jellySquish_001–004：greenlinker《Slime slapping》 https://freesound.org/people/greenlinker/sounds/794272/
+  - jellyBoing_000–002：Slanted《SpringBoing.wav》 https://freesound.org/people/Slanted/sounds/510496/
+  - iceCrack_000：j_p_higgins《Ice Crack 1》 https://freesound.org/people/j_p_higgins/sounds/262635/
+  - iceShatter_000：Aurelon《Break something (ice/glass/...)》 https://freesound.org/people/Aurelon/sounds/422633/

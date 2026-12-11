@@ -41,6 +41,12 @@ func _init(arena: Node) -> void:
 	a = arena
 
 
+# 果冻大乱炖（用户 2026-12-12 选为主推，单机人机局先做）：果冻身体开着时，
+# 不再变汤圆壳——被打空血或被打瘫的人软趴趴地躺在地上，扛起来是整个人软在头顶上晃，扔进锅里做成果冻布丁
+func jel() -> bool:
+	return a.jelly != null
+
+
 # 地图搭好以后：放两口锅（占格挡路），金锅那格空出来
 func setup() -> void:
 	for t in 2:
@@ -99,6 +105,14 @@ func zero(u: Dictionary) -> bool:
 	u["esc"] = 0.0
 	_drop_carry(u)            # 自己正扛着人：先把人掉下
 	stat["dump"] += 1
+	if jel():
+		# 果冻：人还在，瘫在地上（弹飞和躺下由 zt_jelly.gd 演），5 秒内没人扛就爬起来
+		u["shell"] = null
+		a._pop((u["pos"] as Vector3) + Vector3(0, 2.0, 0), "瘫成果冻了！", Color(1.0, 0.75, 0.9), true)
+		a._sfx("boom")
+		if is_same(u, a.chef):
+			a._say("你被打瘫了！5 秒内被扛走就会被做成布丁，狂点屏幕挣脱")
+		return true
 	var node: Node3D = u["node"]
 	node.visible = false
 	var shell: Node3D = _shell(u["pos"])
@@ -132,7 +146,11 @@ func _revive(u: Dictionary, hp_k: float) -> void:
 	u["dump"] = 0.0
 	u["carried_by"] = {}
 	u["safe"] = 1.0
+	var hp0: float = float(u.get("hp", 0.0))
 	u["hp"] = (100.0 if is_same(u, a.chef) else a.BOT_HP) * hp_k
+	if jel():
+		u["hp"] = maxf(hp0, float(u["hp"]))   # 只是被打瘫（血没空）被扛的人，挣脱后血不会变少
+		a.jelly.stew_up(u)
 	u["pos"] = a._push_out(u["pos"], 0.6)
 	(u["node"] as Node3D).visible = true
 	(u["node"] as Node3D).position = u["pos"]
@@ -156,6 +174,8 @@ func _drop_carry(carrier: Dictionary, escaped: bool = false) -> void:
 	else:
 		stat["drop"] += 1
 		v["dump"] = DROP_DUMP_T
+		if jel():
+			a.jelly.stew_drop(v, land)   # 从头顶摔下来，软趴趴地弹两下躺着
 		var sh: Variant = v.get("shell")
 		if sh is Node3D and is_instance_valid(sh):
 			var tw: Tween = (sh as Node3D).create_tween()
@@ -167,6 +187,7 @@ func _lift(carrier: Dictionary, v: Dictionary) -> void:
 	carrier["carry_v"] = v
 	carrier["lift_t"] = 0.0
 	v["carried_by"] = carrier
+	v["safe"] = 99.0   # 被扛着的人不会再挨打（果冻：只是被打瘫、血没空的人也能扛）
 	v["esc"] = 0.0
 	carrier["carry_hurt"] = 0.0
 	stat["lift"] += 1
@@ -181,8 +202,10 @@ func near_dump(u: Dictionary, reach: float) -> Dictionary:
 	var best: Dictionary = {}
 	var bd: float = reach
 	for o in units():
-		if team_of(o) == team_of(u) or float(o.get("dump", 0.0)) <= 0.0 or not (o.get("carried_by", {}) as Dictionary).is_empty():
+		if team_of(o) == team_of(u) or not (o.get("carried_by", {}) as Dictionary).is_empty():
 			continue
+		if float(o.get("dump", 0.0)) <= 0.0 and not (jel() and a.jelly.liftable(o)):
+			continue   # 果冻大乱炖：被打瘫躺在地上的对手也能扛（不用打空血）
 		var d: float = (o["pos"] as Vector3).distance_to(u["pos"])
 		if d < bd:
 			bd = d
@@ -217,6 +240,8 @@ func tap() -> void:
 	c["esc"] = float(c.get("esc", 0.0)) + 1.0
 	a._pop((c["pos"] as Vector3) + Vector3(randf_range(-0.6, 0.6), 2.8, 0), "挣！", Color(1, 1, 1), false)
 	punch(c.get("shell"))
+	if jel():
+		a.jelly.squirm(c)
 	tap_flash = 1.0
 
 
@@ -247,6 +272,8 @@ func rules(dt: float) -> void:
 				if randf() < BOT_TAP_RATE * dt:
 					v["esc"] = float(v.get("esc", 0.0)) + 1.0
 					punch(sh)
+					if jel():
+						a.jelly.squirm(v)
 			if float(v.get("esc", 0.0)) >= float(ESC_TAPS):
 				_drop_carry(u, true)
 				continue
@@ -319,6 +346,8 @@ func bars() -> Array:
 		var sh2: Variant = u.get("shell")
 		if sh2 is Node3D and is_instance_valid(sh2):
 			out.append({"at": (sh2 as Node3D).global_position, "f": clampf(float(u.get("esc", 0.0)) / float(ESC_TAPS), 0.0, 1.0), "me": is_same(u, a.chef)})
+		elif jel():
+			out.append({"at": (u["node"] as Node3D).global_position + Vector3(0, 0.6, 0), "f": clampf(float(u.get("esc", 0.0)) / float(ESC_TAPS), 0.0, 1.0), "me": is_same(u, a.chef)})
 	return out
 
 
@@ -341,6 +370,18 @@ func _cook(carrier: Dictionary, v: Dictionary, pot: Dictionary) -> void:
 	stat["cook"] += 1
 	var sh: Variant = v.get("shell")
 	var pp: Vector3 = pot["pos"]
+	if jel() and not (sh is Node3D and is_instance_valid(sh)):
+		# 果冻：头顶上软趴趴的人变成一坨果冻布丁抛进锅（布丁暂借面包团模型罩一层粉色果冻皮，缺正式布丁模型）
+		sh = _shell((v["node"] as Node3D).global_position)
+		if sh != null:
+			var pud := ShaderMaterial.new()
+			pud.shader = a.jelly.SKIN
+			pud.set_shader_parameter("hp", 0.0)
+			pud.set_shader_parameter("heat", 0.35)
+			for mn in (sh as Node3D).find_children("*", "MeshInstance3D", true, false):
+				(mn as MeshInstance3D).material_overlay = pud
+		a.jelly.reset(v)
+		a._sfx_k("jellySquish", -4.0)
 	cook_fx(sh, pot)
 	v["shell"] = null
 	_cook_score(carrier, v, team_of(carrier), pp)
@@ -375,7 +416,7 @@ func _cook_score(carrier: Dictionary, v: Dictionary, team: int, pp: Vector3) -> 
 		a.held += 1
 	else:
 		a.held_e += 1
-	a._pop(pp + Vector3(0, 3.0, 0), "下锅！+1", Color(1.0, 0.86, 0.3) if team == 0 else Color(1.0, 0.5, 0.45), true)
+	a._pop(pp + Vector3(0, 3.0, 0), ("做成布丁！+1" if jel() else "下锅！+1"), Color(1.0, 0.86, 0.3) if team == 0 else Color(1.0, 0.5, 0.45), true)
 	a._say(("%s 把 %s 下锅了！" % [_name(carrier), _name(v)]))
 	if not carrier.has("cooks"):
 		carrier["cooks"] = 0
