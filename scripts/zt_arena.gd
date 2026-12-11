@@ -1,5 +1,6 @@
 extends Node3D
 const JellyPress = preload("res://scripts/zt_jelly_press.gd")
+const JellySkin = preload("res://scripts/zt_jelly_skin.gd")
 # The bright block-built battlefield. One scene, two ways to play:
 #   guard  - rats run from their holes to the cheese store; build turrets on the marked pads and fight beside them
 #   cheese - a golden pot in the middle throws out cheese; hold ten pieces through a countdown while poison fog closes in
@@ -3002,6 +3003,7 @@ func _push_out(p: Vector3, radius: float) -> Vector3:
 
 func _process(dt: float) -> void:
 	var real: float = dt / maxf(Engine.time_scale, 0.01)
+	jw_clock += real   # 摇杆果冻晃动用的时钟（顿帧、慢放时也照常晃）
 	if tip_t > 0.0:
 		tip_t -= real
 		if tip_t <= 0.6:
@@ -5640,23 +5642,29 @@ func _input(ev: InputEvent) -> void:
 		if t.pressed:
 			if t.position.distance_to(_ult_home()) < 80.0 and ult_id == -1:
 				ult_id = t.index
+				_jw_mark("ult", true)
 			elif t.position.x > vs.x * 0.55 and t.position.y > vs.y * 0.35 and aim_id == -1:
 				aim_id = t.index
 				aim_from = t.position
 				aim = Vector2.ZERO
+				_jw_mark("aim", true)
 			elif t.position.x < vs.x * 0.45 and t.position.y > vs.y * 0.3 and move_id == -1:
 				move_id = t.index
 				move_from = t.position
 				joy = Vector2.ZERO
+				_jw_mark("move", true)
 		else:
 			if t.index == move_id:
 				move_id = -1
 				joy = Vector2.ZERO
+				_jw_mark("move", false)
 			elif t.index == ult_id:
 				ult_id = -1
 				want_ult = true
+				_jw_mark("ult", false)
 			elif t.index == aim_id:
 				aim_id = -1
+				_jw_mark("aim", false)
 				# let go: swing where the stick pointed, or at the nearest rat after a plain tap
 				atk_dir = Vector3(aim.x, 0, aim.y) if aim.length() > 0.25 else Vector3.ZERO
 				aim_k = clampf((aim.length() - 0.25) / 0.75, 0.15, 1.0) if aim.length() > 0.25 else -1.0
@@ -5678,6 +5686,35 @@ func _input(ev: InputEvent) -> void:
 
 
 # ---------- hud
+
+# 界面果冻化（2026-12-12 用户：各个按键都要像果冻一样 Q 弹）：摇杆和大招键按下先压扁再回到微扁，
+# 松手先拉高再晃两下回原样。只改画的宽高比例，判定范围、位置都不变。
+var jw_t: Dictionary = {"move": -9.0, "aim": -9.0, "ult": -9.0}
+var jw_down: Dictionary = {"move": false, "aim": false, "ult": false}
+var jw_clock: float = 0.0
+
+
+func _jw_mark(k: String, down: bool) -> void:
+	jw_t[k] = jw_clock
+	jw_down[k] = down
+
+
+func _jw(k: String) -> Vector2:
+	var t: float = jw_clock - float(jw_t[k])
+	var held: bool = bool(jw_down[k])
+	var base: Vector2 = Vector2(1.03, 0.97) if held else Vector2.ONE
+	if t > 1.0:
+		return base
+	var a: float = (0.13 if held else -0.11) * exp(-7.5 * t) * cos(t * 20.0)
+	return base + Vector2(a, -a)
+
+
+func _jrect(c: Vector2, half: Vector2, k: String) -> Rect2:
+	# 底边略往下压（像果冻坐在桌上），不是正中心缩放
+	var s: Vector2 = _jw(k)
+	var sz: Vector2 = half * 2.0 * s
+	return Rect2(Vector2(c.x - sz.x * 0.5, c.y + half.y * 0.7 - sz.y * 0.85), sz)
+
 
 func _build_hud() -> void:
 	ui = CanvasLayer.new()
@@ -6128,18 +6165,18 @@ func _draw_hud() -> void:
 	# 1:1 原图精裁高清单件按键 + 精确比例外环（坐标与半径按原图 2150x1201 像素对齐）
 	var lh: Vector2 = move_from if move_id != -1 else _stick_home(true)
 	if tex_joy_bg != null:
-		hud.draw_texture_rect(tex_joy_bg, Rect2(lh - Vector2(88, 88), Vector2(176, 176)), false)
+		hud.draw_texture_rect(tex_joy_bg, _jrect(lh, Vector2(88, 88), "move"), false)
 	var lk: Vector2 = lh + joy * 46.0
 	if tex_joy_knob != null:
-		hud.draw_texture_rect(tex_joy_knob, Rect2(lk - Vector2(47, 47), Vector2(94, 94)), false)
+		hud.draw_texture_rect(tex_joy_knob, _jrect(lk, Vector2(47, 47), "move"), false)
 	# 攻击摇杆（照荒野乱斗）：底座固定在原位，摇杆头跟着手指拖到外圈边上；按下时底座亮一点
 	var rh: Vector2 = _stick_home(false)
 	if tex_atk_bg != null:
 		var ra: float = 1.18 if aim_id != -1 else 1.0
-		hud.draw_texture_rect(tex_atk_bg, Rect2(rh - Vector2(92, 92) * ra, Vector2(184, 184) * ra), false)
+		hud.draw_texture_rect(tex_atk_bg, _jrect(rh, Vector2(92, 92) * ra, "aim"), false)
 	var rk: Vector2 = rh + aim * AIM_KNOB
 	if tex_atk_knob != null:
-		hud.draw_texture_rect(tex_atk_knob, Rect2(rk - Vector2(46, 46), Vector2(92, 92)), false)
+		hud.draw_texture_rect(tex_atk_knob, _jrect(rk, Vector2(46, 46), "aim"), false)
 	if mode == "soccer" and is_same(ball_holder, chef) and cheese_icon != null:
 		# 照荒野乱斗：带球时攻击键换成球的图标（这一下是踢球，不是挥锅）
 		hud.draw_texture_rect(cheese_icon, Rect2(rk - Vector2(40, 37), Vector2(80, 74)), false)
@@ -6149,10 +6186,10 @@ func _draw_hud() -> void:
 	var pulse: float = 1.0 + (0.04 * sin(float(Time.get_ticks_msec()) * 0.008) if charged else 0.0)
 	if tex_ult_bg != null:
 		var br: float = 84.0 * pulse
-		hud.draw_texture_rect(tex_ult_bg, Rect2(uh - Vector2(br, br), Vector2(br * 2.0, br * 2.0)), false, Color(1, 1, 1, 1.0 if charged else (0.55 if _c3() else 0.78)))
+		hud.draw_texture_rect(tex_ult_bg, _jrect(uh, Vector2(br, br), "ult"), false, Color(1, 1, 1, 1.0 if charged else (0.55 if _c3() else 0.78)))
 	if tex_ult_knob != null:
-		var kr: float = 44.0 * pulse * (0.9 if ult_id != -1 else 1.0)
-		hud.draw_texture_rect(tex_ult_knob, Rect2(uh - Vector2(kr, kr), Vector2(kr * 2.0, kr * 2.0)), false, Color(1, 1, 1, 1.0) if (charged or not _c3()) else Color(0.72, 0.72, 0.78, 0.92))
+		var kr: float = 44.0 * pulse
+		hud.draw_texture_rect(tex_ult_knob, _jrect(uh, Vector2(kr, kr), "ult"), false, Color(1, 1, 1, 1.0) if (charged or not _c3()) else Color(0.72, 0.72, 0.78, 0.92))
 	if _c3():
 		# 大招充能环（这类对战手游的通用做法）：没充满时按钮压暗，外圈一段金色弧线显示充能进度；充满后整圈亮起并呼吸
 		hud.draw_arc(uh, 58.0 * pulse, 0.0, TAU, 48, Color(0.10, 0.08, 0.05, 0.55), 9.0, true)
@@ -6334,6 +6371,10 @@ func _finish(win: bool) -> void:
 		b.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
 		b.add_theme_constant_override("outline_size", 10)
 		for st in ["normal", "hover", "pressed"]:
+			var jsb: StyleBox = JellySkin.button(it[1], Vector2(230, 78), st)   # 果冻按钮图（没图时退回平涂）
+			if jsb != null:
+				b.add_theme_stylebox_override(st, jsb)
+				continue
 			var sb := _flat(it[1], 18, Color(0.06, 0.08, 0.16), 5)
 			sb.border_width_bottom = 11
 			b.add_theme_stylebox_override(st, sb)
@@ -8122,6 +8163,10 @@ func _result_board(win: bool, reward: int, delay: float) -> void:
 		b.add_theme_color_override("font_outline_color", Color(0.05, 0.06, 0.14))
 		b.add_theme_constant_override("outline_size", int(it[4]))
 		for stn in ["normal", "hover", "pressed"]:
+			var jsb: StyleBox = JellySkin.button(it[1], Vector2(230, 72), stn)   # 果冻按钮图（没图时退回平涂）
+			if jsb != null:
+				b.add_theme_stylebox_override(stn, jsb)
+				continue
 			var sb := _flat(it[1], 6, Color(0.03, 0.04, 0.08), 4)
 			sb.border_width_bottom = 9
 			b.add_theme_stylebox_override(stn, sb)
