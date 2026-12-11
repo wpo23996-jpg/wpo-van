@@ -18,6 +18,8 @@ uniform float spec_size = 0.93;     // 高光大小（越接近 1 越小）
 uniform float spec_power = 0.85;
 uniform float cut_below = -100.0;   // 世界高度低于它的部分不画（方块自带的底盘沉到地下后丢掉）
 varying float world_y;
+uniform float kill_white = 0.0;      // 1 = 贴图里画死的白高光换成 kill_white_to（有的贴图高光形状像笑脸）
+uniform vec4 kill_white_to : source_color = vec4(0.36, 0.19, 0.12, 1.0);
 
 void vertex() {
 	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
@@ -29,6 +31,9 @@ void fragment() {
 	}
 	vec3 c = texture(tex, UV).rgb;
 	float l = dot(c, vec3(0.30, 0.59, 0.11));
+	float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+	c = mix(c, kill_white_to.rgb, kill_white * smoothstep(0.14, 0.24, l) * (1.0 - smoothstep(0.20, 0.32, sat)));   // 贴图按线性色读进来：sRGB 0.7 的白约等于线性 0.45
+	l = dot(c, vec3(0.30, 0.59, 0.11));
 	// 只给果冻本体（贴图里偏粉红的像素）换色；奶油底盘、樱桃梗、白高光不动
 	vec3 rc = jelly_color.rgb * clamp(l / 0.62, 0.45, 1.35);
 	float jelly_px = smoothstep(0.10, 0.28, c.r - c.g);

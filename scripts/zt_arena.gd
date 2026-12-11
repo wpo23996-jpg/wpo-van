@@ -73,15 +73,15 @@ const CHEESE_MAP_BIG: Array = [
 const CHEESE_MAP_JELLY_B: Array = [
 	"gggg....................",
 	".............ggg........",
-	".............CCC........",
-	"...CCCT...IIII..........",
+	".............MMMQ.......",
+	"...CCCK...IIII..........",
 	"...ggg..................",
 	".g....................g.",
 	".g.....H....O.........g.",
 	".g....................g.",
 	"..................ggg...",
-	"..........IIII...TCCC...",
-	"........CCC.............",
+	"..........IIII...KCCC...",
+	".......QMMM.............",
 	"........ggg.............",
 	"....................gggg"]
 # 奶酪足球 3v3 大地图 24 × 13：两边球门在左右墙正中，障碍物关于场地中心点对称（两队公平）
@@ -1060,6 +1060,9 @@ func _build_world() -> void:
 					# 果冻主题（对照荒野乱斗糖果乐园、OvenSmash）：落地影子清楚、边缘不糊，物件压得住地面
 					sun.shadow_opacity = 0.78
 					sun.shadow_blur = 1.1
+					# 果冻件着色器用包裹光照，背光面也吃阴影，默认偏移下顶面会出斜条纹（阴影粉刺）：偏移加大
+					sun.shadow_bias = 0.06
+					sun.shadow_normal_bias = 2.6
 	add_child(sun)
 	cam = Camera3D.new()
 	cam.fov = 34.0
@@ -1746,6 +1749,14 @@ func _jelly_prop_mat(tex: Texture2D, file: String) -> ShaderMaterial:
 	mat.set_shader_parameter("recolor", 0.0 if col.a == 0.0 else 1.0)
 	if file.get_file() == "jelly_cube.glb":
 		mat.set_shader_parameter("cut_below", 0.01)
+	if file.get_file() == "caramel_block.glb":
+		# 焦糖块贴图上的白高光和下面一道弧线，进游戏后看着像一张咧嘴笑的脸（版权红线：不要带脸的东西）：把贴图里的白高光涂成巧克力色，高光交给着色器
+		mat.set_shader_parameter("kill_white", 1.0)
+		mat.set_shader_parameter("kill_white_to", Color(0.36, 0.19, 0.12))
+	if file.get_file() == "marsh_wall.glb" or file.get_file() == "lolli_post.glb":
+		# 奶油色棉花糖本身就很亮，果冻透光那套会把它冲成一块白，粉色夹心也看不见：透光、边缘光调低
+		mat.set_shader_parameter("inner_glow", 0.06)
+		mat.set_shader_parameter("edge_light", 0.18)
 	if col.a > 0.0:
 		mat.set_shader_parameter("jelly_color", col)
 	_jprop_mats[key] = mat
@@ -2501,7 +2512,7 @@ func _block(kind: String, c: Vector2i) -> Node3D:
 	if _c3() and (kind == "stack" or kind == "honey" or kind == "lowwall"):
 		_cheese_block(holder, kind, c)
 		return holder
-	if kind == "island" or kind == "crate":
+	if kind == "island" or kind == "crate" or kind == "marsh" or kind == "caramel" or kind == "lolli":
 		if _use_3d():
 			# 3D 场景里障碍物用现有的正式模型，按一格（2×2）的碰撞体积放置
 			if _c3():
@@ -2620,6 +2631,20 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 			if jtheme.is_empty() or not JellyMap.has_own("pudding_bar"):
 				_c3_island_tone(piv)
 		_c3_shadow(holder, Vector3(CELL * 0.5 if pair else 0.0, 0.0, 0.0), Vector2(len_x + 0.5, 2.0))
+	elif kind == "lolli":
+		# 棒棒糖柱：2.9 米高（俯视下看着和方块差不多大），糖盘约 1.8 米宽；碰撞仍是一格
+		var lp: Node3D = _c3_model(holder, JellyMap.DIR + "lolli_post.glb", Vector3(0.0, 2.9, 0.0), Vector3.ZERO, 0.0)
+		if lp != null:
+			# 俯视镜头下竖直的糖盘只看得到一条扁边，像蘑菇：整根往后仰一点，糖盘正对镜头
+			lp.rotation_degrees.x = -24.0
+			_lod_bias(lp, C3_BLOCK_LOD_BIAS)
+		_contact_shadow(holder, 1.7)
+	elif kind == "marsh" or kind == "caramel":
+		# 棉花糖枕头墙 / 焦糖块：一格宽、和果冻方块差不多高，摆正（连成墙）
+		var mw: Node3D = _c3_model(holder, JellyMap.DIR + ("marsh_wall.glb" if kind == "marsh" else "caramel_block.glb"), Vector3(1.96, 1.40 if kind == "marsh" else 1.36, 1.96), Vector3.ZERO, 0.0)
+		if mw != null:
+			_lod_bias(mw, C3_BLOCK_LOD_BIAS)
+		_contact_shadow(holder, 2.3)
 	elif kind == "crate":
 		# 成对的大小木箱：大箱靠左后，小箱靠右前，转角各差几度
 		var cr_f: String = _c3_file("c3_crate.glb", "block_crate.glb")
@@ -2880,8 +2905,17 @@ func _build_map() -> void:
 			if ch == "I":
 				blocks[cell] = _block("island", cell)
 				solid[cell] = "island"
-			elif ch == "C":
-				blocks[cell] = _block("crate", cell)
+			elif ch == "C" or ((ch == "M" or ch == "K" or ch == "Q") and _c3()):
+				# M = 棉花糖枕头墙（用户 A11，2026-12-12）：玩法和木箱完全一样（挡路、能打碎），只是换个样子，让一张图的障碍物有几种
+				# K = 焦糖块（用户 A12），同样按木箱算
+				var bk: String = "crate"
+				if ch == "M" and JellyMap.has_own("marsh_wall"):
+					bk = "marsh"
+				elif ch == "K" and JellyMap.has_own("caramel_block"):
+					bk = "caramel"
+				elif ch == "Q" and JellyMap.has_own("lolli_post"):
+					bk = "lolli"   # Q = 棒棒糖柱（用户 A13），放在墙头当收尾
+				blocks[cell] = _block(bk, cell)
 				solid[cell] = "crate"
 				crate_hp[cell] = 3
 			elif ch == "T" and _c3():
