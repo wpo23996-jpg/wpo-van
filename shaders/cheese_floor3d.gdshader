@@ -33,7 +33,7 @@ uniform float tex_span = 4.0;
 // 照 OvenSmash / 荒野乱斗：地面不是满地方砖，而是一整片连续的地面，只有障碍物周围铺一块块砖
 // patch_mask：每格一个像素（白 = 这一格铺砖），由 zt_arena 按障碍物位置生成；没给就满地铺砖
 uniform bool use_patch = false;
-uniform sampler2D patch_mask : filter_nearest;
+uniform sampler2D patch_mask : filter_linear;   // 线性采样：砖区边缘和障碍物脚下的压暗都是软过渡
 uniform vec2 grid_size = vec2(24.0, 13.0);
 uniform sampler2D plain_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform float plain_span = 8.0;
@@ -124,10 +124,19 @@ void fragment() {
 		grout = 0.0;
 		if (use_patch) {
 			vec2 gc = (wp.xz + arena_half) / tile_size;
-			float pm = texture(patch_mask, (floor(gc) + 0.5) / grid_size).r;
+			// 砖区边缘：不按整格切成直角，用噪声把边缘抖成不规则的软边（像地面漫过砖块），照 OvenSmash
+			vec2 muv = gc / grid_size;
+			float jit = vnoise(wp.xz * 0.9) - 0.5 + (vnoise(wp.xz * 2.7 + 3.0) - 0.5) * 0.35;
+			vec2 mk = texture(patch_mask, muv).rg;
+			float pm = smoothstep(0.30, 0.50, mk.r + jit * 0.45);
 			// 连续地面：用户出的一整片地面贴图（jelly_map/floor_plain.jpg），按 plain_span 米平铺
 			vec3 plain = texture(plain_tex, (wp.xz + arena_half) / plain_span).rgb * tex_tint.rgb * (0.96 + 0.06 * wear);
-			col = mix(plain, col, pm);
+			// 砖区边缘一圈压暗一点，像砖嵌在地里的一道浅缝
+			float rim = smoothstep(0.30, 0.42, mk.r + jit * 0.45) * (1.0 - smoothstep(0.42, 0.62, mk.r + jit * 0.45));
+			col = mix(plain, col * (1.0 - 0.10 * rim), pm);
+			// 障碍物脚下压暗（Mobile 没有 SSAO，用格子遮罩假一圈环境光遮蔽）
+			float ao = smoothstep(0.22, 0.55, mk.g);
+			col *= 1.0 - 0.32 * ao;
 		}
 	}
 	// 场地边界：最外一圈砖缝加宽加深，看得出能走到哪里

@@ -16,8 +16,17 @@ uniform float inner_glow = 0.30;    // 内部透色强度
 uniform float edge_light = 0.55;    // 轮廓透光
 uniform float spec_size = 0.93;     // 高光大小（越接近 1 越小）
 uniform float spec_power = 0.85;
+uniform float cut_below = -100.0;   // 世界高度低于它的部分不画（方块自带的底盘沉到地下后丢掉）
+varying float world_y;
+
+void vertex() {
+	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+}
 
 void fragment() {
+	if (world_y < cut_below) {
+		discard;
+	}
 	vec3 c = texture(tex, UV).rgb;
 	float l = dot(c, vec3(0.30, 0.59, 0.11));
 	// 只给果冻本体（贴图里偏粉红的像素）换色；奶油底盘、樱桃梗、白高光不动

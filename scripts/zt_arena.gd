@@ -1711,7 +1711,7 @@ func _jelly_floor_patches(rows: Array) -> void:
 		return   # 还没有连续地面贴图（C3）：先满地铺砖。试过拿砖面放大当连续地面，和砖太像，看着像缺了砖
 	var w: int = COLS
 	var h: int = rows.size()
-	var img := Image.create(w, h, false, Image.FORMAT_R8)
+	var img := Image.create(w, h, false, Image.FORMAT_RG8)   # R = 这一格铺砖，G = 这一格是实心障碍物（脚下压暗用）
 	for r in h:
 		var row: String = rows[r]
 		for c in mini(w, row.length()):
@@ -1725,7 +1725,8 @@ func _jelly_floor_patches(rows: Array) -> void:
 					var ch: String = String(rows[rr]).substr(cc, 1)
 					if not (ch in [".", "H", "O", "g", "G"]):
 						on = true
-			img.set_pixel(c, r, Color(1, 1, 1) if on else Color(0, 0, 0))
+			var solid: bool = not (row.substr(c, 1) in [".", "H", "O", "g", "G", "B"])
+			img.set_pixel(c, r, Color(1.0 if on else 0.0, 1.0 if solid else 0.0, 0.0))
 	jfloor_mat.set_shader_parameter("use_patch", true)
 	jfloor_mat.set_shader_parameter("plain_tex", load(plain_f))
 	jfloor_mat.set_shader_parameter("patch_mask", ImageTexture.create_from_image(img))
@@ -1743,6 +1744,8 @@ func _jelly_prop_mat(tex: Texture2D, file: String) -> ShaderMaterial:
 	mat.set_shader_parameter("tex", tex)
 	var col: Color = jtheme.get("jelly_" + file.get_file().get_basename(), Color(0, 0, 0, 0))
 	mat.set_shader_parameter("recolor", 0.0 if col.a == 0.0 else 1.0)
+	if file.get_file() == "jelly_cube.glb":
+		mat.set_shader_parameter("cut_below", 0.01)
 	if col.a > 0.0:
 		mat.set_shader_parameter("jelly_color", col)
 	_jprop_mats[key] = mat
@@ -2623,7 +2626,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var a: Node3D = null
 		if not jtheme.is_empty() and JellyMap.file("jelly_cube", "") != "":
 			# 果冻主题：木箱换成果冻方块（没有正式模型时临时用蛋糕；蛋糕是圆的，按一格宽、到胸口高放）
-			a = _c3_model(holder, JellyMap.cube(jtheme, cr_f), Vector3(1.96, 1.40, 1.96) if JellyMap.has_own("jelly_cube") else Vector3(1.72, 1.40, 1.72), Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))   # 正式果冻方块是方的，摆正（用户要整齐）
+			a = _c3_model(holder, JellyMap.cube(jtheme, cr_f), Vector3(1.96 / JCUBE_BODY_W, 1.40 / (1.0 - JCUBE_PLATE), 1.96 / JCUBE_BODY_W) if JellyMap.has_own("jelly_cube") else Vector3(1.72, 1.40, 1.72), Vector3(0.0, -1.40 / (1.0 - JCUBE_PLATE) * JCUBE_PLATE, 0.0) if JellyMap.has_own("jelly_cube") else Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))   # 正式果冻方块是方的，摆正（用户要整齐）
 		else:
 			a = _c3_model(holder, cr_f, Vector3(1.72, 1.72, 1.72), Vector3(0.0, 0.0, 0.0), 0.0)
 		# 核对影片：影片里是一格一只大木箱，没有旁边的小木箱
@@ -2641,7 +2644,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var b2: Node3D = null
 		if not jtheme.is_empty():
 			# 果冻主题：大果冻方块上叠一只小果冻（临时：蛋糕上放纸杯蛋糕）
-			a2 = _c3_model(holder, JellyMap.cube(jtheme, st_f), Vector3(1.4, 1.1, 1.4), Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))
+			a2 = _c3_model(holder, JellyMap.cube(jtheme, st_f), Vector3(1.4 / JCUBE_BODY_W, 1.1 / (1.0 - JCUBE_PLATE), 1.4 / JCUBE_BODY_W) if JellyMap.has_own("jelly_cube") else Vector3(1.4, 1.1, 1.4), Vector3(0.0, -1.1 / (1.0 - JCUBE_PLATE) * JCUBE_PLATE, 0.0) if JellyMap.has_own("jelly_cube") else Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))
 			b2 = _c3_model(holder, JellyMap.file("jelly_cube_small", st_f), Vector3(0.0, 0.9, 0.0), Vector3(0.0, 1.1, 0.0), 20.0)
 		else:
 			a2 = _c3_model(holder, st_f, Vector3(1.3, 1.3, 1.3), Vector3(0.0, 0.0, 0.0), 0.0)
@@ -2748,6 +2751,10 @@ func _c3_file(new_file: String, old_file: String) -> String:
 	return new_file if ResourceLoader.exists(A + new_file) else old_file
 
 
+# 用户的果冻方块（A1）自带一块奶油色底盘（模型底部 8% 高、比方块宽一圈），放在地图上像摆在托盘上、和地面接不上。
+# 把模型往地下沉一个底盘高，着色器把地面以下的部分丢掉（cut_below），方块直接从地里“长”出来
+const JCUBE_PLATE := 0.08     # 底盘占模型高度
+const JCUBE_BODY_W := 0.88    # 方块本体宽 / 底盘宽
 func _c3_model(holder: Node3D, file: String, size: Vector3, offset: Vector3, yaw: float) -> Node3D:
 	# 把一个正式模型放进 holder：size 的 x / y / z 为 0 时按 y 等比缩放；底部贴地，水平居中在 offset
 	var ps: PackedScene = _scene(file)
