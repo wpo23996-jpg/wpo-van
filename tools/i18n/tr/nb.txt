@@ -922,3 +922,5 @@
 921|Du styrer {0}
 922|Motstanderen styrer {0}
 923|Byttet {0}
+924|Klassiske moduser
+925|Nye moduser

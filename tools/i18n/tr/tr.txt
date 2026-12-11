@@ -922,3 +922,5 @@
 921|Sen yönetiyorsun {0}
 922|Rakip yönetiyor {0}
 923|Değişti {0}
+924|Klasik Modlar
+925|Yeni Modlar

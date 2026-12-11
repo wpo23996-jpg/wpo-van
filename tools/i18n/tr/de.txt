@@ -922,3 +922,5 @@
 921|Du steuerst {0}
 922|Gegner steuert {0}
 923|Getauscht {0}
+924|Klassische Modi
+925|Neue Modi

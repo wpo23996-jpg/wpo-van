@@ -922,3 +922,5 @@
 921|Lo guidi tu {0}
 922|Lo guida l'avversario {0}
 923|Scambiato {0}
+924|Modalità classiche
+925|Nuove modalità

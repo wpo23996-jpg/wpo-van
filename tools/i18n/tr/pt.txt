@@ -922,3 +922,5 @@
 921|Você controla {0}
 922|Rival controla {0}
 923|Trocado {0}
+924|Modos clássicos
+925|Novos modos

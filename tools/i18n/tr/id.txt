@@ -922,3 +922,5 @@
 921|Kamu kendalikan {0}
 922|Lawan kendalikan {0}
 923|Tertukar {0}
+924|Mode Klasik
+925|Mode Baru

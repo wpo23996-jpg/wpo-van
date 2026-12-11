@@ -922,3 +922,5 @@
 921|Tu pilotes {0}
 922|L'adversaire pilote {0}
 923|Échangé {0}
+924|Modes classiques
+925|Nouveaux modes

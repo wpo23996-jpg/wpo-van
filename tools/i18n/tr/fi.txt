@@ -922,3 +922,5 @@
 921|Ohjaat {0}
 922|Vastustaja ohjaa {0}
 923|Vaihdettu {0}
+924|Klassiset tilat
+925|Uudet tilat

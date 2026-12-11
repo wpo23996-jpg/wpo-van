@@ -922,3 +922,5 @@
 921|You drive {0}
 922|Foe drives {0}
 923|Swapped {0}
+924|Classic Modes
+925|New Modes

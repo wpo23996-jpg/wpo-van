@@ -146,6 +146,9 @@ var home_lv_fill: Panel
 var sel_tabs: Dictionary = {}
 var sel_row: HBoxContainer
 var sel_scroll: ScrollContainer
+var modes_lane: Control = null     # 选择战场页的左右滑动轨道（zt_drag_lane）
+var modes_dots: Array = []
+var modes_heads: Array = []         # 两个组名（经典模式 / 新玩法），后面的细线跟着译文宽度让开
 var sel_info: Label
 var sel_cards: Array = []
 var pass_root: Control
@@ -990,6 +993,21 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
+	if modes_lane != null and is_instance_valid(modes_lane) and modes_lane.is_visible_in_tree() and modes_dots.size() == 2:
+		# 选择战场页底部两个小圆点：滑到哪一组哪个亮
+		var lo_x: float = float(modes_lane.get("lo"))
+		var tk: Control = modes_lane.get("track")
+		var hi_x: float = float(modes_lane.get("hi"))
+		var on_new: bool = lo_x < hi_x and tk != null and tk.position.x < (lo_x + hi_x) * 0.5
+		(modes_dots[0] as Control).modulate = Color(1, 1, 1, 0.35 if on_new else 1.0)
+		(modes_dots[1] as Control).modulate = Color(1.0, 0.84, 0.2, 1.0) if on_new else Color(1, 1, 1, 0.35)
+		for gh in modes_heads:
+			var hl: Control = gh as Control
+			if is_instance_valid(hl) and hl.has_meta("line"):
+				var ln: Control = hl.get_meta("line")
+				var lx: float = hl.position.x + hl.size.x + 18.0
+				ln.position.x = lx
+				ln.size.x = maxf(0.0, float(ln.get_meta("end_x")) - lx)
 	if chef_pivot != null:
 		var lt: float = float(Time.get_ticks_msec()) * 0.001
 		var br: float = sin(lt * 2.2)
@@ -1164,6 +1182,30 @@ func _apply_safe() -> void:
 	_safe_shift(mute_btn, -ins.z, ins.y)
 	if top_bar != null:
 		_safe_shift(top_bar, -ins.z, ins.y)
+	_modes_fit.call_deferred()
+
+
+func _modes_fit() -> void:
+	# 选择战场的滑动轨道铺满整屏宽（宽屏 iPhone 两边不再被 1280 宽硬切），iPad 等高屏上下居中
+	if modes_lane == null or not is_instance_valid(modes_lane):
+		return
+	var root: Control = modes_lane.get_parent()
+	var ins: Vector4 = _safe_insets()
+	var w: float = root.size.x + ins.x + ins.z
+	var dy: float = maxf(0.0, (root.size.y - 720.0) * 0.45)
+	modes_lane.position = Vector2(-ins.x, 108.0 + dy)
+	modes_lane.size.x = w
+	var tk: Control = modes_lane.get("track")
+	var sw: float = float(modes_lane.get_meta("strip_w", 1280.0))
+	# 卡片左右各留 ins.x / ins.z，滑到头时不会压进刘海
+	var lo: float = minf(ins.x, w - sw - ins.z)
+	modes_lane.set("lo", lo)
+	modes_lane.set("hi", ins.x)
+	if tk != null:
+		tk.position.x = clampf(tk.position.x if tk.has_meta("fit_once") else ins.x, lo, ins.x)
+		tk.set_meta("fit_once", true)
+	for di in modes_dots.size():
+		(modes_dots[di] as Control).position = Vector2(root.size.x * 0.5 - 48.0 + 56.0 * float(di), 672.0 + dy * 1.6)
 	toast.offset_bottom = -110.0 - ins.w
 	toast.offset_top = -170.0 - ins.w
 
@@ -3095,17 +3137,73 @@ func _build_modes() -> void:
 			"banner": ban if ResourceLoader.exists(ban) else UI_DIR + "banner_%s.jpg" % base,
 			"hex": hx if ResourceLoader.exists(hx) else UI_DIR + "hex_%s.png" % base, "stars": false})
 		new_modes.append(nid)
-	var row_w: float = 280.0 * new_modes.size() + 26.0 * maxf(0.0, new_modes.size() - 1.0)
+	# 用户 2026-12-11 嫌两排 7 张卡太挤：改成一行大卡、左右滑动，分「经典模式」「新玩法」两组，
+	# 第一屏露出新玩法第一张的一条边，提示后面还有（拖动轨道和通行证/英雄页同一套 zt_drag_lane）
+	const CW: float = 360.0
+	const CH: float = 440.0
+	const GAP: float = 30.0
+	const GROUP_GAP: float = 64.0
+	var lane: Control = load("res://scripts/zt_drag_lane.gd").new()
+	lane.position = Vector2(0, 108)
+	lane.size = Vector2(1280, CH + 76.0)
+	lane.clip_contents = true
+	lane.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(lane)
+	var strip := Control.new()
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lane.add_child(strip)
+	var x0: float = 40.0
+	var classic: Array = ["guard", "cheese", "soccer"]
+	for i in classic.size():
+		shown_pos[classic[i]] = Vector2(x0 + (CW + GAP) * float(i), 52)
+	var nx: float = x0 + (CW + GAP) * 3.0 - GAP + GROUP_GAP
 	for i in new_modes.size():
-		shown_pos[new_modes[i]] = Vector2(640.0 - row_w * 0.5 + 306.0 * i, 412)
+		shown_pos[new_modes[i]] = Vector2(nx + (CW + GAP) * float(i), 52)
+	var strip_w: float = nx + (CW + GAP) * float(new_modes.size()) - GAP + x0
+	strip.size = Vector2(strip_w, CH + 70.0)
+	lane.track = strip
+	lane.menu = self
+	lane.lo = minf(0.0, 1280.0 - strip_w)
+	lane.hi = 0.0
+	modes_heads = []
+	for gi in 2:
+		var gl := _label("经典模式" if gi == 0 else "新玩法", 30, YELLOW if gi == 1 else Color(1, 1, 1), 10)
+		gl.position = Vector2(x0 + 4.0 if gi == 0 else nx + 4.0, 0)
+		gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		strip.add_child(gl)
+		var gline := ColorRect.new()
+		gline.color = Color(1, 1, 1, 0.35) if gi == 0 else Color(1.0, 0.84, 0.2, 0.55)
+		gline.position = Vector2((x0 if gi == 0 else nx) + 150.0, 22)
+		gline.size = Vector2((CW + GAP) * float(3 if gi == 0 else new_modes.size()) - GAP - 150.0, 4)
+		gline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gline.set_meta("end_x", gline.position.x + gline.size.x)
+		gl.set_meta("line", gline)
+		modes_heads.append(gl)
+		strip.add_child(gline)
+	# 底部滑动提示：小圆点（第一屏 / 新玩法），跟着轨道位置亮
+	modes_lane = lane
+	lane.set_meta("strip_w", strip_w)
+	modes_dots = []
+	for di in 2:
+		var dot := Panel.new()
+		var dsb := StyleBoxFlat.new()
+		dsb.bg_color = Color(1, 1, 1)
+		dsb.set_corner_radius_all(9)
+		dsb.border_color = INK
+		dsb.set_border_width_all(3)
+		dot.add_theme_stylebox_override("panel", dsb)
+		dot.size = Vector2(40, 18)
+		dot.position = Vector2(592.0 + 56.0 * float(di), 672)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(dot)
+		modes_dots.append(dot)
 	for sp in specs:
 		var mid: String = String(sp["id"])
 		if hidden_modes.has(mid):
 			continue
-		if not hidden_modes.is_empty() and shown_pos.has(mid):
+		if shown_pos.has(mid):
 			sp["pos"] = shown_pos[mid]
-			if mid == "guard":
-				sp["sz"] = Vector2(376, 276)
+			sp["sz"] = Vector2(CW, CH)
 		var sz: Vector2 = sp["sz"]
 		var card := Button.new()
 		card.focus_mode = Control.FOCUS_NONE
@@ -3117,7 +3215,7 @@ func _build_modes() -> void:
 			card.add_theme_stylebox_override(sn, _box(INK, 18, INK, 6, 10, 0.06))
 		bind_juicy_button(card)
 		card.pressed.connect(_on_mode_card_click.bind(mid))
-		root.add_child(card)
+		strip.add_child(card)
 		# 内部裁切容器
 		var inner := Control.new()
 		inner.position = Vector2(6, 6)
@@ -3154,16 +3252,21 @@ func _build_modes() -> void:
 		div.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		inner.add_child(div)
 		# 标题与副标题（左侧留出六边形徽章位置）
-		var title := _label(String(sp["title"]), 36 if sz.x > 450.0 else 30, Color(1, 1, 1), 12)
-		title.position = Vector2(106 if sz.x > 450.0 else 92, 6)
+		var title := _label(String(sp["title"]), 36 if sz.x > 340.0 else 30, Color(1, 1, 1), 12)
+		title.position = Vector2(106 if sz.x > 340.0 else 92, 6)
+		if sz.x < 450.0:
+			# 外语标题太长就缩字（ZtLang 读这个宽度，要在进树前设好）
+			title.set_meta("zl_maxw", sz.x - 126.0)
 		inner.add_child(title)
-		var sub := _label(String(sp["sub"]), 17 if sz.x > 450.0 else 15, Color(0.10, 0.08, 0.14) if mid == "guard" else Color(1.0, 0.96, 0.90), 0 if mid == "guard" else 5)
+		var sub := _label(String(sp["sub"]), 17 if sz.x > 340.0 else 15, Color(0.10, 0.08, 0.14) if mid == "guard" else Color(1.0, 0.96, 0.90), 0 if mid == "guard" else 5)
 		if mid == "boss" or mid == "endless":
 			# 这两张卡进入的是守卫战关卡，说明文字用黄色并加大一档，避免被当成独立玩法
 			sub.add_theme_color_override("font_color", YELLOW)
 			sub.add_theme_font_size_override("font_size", 19 if sz.x > 450.0 else 16)
 			sub.add_theme_constant_override("outline_size", 6)
-		sub.position = Vector2(108 if sz.x > 450.0 else 94, 52 if sz.x > 450.0 else 48)
+		sub.position = Vector2(108 if sz.x > 340.0 else 94, 52 if sz.x > 340.0 else 48)
+		if sz.x < 450.0:
+			sub.set_meta("zl_maxw", sz.x - 128.0)
 		inner.add_child(sub)
 		if mid == "brew":
 			# 大锅换规则：卡左下角「菜谱」按钮（看自己试出来的菜和全球首创者；右下角是「3v3 对战」角标）
@@ -3174,16 +3277,12 @@ func _build_modes() -> void:
 					brew_book.open())
 			card.add_child(bk)
 			bk.set_meta("zl_maxw", 92.0)
-		if sz.x < 300.0:
-			# 窄的新玩法卡：外语标题 / 副标题太长就缩字（ZtLang 读这个宽度）
-			title.set_meta("zl_maxw", sz.x - 104.0)
-			sub.set_meta("zl_maxw", sz.x - 106.0)
 		# 左上跨边框六边形主题徽章（突破卡片边缘，立体感拉满！）
 		var hex := TextureRect.new()
 		hex.texture = load(String(sp["hex"]))
 		hex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		hex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var hsz: float = 114.0 if sz.x > 450.0 else 102.0
+		var hsz: float = 114.0 if sz.x > 340.0 else 102.0
 		hex.position = Vector2(-10, -14)
 		hex.size = Vector2(hsz, hsz)
 		hex.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3337,6 +3436,8 @@ func _td_close() -> void:
 
 
 func _on_mode_card_click(mid: String) -> void:
+	if Time.get_ticks_msec() < drag_block_until:
+		return   # 手指刚在卡片上左右拖过，不算点卡
 	if sel_tabs.has(mid):
 		var tb: Control = sel_tabs[mid]
 		_bounce_ctrl(tb)

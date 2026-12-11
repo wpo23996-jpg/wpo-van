@@ -922,3 +922,5 @@
 921|Kamu kawal {0}
 922|Lawan kawal {0}
 923|Bertukar {0}
+924|Mod Klasik
+925|Mod Baharu

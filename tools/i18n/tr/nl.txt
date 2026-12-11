@@ -922,3 +922,5 @@
 921|Jij bestuurt {0}
 922|Tegenstander bestuurt {0}
 923|Gewisseld {0}
+924|Klassieke modi
+925|Nieuwe modi
