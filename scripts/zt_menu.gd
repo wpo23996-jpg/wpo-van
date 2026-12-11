@@ -223,6 +223,13 @@ func _load() -> void:
 		hero_id = "hero_mech_chef"
 		if not owned.has(skin):
 			skin = "classic"
+	# 果冻改版（2026-12-12，协调者定）：大厅默认英雄换成甜品英雄 Captain Wobble。
+	# 新老存档都只换这一次；玩家之后自己换回别的英雄就不再动（标记 chef/jelly_default_v1）
+	if not bool(cfg.get_value("chef", "jelly_default_v1", false)):
+		if not owned_heroes.has("captain_wobble"):
+			owned_heroes.append("captain_wobble")
+		hero_id = "captain_wobble"
+		cfg.set_value("chef", "jelly_default_v1", true)
 	points = int(cfg.get_value("bonus", "points", 0))
 	cheese_lab.text = str(cheese)
 	gem_lab.text = str(gems)

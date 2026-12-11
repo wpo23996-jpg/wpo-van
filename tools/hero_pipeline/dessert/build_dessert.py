@@ -208,6 +208,47 @@ LEGB=('LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot')
 FEET=[n for n in order if MAP.get(n.replace(P,''),n.replace(P,'')) in ('LeftFoot','RightFoot') or n.replace(P,'') in ('LeftFoot','RightFoot')]
 restFZ=min((TW@TB[n].head_local).z for n in FEET)
 print('FEET',FEET)
+AKIMBO='akimbo' in A[4:]
+AK={}
+if AKIMBO:
+  up=Vector((0,0,1))
+  for side in ('Left','Right'):
+    nu=next(n for n in names if MAP.get(n.replace(P,''),n.replace(P,''))==side+'Arm')
+    Ls=dT[nu].normalized(); fwd=(dT[next(n for n in names if MAP.get(n.replace(P,''),n.replace(P,''))=='LeftArm')].normalized()).cross(up)
+    du=(-0.72*up+0.66*Ls-0.10*fwd).normalized(); dfo=(-0.35*up+0.50*Ls+0.70*fwd).normalized()
+    for part,dv in (('Arm',du),('ForeArm',dfo),('Hand',dfo)):
+      n=next(x for x in names if MAP.get(x.replace(P,''),x.replace(P,''))==side+part)
+      AK[n]=dT[n].rotation_difference(dv)@qTr[n]
+  print('AKIMBO',list(AK))
+# big heads: keep raised arms out of the head (clamp elevation, push outward); swing arms wider when walking
+NOCLAMP='noclamp' in A[4:]
+_up=Vector((0,0,1)); OUTV={}; ARMPART={}
+for n in names:
+  mn=MAP.get(n.replace(P,''),n.replace(P,''))
+  for side in ('Left','Right'):
+    if mn in (side+'Arm',side+'ForeArm',side+'Hand'): ARMPART[n]=(side,mn[len(side):])
+for side in ('Left','Right'):
+  nu=next((n for n,v in ARMPART.items() if v==(side,'Arm')),None)
+  if nu: v=dT[nu].copy(); v.z=0; OUTV[side]=v.normalized()
+ZMAX={'Arm':math.sin(math.radians(2)),'ForeArm':math.sin(math.radians(12)),'Hand':math.sin(math.radians(18))}
+WALKABD=float(next((x[8:] for x in A[4:] if x.startswith('walkabd=')),16))
+ABDX={'walk':WALKABD,'run':WALKABD,'run_goofy':WALKABD,'hit':WALKABD}
+def clampq(n,qt,an):
+  if NOCLAMP or n not in ARMPART: return qt
+  side,part=ARMPART[n]; d=(qt@Vector((0,1,0))).normalized(); o=OUTV[side]
+  if part=='Arm' and ABDX.get(an):
+    ax=o.cross(_up).normalized(); g=math.radians(ABDX[an])  # rotate the arm outward about the forward axis
+    qt=Quaternion(ax,-g)@qt if (Quaternion(ax,-g)@d).dot(o)>(Quaternion(ax,g)@d).dot(o) else Quaternion(ax,g)@qt
+    d=(qt@Vector((0,1,0))).normalized()
+  zm=ZMAX[part]
+  if an not in ('cheer','victory','dance') or d.z<=zm: return qt
+  h=d-_up*d.z
+  if h.length<1e-4: h=o.copy()
+  h=h.normalized()
+  # make sure the horizontal part leans outward at least a bit so the fist clears the head
+  if h.dot(o)<0.75: h=(h+o*(0.75-h.dot(o))*2.5).normalized()
+  nd=(h*math.sqrt(1-zm*zm)+_up*zm).normalized()
+  return d.rotation_difference(nd)@qt
 for sa in SA:
   f0,f1=[int(x) for x in sa.frame_range]
   MXWIN={'attack':(28,44),'attack2':(30,46),'die':(30,84)}
@@ -223,14 +264,17 @@ for sa in SA:
         spb=src.pose.bones[sname(n)]
         qsp=qSW@rotq(spb.matrix)
         qt=qsp@qSr[n].inverted()@Ralign[n]@qTr[n]
-        _bn=n.replace(P,''); ab=ABD.get(MAP.get(_bn,_bn))
+        _akim=AKIMBO and sa.name.split('.')[0]=='lobby_idle' and n in AK
+        if _akim: qt=AK[n]
+        else: qt=clampq(n,qt,sa.name.split('.')[0])
+        _bn=n.replace(P,''); ab=None if _akim else ABD.get(MAP.get(_bn,_bn))
         if ab: qt=Quaternion((0,1,0),math.radians(ab))@qt
         qa=qTW.inverted()@qt
         bn_=n.replace(P,'')
         tk=0.0 if any(k in bn_ for k in ('Index','Middle','Ring','Pinky','Thumb')) else TAME.get(bn_)
-        _lt=LEGT.get(sa.name.split('.')[0])
+        _lt=LEGT.get(sa.name.split('.')[0]) if sa.name.split('.')[0]!='die' else 0.55
         if _lt is not None and MAP.get(bn_,bn_) in LEGB: tk=_lt
-        if tk is not None:
+        if tk is not None and not _akim:
           qr=rotq(b.matrix_local); qa=qr.slerp(qa,tk)
       else:
         qa=None

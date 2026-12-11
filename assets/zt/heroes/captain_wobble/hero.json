@@ -11,7 +11,7 @@
     "hit": "hit",
     "die": "die",
     "cheer": "cheer",
-    "lobby": "idle"
+    "lobby": "lobby_idle"
   },
   "attack_fire_s": 0.233,
   "style": "melee",

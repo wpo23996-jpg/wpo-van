@@ -44,7 +44,7 @@ elif mode=='cane':  # vertical, top 15% at the hand
 elif mode in ('wand','scoop','tray'):  # upright, grip near the bottom at the fist
   R0={'wand':Matrix.Identity(3),'scoop':Matrix.Rotation(math.radians(90),3,'X'),'tray':Matrix.Rotation(math.radians(90),3,'Y')}[mode]
   Q=[R0@(p-c) for p in P]; ql=Vector([min(q[i] for q in Q) for i in range(3)]); qh=Vector([max(q[i] for q in Q) for i in range(3)])
-  R=R0; pivot=c+R0.inverted()@Vector(((ql.x+qh.x)/2,(ql.y+qh.y)/2,ql.z+(qh.z-ql.z)*0.14)); ctr=h1
+  R=Matrix.Rotation(math.radians(float(GAIN.get('tilt',0))),3,'X')@Matrix.Rotation(math.radians(float(GAIN.get('tiltz',0))),3,'Z')@R0; pivot=c+R0.inverted()@Vector(((ql.x+qh.x)/2,(ql.y+qh.y)/2,ql.z+(qh.z-ql.z)*0.14)); ctr=h1
 elif mode=='torch': # nozzle forward (-Y), grip at hand
   R=Matrix.Rotation(math.radians(float(GAIN.get('tz',-90))),3,'Z'); pivot=Vector((c.x+ext.x*0.12,c.y,lo.z+ext.z*float(GAIN.get('gz',0.35)))); ctr=h1
 Wi=body.matrix_world.inverted()
