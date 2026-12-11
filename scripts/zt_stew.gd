@@ -189,9 +189,12 @@ func _drop_carry(carrier: Dictionary, escaped: bool = false) -> void:
 	v["pos"] = land
 	if escaped:
 		stat["esc"] += 1
+		carrier["push"] = ((carrier["pos"] as Vector3) - land).normalized() * 6.0
+		if jel() and v.get("shell") is Node3D:
+			_pud_escape(v, carrier, land)   # 果冻：布丁从怀里蹦出去，落地 Q 弹一下再"啵"地变回人
+			return
 		_revive(v, REVIVE_HP)
 		a._pop(land + Vector3(0, 2.2, 0), "挣脱了！", Color(0.6, 1.0, 0.6), true)
-		carrier["push"] = ((carrier["pos"] as Vector3) - land).normalized() * 6.0
 	else:
 		stat["drop"] += 1
 		v["dump"] = DROP_DUMP_T
@@ -201,7 +204,62 @@ func _drop_carry(carrier: Dictionary, escaped: bool = false) -> void:
 		if sh is Node3D and is_instance_valid(sh):
 			var tw: Tween = (sh as Node3D).create_tween()
 			tw.tween_property(sh, "position", land, 0.25).set_ease(Tween.EASE_IN)
+			if jel():
+				tw.parallel().tween_property(sh, "scale", Vector3.ONE, 0.25)
+				tw.tween_callback(a.jelly.pud_kick.bind(sh))   # 摔到地上 Q 弹一下
 		a._pop(land + Vector3(0, 2.0, 0), "掉下来了！", Color(1.0, 0.86, 0.3), true)
+
+
+# 果冻大乱炖：挣脱成功的演出（用户 2026-12-12：挣脱以后是什么场景没做）
+#   1. 布丁从扛人的人怀里猛地蹦出去，画一道弧落到 1 米多外，落地压扁 Q 弹（扛人的人被弹开、压扁一下）
+#   2. 在地上鼓两下，"啵"地一声炸开一团奶油色的果冻屑，人从里面弹出来（先拉长再回弹），短暂无敌
+func _pud_escape(v: Dictionary, carrier: Dictionary, land: Vector3) -> void:
+	var sh: Node3D = v["shell"]
+	if a.demo:
+		print("ZTESC t=", snappedf(float(a.clock), 0.1), " f=", Engine.get_process_frames(), " scr=", a.cam.unproject_position(land) if a.cam != null else Vector2.ZERO)
+	v["dump"] = 99.0          # 演出期间还算"布丁"：不能被扛、不动；不走 5 秒复活倒计时
+	v["pud_pop"] = true
+	v["pos"] = land
+	carrier["jqv"] = float(carrier.get("jqv", 0.0)) - 6.0   # 扛人的人被蹬开：整个人压扁一下
+	var m = a.jelly._mod(carrier)
+	if m != null:
+		m.wobble(5.0)
+	a._sfx_k("jellyBoing", -4.0)
+	var from: Vector3 = sh.position
+	var mid: Vector3 = (from + land) * 0.5 + Vector3(0, 1.6, 0)
+	var tw: Tween = sh.create_tween()
+	tw.tween_property(sh, "position", mid, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(sh, "scale", Vector3.ONE, 0.3)
+	tw.parallel().tween_property(sh, "rotation:y", sh.rotation.y + TAU, 0.42)
+	tw.tween_property(sh, "position", land, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(func():
+		a.jelly.pud_kick(sh)
+		a._sfx_k("impactSoft_heavy", -8.0)
+		a._fx_parts("smoke", land + Vector3(0, 0.2, 0), 4, 2.0, 0.8, 0.35, 0.5, 180.0, 0.3))
+	tw.tween_interval(0.35)
+	tw.tween_callback(_pud_burst.bind(v, "挣脱了！"))
+
+
+# 布丁"啵"地变回人（挣脱落地后、在地上 5 秒没人抱走时都走这里）
+func _pud_burst(v: Dictionary, txt: String) -> void:
+	v.erase("pud_pop")
+	var at: Vector3 = v["pos"]
+	var sh: Variant = v.get("shell")
+	if sh is Node3D and is_instance_valid(sh):
+		at = (sh as Node3D).global_position
+		v["pos"] = Vector3(at.x, 0.0, at.z)
+	a._burst(at + Vector3(0, 0.5, 0), Color(1.0, 0.86, 0.55), 22, 6.5)
+	a._burst(at + Vector3(0, 0.6, 0), Color(0.62, 0.32, 0.18), 10, 5.0)
+	a._fx_parts("smoke", at + Vector3(0, 0.5, 0), 7, 3.2, 1.2, 0.5, 1.0, 180.0, 0.3)
+	a._sfx_k("jellySquish", -3.0)
+	a._sfx_k("jellyBoing", -6.0)
+	_revive(v, REVIVE_HP)
+	v["safe"] = 1.2
+	v["jqv"] = 7.0   # 从布丁里弹出来：先拉长再 Q 弹回去
+	var m = a.jelly._mod(v)
+	if m != null:
+		m.wobble(6.0)
+	a._pop(at + Vector3(0, 2.2, 0), txt, Color(0.6, 1.0, 0.6), true)
 
 
 func _lift(carrier: Dictionary, v: Dictionary) -> void:
@@ -225,6 +283,8 @@ func near_dump(u: Dictionary, reach: float) -> Dictionary:
 	for o in units():
 		if team_of(o) == team_of(u) or not (o.get("carried_by", {}) as Dictionary).is_empty():
 			continue
+		if bool(o.get("pud_pop", false)):
+			continue   # 正在挣脱演出
 		if float(o.get("dump", 0.0)) <= 0.0 and not (jel() and a.jelly.liftable(o)):
 			continue   # 果冻大乱炖：被打瘫躺在地上的对手也能扛（不用打空血）
 		var d: float = (o["pos"] as Vector3).distance_to(u["pos"])
@@ -312,7 +372,7 @@ func rules(dt: float) -> void:
 					a.jelly.pud_wobble(sh, a.clock, 0.6)
 			# 被扛的人挣扎（人机每点一下汤圆也扭一下，看得出在挣）
 			if not is_same(v, a.chef):
-				if randf() < BOT_TAP_RATE * dt:
+				if randf() < BOT_TAP_RATE * dt * (6.0 if a.demo and OS.get_cmdline_user_args().has("--jesc") else 1.0):   # --jesc：录挣脱演出用，人机挣得快
 					v["esc"] = float(v.get("esc", 0.0)) + 1.0
 					punch(sh)
 					if jel():
@@ -327,6 +387,8 @@ func rules(dt: float) -> void:
 			if (u["pos"] as Vector3).distance_to(pot["pos"]) < COOK_R:
 				_cook(u, v, pot)
 			continue
+		if bool(u.get("pud_pop", false)):
+			continue   # 正在演挣脱（布丁飞出去、落地、变回人）
 		if float(u.get("dump", 0.0)) > 0.0 and (u.get("carried_by", {}) as Dictionary).is_empty():
 			u["dump"] = float(u["dump"]) - dt
 			var sh2: Variant = u.get("shell")
@@ -335,8 +397,11 @@ func rules(dt: float) -> void:
 				if jel():
 					a.jelly.pud_wobble(sh2, a.clock, 0.0, float(a.bots.find(u)) * 0.7)
 			if float(u["dump"]) <= 0.0:
-				_revive(u, REVIVE_HP)
-				a._pop((u["pos"] as Vector3) + Vector3(0, 2.2, 0), "复活了！", Color(0.6, 1.0, 0.6), true)
+				if jel():
+					_pud_burst(u, "复活了！")   # 布丁"啵"地变回人
+				else:
+					_revive(u, REVIVE_HP)
+					a._pop((u["pos"] as Vector3) + Vector3(0, 2.2, 0), "复活了！", Color(0.6, 1.0, 0.6), true)
 	var s0: int = a.held
 	var s1: int = a.held_e
 	if s0 >= WIN or s1 >= WIN or (a.match_t <= 0.0 and s0 != s1):
