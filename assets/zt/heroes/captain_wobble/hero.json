@@ -1,0 +1,31 @@
+{
+  "id": "captain_wobble",
+  "name": "Captain Wobble",
+  "model": "res://assets/zt/heroes/captain_wobble/captain_wobble.glb",
+  "height_m": 1.0,
+  "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "run",
+    "attack": "attack",
+    "hit": "hit",
+    "die": "die",
+    "cheer": "cheer",
+    "lobby": "lobby_idle"
+  },
+  "attack_fire_s": 0.233,
+  "style": "melee",
+  "lobby_yaw_deg": 20.0,
+  "toon": {
+    "shadow_level": 0.8,
+    "lit_level": 1.04,
+    "wrap_soft": 0.55,
+    "rim_strength": 0.22,
+    "saturation": 0.95
+  },
+  "attack_label": "果冻模具拳",
+  "price": 0,
+  "rarity": 1,
+  "about": "樱桃果冻队长，戴果冻模具拳套正面硬刚。",
+  "battle_head_scale": 0.85
+}

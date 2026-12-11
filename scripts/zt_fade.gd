@@ -153,9 +153,11 @@ const BOOT_BG := Color(0.0196, 0.0235, 0.1059)
 const BOOT_HOLD: float = 4.2
 const LOAD_T: float = 4.4      # 加载画面进度走满用的时间
 # 加载画面底部的追逐小剧场：偷奶酪的老鼠在前面跑，主厨在后面追，跑到哪进度就到哪
-const RUN_RAT: String = "res://assets/zt/bots/bomber.glb"
-const RUN_CHEF: String = "res://assets/zt/hero_chef_v5.glb"
-const RUN_CHEESE: String = "res://assets/zt/ui/lobby_c/cheese.png"
+# 加载条下的小剧场：Fizzy 抱着一块布丁跑，Captain Wobble 在后面追（游戏里真正的 3D 甜品英雄 + 跑步动作）
+const RUN_RAT: String = "res://assets/zt/heroes/fizzy/fizzy.glb"
+const RUN_CHEF: String = "res://assets/zt/heroes/captain_wobble/captain_wobble.glb"
+const RUN_PUDDING: String = "res://assets/zt/kenney/pudding.glb"
+const CHASE_ON: bool = true
 var boot_on: bool = false
 
 const BOOT_SHADER = """
@@ -304,13 +306,13 @@ func _splash() -> void:
 		lt.texture = load(logo_path)
 		lt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		lt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		lt.size = Vector2(420, 210)
+		lt.size = Vector2(340, 170)   # 新加载海报左边站着 Fizzy，logo 缩小贴左上角，别挡住角色的头
 		logo = lt
 	else:
 		var ll := _splash_label("果冻大乱斗", 92, Color(1.0, 0.84, 0.18), 22, font)
 		ll.size = Vector2(420, 120)
 		logo = ll
-	logo.position = Vector2(36, 22)
+	logo.position = Vector2(24, 10) if logo is TextureRect else Vector2(36, 22)
 	logo.pivot_offset = logo.size * 0.5
 	logo.rotation_degrees = -4.0
 	logo.scale = Vector2.ZERO
@@ -411,7 +413,15 @@ func _chase_actor(root: Node3D, path: String, h: float, speed: float) -> Node3D:
 	root.add_child(holder)
 	var m: Node3D = (load(path) as PackedScene).instantiate()
 	holder.add_child(m)
-	_chase_fit(m, h)
+	if path.begins_with("res://assets/zt/heroes/"):
+		# 甜品英雄是蒙皮网格，包围盒不准：按 hero.json 的原始身高缩放，脚本来就在 y=0
+		var hj: String = path.get_base_dir() + "/hero.json"
+		var zh = load("res://assets/zt/heroes/zt_hero.gd")
+		var def: Dictionary = zh.load_def(hj) if FileAccess.file_exists(hj) else {}
+		m.scale = Vector3.ONE * h / maxf(float(def.get("height_m", 1.0)), 0.1)
+		zh.apply_toon(m, def.get("toon", {}))
+	else:
+		_chase_fit(m, h)
 	holder.rotation.y = deg_to_rad(68.0)
 	var aps: Array = m.find_children("*", "AnimationPlayer", true, false)
 	if aps.size() > 0:
@@ -425,7 +435,7 @@ func _chase_actor(root: Node3D, path: String, h: float, speed: float) -> Node3D:
 
 func _chase(sp: Control) -> Dictionary:
 	# 用游戏里真正的 3D 模型，在进度条上方演一段“主厨追偷奶酪的老鼠”
-	if not (ResourceLoader.exists(RUN_RAT) and ResourceLoader.exists(RUN_CHEF)):
+	if not CHASE_ON or not (ResourceLoader.exists(RUN_RAT) and ResourceLoader.exists(RUN_CHEF)):
 		return {}
 	var vp := SubViewport.new()
 	vp.size = Vector2i(2560, 600)
@@ -452,20 +462,26 @@ func _chase(sp: Control) -> Dictionary:
 	sun.rotation_degrees = Vector3(-42, 28, 0)
 	sun.light_energy = 1.15
 	root.add_child(sun)
-	var rat: Node3D = _chase_actor(root, RUN_RAT, 1.15, 1.5)
-	var chef: Node3D = _chase_actor(root, RUN_CHEF, 1.7, 1.15)
+	var rat: Node3D = _chase_actor(root, RUN_RAT, 1.3, 1.05)
+	var chef: Node3D = _chase_actor(root, RUN_CHEF, 1.45, 1.0)
 	var cheese: Node3D = null
-	if rat != null and ResourceLoader.exists(RUN_CHEESE):
+	if rat != null and ResourceLoader.exists(RUN_PUDDING):
 		cheese = Node3D.new()
+		var pm: Node3D = (load(RUN_PUDDING) as PackedScene).instantiate()
+		cheese.add_child(pm)
+		_chase_fit(pm, 0.27)
+		pm.set_meta("s0", pm.scale.x)
+		# Kenney 布丁原本是焦糖色，染成粉色果冻（贴图/明暗不变，只乘颜色）
+		for mn in pm.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = mn
+			for si in mi.mesh.get_surface_count():
+				var m0: Material = mi.get_active_material(si)
+				if m0 is StandardMaterial3D:
+					var m1: StandardMaterial3D = m0.duplicate()
+					m1.albedo_color = m1.albedo_color * Color(1.0, 0.55, 0.72)
+					mi.set_surface_override_material(si, m1)
 		rat.add_child(cheese)
-		var cs := Sprite3D.new()
-		cs.texture = load(RUN_CHEESE)
-		cs.pixel_size = 0.5 / float(maxi(cs.texture.get_height(), 1))
-		cs.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		cs.shaded = false
-		cs.position.y = 0.25
-		cheese.add_child(cs)
-		cheese.position = Vector3(0, 1.12, 0)
+		cheese.position = Vector3(0, 0.3, 0.34)
 	var view := TextureRect.new()
 	view.texture = vp.get_texture()
 	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -477,8 +493,8 @@ func _chase(sp: Control) -> Dictionary:
 	view.anchor_bottom = 1.0
 	view.offset_left = -640.0
 	view.offset_right = 640.0
-	view.offset_top = -92.0 - 300.0 + 104.0
-	view.offset_bottom = -92.0 + 104.0
+	view.offset_top = -92.0 - 300.0 + 96.0
+	view.offset_bottom = -92.0 + 96.0
 	view.modulate.a = 0.0
 	sp.add_child(view)
 	return {"view": view, "rat": rat, "chef": chef, "cheese": cheese, "t0": Time.get_ticks_msec()}
@@ -498,8 +514,11 @@ func _chase_at(c: Dictionary, p: float) -> void:
 	var cheese: Node3D = c["cheese"]
 	if cheese != null:
 		var t: float = float(Time.get_ticks_msec() - int(c["t0"])) / 1000.0
-		cheese.position.y = 1.12 + absf(sin(t * 9.0)) * 0.10
-		cheese.rotation.z = sin(t * 9.0) * 0.18
+		# 抱在胸前，跟着跑步一颠一颠
+		cheese.position = Vector3(0.0, 0.3 + absf(sin(t * 7.0)) * 0.04, 0.34)
+		# 布丁 Q 弹：上下压扁拉长
+		var w: float = sin(t * 14.0) * 0.09
+		cheese.get_child(0).scale = Vector3(1.0 - w * 0.5, 1.0 + w, 1.0 - w * 0.5) * cheese.get_child(0).get_meta("s0", 1.0)
 
 
 func _set_r(v: float) -> void:
