@@ -68,6 +68,22 @@ const CHEESE_MAP_BIG: Array = [
 	"......B...........B.....",
 	"......BB....Tgg..BB.gg..",
 	"...................ggg.."]
+# 糖果市集（糖果争霸第 2 张）果冻样板布局（2026-12-12 用户在卡片上同意）：照荒野乱斗 / OvenSmash，障碍物连成 3–4 格的墙和成排草丛，
+# 不再一格一格散着摆；方块 12、叠块 2、岛台 8 格和原图一样，关于中心点对称（两队公平），出生点和金锅位置不变。只在单机、原玩法用
+const CHEESE_MAP_JELLY_B: Array = [
+	"gggg....................",
+	".............ggg........",
+	".............CCC........",
+	"...CCCT...IIII..........",
+	"...ggg..................",
+	".g....................g.",
+	".g.....H....O.........g.",
+	".g....................g.",
+	"..................ggg...",
+	"..........IIII...TCCC...",
+	"........CCC.............",
+	"........ggg.............",
+	"....................gggg"]
 # 奶酪足球 3v3 大地图 24 × 13：两边球门在左右墙正中，障碍物关于场地中心点对称（两队公平）
 const SOCCER_MAP_BIG: Array = [
 	"......ggg...............",
@@ -2596,7 +2612,7 @@ func _cheese_block(holder: Node3D, kind: String, c: Vector2i) -> void:
 		var a: Node3D = null
 		if not jtheme.is_empty() and JellyMap.file("jelly_cube", "") != "":
 			# 果冻主题：木箱换成果冻方块（没有正式模型时临时用蛋糕；蛋糕是圆的，按一格宽、到胸口高放）
-			a = _c3_model(holder, JellyMap.cube(jtheme, cr_f), Vector3(1.72, 1.40, 1.72), Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))   # 正式果冻方块是方的，摆正（用户要整齐）
+			a = _c3_model(holder, JellyMap.cube(jtheme, cr_f), Vector3(1.96, 1.40, 1.96) if JellyMap.has_own("jelly_cube") else Vector3(1.72, 1.40, 1.72), Vector3.ZERO, 0.0 if JellyMap.has_own("jelly_cube") else float(hsh % 60))   # 正式果冻方块是方的，摆正（用户要整齐）
 		else:
 			a = _c3_model(holder, cr_f, Vector3(1.72, 1.72, 1.72), Vector3(0.0, 0.0, 0.0), 0.0)
 		# 核对影片：影片里是一格一只大木箱，没有旁边的小木箱
@@ -2833,6 +2849,8 @@ func _build_map() -> void:
 	var rows: Array = maps[(stage - 1) % maps.size()]
 	if big_map:
 		rows = GUARD_MAP_BIG if mode == "guard" else (SOCCER_MAP_BIG if mode == "soccer" else CHEESE_MAP_BIG)
+		if mode == "cheese" and stage == 2 and rule == "" and net == null and not jtheme.is_empty():
+			rows = CHEESE_MAP_JELLY_B
 	c3_rows = rows
 	_jelly_decals(rows)
 	_jelly_floor_patches(rows)
