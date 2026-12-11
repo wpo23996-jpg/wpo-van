@@ -71,7 +71,8 @@ func _ready() -> void:
 signal splash_done
 var splash_on: bool = false
 
-const TIPS: Array = ["蜂蜜加辣椒，触发焦糖炙烤暴击！", "奶酪争霸：抢到 10 块奶酪并守住就获胜。", "被击倒会掉落身上的奶酪，小心行事。", "大招攒满后再放，一口气扭转战局。"]
+# 加载提示（2026-12-12 界面果冻化：换成果冻主题；只写人机和联机都成立的规则）
+const TIPS: Array = ["果冻大乱炖：把打倒的对手扛回自家锅里，先下锅 5 个就赢！", "钻进草丛就能隐身，对手走近才会发现你。", "离开战斗一会儿，血量会慢慢回满。", "大招攒满再放，一口气把对手打得晃晃悠悠！"]
 
 
 # 背景音乐（Komiku，CC0）：大厅一首、战斗一首，跟着当前场景自动换，换的时候淡出淡入
@@ -126,9 +127,9 @@ var snd_players: Array = []
 func _snd(n: String) -> void:
 	# 过场层自己的音效（启动、倒数、开战）；设置里关了声音就不响
 	if snd_players.is_empty():
-		var files: Dictionary = {"pop": "pluck_002.wav", "open": "open_001.wav", "count": "bong_001.wav", "tick": "tick_002.wav", "go": "jingle_go.ogg", "whoosh": "maximize_006.wav", "sting": "jingle_found.ogg"}
+		var files: Dictionary = {"pop": "pluck_002.wav", "open": "open_001.wav", "count": "bong_001.wav", "tick": "tick_002.wav", "go": "jingle_go.ogg", "whoosh": "maximize_006.wav", "sting": "jingle_found.ogg", "boing": "res://assets/zt/sfx/k/jellyBoing_001.ogg"}
 		for k in files:
-			var fp: String = "res://assets/zt/sfx/ui/" + String(files[k])
+			var fp: String = String(files[k]) if String(files[k]).begins_with("res://") else "res://assets/zt/sfx/ui/" + String(files[k])
 			if ResourceLoader.exists(fp):
 				snd[k] = load(fp)
 		for i in 4:
@@ -210,12 +211,25 @@ func _boot() -> void:
 	var bm := ShaderMaterial.new()
 	bm.shader = sh
 	pic.material = bm
-	bt.add_child(pic)
+	# 徽章外面套一层：扫光那一下整块像果冻一样“啵”地晃一下（推近用 pic 自己的 scale，互不干扰）
+	var wob := Control.new()
+	wob.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wob.pivot_offset = vs * 0.5
+	bt.add_child(wob)
+	wob.add_child(pic)
 	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(pic, "scale", Vector2(1.22, 1.22), BOOT_HOLD).from(Vector2.ONE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("sweep", v), 0.1, 0.9, 0.85).set_delay(0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(_snd.bind("sting")).set_delay(0.75)
+	tw.tween_callback(_snd.bind("boing")).set_delay(0.75)
+	var wt := create_tween()
+	wt.tween_interval(0.72)
+	wt.tween_property(wob, "scale", Vector2(1.06, 0.93), 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	wt.tween_property(wob, "scale", Vector2(0.97, 1.04), 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	wt.tween_property(wob, "scale", Vector2(1.015, 0.99), 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	wt.tween_property(wob, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("glow", v), 0.0, 0.22, 0.3).set_delay(1.45)
 	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("glow", v), 0.22, 0.0, 0.6).set_delay(1.75)
 	tw.tween_method(func(v: float) -> void: bm.set_shader_parameter("sweep", v), 0.1, 0.9, 0.7).set_delay(3.05).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

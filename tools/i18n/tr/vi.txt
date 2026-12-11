@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 bản thử
 932|Mình đang chơi Jelly Rumble! Vào loạn đấu cùng mình nhé!
 933|Nhập mã mời #{0} của mình ở Tạo nhân vật → Gói nổi bật. Sau trận đầu tiên, cả hai ta đều nhận gói Anh Hùng Ngôi Sao.
+934|Jelly Stew: vác đối thủ bị hạ gục về nồi của bạn. Ai bỏ đủ 5 trước sẽ thắng!
+935|Nấp vào bụi cỏ để tàng hình. Đối thủ chỉ thấy bạn khi đến gần.
+936|Tránh xa giao tranh một lúc, máu sẽ hồi lại.
+937|Để tuyệt chiêu đầy rồi hãy tung, khiến đối thủ lắc lư!

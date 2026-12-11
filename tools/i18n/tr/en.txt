@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 Beta
 932|I'm playing Jelly Rumble! Come wobble and brawl with me!
 933|Enter my invite code #{0} under Create → Featured Bundles. After your first match, we both get the Star Hero Bundle.
+934|Jelly Stew: carry knocked-out foes to your pot. First to pot 5 wins!
+935|Hide in bushes to turn invisible. Foes only spot you up close.
+936|Stay out of the fight for a bit and your health refills.
+937|Save your Super until it's full, then send foes wobbling!

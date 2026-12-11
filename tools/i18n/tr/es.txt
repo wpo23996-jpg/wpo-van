@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 beta
 932|¡Estoy jugando a Jelly Rumble! ¡Ven a pelear conmigo!
 933|Introduce mi código de invitación #{0} en Crear → Lotes destacados. Tras tu primera partida, los dos recibimos el lote Héroe Estelar.
+934|Jelly Stew: lleva a los rivales derribados a tu olla. ¡El primero en meter 5 gana!
+935|Escóndete en los arbustos para volverte invisible. Solo te ven de cerca.
+936|Aléjate un rato del combate y tu salud se recuperará.
+937|Guarda tu Súper hasta que esté lleno y ¡haz temblar a tus rivales!

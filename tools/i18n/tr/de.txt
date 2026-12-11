@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 Beta
 932|Ich spiele Jelly Rumble! Komm und wackel-prügel mit!
 933|Gib meinen Einladungscode #{0} unter Erstellen → Top-Bundles ein. Nach deinem ersten Match bekommen wir beide das Sternenheld-Bundle.
+934|Jelly Stew: Trag besiegte Gegner zu deinem Topf. Wer zuerst 5 reinwirft, gewinnt!
+935|Versteck dich im Gebüsch und werde unsichtbar. Gegner sehen dich nur aus der Nähe.
+936|Halte dich kurz aus dem Kampf raus, dann füllt sich deine Gesundheit wieder auf.
+937|Spar dir das Super, bis es voll ist – dann bringst du alle zum Wackeln!

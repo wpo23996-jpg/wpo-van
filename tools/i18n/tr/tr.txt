@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 Beta
 932|Jelly Rumble oynuyorum! Gel birlikte kapışalım!
 933|Davet kodum #{0} kodunu Oluştur → Öne Çıkan Paketler bölümüne gir. İlk maçından sonra ikimiz de Yıldız Kahraman paketini alırız.
+934|Jelly Stew: Yere serilen rakipleri kendi tenceresine taşı. 5'i ilk atan kazanır!
+935|Görünmez olmak için çalılara saklan. Rakipler seni ancak yakından görür.
+936|Bir süre savaştan uzak dur, canın yeniden dolsun.
+937|Süper'in dolana kadar bekle, sonra rakipleri jöle gibi salla!

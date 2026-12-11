@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 Beta
 932|Aku lagi main Jelly Rumble! Ayo tawuran bareng!
 933|Masukkan kode undanganku #{0} di Buat → Paket Pilihan. Setelah pertandingan pertamamu, kita berdua dapat Paket Pahlawan Bintang.
+934|Jelly Stew: bawa lawan yang tumbang ke pancimu. Yang pertama memasukkan 5 menang!
+935|Bersembunyi di semak untuk jadi tak terlihat. Lawan hanya melihatmu dari dekat.
+936|Menjauhlah dari pertarungan sebentar, darahmu akan pulih.
+937|Simpan Super sampai penuh, lalu buat lawan bergoyang!

@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 bêta
 932|Je joue à Jelly Rumble ! Viens te bagarrer avec moi !
 933|Entre mon code d'invitation #{0} dans Créer → Packs à la une. Après ton premier match, on reçoit tous les deux le pack Héros stellaire.
+934|Jelly Stew : porte les adversaires K.O. jusqu'à ta marmite. Le premier à 5 gagne !
+935|Cache-toi dans les buissons pour devenir invisible. On ne te voit que de près.
+936|Reste un moment hors du combat et ta santé se recharge.
+937|Garde ton Super jusqu'à ce qu'il soit plein, puis fais trembloter tes adversaires !

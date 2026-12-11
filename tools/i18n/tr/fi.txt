@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 beta
 932|Pelaan Jelly Rumblea! Tule mukaan mähinään!
 933|Syötä kutsukoodini #{0} kohdassa Luo → Suositut paketit. Ensimmäisen ottelusi jälkeen saamme molemmat Tähtisankari-paketin.
+934|Jelly Stew: kanna kaatuneet vastustajat omaan pataasi. Ensimmäinen viiteen voittaa!
+935|Piiloudu pensaisiin, niin muutut näkymättömäksi. Vastustajat huomaavat sinut vain läheltä.
+936|Pysy hetki poissa taistelusta, niin terveytesi palautuu.
+937|Säästä superisku, kunnes se on täynnä – ja saa vastustajat hyllymään!

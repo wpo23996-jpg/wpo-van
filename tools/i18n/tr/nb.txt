@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 beta
 932|Jeg spiller Jelly Rumble! Bli med og slåss!
 933|Skriv inn invitasjonskoden min #{0} under Lag → Utvalgte pakker. Etter din første kamp får vi begge Stjernehelt-pakken.
+934|Jelly Stew: bær utslåtte motstandere til gryta di. Førstemann til 5 vinner!
+935|Gjem deg i buskene for å bli usynlig. Motstanderne ser deg bare på nært hold.
+936|Hold deg unna kampen en stund, så fylles helsen opp igjen.
+937|Spar Super-angrepet til det er fullt, og få motstanderne til å vaie!

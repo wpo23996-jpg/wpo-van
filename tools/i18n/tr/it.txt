@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 beta
 932|Sto giocando a Jelly Rumble! Vieni a fare a botte con me!
 933|Inserisci il mio codice invito #{0} in Crea → Pacchetti in evidenza. Dopo la tua prima partita, riceviamo entrambi il pacchetto Eroe Stellare.
+934|Jelly Stew: porta gli avversari K.O. nella tua pentola. Chi ne mette 5 per primo vince!
+935|Nasconditi nei cespugli per diventare invisibile. Ti vedono solo da vicino.
+936|Resta un po' fuori dal combattimento e la salute si ricarica.
+937|Tieni la Super finché non è piena, poi fai traballare tutti!

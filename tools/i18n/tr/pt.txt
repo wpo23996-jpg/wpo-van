@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 beta
 932|Estou jogando Jelly Rumble! Vem brigar comigo!
 933|Digite meu código de convite #{0} em Criar → Pacotes em destaque. Depois da sua primeira partida, nós dois ganhamos o pacote Herói Estelar.
+934|Jelly Stew: leve os rivais nocauteados para a sua panela. Quem colocar 5 primeiro vence!
+935|Esconda-se nos arbustos para ficar invisível. Os rivais só te veem de perto.
+936|Fique um pouco fora da luta e sua vida se recupera.
+937|Guarde o seu Super até encher e deixe os rivais balançando!

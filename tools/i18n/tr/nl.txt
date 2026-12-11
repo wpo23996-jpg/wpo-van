@@ -932,3 +932,7 @@
 931|Jelly Rumble V1 bèta
 932|Ik speel Jelly Rumble! Kom mee knokken!
 933|Vul mijn uitnodigingscode #{0} in bij Maken → Uitgelichte bundels. Na je eerste potje krijgen we allebei de Sterrenheld-bundel.
+934|Jelly Stew: draag uitgeschakelde tegenstanders naar je pan. Wie het eerst 5 erin heeft, wint!
+935|Verstop je in de struiken om onzichtbaar te worden. Tegenstanders zien je alleen van dichtbij.
+936|Blijf even uit het gevecht en je gezondheid vult zich weer aan.
+937|Wacht tot je Super vol is en laat ze dan allemaal wiebelen!
