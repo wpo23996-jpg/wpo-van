@@ -14,5 +14,5 @@ cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); sc.collection.objects.l
 cam.data.type='ORTHO'; cam.data.ortho_scale=1.6
 # character faces -Y; battle camera sits "south" of player looking north-down; character turned to face right (+X) like in game
 for r_ in [o for o in sc.objects if o.parent is None]: r_.rotation_mode='XYZ'; r_.rotation_euler.z+=math.radians(float(A[4]) if len(A)>4 else 90)
-t=math.radians(55); cam.location=Vector((0,-6*math.cos(t),0.4+6*math.sin(t))); cam.rotation_euler=(math.radians(90-55),0,0)
+t=math.radians(float(A[5]) if len(A)>5 else 55); cam.location=Vector((0,-6*math.cos(t),0.4+6*math.sin(t))); cam.rotation_euler=(math.radians(90-55),0,0)
 sc.render.engine='CYCLES'; sc.cycles.samples=12; sc.render.resolution_x=500; sc.render.resolution_y=500; sc.render.filepath=A[1]; bpy.ops.render.render(write_still=True)

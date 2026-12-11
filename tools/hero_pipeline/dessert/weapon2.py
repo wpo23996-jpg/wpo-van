@@ -35,7 +35,7 @@ if 'bright' in GAIN or 'metal' in GAIN or 'lift' in GAIN:
       if n.type=='BSDF_PRINCIPLED' and 'metal' in GAIN:
         n.inputs['Metallic'].default_value=float(GAIN['metal']); n.inputs['Roughness'].default_value=0.35
 if mode in ('glove','glove2'):   # long axis z along hand direction, centered a bit past the wrist
-  R=Vector((0,0,1)).rotation_difference(d).to_matrix(); ctr=h0+d*(L*0.45); pivot=c
+  R=Vector((0,0,1)).rotation_difference(d).to_matrix()@(Matrix.Rotation(math.pi,3,'X') if 'flip' in GAIN else Matrix.Identity(3)); ctr=h0+d*float(GAIN.get('gc',L*0.45)); pivot=c
 elif mode=='hold':  # upright object in fist (can)
   R=Matrix.Identity(3); ctr=h1+d*0.01; pivot=c
 elif mode=='cane':  # vertical, top 15% at the hand
@@ -46,18 +46,31 @@ elif mode in ('wand','scoop','tray'):  # upright, grip near the bottom at the fi
   Q=[R0@(p-c) for p in P]; ql=Vector([min(q[i] for q in Q) for i in range(3)]); qh=Vector([max(q[i] for q in Q) for i in range(3)])
   R=R0; pivot=c+R0.inverted()@Vector(((ql.x+qh.x)/2,(ql.y+qh.y)/2,ql.z+(qh.z-ql.z)*0.14)); ctr=h1
 elif mode=='torch': # nozzle forward (-Y), grip at hand
-  R=Matrix.Rotation(math.radians(-90),3,'Z'); pivot=Vector((c.x+ext.x*0.12,c.y,lo.z+ext.z*0.35)); ctr=h1
+  R=Matrix.Rotation(math.radians(float(GAIN.get('tz',-90))),3,'Z'); pivot=Vector((c.x+ext.x*0.12,c.y,lo.z+ext.z*float(GAIN.get('gz',0.35)))); ctr=h1
 Wi=body.matrix_world.inverted()
 if mode=='glove2':
   pass
+if mode in ('glove','glove2'):
+  import bmesh as _bm
+  _b=_bm.new(); _b.from_mesh(w.data); _bm.ops.remove_doubles(_b,verts=_b.verts,dist=1e-5)
+  _r=_bm.ops.holes_fill(_b,edges=_b.edges,sides=0); _b.to_mesh(w.data); _b.free(); w.data.update(); print('CAPPED',len(_r['faces']))
+  P=[w.matrix_world@v.co for v in w.data.vertices]
 for v,p in zip(w.data.vertices,P):
   v.co=Wi@(T@(ctr+R@((p-pivot)*s)))
+if mode in ('glove','glove2'):
+  # shrink the bare hand (and fingers) toward the wrist so it sits inside the glove
+  Bi=body.matrix_world.inverted()
+  for hn in ([HB,HB.replace('Right','Left').replace('.R','.L')] if mode=='glove2' else [HB]):
+    ids=[g.index for g in body.vertex_groups if g.name==hn or (g.name.startswith(hn) and g.name!=hn) or (hn.endswith('Hand') and g.name.startswith(hn))]
+    hb_=arm.data.bones[hn]; wr=Bi@(W@hb_.head_local); tp=Bi@(W@hb_.tail_local); cc=wr+(tp-wr)*0.5
+    for v in body.data.vertices:
+      if sum(g.weight for g in v.groups if g.group in ids)>0.4: v.co=cc+(v.co-cc)*0.45
 w.matrix_world=body.matrix_world.copy()
 g=w.vertex_groups.new(name=HB); g.add(list(range(len(w.data.vertices))),1.0,'REPLACE')
 if mode=='glove2':
   HL=HB.replace('Right','Left').replace('.R','.L'); Mp2,Mr2=bonemats(HL); T2=Mr2@Mp2.inverted(); pl=arm.pose.bones[HL]; l0=W@pl.head; l1=W@pl.tail; dl=(l1-l0).normalized()
   w2=w.copy(); w2.data=w.data.copy(); bpy.context.scene.collection.objects.link(w2)
-  Rl=Vector((0,0,1)).rotation_difference(dl).to_matrix(); cl=l0+dl*(L*0.45)
+  Rl=Vector((0,0,1)).rotation_difference(dl).to_matrix()@(Matrix.Rotation(math.pi,3,'X') if 'flip' in GAIN else Matrix.Identity(3)); cl=l0+dl*float(GAIN.get('gc',L*0.45))
   for v,p in zip(w2.data.vertices,P):
     q=(p-pivot)*s; q.x=-q.x; v.co=Wi@(T2@(cl+Rl@q))
   import bmesh; bm=bmesh.new(); bm.from_mesh(w2.data); bmesh.ops.reverse_faces(bm,faces=bm.faces); bm.to_mesh(w2.data); bm.free()

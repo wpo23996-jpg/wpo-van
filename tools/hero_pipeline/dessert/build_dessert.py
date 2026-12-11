@@ -76,6 +76,22 @@ for v in body.data.vertices:
   cur=next((ge.weight for ge in v.groups if ge.group==HG.index),0.0)
   HG.add([v.index],cur*(1-t)+t,'REPLACE'); nseal+=1
 print('SEALED',nseal,'hz0',hz0)
+_sk=next((x[6:] for x in A[4:] if x.startswith('skirt=')),None)
+if _sk:
+  # skirt: hand most thigh weight to the hips inside the skirt band so the hem doesn't shred when legs swing
+  z0f,z1f,fr=[float(x) for x in _sk.split(',')]
+  HZ=body.vertex_groups.get(P+'Hips'); LG=[g.index for g in body.vertex_groups if any(k in g.name for k in ('UpperLeg','UpLeg','Thigh'))]
+  BZ0,BZ1=BH[0].z,BH[1].z; nsk=0
+  for v in body.data.vertices:
+    zf=((body.matrix_world@v.co).z-BZ0)/(BZ1-BZ0)
+    if zf<z0f-0.06 or zf>z1f: continue
+    t=min(1.0,max(0.0,(zf-(z0f-0.06))/0.06))*fr
+    mv=0.0
+    for ge in v.groups:
+      if ge.group in LG: mv+=ge.weight*t; ge.weight*=(1-t)
+    if mv>0:
+      cur=next((ge.weight for ge in v.groups if ge.group==HZ.index),0.0); HZ.add([v.index],cur+mv,'REPLACE'); nsk+=1
+  print('SKIRT',nsk)
 # skin the head rigidly to the Head bone and join into the body mesh
 mw=head.matrix_world.copy(); bi=body.matrix_world.inverted()
 for v in head.data.vertices: v.co=bi@(mw@v.co)
@@ -185,6 +201,13 @@ TAME={'Spine':0.55,'Spine1':0.55,'Spine2':0.55,'Neck':0.35,'Head':0.35}
 if MX or EXT:
   _ab=float(next((x[4:] for x in A[4:] if x.startswith('abd=')),10)); ABD={'LeftArm':-_ab,'RightArm':_ab}; TAME={'Hips':0.8,'Spine':0.7,'Spine1':0.7,'Spine2':0.7,'Neck':0.4,'Head':0.35}
 TB=arm.data.bones
+LEGT={'lobby_idle':0.35,'idle':0.5}
+for x in A[4:]:
+  if x.startswith('legt='): v=float(x[5:]); LEGT={'lobby_idle':v,'idle':v+0.15}
+LEGB=('LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot')
+FEET=[n for n in order if MAP.get(n.replace(P,''),n.replace(P,'')) in ('LeftFoot','RightFoot') or n.replace(P,'') in ('LeftFoot','RightFoot')]
+restFZ=min((TW@TB[n].head_local).z for n in FEET)
+print('FEET',FEET)
 for sa in SA:
   f0,f1=[int(x) for x in sa.frame_range]
   MXWIN={'attack':(28,44),'attack2':(30,46),'die':(30,84)}
@@ -205,6 +228,8 @@ for sa in SA:
         qa=qTW.inverted()@qt
         bn_=n.replace(P,'')
         tk=0.0 if any(k in bn_ for k in ('Index','Middle','Ring','Pinky','Thumb')) else TAME.get(bn_)
+        _lt=LEGT.get(sa.name.split('.')[0])
+        if _lt is not None and MAP.get(bn_,bn_) in LEGB: tk=_lt
         if tk is not None:
           qr=rotq(b.matrix_local); qa=qr.slerp(qa,tk)
       else:
@@ -225,7 +250,15 @@ for sa in SA:
       basis=base.inverted()@Mb if b.parent else b.matrix_local.inverted()@Mb
       pb.matrix_basis=basis
       pb.keyframe_insert('rotation_quaternion',frame=f-f0+1)
-      if n==P+'Hips': pb.keyframe_insert('location',frame=f-f0+1)
+      if n==P+'Hips' and sa.name.split('.')[0] not in LEGT: pb.keyframe_insert('location',frame=f-f0+1)
+    if sa.name.split('.')[0] in LEGT:
+      # straightened legs: lift hips so the lower foot stays on the floor
+      fz=min((TW@M[n].to_translation()).z for n in FEET)
+      dz=restFZ-fz
+      hn=P+'Hips'; hb=TB[hn]; Mh=M[hn].copy()
+      Mh.translation=Mh.translation+TW.inverted().to_3x3()@Vector((0,0,dz))
+      arm.pose.bones[hn].matrix_basis=hb.matrix_local.inverted()@Mh
+      arm.pose.bones[hn].keyframe_insert('location',frame=f-f0+1)
   print('ACT',ta.name,f0,f1)
 for o in new: bpy.data.objects.remove(o)
 for a in SA: bpy.data.actions.remove(a)
