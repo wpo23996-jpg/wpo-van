@@ -11,17 +11,17 @@
 10|Grab the Cheese + Raids
 11|Chef Freestyle (Chef Strikes Back)
 12|Endless Rat Swarm + Global Ranking
-13|Front Prep Counter
-14|Grill Back Alley
-15|Cold Storage Hall
-16|Bakery Workshop
-17|Seafood Stall
-18|Midnight Kitchen
-19|Golden Soup Hall
-20|Spice Market
-21|Cheese Cellar
-22|Green Kitchen
-23|Hot Oven Field
+13|Dessert Counter
+14|Caramel Alley
+15|Ice Cream Vault
+16|Cake Bakery
+17|Soda Docks
+18|Midnight Candy Factory
+19|Golden Pudding Hall
+20|Candy Market
+21|Gummy Cellar
+22|Matcha Pitch
+23|Lava Cake Arena
 24|Custard Keep
 25|Candy Hoard
 26|Jiggle Kick
@@ -72,7 +72,7 @@
 71|Custom Character
 72|300 Gems
 73|Choose Battle
-74|Chef Pass
+74|Jelly Pass
 75|Tower Workshop
 76|Chef Shop
 77|Rookie Chef
@@ -907,12 +907,12 @@
 906|The Rat King turned on us! Feed it cheese to win it back
 907|The enemy bribed the Rat King! Feed it cheese to win it back
 908|Swap Jelly
-909|Jiggle Kick · Splash a foe with Swap Soup and drive their body for 8s
-910|Splash Swap Soup to drive a foe's body. First to 2 goals wins!
+909|Jiggle Kick · Hit a foe with Swap Jelly and drive their body for 8s
+910|Throw Swap Jelly to drive a foe's body. First to 2 goals wins!
 911|Splash a foe, swap bodies!
-912|A bowl of Swap Soup appeared!
-913|Got Swap Soup!
-914|Got Swap Soup! Tap attack to splash a foe and swap bodies for 8s
+912|A Swap Jelly appeared!
+913|Got Swap Jelly!
+914|Got Swap Jelly! Tap attack to throw it at a foe and swap bodies for 8s
 915|Missed
 916|Hit! You're driving {0}'s body for 8s
 917|You got splashed! You're driving {0}'s body for 8s
@@ -927,7 +927,7 @@
 926|Served {0} dishes in a row
 927|Cooked a dish
 928|Bribed the Rat King
-929|Swap Soup hit
+929|Swap Jelly hit
 930|Jelly Rumble
 931|Jelly Rumble V1 Beta
 932|I'm playing Jelly Rumble! Come wobble and brawl with me!

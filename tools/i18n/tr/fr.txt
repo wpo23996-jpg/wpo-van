@@ -11,17 +11,17 @@
 10|Course au fromage + raids
 11|Chef en liberté (la riposte du chef)
 12|Vague de rats sans fin + classement mondial
-13|Comptoir d'entrée
-14|Ruelle du gril
-15|Couloir frigorifique
-16|Atelier pâtisserie
-17|Étal de fruits de mer
-18|Cuisine de minuit
-19|Salle du bouillon d'or
-20|Marché aux épices
-21|Cave à fromage
-22|Cuisine verte
-23|Terrain du four brûlant
+13|Comptoir à Desserts
+14|Ruelle Caramel
+15|Chambre à Glaces
+16|Pâtisserie
+17|Quai Soda
+18|Confiserie de Minuit
+19|Salle du Flan Doré
+20|Marché aux Bonbons
+21|Cave à Gommes
+22|Terrain Matcha
+23|Arène Fondant
 24|Fort Flan
 25|Trésor de Bonbons
 26|Frappe Gelée
@@ -72,7 +72,7 @@
 71|Perso perso
 72|300 gemmes
 73|Choisir le combat
-74|Pass du chef
+74|Pass Gelée
 75|Atelier des tours
 76|Boutique du chef
 77|Chef apprenti
@@ -907,12 +907,12 @@
 906|Le Roi Rat s'est retourné contre nous ! Donne du fromage pour le récupérer
 907|L'ennemi a soudoyé le Roi Rat ! Donne du fromage pour le récupérer
 908|Gelée d'échange
-909|Frappe Gelée · Asperge un adversaire de soupe d'échange et contrôle son corps 8 s
-910|Lance la soupe d'échange pour contrôler un adversaire. 2 buts pour gagner !
+909|Frappe Gelée · Lance la gelée d'échange sur un adversaire et contrôle son corps 8 s
+910|Lance la gelée d'échange pour contrôler un adversaire. 2 buts pour gagner !
 911|Asperge un adversaire, échange vos corps !
-912|Un bol de soupe d'échange est apparu !
-913|Soupe d'échange récupérée !
-914|Soupe d'échange ! Touche attaque pour asperger un adversaire et échanger 8 s
+912|Une gelée d'échange est apparue !
+913|Gelée d'échange récupérée !
+914|Gelée d'échange ! Touche attaque pour la lancer et échanger 8 s
 915|Raté
 916|Touché ! Tu contrôles le corps de {0} pendant 8 s
 917|Tu t'es fait asperger ! Tu contrôles le corps de {0} pendant 8 s
@@ -927,7 +927,7 @@
 926|{0} plats d'affilée
 927|Plat cuisiné
 928|Roi des rats soudoyé
-929|Soupe d'échange réussie
+929|Gelée d'échange réussie
 930|Jelly Rumble
 931|Jelly Rumble V1 bêta
 932|Je joue à Jelly Rumble ! Viens te bagarrer avec moi !

@@ -11,17 +11,17 @@
 10|Osteran + raid
 11|Fri kokk (kokken slår tilbake)
 12|Uendelig rottesverm + verdensrangering
-13|Inngangsdisken
-14|Grillbakgården
-15|Kjøleromsgangen
-16|Bakeriverksted
-17|Sjømatbod
-18|Midnattskjøkken
-19|Gullsuppehallen
-20|Krydderbasar
-21|Ostekjeller
-22|Grønt kjøkken
-23|Varmovnsbanen
+13|Dessertdisken
+14|Karamellsmuget
+15|Iskremhvelvet
+16|Kakebakeriet
+17|Brusbrygga
+18|Midnattsgodterifabrikken
+19|Den gylne puddinghallen
+20|Godtemarkedet
+21|Vingummikjelleren
+22|Matchabanen
+23|Lavakakearenaen
 24|Puddingborgen
 25|Godteskatten
 26|Gelé-spark
@@ -72,7 +72,7 @@
 71|Egen figur
 72|300 edelsteiner
 73|Velg kamp
-74|Kokkepass
+74|Gelépass
 75|Tårnverksted
 76|Kokkebutikk
 77|Lærlingkokk
@@ -907,12 +907,12 @@
 906|Rottekongen vendte seg mot oss! Gi ost for å vinne den tilbake
 907|Motstanderne bestakk rottekongen! Gi ost for å vinne den tilbake
 908|Byttegelé
-909|Gelé-spark · Sprut byttesuppe på en motstander og styr kroppen hans i 8 s
-910|Sprut byttesuppe og styr en motstander. Først til 2 mål vinner!
+909|Gelé-spark · Kast byttegelé på en motstander og styr kroppen hans i 8 s
+910|Kast byttegelé og styr en motstander. Først til 2 mål vinner!
 911|Treff en motstander, bytt kropp!
-912|En bolle byttesuppe dukket opp!
-913|Fikk byttesuppe!
-914|Byttesuppe! Trykk angrep, treff en motstander og bytt kropp i 8 s
+912|En byttegelé dukket opp!
+913|Fikk byttegelé!
+914|Byttegelé! Trykk angrep, treff en motstander og bytt kropp i 8 s
 915|Bom
 916|Treff! Du styrer kroppen til {0} i 8 s
 917|Du ble truffet! Du styrer kroppen til {0} i 8 s
@@ -927,7 +927,7 @@
 926|{0} retter på rad
 927|Laget en rett
 928|Bestakk Rottekongen
-929|Byttesuppe-treff
+929|Byttegelé-treff
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|Jeg spiller Jelly Rumble! Bli med og slåss!

@@ -11,17 +11,17 @@
 10|Kaas pakken + overvallen
 11|Vrije chef (de chef slaat terug)
 12|Eindeloze rattenzwerm + wereldranglijst
-13|Uitgiftebalie
-14|Grillsteeg
-15|Koelcelgang
-16|Bakkerij
-17|Viskraam
-18|Middernachtkeuken
-19|Gouden soepzaal
-20|Specerijenmarkt
-21|Kaaskelder
-22|Groene keuken
-23|Hete-ovenveld
+13|Dessertbalie
+14|Karamelsteeg
+15|IJskluis
+16|Taartbakkerij
+17|Frisdrankkade
+18|Middernachtsnoepfabriek
+19|Gouden Puddinghal
+20|Snoepmarkt
+21|Gummykelder
+22|Matchaveld
+23|Lavataart-arena
 24|Puddingburcht
 25|Snoepschat
 26|Wiebeltrap
@@ -72,7 +72,7 @@
 71|Eigen personage
 72|300 edelstenen
 73|Kies gevecht
-74|Chefpas
+74|Geleipas
 75|Torenwerkplaats
 76|Chefwinkel
 77|Leerling-chef
@@ -907,12 +907,12 @@
 906|De Rattenkoning keert zich tegen ons! Voer kaas om hem terug te winnen
 907|De vijand heeft de Rattenkoning omgekocht! Voer kaas om hem terug te winnen
 908|Wisselgelei
-909|Wiebeltrap · Raak een tegenstander met wisselsoep en bestuur 8 s zijn lijf
-910|Gooi wisselsoep en bestuur een tegenstander. Wie eerst 2 keer scoort, wint!
+909|Wiebeltrap · Raak een tegenstander met wisselgelei en bestuur 8 s zijn lijf
+910|Gooi wisselgelei en bestuur een tegenstander. Wie eerst 2 keer scoort, wint!
 911|Raak een tegenstander, wissel van lijf!
-912|Er is een kom wisselsoep verschenen!
-913|Wisselsoep gepakt!
-914|Wisselsoep! Tik aanval om een tegenstander te raken en 8 s te wisselen
+912|Er is wisselgelei verschenen!
+913|Wisselgelei gepakt!
+914|Wisselgelei! Tik aanval om een tegenstander te raken en 8 s te wisselen
 915|Mis
 916|Raak! Je bestuurt 8 s het lijf van {0}
 917|Je bent geraakt! Je bestuurt 8 s het lijf van {0}
@@ -927,7 +927,7 @@
 926|{0} gerechten op rij
 927|Gerecht gemaakt
 928|Rattenkoning omgekocht
-929|Wisselsoep-treffer
+929|Wisselgelei-treffer
 930|Jelly Rumble
 931|Jelly Rumble V1 bèta
 932|Ik speel Jelly Rumble! Kom mee knokken!

@@ -11,17 +11,17 @@
 10|Robo de queso + incursiones
 11|Chef libre (el contraataque del chef)
 12|Ratas sin fin + ranking mundial
-13|Mostrador de entrada
-14|Callejón de la parrilla
-15|Pasillo de la cámara fría
-16|Taller de panadería
-17|Puesto de mariscos
-18|Cocina de medianoche
-19|Salón de la sopa dorada
-20|Mercado de especias
-21|Bodega de quesos
-22|Cocina verde
-23|Campo del horno ardiente
+13|Mostrador de Postres
+14|Callejón Caramelo
+15|Bóveda de Helado
+16|Pastelería
+17|Muelle de Refrescos
+18|Fábrica de Dulces Nocturna
+19|Salón del Flan Dorado
+20|Mercado de Caramelos
+21|Sótano de Gominolas
+22|Campo de Matcha
+23|Arena Volcán de Chocolate
 24|Fortaleza de Flan
 25|Botín de Caramelos
 26|Patada Gelatina
@@ -72,7 +72,7 @@
 71|Personaje propio
 72|300 gemas
 73|Elegir batalla
-74|Pase de chef
+74|Pase Gelatina
 75|Taller de torres
 76|Tienda del chef
 77|Chef aprendiz
@@ -907,12 +907,12 @@
 906|¡El Rey Rata se volvió contra nosotros! Dale queso para recuperarlo
 907|¡El rival sobornó al Rey Rata! Dale queso para recuperarlo
 908|Gelatina de Cambio
-909|Patada Gelatina · Salpica a un rival con sopa de cambio y controla su cuerpo 8 s
-910|¡Lanza la sopa de cambio y controla a un rival! ¡Gana quien marque 2 goles!
+909|Patada Gelatina · Lanza gelatina de cambio a un rival y controla su cuerpo 8 s
+910|¡Lanza la gelatina de cambio y controla a un rival! ¡Gana quien marque 2 goles!
 911|¡Salpica a un rival y cambia de cuerpo!
-912|¡Apareció un tazón de sopa de cambio!
-913|¡Tienes sopa de cambio!
-914|¡Sopa de cambio! Toca atacar para salpicar a un rival y cambiar de cuerpo 8 s
+912|¡Apareció una gelatina de cambio!
+913|¡Tienes gelatina de cambio!
+914|¡Gelatina de cambio! Toca atacar para lanzarla a un rival y cambiar de cuerpo 8 s
 915|Fallaste
 916|¡Acertaste! Controlas el cuerpo de {0} 8 s
 917|¡Te salpicaron! Controlas el cuerpo de {0} 8 s
@@ -927,7 +927,7 @@
 926|{0} platos seguidos
 927|Plato cocinado
 928|Sobornó al Rey Rata
-929|Impacto de Sopa de Cambio
+929|Impacto de Gelatina de Cambio
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|¡Estoy jugando a Jelly Rumble! ¡Ven a pelear conmigo!

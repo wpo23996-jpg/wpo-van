@@ -11,17 +11,17 @@
 10|Juustoryöstö + yllätyshyökkäykset
 11|Vapaa kokki (kokin vastaisku)
 12|Loputon rottalauma + maailmanlista
-13|Aulan tiski
-14|Grillikuja
-15|Kylmiön käytävä
-16|Leipomo
-17|Kalakoju
-18|Keskiyön keittiö
-19|Kultaisen keiton sali
-20|Maustetori
-21|Juustokellari
-22|Vihreä keittiö
-23|Kuuman uunin kenttä
+13|Jälkiruokatiski
+14|Karamellikuja
+15|Jäätelöholvi
+16|Kakkuleipomo
+17|Limusiinilaituri
+18|Keskiyön karkkitehdas
+19|Kultainen vanukassali
+20|Karkkitori
+21|Kumikarkkikellari
+22|Matcha-kenttä
+23|Laavakakkuareena
 24|Vanukaslinna
 25|Karkkiaarre
 26|Hyytelöpotku
@@ -72,7 +72,7 @@
 71|Itse tehty hahmo
 72|300 jalokiveä
 73|Valitse taistelu
-74|Kokkipassi
+74|Hyytelöpassi
 75|Tornipaja
 76|Kokkikauppa
 77|Harjoittelijakokki
@@ -907,12 +907,12 @@
 906|Rottakuningas kääntyi meitä vastaan! Ruoki juustoa ja voita se takaisin
 907|Vastustajat lahjoivat Rottakuninkaan! Ruoki juustoa ja voita se takaisin
 908|Vaihtohyytelö
-909|Hyytelöpotku · Roiskaise vaihtokeittoa vastustajaan ja ohjaa hänen kehoaan 8 s
-910|Roiski vaihtokeittoa ja ohjaa vastustajaa. Ensimmäinen 2 maaliin voittaa!
+909|Hyytelöpotku · Heitä vaihtohyytelö vastustajaan ja ohjaa hänen kehoaan 8 s
+910|Heitä vaihtohyytelöä ja ohjaa vastustajaa. Ensimmäinen 2 maaliin voittaa!
 911|Osu vastustajaan, vaihda kehoa!
-912|Kentälle ilmestyi kulho vaihtokeittoa!
-913|Sait vaihtokeiton!
-914|Vaihtokeitto! Napauta hyökkäystä, osu vastustajaan ja vaihda kehoa 8 s
+912|Kentälle ilmestyi vaihtohyytelö!
+913|Sait vaihtohyytelön!
+914|Vaihtohyytelö! Napauta hyökkäystä, osu vastustajaan ja vaihda kehoa 8 s
 915|Ohi
 916|Osui! Ohjaat pelaajan {0} kehoa 8 s
 917|Sinuun osui! Ohjaat pelaajan {0} kehoa 8 s
@@ -927,7 +927,7 @@
 926|{0} annosta putkeen
 927|Valmisti annoksen
 928|Lahjoi Rottakuninkaan
-929|Vaihtokeitto osui
+929|Vaihtohyytelö osui
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|Pelaan Jelly Rumblea! Tule mukaan mähinään!

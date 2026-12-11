@@ -11,17 +11,17 @@
 10|Käse schnappen + Überfälle
 11|Freier Koch (Der Koch schlägt zurück)
 12|Endlose Rattenflut + Weltrangliste
-13|Ausgabetheke
-14|Grill-Hinterhof
-15|Kühlhausgang
-16|Backstube
-17|Fischstand
-18|Mitternachtsküche
-19|Goldsuppen-Halle
-20|Gewürzmarkt
-21|Käsekeller
-22|Grüne Küche
-23|Heißofen-Feld
+13|Dessert-Theke
+14|Karamellgasse
+15|Eiscreme-Tresor
+16|Kuchenbackstube
+17|Limo-Hafen
+18|Mitternachts-Bonbonfabrik
+19|Goldene Puddinghalle
+20|Bonbonmarkt
+21|Gummibärchen-Keller
+22|Matcha-Platz
+23|Lavakuchen-Arena
 24|Puddingfestung
 25|Bonbon-Beute
 26|Wackel-Kick
@@ -72,7 +72,7 @@
 71|Eigener Charakter
 72|300 Edelsteine
 73|Kampf wählen
-74|Kochpass
+74|Wackelpass
 75|Turmwerkstatt
 76|Koch-Shop
 77|Kochlehrling
@@ -907,12 +907,12 @@
 906|Der Rattenkönig ist übergelaufen! Füttere Käse, um ihn zurückzuholen
 907|Die Gegner haben den Rattenkönig bestochen! Füttere Käse, um ihn zurückzuholen
 908|Tausch-Wackelpudding
-909|Wackel-Kick · Triff einen Gegner mit Tauschsuppe und steuere 8 s seinen Körper
-910|Tauschsuppe werfen, Gegner steuern. Wer zuerst 2 Tore schießt, gewinnt!
+909|Wackel-Kick · Triff einen Gegner mit Tausch-Wackelpudding und steuere 8 s seinen Körper
+910|Tausch-Wackelpudding werfen, Gegner steuern. Wer zuerst 2 Tore schießt, gewinnt!
 911|Gegner treffen, Körper tauschen!
-912|Eine Schüssel Tauschsuppe ist aufgetaucht!
-913|Tauschsuppe geholt!
-914|Tauschsuppe! Tippe Angriff, triff einen Gegner und tausche 8 s die Körper
+912|Ein Tausch-Wackelpudding ist aufgetaucht!
+913|Tausch-Wackelpudding geholt!
+914|Tausch-Wackelpudding! Tippe Angriff, triff einen Gegner und tausche 8 s die Körper
 915|Daneben
 916|Treffer! Du steuerst 8 s den Körper von {0}
 917|Erwischt! Du steuerst 8 s den Körper von {0}
@@ -927,7 +927,7 @@
 926|{0} Gerichte in Folge
 927|Gericht gekocht
 928|Rattenkönig bestochen
-929|Tauschsuppe-Treffer
+929|Tausch-Treffer
 930|Jelly Rumble
 931|Jelly Rumble V1 Beta
 932|Ich spiele Jelly Rumble! Komm und wackel-prügel mit!

@@ -11,17 +11,17 @@
 10|Rebut Keju + Serangan Mendadak
 11|Koki Bebas (Serangan Balik Koki)
 12|Gelombang Tikus Tanpa Akhir + Peringkat Dunia
-13|Meja Saji Depan
-14|Gang Panggangan
-15|Lorong Pendingin
-16|Bengkel Roti
-17|Kios Makanan Laut
-18|Dapur Tengah Malam
-19|Aula Sup Emas
-20|Pasar Rempah
-21|Gudang Keju
-22|Dapur Hijau
-23|Lapangan Oven Panas
+13|Konter Dessert
+14|Gang Karamel
+15|Gudang Es Krim
+16|Toko Kue
+17|Dermaga Soda
+18|Pabrik Permen Tengah Malam
+19|Aula Puding Emas
+20|Pasar Permen
+21|Gudang Permen Jeli
+22|Lapangan Matcha
+23|Arena Kue Lava
 24|Benteng Puding
 25|Rebutan Permen
 26|Tendangan Jeli
@@ -72,7 +72,7 @@
 71|Karakter Buatan
 72|300 Permata
 73|Pilih Pertarungan
-74|Pass Koki
+74|Pass Jeli
 75|Bengkel Menara
 76|Toko Koki
 77|Koki Magang
@@ -907,12 +907,12 @@
 906|Raja Tikus berbalik melawan kita! Beri keju untuk merebutnya kembali
 907|Lawan menyuap Raja Tikus! Beri keju untuk merebutnya kembali
 908|Jeli Tukar Badan
-909|Tendangan Jeli · Siram lawan dengan Sup Tukar Badan dan kendalikan tubuhnya 8 dtk
-910|Siram Sup Tukar Badan untuk kendalikan lawan. Pertama 2 gol menang!
+909|Tendangan Jeli · Lempar Jeli Tukar Badan ke lawan dan kendalikan tubuhnya 8 dtk
+910|Lempar Jeli Tukar Badan untuk kendalikan lawan. Pertama 2 gol menang!
 911|Siram lawan, tukar badan!
-912|Semangkuk Sup Tukar Badan muncul!
-913|Dapat Sup Tukar Badan!
-914|Dapat sup! Ketuk serang untuk siram lawan dan tukar badan 8 dtk
+912|Jeli Tukar Badan muncul!
+913|Dapat Jeli Tukar Badan!
+914|Dapat jeli! Ketuk serang untuk lempar ke lawan dan tukar badan 8 dtk
 915|Meleset
 916|Kena! Kamu mengendalikan tubuh {0} selama 8 dtk
 917|Kamu kena siram! Kamu mengendalikan tubuh {0} selama 8 dtk
@@ -927,7 +927,7 @@
 926|{0} hidangan beruntun
 927|Masak satu hidangan
 928|Menyuap Raja Tikus
-929|Kena Sup Tukar
+929|Kena Jeli Tukar
 930|Jelly Rumble
 931|Jelly Rumble V1 Beta
 932|Aku lagi main Jelly Rumble! Ayo tawuran bareng!

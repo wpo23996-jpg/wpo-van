@@ -11,17 +11,17 @@
 10|Peynir Kapmaca + Baskınlar
 11|Serbest Şef (Şefin Karşı Saldırısı)
 12|Sonsuz Fare Akını + Dünya Sıralaması
-13|Giriş Tezgâhı
-14|Izgara Arka Sokağı
-15|Soğuk Depo Koridoru
-16|Fırın Atölyesi
-17|Deniz Ürünleri Tezgâhı
-18|Gece Yarısı Mutfağı
-19|Altın Çorba Salonu
-20|Baharat Pazarı
-21|Peynir Mahzeni
-22|Yeşil Mutfak
-23|Sıcak Fırın Sahası
+13|Tatlı Tezgâhı
+14|Karamel Sokağı
+15|Dondurma Deposu
+16|Pasta Fırını
+17|Gazoz İskelesi
+18|Gece Yarısı Şeker Fabrikası
+19|Altın Puding Salonu
+20|Şeker Pazarı
+21|Jelibon Mahzeni
+22|Matcha Sahası
+23|Lav Kek Arenası
 24|Puding Kalesi
 25|Şeker Hazinesi
 26|Jöle Vuruşu
@@ -72,7 +72,7 @@
 71|Kendi Karakterin
 72|300 Mücevher
 73|Savaş Seç
-74|Şef Pasosu
+74|Jöle Pasosu
 75|Kule Atölyesi
 76|Şef Dükkânı
 77|Çırak Şef
@@ -907,12 +907,12 @@
 906|Fare Kralı bize döndü! Geri almak için peynir ver
 907|Rakip Fare Kralı'na rüşvet verdi! Geri almak için peynir ver
 908|Değiştirme Jölesi
-909|Jöle Vuruşu · Rakibe çorba sıçrat, 8 sn onun bedenini yönet
-910|Çorbayı sıçrat, rakibi yönet. İlk 2 golü atan kazanır!
+909|Jöle Vuruşu · Rakibe değiştirme jölesi at, 8 sn onun bedenini yönet
+910|Jöleyi at, rakibi yönet. İlk 2 golü atan kazanır!
 911|Rakibi vur, bedenleri değiş!
-912|Bir kase değiştirme çorbası belirdi!
-913|Çorbayı aldın!
-914|Çorba sende! Saldırıya dokun, rakibe sıçrat ve 8 sn beden değiştir
+912|Bir değiştirme jölesi belirdi!
+913|Jöleyi aldın!
+914|Jöle sende! Saldırıya dokun, rakibe at ve 8 sn beden değiştir
 915|Iskaladın
 916|İsabet! 8 sn {0} bedenini yönetiyorsun
 917|Sıçratıldın! 8 sn {0} bedenini yönetiyorsun
@@ -927,7 +927,7 @@
 926|Art arda {0} yemek
 927|Bir yemek pişirdi
 928|Fare Kralı'na rüşvet
-929|Takas Çorbası isabeti
+929|Değiştirme Jölesi isabeti
 930|Jelly Rumble
 931|Jelly Rumble V1 Beta
 932|Jelly Rumble oynuyorum! Gel birlikte kapışalım!

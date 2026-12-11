@@ -11,17 +11,17 @@
 10|Roubo de queijo + ataques
 11|Chef livre (o contra-ataque do chef)
 12|Ratos sem fim + ranking mundial
-13|Balcão de entrada
-14|Beco da grelha
-15|Corredor da câmara fria
-16|Oficina de padaria
-17|Barraca de frutos do mar
-18|Cozinha da meia-noite
-19|Salão da sopa dourada
-20|Mercado de especiarias
-21|Adega de queijos
-22|Cozinha verde
-23|Campo do forno quente
+13|Balcão de Sobremesas
+14|Beco do Caramelo
+15|Câmara de Sorvete
+16|Confeitaria
+17|Cais do Refrigerante
+18|Fábrica de Doces da Meia-Noite
+19|Salão do Pudim Dourado
+20|Mercado de Doces
+21|Porão de Jujubas
+22|Campo de Matcha
+23|Arena Petit Gâteau
 24|Fortaleza do Pudim
 25|Tesouro de Doces
 26|Chute Gelatina
@@ -72,7 +72,7 @@
 71|Personagem próprio
 72|300 gemas
 73|Escolher batalha
-74|Passe do chef
+74|Passe Gelatina
 75|Oficina de torres
 76|Loja do chef
 77|Chef aprendiz
@@ -907,12 +907,12 @@
 906|O Rei Rato virou contra nós! Dê queijo para recuperá-lo
 907|O rival subornou o Rei Rato! Dê queijo para recuperá-lo
 908|Gelatina da Troca
-909|Chute Gelatina · Acerte um rival com a sopa da troca e controle o corpo dele por 8 s
-910|Jogue a sopa da troca e controle um rival. Quem fizer 2 gols vence!
+909|Chute Gelatina · Acerte um rival com a gelatina da troca e controle o corpo dele por 8 s
+910|Jogue a gelatina da troca e controle um rival. Quem fizer 2 gols vence!
 911|Acerte um rival, troque de corpo!
-912|Apareceu uma tigela de sopa da troca!
-913|Pegou a sopa da troca!
-914|Pegou a sopa! Toque em atacar para acertar um rival e trocar de corpo por 8 s
+912|Apareceu uma gelatina da troca!
+913|Pegou a gelatina da troca!
+914|Pegou a gelatina! Toque em atacar para acertar um rival e trocar de corpo por 8 s
 915|Errou
 916|Acertou! Você controla o corpo de {0} por 8 s
 917|Você foi atingido! Controla o corpo de {0} por 8 s
@@ -927,7 +927,7 @@
 926|{0} pratos seguidos
 927|Fez um prato
 928|Subornou o Rei Rato
-929|Acerto da Sopa da Troca
+929|Acerto da Gelatina da Troca
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|Estou jogando Jelly Rumble! Vem brigar comigo!

@@ -11,17 +11,17 @@
 10|Ruba il formaggio + incursioni
 11|Chef libero (la riscossa dello chef)
 12|Ratti infiniti + classifica mondiale
-13|Bancone d'ingresso
-14|Vicolo della griglia
-15|Corridoio frigo
-16|Laboratorio di panetteria
-17|Banco del pesce
-18|Cucina di mezzanotte
-19|Sala del brodo d'oro
-20|Mercato delle spezie
-21|Cantina del formaggio
-22|Cucina verde
-23|Campo del forno rovente
+13|Bancone dei Dolci
+14|Vicolo del Caramello
+15|Cella dei Gelati
+16|Pasticceria
+17|Molo della Soda
+18|Fabbrica di Caramelle di Mezzanotte
+19|Sala del Budino d'Oro
+20|Mercato delle Caramelle
+21|Cantina delle Gommose
+22|Campo Matcha
+23|Arena Tortino Lava
 24|Fortezza Budino
 25|Bottino di Caramelle
 26|Calcio Gelatina
@@ -72,7 +72,7 @@
 71|Personaggio creato
 72|300 gemme
 73|Scegli battaglia
-74|Pass dello chef
+74|Pass Gelatina
 75|Officina torri
 76|Negozio dello chef
 77|Chef apprendista
@@ -907,12 +907,12 @@
 906|Il Re Ratto ci si è rivoltato contro! Dagli formaggio per riprendertelo
 907|I nemici hanno corrotto il Re Ratto! Dagli formaggio per riprendertelo
 908|Gelatina Scambia-corpi
-909|Calcio Gelatina · Colpisci un avversario con la zuppa e guida il suo corpo per 8 s
-910|Lancia la zuppa per guidare un avversario. Vince chi segna 2 gol!
+909|Calcio Gelatina · Colpisci un avversario con la gelatina e guida il suo corpo per 8 s
+910|Lancia la gelatina per guidare un avversario. Vince chi segna 2 gol!
 911|Colpisci un avversario, scambia i corpi!
-912|È comparsa una ciotola di zuppa scambia-corpi!
-913|Zuppa presa!
-914|Zuppa presa! Tocca attacco per colpire un avversario e scambiare i corpi per 8 s
+912|È comparsa una gelatina scambia-corpi!
+913|Gelatina presa!
+914|Gelatina presa! Tocca attacco per colpire un avversario e scambiare i corpi per 8 s
 915|Mancato
 916|Colpito! Guidi il corpo di {0} per 8 s
 917|Sei stato colpito! Guidi il corpo di {0} per 8 s
@@ -927,7 +927,7 @@
 926|{0} piatti di fila
 927|Piatto cucinato
 928|Re dei Ratti corrotto
-929|Colpo di Zuppa Scambio
+929|Colpo di Gelatina Scambio
 930|Jelly Rumble
 931|Jelly Rumble V1 beta
 932|Sto giocando a Jelly Rumble! Vieni a fare a botte con me!
