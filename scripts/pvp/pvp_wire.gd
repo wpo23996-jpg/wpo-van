@@ -206,6 +206,14 @@ static func clamp_kit(k: Dictionary) -> Dictionary:
 		"size": clampf(float(k.get("size", 0.6)), 0.2, 1.2), "model": String(k.get("model", "")).left(120)}
 
 
+# 补位人机的英雄（幽灵补位：和玩家能选的一样）。kit 照 assets/zt/heroes/<id>/hero.json 的 projectile（服务器读不到资源，抄在这里；改了 hero.json 要同步）
+const AI_HEROES: Array = [
+	{"hero": "", "kit": {"style": 0}},
+	{"hero": "wine_cannon", "kit": {"style": 2, "range": 7.0, "speed": 13.0, "dmg": 26.0, "blast": 1.9, "flight": 0.8, "apex": 3.6, "size": 0.9,
+		"model": "res://assets/zt/heroes/wine_cannon/bottle.glb"}},
+]
+
+
 static func put_kit(b: StreamPeerBuffer, k: Dictionary) -> void:
 	b.put_u8(int(k.get("style", 0)))
 	b.put_u8(clampi(roundi(float(k.get("range", 7.0)) * 10.0), 0, 255))
@@ -264,6 +272,20 @@ static func get_pos(b: StreamPeerBuffer) -> Vector3:
 	var x: float = float(b.get_16()) / 100.0
 	var z: float = float(b.get_16()) / 100.0
 	return Vector3(x, 0, z)
+
+
+# 长文本（最多 2000 字节，2 字节长度）：捏角色零件 JSON 用
+static func put_lstr(b: StreamPeerBuffer, s: String) -> void:
+	var u: PackedByteArray = s.to_utf8_buffer()
+	var n: int = mini(2000, u.size())
+	b.put_u16(n)
+	b.put_data(u.slice(0, n))
+
+
+static func get_lstr(b: StreamPeerBuffer) -> String:
+	var n: int = b.get_u16()
+	var r: Array = b.get_data(n)
+	return (r[1] as PackedByteArray).get_string_from_utf8() if int(r[0]) == OK else ""
 
 
 static func put_str(b: StreamPeerBuffer, s: String) -> void:

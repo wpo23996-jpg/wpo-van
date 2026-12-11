@@ -865,6 +865,7 @@ func _sync_hero() -> void:
 	client.hero_model = hid
 	var hj: String = _hero_json(hid)
 	client.hero_kit = WIRE.kit_from_def(ZtHero.load_def(hj)) if hj != "" else WIRE.default_kit()
+	client.hero_cc = JSON.stringify(load("res://scripts/zt_cc.gd").load_cfg()) if hid == "cc_player" else ""
 	hero_seen = hid
 
 

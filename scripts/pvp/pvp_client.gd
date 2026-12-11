@@ -49,6 +49,7 @@ var use_arena: bool = false         # 匹配成功后进 zt_arena 战斗画面�
 var auto_arena: bool = true         # 匹配成功后自己切到战斗场景（菜单接管时关掉，由菜单播 VS 再进）
 var hero_model: String = ""         # 自己选的英雄模型（res:// 路径），发给服务器，别人的画面里也用它
 var hero_kit: Dictionary = {"style": 0}   # 自己英雄的打法（W.kit_from_def；大厅按选的英雄设，测试可 --hero-json=路径）
+var hero_cc: String = ""            # 捏角色的零件（JSON 文本，hero_model = cc_player 时才有）：别人的手机靠它还原外观
 var srv_proto: int = 1              # 这局服务器的协议版本（MATCHED 末尾；旧服务器没有 = 1）
 var drop_at: float = -1.0           # 测试：对局开始后第几秒主动断线
 var drop_for: float = 0.0           # 测试：断多少秒再重连
@@ -161,6 +162,14 @@ func _ready() -> void:
 		elif a.begins_with("--hero-json="):
 			hero_kit = W.kit_from_def(load("res://assets/zt/heroes/zt_hero.gd").load_def(a.substr(12)))   # 测试：用这个英雄的打法
 			Engine.set_meta("zt_hero_json", a.substr(12))   # 带画面测试时战斗场景也换上这个英雄
+			hero_model = String(load("res://assets/zt/heroes/zt_hero.gd").load_def(a.substr(12)).get("id", ""))
+		elif a == "--look=cc":
+			# 测试：用默认捏角色（外观和武器打法都按它）
+			var ccs: GDScript = load("res://scripts/zt_cc.gd")
+			var cfg0: Dictionary = ccs.default_cfg()
+			hero_model = "cc_player"
+			hero_cc = JSON.stringify(cfg0)
+			hero_kit = W.kit_from_def(ccs.make_def(cfg0))
 		elif a.begins_with("--proto="):
 			proto = int(a.substr(8))   # 测试：装成旧包（1 = 313d19f 及更早，不带版本号的包）
 		elif a.begins_with("--lag="):
@@ -446,6 +455,8 @@ func send_profile() -> void:
 	o.put_u8(proto)
 	o.put_u8(_power_lv())
 	W.put_kit(o, hero_kit)
+	W.put_str(o, hero_model)
+	W.put_lstr(o, hero_cc)
 	wire.send(1, o.data_array, true)
 
 
@@ -510,7 +521,15 @@ func _on_matched(b: StreamPeerBuffer) -> void:
 	if b.get_available_bytes() > 0:
 		for i in b.get_u8():
 			kits.append(W.get_kit(b))
-	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed, "diff": mdiff, "ranks": ranks, "ranked": m_ranked, "kits": kits}
+	# 每个座位的外观：英雄编号 + 捏角色零件
+	var looks: Array = []
+	if b.get_available_bytes() > 0:
+		for i in b.get_u8():
+			var lh: String = W.get_str(b)
+			var ls: String = W.get_lstr(b)
+			var lc: Variant = JSON.parse_string(ls) if ls != "" else null
+			looks.append({"hero": lh, "cc": lc if lc is Dictionary else {}})
+	info = {"id": mid, "mode": mode, "stage": stage, "slot": slot, "names": names, "ai": ai, "gone_crates": gone_c, "resumed": resumed, "diff": mdiff, "ranks": ranks, "ranked": m_ranked, "kits": kits, "looks": looks}
 	_save_token()
 	clock_off = float(st) - W.now() * float(R.TICK_RATE)
 	render_off = clock_off

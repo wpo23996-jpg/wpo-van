@@ -113,6 +113,7 @@ func attach(a: Node) -> void:
 	for b in allies.slice(ai) + enemies.slice(ei):
 		(b["node"] as Node3D).visible = false
 		b["down"] = 9999.0
+	_apply_looks()
 	# 场景开场自己摆的奶酪、老鼠清掉，全部以服务器为准；炮塔按快照对齐
 	for ch in arena.get("cheeses"):
 		if is_instance_valid(ch["node"]):
@@ -861,6 +862,65 @@ func _lob_start(pad: int, kind: int, to: Vector3, dur: float) -> void:
 	node.position = from
 	lob_vis.append({"node": node, "kind": kind, "from": from, "to": to, "t": 0.0, "dur": maxf(0.1, dur), "apex": 3.2 if kind == 1 else 4.6})
 	arena.call("_sfx_k", "impactWood_heavy" if kind == 2 else "impactSoft_medium", -12.0 if kind == 2 else -14.0)
+
+
+# ---------------- 别人的英雄外观（服务器在匹配成功时下发每个座位的英雄编号 / 捏角色零件） ----------------
+
+func _apply_looks() -> void:
+	var looks: Array = info.get("looks", [])
+	if looks.is_empty():
+		return   # 旧服务器：照旧用场景自带的人机模型
+	for s in slot_bot:
+		if int(s) < looks.size():
+			_swap_model(slot_bot[s], _look_def(looks[int(s)], String(slot_bot[s].get("name", ""))))
+			print("PVP_LOOK slot=%d hero=%s model=%s" % [int(s), String(looks[int(s)].get("hero", "")), String((slot_bot[s].get("hero", {}) as Dictionary).get("model", "默认主厨"))])
+
+
+# 英雄编号 -> hero.json 内容；捏角色用零件还原；空 / 不认识（比如机甲主厨）= {} 用默认主厨
+func _look_def(lk: Dictionary, nm: String) -> Dictionary:
+	var hid: String = String(lk.get("hero", ""))
+	if hid == "cc_player":
+		var cc: Dictionary = lk.get("cc", {})
+		return load("res://scripts/zt_cc.gd").make_def(cc, nm) if not cc.is_empty() else {}
+	if hid == "":
+		return {}
+	for hp in (arena.get_script() as Script).get_script_constant_map().get("HERO_DEFS", []):
+		var d: Dictionary = ZtHero.load_def(String(hp))
+		if String(d.get("id", "")) == hid:
+			return d
+	return {}
+
+
+# 换掉人物模型（照 zt_arena._make_bot 的做法：归一化身高、动作循环、步幅）
+func _swap_model(b: Dictionary, def: Dictionary) -> void:
+	var turn: Node3D = b.get("turn")
+	if turn == null:
+		return
+	var inst: Node3D = ZtHero.spawn(def) if not def.is_empty() else null
+	if inst == null:
+		def = {}
+		var consts: Dictionary = (arena.get_script() as Script).get_script_constant_map()
+		var path: String = String(consts.get("A", "res://assets/zt/")) + String(consts.get("HERO_V5", "hero_chef_v5.glb"))
+		if not ResourceLoader.exists(path):
+			return
+		inst = (load(path) as PackedScene).instantiate()
+		arena.call("_polish_pbr", inst, 0.94, 0.0, 0.70)
+	var old: Variant = b.get("inst")
+	if old is Node3D and is_instance_valid(old):
+		(old as Node3D).queue_free()
+	turn.add_child(inst)
+	arena.call("_fit", inst, float(arena.call("_hero_h")) * 0.94 * float(def.get("fit_k", 1.0)))
+	var an: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
+	if an != null:
+		for nm in an.get_animation_list():
+			an.get_animation(nm).loop_mode = Animation.LOOP_LINEAR if (nm == "walk" or nm == "idle" or nm == "run") else Animation.LOOP_NONE
+		arena.call("_ensure_idle", an)
+		if an.has_animation("idle"):
+			an.play("idle")
+	b["inst"] = inst
+	b["anim"] = an
+	b["hero"] = def
+	b["stride"] = arena.call("_measure_stride", inst, an)
 
 
 # 这个座位的英雄打法（服务器在匹配成功时下发；旧服务器没有 = 近战）。足球里都按近战

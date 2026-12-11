@@ -295,6 +295,9 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 				pf["ver"] = maxi(int(pf.get("ver", 1)), b.get_u8())
 				pf["power"] = clampi(b.get_u8(), 1, 11)
 				pf["kit"] = W.clamp_kit(W.get_kit(b)) if b.get_available_bytes() > 0 else W.default_kit()
+				# 外观：英雄编号 + 捏角色的零件（JSON 文本）；只转发给同局的人画模型，不参与规则
+				if b.get_available_bytes() > 0:
+					pf["look"] = {"hero": W.get_str(b).left(40), "cc": W.get_lstr(b).left(1500) if b.get_available_bytes() > 0 else ""}
 		T_TICKET:
 			if _rate_ok(from, "lobby", RATE_LOBBY):
 				var tk: String = W.get_str(b)
@@ -738,6 +741,13 @@ func _start_match(mode: String, diff: int, teams: Array, ranked: bool = false) -
 	# 英雄打法（版本 5）：真人用自己报的 kit；旧包和人机按主厨近战
 	for s4 in seat_peer:
 		mt.players[int(s4)]["kit"] = (peers[seat_peer[s4]].get("kit", W.default_kit()) as Dictionary).duplicate() if peers.has(seat_peer[s4]) else W.default_kit()
+		mt.players[int(s4)]["look"] = (peers[seat_peer[s4]].get("look", {}) as Dictionary).duplicate() if peers.has(seat_peer[s4]) else {}
+	# 补位人机也按各自的英雄打（足球里大家都一样，只换外观）
+	for i5 in cap:
+		if not seat_peer.has(i5):
+			var ah: Dictionary = W.AI_HEROES[rng.randi() % W.AI_HEROES.size()]
+			mt.players[i5]["kit"] = (ah["kit"] as Dictionary).duplicate()
+			mt.players[i5]["look"] = {"hero": String(ah["hero"]), "cc": ""}
 	for i2 in cap:
 		if not seat_peer.has(i2):
 			mt.players[i2]["power"] = pw_ai
@@ -797,6 +807,12 @@ func _send_matched(pid: int, mt: M, slot: int, tok: int) -> void:
 	o.put_u8(mt.size)
 	for i in mt.size:
 		W.put_kit(o, mt.players[i].get("kit", W.default_kit()))
+	# 每个座位的外观（英雄编号、捏角色零件）：手机按它换别人的模型
+	o.put_u8(mt.size)
+	for i in mt.size:
+		var lk: Dictionary = mt.players[i].get("look", {})
+		W.put_str(o, String(lk.get("hero", "")))
+		W.put_lstr(o, String(lk.get("cc", "")))
 	wire.send(pid, o.data_array, true)
 
 
