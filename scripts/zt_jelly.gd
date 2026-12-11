@@ -1047,6 +1047,12 @@ func demo(dt: float) -> bool:
 					a.atk_buf = 0.12
 					a.joy = Vector2.ZERO
 					return true
+	if String(a.mode) == "soccer" and (a.ball_holder as Dictionary).is_empty() and OS.get_cmdline_user_args().has("--jshow"):
+		var tb: Vector3 = (a.ball_pos as Vector3) - (c["pos"] as Vector3)
+		tb.y = 0.0
+		if tb.length() > 0.3:
+			a.joy = Vector2(tb.x, tb.z).normalized()   # 录屏演示：先去抢球
+			return true
 	demo_hop_t = maxf(0.0, demo_hop_t - dt)
 	var here: Vector3 = c["pos"]
 	var goal: Vector3 = Vector3.INF
@@ -1194,7 +1200,9 @@ func _carried_frame(u: Dictionary, dt: float) -> bool:
 	fl["t"] = 0.0
 	fl["v"] = Vector3.ZERO
 	var cy: float = float(c.get("yaw_show", c.get("yaw", 0.0)))
-	var yaw: float = cy + PI * 0.5   # 横着扛在肩上
+	# 横着扛在肩上，而且总是摆成画面上的左右方向：第一版跟着扛人的人转，朝左右走时身体沿镜头纵深摆，
+	# 55° 俯视下看着像竖着站在他头上（逐帧看到），改成固定横放，头朝扛人的人背后那一侧
+	var yaw: float = PI * 0.5 if sin(cy) <= 0.0 else -PI * 0.5
 	fl["yaw"] = yaw
 	fl["pitch"] = lerp_angle(float(fl["pitch"]), -1.42, 1.0 - exp(-dt * 12.0))
 	var pos: Vector3 = c["pos"]
@@ -1203,13 +1211,18 @@ func _carried_frame(u: Dictionary, dt: float) -> bool:
 	u["yaw_show"] = yaw
 	var node: Node3D = u["node"]
 	var turn: Node3D = u["turn"]
-	var h: float = a._hero_h() * 0.80 + hop_y(c) + sin(float(a.clock) * 18.0) * 0.05
+	# 扛在头顶上：按扛人的人自己的身高（捏的角色比默认矮），再高出半个身体厚度。
+	# 第一版用 0.8 倍默认身高，镜头 55° 俯视下被扛的人正好挡住扛人的人胸口（逐帧看到），抬高
+	var cjh: float = float(c.get("jh", a._hero_h() * 0.75))
+	var h: float = cjh * 1.02 + float(u.get("jh", 1.6)) * 0.17 + hop_y(c) + sin(float(a.clock) * 18.0) * 0.05
 	# 身体中心对准扛人的人头顶（和躺地上一样把转轴挪半个身长）
 	node.position = pos + Vector3(0.0, h, 0.0) + _body_off(u, fl)
 	turn.rotation = Vector3(float(fl["pitch"]), yaw, sin(float(a.clock) * 9.0) * 0.18)
 	turn.scale = body_scale(u, dt) * a._fat_size(u, dt)
 	turn.position = Vector3.ZERO
 	node.visible = true
+	if a.demo and OS.get_cmdline_user_args().has("--jdbg") and Engine.get_process_frames() % 30 == 0:
+		print("ZTDBG carried ", _who(u), " node=", node.global_position.snapped(Vector3.ONE * 0.01), " carrier=", (c["pos"] as Vector3).snapped(Vector3.ONE * 0.01), " vis=", node.is_visible_in_tree(), " pitch=", snappedf(float(fl["pitch"]), 0.01))
 	return true
 
 

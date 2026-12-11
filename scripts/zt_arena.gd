@@ -3609,6 +3609,8 @@ func _fat_size(d: Dictionary, dt: float) -> Vector3:
 
 func _fat_up(u: Dictionary) -> float:
 	# 变胖也变高：头顶血条跟着抬高，不压在头上
+	if stew != null and jelly != null and stew.carrying(u):
+		return 1.3   # 果冻大乱炖：头顶扛着一个人，血条抬到他上面，不挡住被扛的人
 	if not _fat_on():
 		return 0.0
 	return _hero_h() * ((u.get("fat_v", Vector3.ONE) as Vector3).y - 1.0 + ((brew.size_k_peek(u) - 1.0) if brew != null else 0.0))
