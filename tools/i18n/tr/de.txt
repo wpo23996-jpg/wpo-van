@@ -892,3 +892,17 @@
 891|Weltpremiere!
 892|Als Erster der Welt gekocht
 893|Regeln wieder normal
+894|Rattenkönigs Bau
+895|Rattenkönig bestechen
+896|Käse-Rauferei · füttere den Rattenkönig, damit er die Gegner beißt – Höchstgebot gewinnt
+897|Füttere Käse, heuere den Rattenkönig an – halte 10 zum Sieg!
+898|Heuer den Rattenkönig mit Käse an!
+899|Füttern
+900|Rattenkönig  {0} : {1}
+901|Gefüttert +1
+902|Seitenwechsel!
+903|Bestochen!
+904|Der Rattenkönig hat die Seite gewechselt! Jetzt beißt er die Gegner
+905|Wir haben den Rattenkönig bestochen! Er geht auf die Gegner los
+906|Der Rattenkönig ist übergelaufen! Füttere Käse, um ihn zurückzuholen
+907|Die Gegner haben den Rattenkönig bestochen! Füttere Käse, um ihn zurückzuholen

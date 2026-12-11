@@ -49,6 +49,9 @@ var overtime: bool = false        # 加时了：下一球直接结束，不播�
 var replay: bool = false          # 回放模式：客户端换成 scripts/zt_replay_client.gd（按录像出数据），不收操作、不连网
 var stew_shells: Dictionary = {}   # 把对手下锅：座位 -> 画面上的汤圆壳（服务器快照说他是汤圆 / 被扛着时显示）
 var stew_taps: int = 0             # 把对手下锅：已经发给服务器的点屏幕次数
+var king_on: bool = false          # 收买鼠王（服务器模式 ratking；这里 mode 按 cheese 走，鼠王另画）
+var king_taps: int = 0             # 收买鼠王：已经发给服务器的「喂鼠王」次数
+var king_pos: Vector3 = Vector3.INF
 
 
 func attach(a: Node) -> void:
@@ -71,6 +74,9 @@ func attach(a: Node) -> void:
 		return
 	info = client.info
 	mode = String(info.get("mode", "cheese"))
+	king_on = mode == "ratking"
+	if king_on:
+		mode = "cheese"   # 奶酪争霸的显示（奶酪、比分、毒雾、老鼠）原样用
 	my_slot = int(info.get("slot", 0))
 	my_team = 0 if mode == "guard" else (0 if my_slot < 3 else 1)
 	# 座位和场景里人物的对应：我方其他人按座位号依次对应队友，对方依次对应对手
@@ -201,6 +207,11 @@ func _input_for(me: Dictionary) -> Dictionary:
 		out["upg"] = true
 		want_upg = false
 	var stew: Variant = arena.get("stew")
+	var kg: Variant = arena.get("king")
+	if king_on and kg != null and int(kg.taps) != king_taps:
+		# 点了「喂鼠王」：发 tap，服务器判断够不够近、有没有奶酪
+		king_taps = int(kg.taps)
+		out["tap"] = true
 	if mode == "stew" and stew != null and int(stew.taps) != stew_taps:
 		# 被扛着狂点屏幕：发 tap（服务器数满 20 下挣脱）；旁边有敌方汤圆时 pvp_client 把攻击也换成 tap（扛）
 		stew_taps = int(stew.taps)
@@ -275,6 +286,8 @@ func frame(dt: float, real: float) -> void:
 		arena.get("brew").net_frame(dt)
 	if not w.is_empty():
 		_hud_values(w)
+		if king_on:
+			_king_frame(w, dt)
 	arena.call("_camera", real)
 	arena.call("_hud_text")
 	if not replay:
@@ -1147,6 +1160,8 @@ func _on_event(kind: int, d: Dictionary) -> void:
 			var br: Variant = arena.get("brew")
 			if br != null:
 				br.net_ev(d, Callable(self, "_brew_unit"), Callable(self, "_brew_team"), Callable(self, "_slot_name"), my_slot)
+		W.EV_KING:
+			_king_event(d)
 		W.EV_END:
 			if not replay:
 				_end(d)
@@ -1193,6 +1208,44 @@ func _stew_vis(s: int, rs: Dictionary, holder: Node3D, pos: Vector3) -> bool:
 			stew.wobble(sh, false, clock + float(s) * 0.7)
 			stew.net_bars.erase(s)
 	return true
+
+
+# 收买鼠王：服务器快照里的鼠王 -> 画面（zt_ratking 的 view_*，单机同一套画法）。队伍换成本机视角（0 = 我方）
+func _king_frame(w: Dictionary, dt: float) -> void:
+	var kg: Variant = arena.get("king")
+	if kg == null or not w.has("king"):
+		return
+	var k: Dictionary = w["king"]
+	var to: Vector3 = k["pos"]
+	king_pos = to if king_pos == Vector3.INF or king_pos.distance_to(to) > 4.0 else king_pos.lerp(to, 1.0 - exp(-dt * 14.0))
+	kg.pos = king_pos
+	var own: int = int(k["owner"])
+	var fed: Array = k["fed"]
+	kg.fed = [int(fed[my_team]), int(fed[1 - my_team])]
+	kg.owner = -1 if own < 0 else (0 if own == my_team else 1)
+	kg.view_body(king_pos, float(k["yaw"]), 4.4 if bool(k["mv"]) else 0.0, dt)
+	kg.view_tag(int(fed[my_team]), int(fed[1 - my_team]), kg.owner)
+	kg.view_button(arena.get("chef"))
+
+
+func _king_event(d: Dictionary) -> void:
+	var kg: Variant = arena.get("king")
+	if kg == null:
+		return
+	var k: int = int(d["k"])
+	var a: int = int(d["a"])
+	var b: int = int(d["b"])
+	match k:
+		0:
+			kg.view_feed(_pos_of(a), 0 if b == my_team else 1)
+			if a == my_slot:
+				arena.call("_sfx", "coin")
+		1:
+			var now_l: int = 0 if a == my_team else 1
+			var was_l: int = -1 if b == 255 else (0 if b == my_team else 1)
+			kg.view_flip(now_l, was_l, true)
+		2:
+			kg.view_bite(_pos_of(a))
 
 
 # 大锅换规则：座位 -> 场景里的人；服务器队伍 -> 本机队伍（自己队 = 0）

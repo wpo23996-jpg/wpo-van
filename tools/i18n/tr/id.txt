@@ -892,3 +892,17 @@
 891|Pertama di dunia!
 892|Pertama di dunia yang memasak
 893|Aturan kembali normal
+894|Sarang Raja Tikus
+895|Suap Raja Tikus
+896|Rebutan keju · beri makan Raja Tikus agar menggigit lawan, tawaran tertinggi menang
+897|Beri keju untuk sewa Raja Tikus, kumpulkan 10 untuk menang!
+898|Sewa Raja Tikus pakai keju!
+899|Beri makan
+900|Raja Tikus  {0} : {1}
+901|Diberi +1
+902|Membelot!
+903|Berhasil disuap!
+904|Raja Tikus membelot! Sekarang ia menggigit lawan
+905|Kita menyuap Raja Tikus! Ia mengejar lawan
+906|Raja Tikus berbalik melawan kita! Beri keju untuk merebutnya kembali
+907|Lawan menyuap Raja Tikus! Beri keju untuk merebutnya kembali

@@ -892,3 +892,17 @@
 891|¡Primero mundial!
 892|Primero del mundo en cocinar
 893|Reglas de vuelta a la normalidad
+894|Guarida del Rey Rata
+895|Soborna al Rey Rata
+896|Pelea por queso · alimenta al Rey Rata para que muerda al rival, gana la mejor oferta
+897|¡Da queso para contratar al Rey Rata, junta 10 y gana!
+898|¡Contrata al Rey Rata con queso!
+899|Alimentar
+900|Rey Rata  {0} : {1}
+901|Alimentado +1
+902|¡Cambió de bando!
+903|¡Sobornado!
+904|¡El Rey Rata cambió de bando! Ahora muerde al rival
+905|¡Sobornamos al Rey Rata! Va a por el rival
+906|¡El Rey Rata se volvió contra nosotros! Dale queso para recuperarlo
+907|¡El rival sobornó al Rey Rata! Dale queso para recuperarlo

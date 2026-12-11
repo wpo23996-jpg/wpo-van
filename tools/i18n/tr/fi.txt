@@ -892,3 +892,17 @@
 891|Maailman ensimmäinen!
 892|Maailman ensimmäisenä kokannut
 893|Säännöt palasivat ennalleen
+894|Rottakuninkaan pesä
+895|Lahjo Rottakuningas
+896|Juustokahakka · ruoki Rottakuningasta, niin se puree vastustajia – eniten tarjoava voittaa
+897|Ruoki juustoa ja palkkaa Rottakuningas – kerää 10 ja voita!
+898|Palkkaa Rottakuningas juustolla!
+899|Ruoki
+900|Rottakuningas  {0} : {1}
+901|Ruokittu +1
+902|Vaihtoi puolta!
+903|Lahjottu!
+904|Rottakuningas vaihtoi puolta! Nyt se puree vastustajia
+905|Lahjoimme Rottakuninkaan! Se lähtee vastustajien perään
+906|Rottakuningas kääntyi meitä vastaan! Ruoki juustoa ja voita se takaisin
+907|Vastustajat lahjoivat Rottakuninkaan! Ruoki juustoa ja voita se takaisin

@@ -892,3 +892,17 @@
 891|Verdens første!
 892|Først i verden til å lage
 893|Reglene er normale igjen
+894|Rottekongens hule
+895|Bestikk rottekongen
+896|Osteslåsskamp · fôr rottekongen så den biter motstanderne – høyeste bud vinner
+897|Gi ost for å leie rottekongen, ha 10 for å vinne!
+898|Lei rottekongen med ost!
+899|Fôr
+900|Rottekongen  {0} : {1}
+901|Fôret +1
+902|Byttet side!
+903|Bestukket!
+904|Rottekongen byttet side! Nå biter den motstanderne
+905|Vi bestakk rottekongen! Den går etter motstanderne
+906|Rottekongen vendte seg mot oss! Gi ost for å vinne den tilbake
+907|Motstanderne bestakk rottekongen! Gi ost for å vinne den tilbake

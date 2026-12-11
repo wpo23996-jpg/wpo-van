@@ -892,3 +892,17 @@
 891|Primeiro do mundo!
 892|Primeiro do mundo a cozinhar
 893|Regras de volta ao normal
+894|Covil do Rei Rato
+895|Suborne o Rei Rato
+896|Briga do queijo · alimente o Rei Rato para morder o rival, o maior lance vence
+897|Dê queijo para contratar o Rei Rato, junte 10 para vencer!
+898|Contrate o Rei Rato com queijo!
+899|Alimentar
+900|Rei Rato  {0} : {1}
+901|Alimentado +1
+902|Trocou de lado!
+903|Subornado!
+904|O Rei Rato trocou de lado! Agora morde o rival
+905|Subornamos o Rei Rato! Ele vai atrás do rival
+906|O Rei Rato virou contra nós! Dê queijo para recuperá-lo
+907|O rival subornou o Rei Rato! Dê queijo para recuperá-lo

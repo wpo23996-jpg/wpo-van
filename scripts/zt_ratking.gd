@@ -48,7 +48,7 @@ func setup() -> void:
 	node.add_child(ring)
 	tag = Label3D.new()
 	tag.font = a.font
-	tag.font_size = 40
+	tag.font_size = 54
 	tag.pixel_size = 0.0085
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.no_depth_test = true
@@ -63,7 +63,8 @@ func setup() -> void:
 func _build_button() -> void:
 	# 站到鼠王旁边、身上有奶酪时出现（和守卫战造炮塔按钮同一个样式），点一下喂 1 块
 	btn = Button.new()
-	btn.text = "      喂鼠王"
+	btn.text = "喂鼠王"
+	btn.set_meta("zl_maxw", 146.0)   # 外语按钮字在奶酪图标右边缩字
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.add_theme_font_override("font", a.font)
 	btn.add_theme_font_size_override("font_size", 26)
@@ -73,6 +74,7 @@ func _build_button() -> void:
 	for st in ["normal", "hover", "pressed"]:
 		var sb: StyleBoxFlat = a._flat(Color(0.98, 0.72, 0.15), 18, Color(0.08, 0.08, 0.16), 4)
 		sb.border_width_bottom = 9
+		sb.content_margin_left = 64.0   # 左边放奶酪图标
 		btn.add_theme_stylebox_override(st, sb)
 	btn.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	btn.position = Vector2(-110, -118)
@@ -266,7 +268,7 @@ func view_body(at: Vector3, y: float, speed: float, dt: float) -> void:
 		if anim.current_animation != "attack" and anim.current_animation != want:
 			anim.play(want, 0.15)
 	if tag != null:
-		tag.position = at + Vector3(0, 3.4, 0)
+		tag.position = at + Vector3(0, 4.6, 0)   # 抬到大家头顶血条上面，不被挡
 
 
 func view_tag(mine: int, enemy: int, own_local: int) -> void:

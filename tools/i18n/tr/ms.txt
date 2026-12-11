@@ -892,3 +892,17 @@
 891|Pertama di dunia!
 892|Pertama di dunia memasak
 893|Peraturan kembali normal
+894|Sarang Raja Tikus
+895|Rasuah Raja Tikus
+896|Rebutan keju · beri Raja Tikus makan supaya ia gigit lawan, tawaran tertinggi menang
+897|Beri keju untuk upah Raja Tikus, kumpul 10 untuk menang!
+898|Upah Raja Tikus dengan keju!
+899|Beri makan
+900|Raja Tikus  {0} : {1}
+901|Diberi +1
+902|Bertukar pihak!
+903|Berjaya disogok!
+904|Raja Tikus bertukar pihak! Kini ia gigit lawan
+905|Kita sogok Raja Tikus! Ia kejar lawan
+906|Raja Tikus berpaling tadah! Beri keju untuk rampas semula
+907|Lawan sogok Raja Tikus! Beri keju untuk rampas semula

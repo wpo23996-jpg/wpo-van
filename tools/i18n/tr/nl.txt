@@ -892,3 +892,17 @@
 891|Wereldprimeur!
 892|Als eerste ter wereld gekookt
 893|Regels weer normaal
+894|Hol van de Rattenkoning
+895|Koop de Rattenkoning om
+896|Kaasgevecht · voer de Rattenkoning zodat hij de vijand bijt, hoogste bod wint
+897|Geef kaas om de Rattenkoning in te huren, houd er 10 om te winnen!
+898|Huur de Rattenkoning met kaas!
+899|Voeren
+900|Rattenkoning  {0} : {1}
+901|Gevoerd +1
+902|Overgelopen!
+903|Omgekocht!
+904|De Rattenkoning is overgelopen! Nu bijt hij de vijand
+905|We hebben de Rattenkoning omgekocht! Hij gaat op de vijand af
+906|De Rattenkoning keert zich tegen ons! Voer kaas om hem terug te winnen
+907|De vijand heeft de Rattenkoning omgekocht! Voer kaas om hem terug te winnen

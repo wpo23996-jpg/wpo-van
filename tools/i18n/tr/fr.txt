@@ -892,3 +892,17 @@
 891|Première mondiale !
 892|Premier au monde à cuisiner
 893|Règles revenues à la normale
+894|Repaire du Roi Rat
+895|Soudoie le Roi Rat
+896|Bagarre au fromage · nourris le Roi Rat pour qu'il morde l'ennemi, le plus offrant l'emporte
+897|Donne du fromage pour engager le Roi Rat, garde-en 10 pour gagner !
+898|Engage le Roi Rat avec du fromage !
+899|Nourrir
+900|Roi Rat  {0} : {1}
+901|Nourri +1
+902|Retournement !
+903|Soudoyé !
+904|Le Roi Rat a changé de camp ! Il mord maintenant l'ennemi
+905|On a soudoyé le Roi Rat ! Il fonce sur l'ennemi
+906|Le Roi Rat s'est retourné contre nous ! Donne du fromage pour le récupérer
+907|L'ennemi a soudoyé le Roi Rat ! Donne du fromage pour le récupérer

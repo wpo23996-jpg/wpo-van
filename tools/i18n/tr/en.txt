@@ -892,3 +892,17 @@
 891|World First!
 892|First in the world to cook
 893|Rules back to normal
+894|Rat King's Lair
+895|Bribe the Rat King
+896|Cheese brawl · feed the Rat King to hire it against the foe, highest bid wins
+897|Feed cheese to hire the Rat King, hold 10 to win!
+898|Hire the Rat King with cheese!
+899|Feed
+900|Rat King  {0} : {1}
+901|Fed +1
+902|Switched sides!
+903|Bribed!
+904|The Rat King switched sides! Now it bites the enemy
+905|We bribed the Rat King! It's going after the enemy
+906|The Rat King turned on us! Feed it cheese to win it back
+907|The enemy bribed the Rat King! Feed it cheese to win it back

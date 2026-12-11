@@ -17,6 +17,7 @@ signal party_error(msg: String)
 signal lobby_cancelled()             # 队长或队友取消了排队
 
 const R = preload("res://scripts/pvp/pvp_rules.gd")
+const KING_SV = preload("res://scripts/pvp/pvp_king.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const INTERP_TICKS: float = 3.0
@@ -737,7 +738,7 @@ func _bot_input() -> Dictionary:
 		if d2 < rd:
 			rd = d2
 			rat = rats_r[id]
-	match String(info["mode"]):
+	match _base_mode():
 		"brew":
 			# 测试机器人：拿着食材就去锅，空手去捡最近的食材，路上有敌人就打
 			var hold: Array = brew_st.get("hold", [])
@@ -899,6 +900,8 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 	for i in nt:
 		ts.append({"pad": b.get_u8(), "kind": b.get_u8(), "lv": b.get_u8()})
 	w["ball_v"] = ballv
+	if String(info.get("mode", "")) == "ratking" and b.get_available_bytes() > 0:
+		w["king"] = KING_SV.get_snap(b)   # 收买鼠王：快照末尾的鼠王
 	world = w
 	cheeses_r = cs
 	turrets_r = ts
@@ -922,7 +925,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 	var srv: Dictionary = ps[slot]
 	if me.is_empty():
 		me = srv.duplicate()
-		me["fat"] = String(info.get("mode", "")) == "cheese"
+		me["fat"] = _base_mode() == "cheese"
 		prev_pos = me["pos"]
 		last_t = W.now()
 		acc = 0.0
@@ -942,7 +945,7 @@ func _on_snap(b: StreamPeerBuffer) -> void:
 			m_pred_err.append(e)
 	var old_pos: Vector3 = me["pos"]
 	me = srv.duplicate()
-	me["fat"] = String(info.get("mode", "")) == "cheese"   # 越吃越胖：预测和服务器同样按奶酪变慢
+	me["fat"] = _base_mode() == "cheese"   # 越吃越胖：预测和服务器同样按奶酪变慢
 	var still: Array = []
 	if not lay.is_empty():
 		for inp in pending:
@@ -1058,6 +1061,8 @@ func _on_event(b: StreamPeerBuffer) -> void:
 				brew_st = d
 				brew_eff = String(d["eff"])
 				brew_owner = int(d["owner"])
+		W.EV_KING:
+			d = {"k": b.get_u8(), "a": b.get_u8(), "b": b.get_u8()}
 	m_events[kind] = int(m_events.get(kind, 0)) + 1
 	_trace_ev(["ev", kind, var_to_str(d)])
 	net_event.emit(kind, d)
@@ -1222,3 +1227,9 @@ static func _avg(arr: Array) -> float:
 	for x in arr:
 		s += float(x)
 	return s / float(arr.size())
+
+
+# 新玩法里地图和规则底子是哪个老模式（收买鼠王 = 奶酪争霸 + 鼠王，越吃越胖、捡奶酪的预测都照奶酪争霸）
+func _base_mode() -> String:
+	var md: String = String(info.get("mode", ""))
+	return "cheese" if md == "ratking" else md

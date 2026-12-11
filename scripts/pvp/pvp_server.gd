@@ -15,7 +15,7 @@ const BREW = preload("res://scripts/pvp/pvp_brew.gd")
 const NF = preload("res://scripts/pvp/pvp_name_filter.gd")
 const SK = preload("res://scripts/pvp/zt_skill.gd")
 const AI_NAMES: Array = ["番茄小厨", "锅铲达人", "辣椒酱酱", "奶酪猎手", "蜂蜜罐罐", "煎蛋侠", "饺子王", "胡椒粉", "寿司卷卷", "炸鸡腿", "芝士球", "小笼包"]
-const MODES: Array = ["cheese", "soccer", "guard", "stew", "brew"]   # stew = 新玩法「把对手下锅」（3v3，规则在 pvp_match）
+const MODES: Array = ["cheese", "soccer", "guard", "stew", "brew", "ratking"]   # stew = 新玩法「把对手下锅」（3v3，规则在 pvp_match）
 const CODE_CHARS: String = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # 去掉容易看错的 0/O、1/I
 
 var port: int = 24680
@@ -97,7 +97,7 @@ func _ready() -> void:
 	# 预先读好所有地图（从 zt_arena 场景读，和画面同一张图）
 	await get_tree().process_frame   # 根节点搭好后才能往里加临时的战斗场景
 	for m in MODES:
-		for st in range(1, int(L.STAGES[m]) + 1):
+		for st in range(1, L.stages(m) + 1):
 			for d in (range(1, 5) if m == "guard" else [1]):
 				var lay: Dictionary = await L.extract(get_tree(), m, st, d)
 				_out("PVP_SERVER layout %s:%d:%d %dx%d solid=%d crates=%d pads=%d holes=%d" % [m, st, d, int(lay["cols"]), int(lay["rows"]), (lay["solid"] as Dictionary).size(), (lay["crates"] as Array).size(), (lay["pads"] as Array).size(), (lay["spawns"] as Array).size()])
@@ -584,7 +584,7 @@ func _tick() -> void:
 				st["skipped"] = mt.skipped.duplicate()
 				st["max_tick_ms"] = snappedf(max_tick_ms, 0.01)
 				_rank_report(mid, mt)
-				_out("PVP_MATCH_FINAL " + JSON.stringify({"id": mid, "mode": mt.mode, "diff": mt.diff, "names": mt.names, "ai": mt.is_ai, "away": mt.away.keys(), "board": mt.board(), "stats": st}))
+				_out("PVP_MATCH_FINAL " + JSON.stringify({"id": mid, "mode": mt.mode_id, "diff": mt.diff, "names": mt.names, "ai": mt.is_ai, "away": mt.away.keys(), "board": mt.board(), "stats": st}))
 			ended_at[mid] = float(ended_at[mid]) + R.DT
 			if float(ended_at[mid]) > 0.5:
 				if float(ended_at[mid]) > 8.0:
@@ -679,7 +679,7 @@ func _fill_wait_for(qk: String) -> float:
 
 func _start_match(mode: String, diff: int, teams: Array, ranked: bool = false) -> void:
 	var cap: int = 4 if mode == "guard" else 6
-	var stage: int = rng.randi_range(1, int(L.STAGES[mode]))
+	var stage: int = rng.randi_range(1, L.stages(mode))
 	var lay: Dictionary = L.cache[L.key(mode, stage, diff)]
 	var seat_names: Array = []
 	var seat_ai: Array = []
@@ -752,7 +752,7 @@ func _send_matched(pid: int, mt: M, slot: int, tok: int) -> void:
 	var o := W.buf()
 	o.put_u8(W.T_MATCHED)
 	o.put_u32(mt.id)
-	W.put_str(o, mt.mode)
+	W.put_str(o, mt.mode_id)   # 手机看到的模式名（收买鼠王在服务器里按奶酪争霸跑，mode 是 cheese）
 	o.put_u8(mt.stage)
 	o.put_u8(slot)
 	o.put_u64(tok)
@@ -835,7 +835,7 @@ func _rank_report(mid: int, mt: M) -> void:
 		seats.append({"team": 0 if mt.mode == "guard" else (0 if i < 3 else 1), "ai": bool(mt.is_ai[i]) or not tick.has(i), "ticket": String(tick.get(i, "")), "picks": int(picks.get(i, 0))})
 	var rid: String = boot_id + "-" + str(mid)
 	# left = 打完时还掉线没回来的座位（排位里按逃跑算：输 + 额外扣分）
-	rank_outbox.append([rid, RW.pack({"t": "report", "rid": rid, "mode": mt.mode, "winner": int(mt.winner), "seats": seats,
+	rank_outbox.append([rid, RW.pack({"t": "report", "rid": rid, "mode": mt.mode_id, "winner": int(mt.winner), "seats": seats,
 		"ranked": bool(match_ranked.get(mid, false)), "left": mt.away.keys()})])
 	rank_sent_t = 0.0
 

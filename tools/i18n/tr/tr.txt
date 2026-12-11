@@ -892,3 +892,17 @@
 891|Dünya ilki!
 892|Dünyada ilk pişiren
 893|Kurallar normale döndü
+894|Fare Kralı'nın İni
+895|Fare Kralı'na Rüşvet
+896|Peynir kapışması · Fare Kralı'nı besle, rakibi ısırsın; en yüksek teklif kazanır
+897|Peynirle Fare Kralı'nı kirala, 10 tane topla ve kazan!
+898|Fare Kralı'nı peynirle kirala!
+899|Besle
+900|Fare Kralı  {0} : {1}
+901|Beslendi +1
+902|Taraf değiştirdi!
+903|Rüşvet işe yaradı!
+904|Fare Kralı taraf değiştirdi! Artık rakibi ısırıyor
+905|Fare Kralı'na rüşvet verdik! Rakibin peşinde
+906|Fare Kralı bize döndü! Geri almak için peynir ver
+907|Rakip Fare Kralı'na rüşvet verdi! Geri almak için peynir ver

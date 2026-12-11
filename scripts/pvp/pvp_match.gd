@@ -16,6 +16,7 @@ const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
 const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」（和单机 zt_arena、手机预测共用数字）
+const KING = preload("res://scripts/pvp/pvp_king.gd")   # 新玩法「收买鼠王」（模式 id ratking：mode 按 cheese 跑，rule == "ratking"）
 const STEW = preload("res://scripts/pvp/pvp_stew.gd")   # 新玩法「把对手下锅」（mode == "stew"）
 const BREW = preload("res://scripts/pvp/pvp_brew.gd")   # 新玩法「大锅换规则」（mode == "brew"）
 
@@ -65,6 +66,9 @@ const LIVES: int = 20
 
 var id: int = 0
 var mode: String = "cheese"
+var mode_id: String = "cheese"   # 排队和发给手机的模式名（新玩法 ratking 在这里 mode = cheese、rule = ratking）
+var rule: String = ""
+var king: Dictionary = {}        # 收买鼠王的状态（pvp_king.gd）
 var stage: int = 1
 var lay: Dictionary = {}
 var size: int = 6
@@ -148,7 +152,9 @@ static func guard_diff(d: int) -> Dictionary:
 func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Array, seat_ai: Array, seed_v: int, difficulty: int = 1) -> void:
 	id = match_id
 	diff = maxi(1, difficulty)
-	mode = m
+	mode_id = m
+	mode = "cheese" if m == "ratking" else m
+	rule = "ratking" if m == "ratking" else ""
 	stage = st
 	lay = L.copy(layout)
 	size = 4 if mode == "guard" else 6
@@ -196,6 +202,8 @@ func setup(match_id: int, m: String, st: int, layout: Dictionary, seat_names: Ar
 		for k in 2:
 			var ang: float = TAU * float(k) / 2.0
 			_spawn_cheese(pp, pp + Vector3(cos(ang) * 2.1, 0.0, sin(ang) * 1.9))
+		if rule == "ratking":
+			KING.setup(self)
 	ball_pos = Vector3.ZERO
 
 
@@ -301,6 +309,8 @@ func step() -> void:
 		var inp: Dictionary = _next_input(s)
 		if mode == "stew":
 			inp = STEW.filter_input(self, p, inp)
+		elif rule == "ratking" and bool(inp.get("tap", false)):
+			KING.feed(self, p)   # 收买鼠王：点「喂鼠王」
 		var was_down: bool = float(p["down"]) > 0.0
 		p["hold"] = mode == "soccer" and ball_holder == s
 		var kind: int = R.step_player(lay, p, inp)
@@ -329,6 +339,8 @@ func step() -> void:
 	match mode:
 		"cheese":
 			_cheese_rules()
+			if rule == "ratking":
+				KING.rules(self)
 		"soccer":
 			_soccer_rules()
 		"guard":
@@ -1246,6 +1258,7 @@ func _bot_input(slot: int) -> Dictionary:
 	var fight: bool = false   # 足球：这一步要打人（不是射门）
 	var engage: float = -1.0  # 奶酪争霸：敌人进了这个距离才出手（<0 = 用默认 7.5）
 	var stew_tap: bool = false # 把对手下锅：去扛旁边的汤圆
+	var king_tap: bool = false # 收买鼠王：站在鼠王旁边喂奶酪
 	match mode:
 		"cheese":
 			# 看局势出手（和单机 _cheese_plan 一致，战斗线程 f949106）
@@ -1258,6 +1271,11 @@ func _bot_input(slot: int) -> Dictionary:
 				enemy = plan["prey"]
 			if not rat.is_empty() and pos.distance_to(rat["pos"]) < R.REACH + 0.3:
 				aim_at = rat["pos"]
+			if rule == "ratking":
+				var kp: Dictionary = KING.bot_plan(self, me)
+				if not kp.is_empty():
+					target = kp["goal"]
+					king_tap = bool(kp["tap"])
 		"stew":
 			var sp: Dictionary = STEW.bot_plan(self, me)
 			target = sp["goal"]
@@ -1395,7 +1413,7 @@ func _bot_input(slot: int) -> Dictionary:
 		mv = mv.normalized()
 	mv *= lerpf(0.86, 1.0, clampf((k - 0.5) / 0.6, 0.0, 1.0))
 	var ult_ok: bool = aim_at != Vector3.INF and pos.distance_to(aim_at) < R.ULT_RADIUS
-	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "tap": stew_tap, "view": float(tick)}
+	return {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "tap": stew_tap or king_tap, "view": float(tick)}
 
 
 # 奶酪争霸人机的打法（照单机 zt_arena._cheese_plan）：返回 {goal, engage(敌人多近才打), chase(要不要追过去), prey(要盯的人，可选)}
@@ -1614,4 +1632,6 @@ func snapshot_body() -> PackedByteArray:
 		b.put_u8(int(t["pad"]))
 		b.put_u8(int(t["kind"]))
 		b.put_u8(int(t["lv"]))
+	if rule == "ratking":
+		KING.put_snap(self, b)   # 收买鼠王：快照末尾多鼠王的位置、雇主、两队喂数
 	return b.data_array

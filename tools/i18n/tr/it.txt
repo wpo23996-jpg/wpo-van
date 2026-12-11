@@ -892,3 +892,17 @@
 891|Primato mondiale!
 892|Primo al mondo a cucinare
 893|Regole tornate normali
+894|Tana del Re Ratto
+895|Corrompi il Re Ratto
+896|Rissa per il formaggio · nutri il Re Ratto perché morda i nemici, vince l'offerta più alta
+897|Dai formaggio per assoldare il Re Ratto, tienine 10 per vincere!
+898|Assolda il Re Ratto col formaggio!
+899|Nutri
+900|Re Ratto  {0} : {1}
+901|Nutrito +1
+902|Cambia fronte!
+903|Corrotto!
+904|Il Re Ratto ha cambiato fronte! Ora morde i nemici
+905|Abbiamo corrotto il Re Ratto! Va contro i nemici
+906|Il Re Ratto ci si è rivoltato contro! Dagli formaggio per riprendertelo
+907|I nemici hanno corrotto il Re Ratto! Dagli formaggio per riprendertelo

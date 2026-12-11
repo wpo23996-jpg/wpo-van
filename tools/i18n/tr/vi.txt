@@ -892,3 +892,17 @@
 891|Đầu tiên thế giới!
 892|Đầu tiên trên thế giới nấu được
 893|Luật trở lại bình thường
+894|Hang Vua Chuột
+895|Mua Chuộc Vua Chuột
+896|Tranh phô mai · cho Vua Chuột ăn để nó cắn đối thủ, ai trả cao hơn thắng
+897|Cho phô mai thuê Vua Chuột, gom đủ 10 là thắng!
+898|Thuê Vua Chuột bằng phô mai!
+899|Cho ăn
+900|Vua Chuột  {0} : {1}
+901|Cho ăn +1
+902|Trở mặt!
+903|Mua chuộc thành công!
+904|Vua Chuột trở mặt! Giờ nó cắn đối thủ
+905|Ta đã mua chuộc Vua Chuột! Nó đi cắn đối thủ
+906|Vua Chuột trở mặt lao về phía ta! Mau cho phô mai giành lại
+907|Đối thủ đã mua chuộc Vua Chuột! Mau cho phô mai giành lại
