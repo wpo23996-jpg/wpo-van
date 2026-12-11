@@ -21,6 +21,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 [autoload]
 
 ZtLang="*res://scripts/zt_lang.gd"
+ZtGfx="*res://scripts/zt_gfx.gd"
 ZtScreen="*res://scripts/zt_screen.gd"
 ZtFade="*res://scripts/zt_fade.gd"
 ZtJellyHook="*res://scripts/zt_jelly_hook.gd"
@@ -33,6 +34,7 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/stretch/scale=1.0
 window/handheld/orientation=4
+window/ios/allow_high_refresh_rate=true
 
 [internationalization]
 

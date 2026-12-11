@@ -936,3 +936,21 @@
 935|Bersembunyi di semak untuk jadi tak terlihat. Lawan hanya melihatmu dari dekat.
 936|Menjauhlah dari pertarungan sebentar, darahmu akan pulih.
 937|Simpan Super sampai penuh, lalu buat lawan bergoyang!
+938|Grafis
+939|Kualitas Grafis
+940|Otomatis
+941|Lancar
+942|Seimbang
+943|HD
+944|Ultra
+945|Otomatis · {0}
+946|Paling hemat baterai, tanpa patah-patah. Cocok untuk HP lama.
+947|Tajam dan lancar. Stabil di kebanyakan HP.
+948|Gambar HD asli, bayangan halus, anti-aliasing.
+949|Paling tajam: anti-aliasing 4x, bayangan ultra, model paling detail. Lebih boros baterai.
+950|Memilih kualitas terbaik untuk HP-mu dan menurunkannya kalau pertandingan mulai patah-patah. Sekarang: {0}
+951|Tampilan 3D {0}p · Menu dan teks selalu HD asli
+952|Frame Rate
+953|{0} FPS
+954|Frame rate tinggi lebih mulus, tapi lebih boros baterai dan lebih panas.
+955|Kembali ke Pengaturan

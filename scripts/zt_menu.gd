@@ -4234,9 +4234,13 @@ func _team_set(n: int) -> void:
 
 
 func _build_settings() -> void:
-	var card := _popup_root("settings", "设置", Vector2(520, 456))
+	var card := _popup_root("settings", "设置", Vector2(520, 556))
 	settings_info = Control.new()
 	card.add_child(settings_info)
+	# 画质页：四档画质 + 自动，帧率（scripts/zt_gfx.gd）
+	var gc := _popup_root("gfx", "画质", Vector2(960, 600))
+	gfx_info = Control.new()
+	gc.add_child(gfx_info)
 	# 语言列表：21 种语言，每个按钮写这门语言自己的名字（不翻译）
 	var lc := _popup_root("lang", "语言", Vector2(960, 600))
 	lang_grid = GridContainer.new()
@@ -4248,6 +4252,7 @@ func _build_settings() -> void:
 
 
 var lang_grid: GridContainer
+var gfx_info: Control
 
 
 func _fill_lang() -> void:
@@ -4336,15 +4341,131 @@ func _fill_settings() -> void:
 	pill.add_child(arr)
 	var lhit := _vgroup(settings_info, Rect2(40, 184, 440, 84))
 	_vtap(lhit, _open.bind("lang"))
+	# 画质：左边写「画质」，右边是当前档位，点开画质页
+	var grow := Panel.new()
+	grow.add_theme_stylebox_override("panel", _box(SLATE, 16, INK, 4, 5))
+	grow.position = Vector2(40, 284)
+	grow.size = Vector2(440, 84)
+	settings_info.add_child(grow)
+	var glab := _label("画质", 30, Color(1, 1, 1), 8)
+	glab.position = Vector2(28, 18)
+	grow.add_child(glab)
+	var gpill := Panel.new()
+	gpill.add_theme_stylebox_override("panel", _box(NAVY, 22, INK, 4))
+	gpill.position = Vector2(196, 14)
+	gpill.size = Vector2(228, 56)
+	gpill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grow.add_child(gpill)
+	var gcur := _label(("自动 · %s" % ZtGfx.tier_name()) if ZtGfx.auto_mode else ZtGfx.tier_name(), 24, YELLOW, 6)
+	gcur.position = Vector2(10, 8)
+	gcur.size = Vector2(170, 40)
+	gcur.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gcur.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	gcur.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	gcur.set_meta("zl_maxw", 170.0)
+	gpill.add_child(gcur)
+	var garr := _label("›", 40, Color(1, 1, 1), 6)
+	garr.position = Vector2(186, -2)
+	gpill.add_child(garr)
+	var ghit := _vgroup(settings_info, Rect2(40, 284, 440, 84))
+	_vtap(ghit, _open.bind("gfx"))
 	var how := _btn("玩法说明", Vector2(440, 78), YELLOW, 30)
-	how.position = Vector2(40, 290)
+	how.position = Vector2(40, 390)
 	how.pressed.connect(_open.bind("help"))
 	settings_info.add_child(how)
 	var ver := _label("果冻大乱斗 V1 测试版", 16, Color(0.75, 0.82, 1.0), 4)
-	ver.position = Vector2(0, 392)
+	ver.position = Vector2(0, 492)
 	ver.size = Vector2(520, 24)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	settings_info.add_child(ver)
+
+
+const GFX_BLUE := Color(0.231, 0.655, 0.941)
+
+
+func _fill_gfx() -> void:
+	# 画质页：上面一排五个果冻按钮（自动 + 四档），中间说明当前档，下面一排帧率
+	for c in gfx_info.get_children():
+		c.get_parent().remove_child(c)
+		c.queue_free()
+	var head := _label("画面质量", 26, Color(1, 1, 1), 6)
+	head.position = Vector2(40, 78)
+	head.size = Vector2(880, 36)
+	head.set_meta("zl_maxw", 880.0)
+	gfx_info.add_child(head)
+	var opts: Array = [-1, 0, 1, 2, 3]
+	for i in opts.size():
+		var t: int = opts[i]
+		var sel: bool = (t == -1 and ZtGfx.auto_mode) or (t >= 0 and not ZtGfx.auto_mode and t == ZtGfx.manual_tier)
+		# 自动模式下，自动选中的那一档用蓝色标出来
+		var picked: bool = t >= 0 and ZtGfx.auto_mode and t == ZtGfx.tier
+		var col: Color = YELLOW if sel else (GFX_BLUE if picked else SLATE)
+		var b := _btn("自动" if t == -1 else ZtGfx.tier_name(t), Vector2(168, 76), col, 28, 0.0, 6)
+		b.position = Vector2(36 + i * 180, 118)
+		b.pressed.connect(_gfx_pick.bind(t))
+		gfx_info.add_child(b)
+	# 说明条
+	var box := Panel.new()
+	box.add_theme_stylebox_override("panel", _box(NAVY, 18, INK, 4))
+	box.position = Vector2(36, 212)
+	box.size = Vector2(888, 132)
+	gfx_info.add_child(box)
+	var desc_by: Dictionary = {
+		0: "最省电、最不卡，适合老手机。",
+		1: "清晰和流畅兼顾，大多数手机都稳。",
+		2: "原生高清画面，柔和阴影，抗锯齿。",
+		3: "最高清：4 倍抗锯齿、超清阴影、最细模型，更耗电。",
+	}
+	var d1: String = ("按手机性能自动选画质，打起来掉帧就自动调低。现在：%s" % ZtGfx.tier_name()) if ZtGfx.auto_mode else String(desc_by[ZtGfx.tier])
+	var l1 := _label(d1, 24, YELLOW if ZtGfx.auto_mode else Color(1, 1, 1), 5)
+	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l1.position = Vector2(24, 14)
+	l1.size = Vector2(840, 64)
+	l1.set_meta("zl_h0", 64.0)
+	box.add_child(l1)
+	var l2 := _label("3D 画面 %dP · 界面和文字始终原生高清" % ZtGfx.render_height(), 20, Color(0.75, 0.82, 1.0), 4)
+	l2.position = Vector2(24, 86)
+	l2.size = Vector2(840, 30)
+	l2.set_meta("zl_maxw", 840.0)
+	box.add_child(l2)
+	# 帧率
+	var fh := _label("帧率", 26, Color(1, 1, 1), 6)
+	fh.position = Vector2(40, 362)
+	fh.size = Vector2(880, 36)
+	fh.set_meta("zl_maxw", 880.0)
+	gfx_info.add_child(fh)
+	var fo: Array = ZtGfx.fps_options()
+	for i in fo.size():
+		var f: int = int(fo[i])
+		var fb := _btn("%d 帧" % f, Vector2(200, 76), YELLOW if f == ZtGfx.fps else SLATE, 28, 0.0, 6)
+		fb.position = Vector2(36 + i * 212, 402)
+		fb.pressed.connect(_gfx_fps.bind(f))
+		gfx_info.add_child(fb)
+	var fn := _label("帧率越高越顺滑，也更耗电、更容易发热。", 20, Color(0.75, 0.82, 1.0), 4)
+	fn.position = Vector2(40, 496)
+	fn.size = Vector2(880, 30)
+	fn.set_meta("zl_maxw", 880.0)
+	gfx_info.add_child(fn)
+	var back := _btn("返回设置", Vector2(240, 60), GFX_BLUE, 24, 0.0, 6)
+	back.position = Vector2(684, 518)
+	back.pressed.connect(_open.bind("settings"))
+	gfx_info.add_child(back)
+
+
+func _gfx_pick(t: int) -> void:
+	if t == -1:
+		ZtGfx.set_auto(true)
+	else:
+		ZtGfx.set_manual(t)
+	# 换完档等一帧再填（3D 分辨率在这一帧才生效，说明里的像素数要用新值）
+	await get_tree().process_frame
+	if popup == "gfx":
+		_fill_gfx()
+
+
+func _gfx_fps(f: int) -> void:
+	ZtGfx.set_fps(f)
+	_fill_gfx()
 
 
 func _settings_mute_anim(sw: Panel, knob: Panel, state: Label) -> void:
@@ -4407,6 +4528,8 @@ func _open(name_: String) -> void:
 		_fill_settings()
 	elif name_ == "lang":
 		_fill_lang()
+	elif name_ == "gfx":
+		_fill_gfx()
 	elif name_ == "evo_news" or name_ == "evo_dex":
 		evo_ui.fill(name_)
 	elif name_ == "friends":
@@ -4439,6 +4562,8 @@ func _open(name_: String) -> void:
 		_stagger(settings_info.get_children(), 0.08)
 	elif name_ == "lang":
 		_stagger(lang_grid.get_children(), 0.06)
+	elif name_ == "gfx":
+		_stagger(gfx_info.get_children(), 0.05)
 
 
 func _close() -> void:

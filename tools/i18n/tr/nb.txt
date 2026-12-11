@@ -936,3 +936,21 @@
 935|Gjem deg i buskene for å bli usynlig. Motstanderne ser deg bare på nært hold.
 936|Hold deg unna kampen en stund, så fylles helsen opp igjen.
 937|Spar Super-angrepet til det er fullt, og få motstanderne til å vaie!
+938|Grafikk
+939|Grafikkvalitet
+940|Auto
+941|Jevn
+942|Balansert
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Sparer mest batteri, ingen hakking. Best for eldre telefoner.
+947|Skarpt og jevnt. Stabilt på de fleste telefoner.
+948|Innebygd HD-bilde, myke skygger, kantutjevning.
+949|Skarpest: 4x kantutjevning, ultraskygger, de fineste modellene. Bruker mer batteri.
+950|Velger beste kvalitet for telefonen din og senker den hvis kampen begynner å hakke. Nå: {0}
+951|3D-visning {0}p · Menyer og tekst alltid i innebygd HD
+952|Bildefrekvens
+953|{0} FPS
+954|Høyere bildefrekvens er jevnere, men bruker mer batteri og blir varmere.
+955|Tilbake til innstillinger

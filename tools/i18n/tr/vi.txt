@@ -936,3 +936,21 @@
 935|Nấp vào bụi cỏ để tàng hình. Đối thủ chỉ thấy bạn khi đến gần.
 936|Tránh xa giao tranh một lúc, máu sẽ hồi lại.
 937|Để tuyệt chiêu đầy rồi hãy tung, khiến đối thủ lắc lư!
+938|Đồ họa
+939|Chất lượng đồ họa
+940|Tự động
+941|Mượt
+942|Cân bằng
+943|HD
+944|Cực đại
+945|Tự động · {0}
+946|Tiết kiệm pin nhất, không giật. Hợp với điện thoại cũ.
+947|Nét và mượt. Ổn định trên hầu hết điện thoại.
+948|Hình HD gốc, bóng mềm, khử răng cưa.
+949|Nét nhất: khử răng cưa 4x, bóng siêu nét, mô hình chi tiết nhất. Tốn pin hơn.
+950|Tự chọn chất lượng tốt nhất cho máy và hạ xuống nếu trận đấu bị giật. Hiện tại: {0}
+951|Hình 3D {0}p · Menu và chữ luôn HD gốc
+952|Tốc độ khung hình
+953|{0} FPS
+954|Khung hình càng cao càng mượt, nhưng tốn pin và nóng máy hơn.
+955|Quay lại cài đặt

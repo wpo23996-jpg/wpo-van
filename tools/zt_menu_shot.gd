@@ -13,6 +13,7 @@ var goto_at: int = -1
 var goto_page: String = ""
 var every: bool = false
 var drags: Array = []  # --drags=帧:x1,y1,x2,y2,几帧;…  像手指一样按下、匀速拖到终点、抬起（最后 3 帧速度不变，能带出惯性）
+var opens: Array = []  # --open=帧:弹窗名  在那一帧直接打开某个弹窗（如 settings、gfx），省得算按钮位置
 var taps: Array = []   # --taps=帧:x,y;帧:x,y  在那一帧像手指一样按下，3 帧后抬起（走真实的点击，带按压回弹）
 
 func _initialize() -> void:
@@ -40,6 +41,9 @@ func _initialize() -> void:
 				var dp: PackedStringArray = t.split(":")
 				var v: PackedStringArray = dp[1].split(",")
 				drags.append({"frame": int(dp[0]), "a": Vector2(float(v[0]), float(v[1])), "b": Vector2(float(v[2]), float(v[3])), "n": int(v[4])})
+		elif a.begins_with("--open="):
+			var op: PackedStringArray = a.substr(7).split(":")
+			opens.append({"frame": int(op[0]), "name": op[1]})
 		elif a.begins_with("--claim="):
 			claim_at = int(a.substr(8))
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -58,6 +62,9 @@ func _process(_dt: float) -> bool:
 			current_scene.call("_pass_banner_tap")
 		else:
 			current_scene.call("_show_page", goto_page, false)
+	for o in opens:
+		if int(o["frame"]) == n and current_scene != null and current_scene.has_method("_open"):
+			current_scene.call("_open", String(o["name"]))
 	for t in taps:
 		if int(t["frame"]) == n or int(t["frame"]) + 3 == n:
 			var ev := InputEventMouseButton.new()

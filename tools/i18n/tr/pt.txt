@@ -936,3 +936,21 @@
 935|Esconda-se nos arbustos para ficar invisível. Os rivais só te veem de perto.
 936|Fique um pouco fora da luta e sua vida se recupera.
 937|Guarde o seu Super até encher e deixe os rivais balançando!
+938|Gráficos
+939|Qualidade gráfica
+940|Auto
+941|Fluido
+942|Equilibrado
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Gasta menos bateria, sem travamentos. Ideal para celulares antigos.
+947|Nítido e fluido. Estável na maioria dos celulares.
+948|Imagem HD nativa, sombras suaves, antisserrilhado.
+949|O mais nítido: antisserrilhado 4x, sombras ultra, modelos mais detalhados. Gasta mais bateria.
+950|Escolhe a melhor qualidade para seu celular e reduz se a partida começar a travar. Agora: {0}
+951|Visão 3D {0}p · Menus e textos sempre em HD nativo
+952|Taxa de quadros
+953|{0} FPS
+954|Taxas maiores são mais fluidas, mas gastam mais bateria e esquentam mais.
+955|Voltar às configurações

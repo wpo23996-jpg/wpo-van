@@ -936,3 +936,21 @@
 935|Verstop je in de struiken om onzichtbaar te worden. Tegenstanders zien je alleen van dichtbij.
 936|Blijf even uit het gevecht en je gezondheid vult zich weer aan.
 937|Wacht tot je Super vol is en laat ze dan allemaal wiebelen!
+938|Graphics
+939|Grafische kwaliteit
+940|Auto
+941|Vloeiend
+942|Gebalanceerd
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Zuinigst met batterij, geen haperingen. Ideaal voor oudere telefoons.
+947|Scherp en vloeiend. Stabiel op de meeste telefoons.
+948|Native HD-beeld, zachte schaduwen, anti-aliasing.
+949|Scherpst: 4x anti-aliasing, ultraschaduwen, fijnste modellen. Kost meer batterij.
+950|Kiest de beste kwaliteit voor je telefoon en verlaagt die als een potje hapert. Nu: {0}
+951|3D-beeld {0}p · Menu's en tekst altijd in native HD
+952|Framerate
+953|{0} FPS
+954|Een hogere framerate is vloeiender, maar kost meer batterij en wordt warmer.
+955|Terug naar instellingen

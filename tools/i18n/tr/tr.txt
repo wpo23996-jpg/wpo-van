@@ -936,3 +936,21 @@
 935|Görünmez olmak için çalılara saklan. Rakipler seni ancak yakından görür.
 936|Bir süre savaştan uzak dur, canın yeniden dolsun.
 937|Süper'in dolana kadar bekle, sonra rakipleri jöle gibi salla!
+938|Grafik
+939|Grafik Kalitesi
+940|Otomatik
+941|Akıcı
+942|Dengeli
+943|HD
+944|Ultra
+945|Otomatik · {0}
+946|En az pil harcar, takılma yok. Eski telefonlar için ideal.
+947|Net ve akıcı. Çoğu telefonda stabil.
+948|Yerel HD görüntü, yumuşak gölgeler, kenar yumuşatma.
+949|En net: 4x kenar yumuşatma, ultra gölgeler, en ayrıntılı modeller. Daha çok pil harcar.
+950|Telefonun için en iyi kaliteyi seçer, maç takılmaya başlarsa düşürür. Şu an: {0}
+951|3D görüntü {0}p · Menüler ve yazılar her zaman yerel HD
+952|Kare Hızı
+953|{0} FPS
+954|Yüksek kare hızı daha akıcıdır ama daha çok pil harcar ve ısınır.
+955|Ayarlara Dön

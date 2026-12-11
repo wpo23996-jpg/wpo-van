@@ -936,3 +936,21 @@
 935|Escóndete en los arbustos para volverte invisible. Solo te ven de cerca.
 936|Aléjate un rato del combate y tu salud se recuperará.
 937|Guarda tu Súper hasta que esté lleno y ¡haz temblar a tus rivales!
+938|Gráficos
+939|Calidad gráfica
+940|Auto
+941|Fluido
+942|Equilibrado
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Gasta menos batería, sin tirones. Ideal para móviles antiguos.
+947|Nítido y fluido. Estable en la mayoría de móviles.
+948|Imagen HD nativa, sombras suaves, antialiasing.
+949|Lo más nítido: antialiasing 4x, sombras ultra, modelos más detallados. Gasta más batería.
+950|Elige la mejor calidad para tu móvil y la baja si la partida va a tirones. Ahora: {0}
+951|Vista 3D {0}p · Menús y textos siempre en HD nativo
+952|Fotogramas
+953|{0} FPS
+954|Más fotogramas se ve más fluido, pero gasta más batería y calienta más.
+955|Volver a ajustes

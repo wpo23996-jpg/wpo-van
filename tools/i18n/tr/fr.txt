@@ -936,3 +936,21 @@
 935|Cache-toi dans les buissons pour devenir invisible. On ne te voit que de près.
 936|Reste un moment hors du combat et ta santé se recharge.
 937|Garde ton Super jusqu'à ce qu'il soit plein, puis fais trembloter tes adversaires !
+938|Graphismes
+939|Qualité graphique
+940|Auto
+941|Fluide
+942|Équilibré
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Économise la batterie, sans saccades. Idéal pour les anciens téléphones.
+947|Net et fluide. Stable sur la plupart des téléphones.
+948|Image HD native, ombres douces, anticrénelage.
+949|Le plus net : anticrénelage 4x, ombres ultra, modèles les plus fins. Consomme plus de batterie.
+950|Choisit la meilleure qualité pour ton téléphone et la baisse si la partie ralentit. Actuel : {0}
+951|Vue 3D {0}p · Menus et textes toujours en HD native
+952|Images/s
+953|{0} IPS
+954|Plus d'images par seconde, c'est plus fluide, mais ça consomme plus et chauffe davantage.
+955|Retour aux paramètres

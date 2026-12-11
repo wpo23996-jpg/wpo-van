@@ -936,3 +936,21 @@
 935|Versteck dich im Gebüsch und werde unsichtbar. Gegner sehen dich nur aus der Nähe.
 936|Halte dich kurz aus dem Kampf raus, dann füllt sich deine Gesundheit wieder auf.
 937|Spar dir das Super, bis es voll ist – dann bringst du alle zum Wackeln!
+938|Grafik
+939|Grafikqualität
+940|Auto
+941|Flüssig
+942|Ausgewogen
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Spart am meisten Akku, kein Ruckeln. Ideal für ältere Handys.
+947|Scharf und flüssig. Stabil auf den meisten Handys.
+948|Native HD-Grafik, weiche Schatten, Kantenglättung.
+949|Am schärfsten: 4x Kantenglättung, Ultra-Schatten, feinste Modelle. Braucht mehr Akku.
+950|Wählt die beste Qualität für dein Handy und senkt sie, wenn ein Match ruckelt. Jetzt: {0}
+951|3D-Ansicht {0}p · Menüs und Text immer in nativem HD
+952|Bildrate
+953|{0} FPS
+954|Höhere Bildraten sind flüssiger, brauchen aber mehr Akku und machen das Handy wärmer.
+955|Zurück zu Einstellungen

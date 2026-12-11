@@ -76,6 +76,8 @@ d['DTPlatformName'] = 'iphoneos'
 d['DTSDKName'] = 'iphoneos16.5'
 d['DTPlatformVersion'] = '16.5'
 d['UIRequiredDeviceCapabilities'] = ['arm64', 'metal']
+# 画质设置里的 120 帧：ProMotion iPhone 要这个键才允许超过 60 帧（scripts/zt_gfx.gd）
+d['CADisableMinimumFrameDurationOnPhone'] = True
 for k in ('NSCameraUsageDescription', 'NSPhotoLibraryUsageDescription', 'NSMicrophoneUsageDescription'):
     if not d.get(k):
         d.pop(k, None)

@@ -936,3 +936,21 @@
 935|Piiloudu pensaisiin, niin muutut näkymättömäksi. Vastustajat huomaavat sinut vain läheltä.
 936|Pysy hetki poissa taistelusta, niin terveytesi palautuu.
 937|Säästä superisku, kunnes se on täynnä – ja saa vastustajat hyllymään!
+938|Grafiikka
+939|Grafiikan laatu
+940|Auto
+941|Sujuva
+942|Tasapaino
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Säästää akkua, ei nykimistä. Paras vanhoille puhelimille.
+947|Terävä ja sujuva. Vakaa useimmissa puhelimissa.
+948|Natiivi HD-kuva, pehmeät varjot, reunanpehmennys.
+949|Terävin: 4x reunanpehmennys, ultravarjot, tarkimmat mallit. Kuluttaa enemmän akkua.
+950|Valitsee puhelimellesi parhaan laadun ja laskee sitä, jos ottelu alkaa nykiä. Nyt: {0}
+951|3D-näkymä {0}p · Valikot ja teksti aina natiivina HD:nä
+952|Kuvataajuus
+953|{0} FPS
+954|Suurempi kuvataajuus on sujuvampi, mutta kuluttaa akkua ja lämmittää enemmän.
+955|Takaisin asetuksiin

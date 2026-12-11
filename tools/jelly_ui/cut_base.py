@@ -67,20 +67,33 @@ def recolor(img, hue, sat_mul=1.0, val_mul=1.0):
     return Image.fromarray((out_a * 255).astype(np.uint8), "RGBA")
 
 
-blue_small = pieces["btn_blue"].resize((pieces["btn_blue"].width // 2, pieces["btn_blue"].height // 2), Image.LANCZOS)
+blue_small = pieces["btn_blue"]   # 用原尺寸换色（以前缩一半是为了快；现在要出 @2x 高清图，缩一半就不够清楚了）
 pieces["btn_red"] = recolor(blue_small, 352 / 360.0, 1.0, 1.0)
 pieces["btn_purple"] = recolor(blue_small, 262 / 360.0, 0.85, 1.0)
 pieces["btn_slate"] = recolor(blue_small, 268 / 360.0, 0.45, 0.62)
+
+# 高清：手机上界面是按 1280x720 设计再放大的（iPhone 12 约 1.6 倍，Pro Max/iPad 约 2 倍），
+# 所以每张图再存一份两倍像素的「名字@2x.png」。游戏里 ZtGfx 会自动换成 @2x，按原尺寸显示（scripts/zt_gfx.gd）。
+# 原图不够大（不到目标的 1.2 倍）就不出 @2x，免得假高清；够大但不到两倍时按原图能给的最大尺寸存。
+def save2(img, w, h, path):
+    img.resize((max(1, w), h), Image.LANCZOS).save(path + ".png")
+    if img.width >= w * 1.2 and img.height >= h * 1.2:
+        w2, h2 = min(img.width, w * 2), min(img.height, h * 2)
+        img.resize((w2, h2), Image.LANCZOS).save(path + "@2x.png")
+    elif os.path.exists(path + "@2x.png"):
+        os.remove(path + "@2x.png")
+
 
 for n, img in pieces.items():
     if n.startswith("btn_") and n != "btn_close":
         for hgt in (48, 72, 96):
             k = hgt / img.height
-            img.resize((max(1, round(img.width * k)), hgt), Image.LANCZOS).save(out + "%s_%d.png" % (n, hgt))
+            save2(img, round(img.width * k), hgt, out + "%s_%d" % (n, hgt))
     elif n.startswith("panel_"):
         k = 0.8
-        img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS).save(out + n + ".png")
+        save2(img, round(img.width * k), round(img.height * k), out + n)
     else:
-        img.thumbnail((160, 160), Image.LANCZOS)
-        img.save(out + n + ".png")
+        t = img.copy()
+        t.thumbnail((160, 160), Image.LANCZOS)
+        save2(img, t.width, t.height, out + n)
 print("ok", sorted(os.listdir(out)))

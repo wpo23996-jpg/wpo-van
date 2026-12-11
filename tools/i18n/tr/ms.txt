@@ -936,3 +936,21 @@
 935|Bersembunyi dalam semak untuk jadi halimunan. Lawan hanya nampak anda dari dekat.
 936|Jauhi pertarungan seketika dan darah anda akan pulih.
 937|Simpan Super sehingga penuh, kemudian buat lawan bergoyang!
+938|Grafik
+939|Kualiti Grafik
+940|Auto
+941|Lancar
+942|Seimbang
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Paling jimat bateri, tiada sangkut. Sesuai untuk telefon lama.
+947|Tajam dan lancar. Stabil pada kebanyakan telefon.
+948|Gambar HD asli, bayang lembut, anti-aliasing.
+949|Paling tajam: anti-aliasing 4x, bayang ultra, model paling halus. Guna lebih bateri.
+950|Memilih kualiti terbaik untuk telefon anda dan menurunkannya jika perlawanan mula tersangkut. Sekarang: {0}
+951|Paparan 3D {0}p · Menu dan teks sentiasa HD asli
+952|Kadar Bingkai
+953|{0} FPS
+954|Kadar bingkai tinggi lebih lancar, tetapi guna lebih bateri dan lebih panas.
+955|Kembali ke Tetapan

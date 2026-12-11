@@ -936,3 +936,21 @@
 935|Hide in bushes to turn invisible. Foes only spot you up close.
 936|Stay out of the fight for a bit and your health refills.
 937|Save your Super until it's full, then send foes wobbling!
+938|Graphics
+939|Graphics Quality
+940|Auto
+941|Smooth
+942|Balanced
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Lowest battery use, no lag. Best for older phones.
+947|Sharp and smooth. Steady on most phones.
+948|Native HD picture, soft shadows, anti-aliasing.
+949|Sharpest: 4x anti-aliasing, ultra shadows, finest models. Uses more battery.
+950|Picks the best quality for your phone and lowers it if a match starts to lag. Now: {0}
+951|3D view {0}p · Menus and text always in native HD
+952|Frame Rate
+953|{0} FPS
+954|Higher frame rates feel smoother but use more battery and run warmer.
+955|Back to Settings

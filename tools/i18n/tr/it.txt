@@ -936,3 +936,21 @@
 935|Nasconditi nei cespugli per diventare invisibile. Ti vedono solo da vicino.
 936|Resta un po' fuori dal combattimento e la salute si ricarica.
 937|Tieni la Super finché non è piena, poi fai traballare tutti!
+938|Grafica
+939|Qualità grafica
+940|Auto
+941|Fluida
+942|Bilanciata
+943|HD
+944|Ultra
+945|Auto · {0}
+946|Consuma meno batteria, niente scatti. Ideale per telefoni datati.
+947|Nitida e fluida. Stabile sulla maggior parte dei telefoni.
+948|Immagine HD nativa, ombre morbide, anti-aliasing.
+949|La più nitida: anti-aliasing 4x, ombre ultra, modelli più dettagliati. Consuma più batteria.
+950|Sceglie la qualità migliore per il tuo telefono e la abbassa se la partita scatta. Ora: {0}
+951|Vista 3D {0}p · Menu e testi sempre in HD nativo
+952|Frame rate
+953|{0} FPS
+954|Un frame rate più alto è più fluido, ma consuma più batteria e scalda di più.
+955|Torna alle impostazioni
