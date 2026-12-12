@@ -2898,12 +2898,10 @@ func _tfont(spacing: int = 0) -> Font:
 
 func _ghost_names(n: int) -> Array:
 	# 补位人机的名字要像真人：一半是和玩家默认名一样的「厨神1234」，一半是昵称；第 0 个是自己
-	var pool: Array = MATCH_NAMES.duplicate() + ["奶油泡芙", "锅巴", "小汤圆", "大胃王", "芝麻糊", "糖醋排骨", "麻辣烫", "酸菜鱼", "番茄炒蛋", "红烧肉"]
-	pool.shuffle()
-	var out: Array = ["我"]
-	for i in maxi(n, 6) + 6 - 1:
-		out.append("厨神%04d" % randi_range(1000, 9999) if randf() < 0.5 else String(pool.pop_back()))
-	return out
+	# 2026-12-12：游戏主要卖欧美，全是中文菜名一眼假；改成和联机服务器同一份各国游戏昵称（scripts/pvp/zt_bot_mind.gd）
+	var rg := RandomNumberGenerator.new()
+	rg.randomize()
+	return ["我"] + load("res://scripts/pvp/zt_bot_mind.gd").names(rg, maxi(n, 6) + 6 - 1, "厨神%04d")
 
 
 func _vs_team_tag(parent: Control, text: String, pos: Vector2, col: Color) -> void:

@@ -328,6 +328,9 @@ var goal_show_team: int = 0
 var demo_idle := false                # 测试用 --chef=idle：主厨站着不动，只看人机之间对打
 var bot_atk_n := [0, 0]               # 测试统计：两队人机出手次数、被打倒次数
 var bot_ko_n := [0, 0]
+var bot_miss_n: int = 0          # 人机挥空次数（演员层，测试打印用）
+var bot_flee_n: int = 0          # 人机残血撤退次数
+var bot_juke_n: int = 0          # 人机打架横移换向次数
 var font: Font
 var cam: Camera3D
 var cam_at: Vector3 = Vector3.ZERO
@@ -3377,7 +3380,7 @@ func _process(dt: float) -> void:
 	report_t -= dt
 	if demo and report_t <= 0.0:
 		report_t = 5.0
-		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1), " fat=", fat_stat, (" stew=" + str(stew.stat)) if stew != null else "", (" king=" + str(king.stat) + " fed=" + str(king.fed) + " own=" + str(king.owner)) if king != null else "", (" swap=" + str(swap.stat)) if swap != null else "", (" brew=" + str(brew.stat) + " held=" + str(held) + "/" + str(held_e) + " eff=" + String(brew.eff) + " dishes=" + str(brew.dish_log)) if brew != null else "")
+		print("ZTARENA t=", int(clock), " mode=", mode, " wave=", wave, " rats=", rats.size(), " lives=", lives, " gold=", gold, " kills=", kills, " held=", held, " held_e=", held_e, " bots=", bots.size(), " batk=", bot_atk_n, " bko=", bot_ko_n, " act=", [bot_miss_n, bot_flee_n, bot_juke_n], " cnt=", snappedf(count_t, 0.1), "/", snappedf(count_e, 0.1), " ratfoe=", rats.map(func(rr): return int(rr.get("foe_team", -9))), " hp=", int(chef["hp"]), " safe=", snappedf(safe_r, 0.1), " fat=", fat_stat, (" stew=" + str(stew.stat)) if stew != null else "", (" king=" + str(king.stat) + " fed=" + str(king.fed) + " own=" + str(king.owner)) if king != null else "", (" swap=" + str(swap.stat)) if swap != null else "", (" brew=" + str(brew.stat) + " held=" + str(held) + "/" + str(held_e) + " eff=" + String(brew.eff) + " dishes=" + str(brew.dish_log)) if brew != null else "")
 	if limit > 0.0 and clock >= limit:
 		print("ZTARENA limit reached")
 		get_tree().quit()
@@ -4519,6 +4522,7 @@ func _chef_hurt(dmg: float) -> void:
 			brew.ko(chef)
 		if not atk_src.is_empty():
 			atk_src["k"] = int(atk_src.get("k", 0)) + 1
+			_bot_flair(atk_src)
 		var die_an: AnimationPlayer = chef["anim"]
 		if jelly != null and jelly.flopping(chef):
 			pass   # 果冻：弹飞瘫在地上代替倒地动作
@@ -7017,6 +7021,7 @@ var bot_dessert: Array = []   # 这局人机按位置用的甜品英雄模型（
 const BOT_ENEMY_MODELS: Array = ["res://assets/zt/bots/king.glb", "res://assets/zt/bots/bomber.glb", "res://assets/zt/bots/shield.glb"]
 const BOT_SPEED: float = 4.3
 const ZT_SKILL = preload("res://scripts/pvp/zt_skill.gd")
+const MIND = preload("res://scripts/pvp/zt_bot_mind.gd")   # 人机"演员"性格（反应、撤退、横移、失误……），--botraw 关掉对比
 const BODY_GAP: float = 1.4   # 两个角色中心的最小距离
 const BOT_RED := "shader_type spatial;\nuniform sampler2D tex : source_color, filter_linear_mipmap;\nvoid fragment() {\n\tvec3 c = texture(tex, UV).rgb;\n\tfloat sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));\n\tALBEDO = vec3(c.b, c.g * mix(1.0, 0.55, clamp(sat * 2.0, 0.0, 1.0)), c.r) * 0.94;\n\tROUGHNESS = 0.7;\n\tMETALLIC = 0.0;\n\tSPECULAR = 0.18;\n}\n"
 var bot_red: Shader = null
@@ -7172,8 +7177,9 @@ func _spawn_bots() -> void:
 	var file: String = HERO_V5 if ResourceLoader.exists(A + HERO_V5) else HERO_V4 if ResourceLoader.exists(A + HERO_V4) else (HERO_V3 if ResourceLoader.exists(A + HERO_V3) else HERO_V2)
 	if not ResourceLoader.exists(A + file):
 		return
-	var names: Array = BOT_NAMES.duplicate()
-	names.shuffle()
+	var rg_n := RandomNumberGenerator.new()
+	rg_n.randomize()
+	var names: Array = MIND.names(rg_n, 6, "厨神%04d")   # 没走匹配界面时（测试、直接开战）也用和联机同一份昵称
 	# 匹配界面定下的这局名单（第 0 个是玩家），有就用它，头顶名字和匹配时看到的一致
 	var mn: Array = Engine.get_meta("zt_match_names", []) if Engine.has_meta("zt_match_names") else []
 	if mn.size() >= 6 or (mode == "guard" and mn.size() >= 4):
@@ -7293,41 +7299,44 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 	var yaw0: float = PI * 0.5 if team == 0 else -PI * 0.5
 	turn.rotation.y = yaw0
 	bots.append({"node": holder, "turn": turn, "inst": inst, "anim": anim, "team": team, "idx": idx, "name": bname, "home": p, "pos": p, "yaw": yaw0,
-		"model": own if has_own else A + file, "hp": BOT_HP, "down": 0.0, "safe": 1.0, "cd": randf_range(0.3, 0.9), "push": Vector3.ZERO, "carry": 0, "stuck": 0.0, "side_t": 0.0, "side": Vector3.ZERO, "atk_t": 0.0, "stride": stride_w, "hero": hdef})
+		"ps": _bot_persona(team), "model": own if has_own else A + file, "hp": BOT_HP, "down": 0.0, "safe": 1.0, "cd": randf_range(0.3, 0.9), "push": Vector3.ZERO, "carry": 0, "stuck": 0.0, "side_t": 0.0, "side": Vector3.ZERO, "atk_t": 0.0, "stride": stride_w, "hero": hdef})
 
 
 func _bot_foe(b: Dictionary, reach: float) -> Dictionary:
 	# 最近的对方目标：{"kind": "chef" / "bot" / "rat", "ref": ..., "pos": ...}
+	# 人机有性格（b.ps）时不是死板地打最近的：残血的看起来更近（会追残血），正在打的人不随便换（真人会盯住一个人打）
 	var best: Dictionary = {}
-	var best_d: float = reach
+	var best_s: float = INF
 	var pos: Vector3 = b["pos"]
+	var ps: Dictionary = b.get("ps", {})
+	var cur = b.get("tgt_ref", null)
+	var cands: Array = []   # [kind, ref, hp 比例]
 	if int(b["team"]) == 1:
 		if float(chef["down"]) <= 0.0 and float(chef["safe"]) <= 0.0 and not _hid(chef):
-			var dc: float = pos.distance_to(chef["pos"])
-			if dc < best_d:
-				best_d = dc
-				best = {"kind": "chef", "pos": chef["pos"]}
+			cands.append(["chef", chef, float(chef["hp"]) / 100.0])
 		if mode == "cheese":
 			# 奶酪争霸：小怪老鼠会来咬领先的队，对手队也要还手打老鼠
 			for r in rats:
 				if not r["dead"] and not bool(r.get("under", false)) and int(r.get("foe_team", -1)) != 0:
-					var dr1: float = pos.distance_to(r["pos"])
-					if dr1 < best_d:
-						best_d = dr1
-						best = {"kind": "rat", "ref": r, "pos": r["pos"]}
+					cands.append(["rat", r, 1.0])
 	else:
 		for r in rats:
 			if not r["dead"] and not bool(r.get("under", false)):
-				var dr: float = pos.distance_to(r["pos"])
-				if dr < best_d:
-					best_d = dr
-					best = {"kind": "rat", "ref": r, "pos": r["pos"]}
+				cands.append(["rat", r, 1.0])
 	for o in bots:
 		if int(o["team"]) != int(b["team"]) and float(o["down"]) <= 0.0 and float(o["safe"]) <= 0.0 and not _hid(o):
-			var d: float = pos.distance_to(o["pos"])
-			if d < best_d:
-				best_d = d
-				best = {"kind": "bot", "ref": o, "pos": o["pos"]}
+			cands.append(["bot", o, float(o["hp"]) / BOT_HP])
+	for c in cands:
+		var cp: Vector3 = (c[1] as Dictionary)["pos"]
+		var d: float = pos.distance_to(cp)
+		if d >= reach:
+			continue
+		var sc: float = d
+		if not ps.is_empty() and String(c[0]) != "rat":
+			sc = MIND.target_score(ps, d, float(c[2]), cur != null and is_same(cur, c[1]))
+		if sc < best_s:
+			best_s = sc
+			best = {"kind": "chef", "pos": cp} if String(c[0]) == "chef" else {"kind": String(c[0]), "ref": c[1], "pos": cp}
 	return best
 
 
@@ -7587,6 +7596,8 @@ func _bots(dt: float) -> void:
 				b["hp"] = BOT_HP
 				b["pos"] = b["home"]
 				b["safe"] = 1.5
+				b["flee"] = false
+				b["tgt_ref"] = null
 				b["push"] = Vector3.ZERO
 				b["node"].position = b["pos"]
 				b["node"].visible = true
@@ -7632,6 +7643,22 @@ func _bots(dt: float) -> void:
 				stop_r = 0.3
 		var b_carry: bool = (mode == "soccer" and is_same(ball_holder, b)) or (stew != null and stew.carrying(b))
 		var foe: Dictionary = _soccer_foe(b) if mode == "soccer" and not b_carry else _bot_foe(b, 5.0 if mode == "guard" else (2.6 if mode == "soccer" else float(plan.get("engage", 3.2))))
+		# 演员层（用户 2026-12-12：人机要像真人）：反应时间、残血撤退、犹豫停顿。没有性格（--botraw）时全部跳过
+		var hm: bool = not (b.get("ps", {}) as Dictionary).is_empty()
+		var ps: Dictionary = b.get("ps", {})
+		var fleeing: bool = false
+		if hm:
+			_bot_mind(b, dt, foe)
+			fleeing = bool(b.get("flee", false)) and not b_carry
+			if fleeing:
+				goal = b.get("flee_goal", goal)
+				stop_r = 0.6
+				hunt_b = true
+			elif foe.is_empty() and not b_carry and float(b.get("pz_t", 0.0)) > 0.0:
+				goal = pos   # 犹豫一下：站住看看
+				hunt_b = true
+		var ready_hit: bool = not hm or float(b.get("react_t", 0.0)) <= 0.0
+		var cd_before: float = float(b["cd"])
 		if foe.is_empty() and (goal - pos).length() < 3.0 and not hunt_b and not (mode == "soccer" and goal.distance_to(ball_pos) < 1.6):
 			# 没事做的时候不呆站：在站位附近小范围来回走动
 			b["wob_t"] = float(b.get("wob_t", 0.0)) - dt
@@ -7642,11 +7669,17 @@ func _bots(dt: float) -> void:
 			goal += b.get("wob", Vector3.ZERO)
 		if not foe.is_empty() and not b_carry:
 			var fd: float = pos.distance_to(foe["pos"])
-			if fd < 2.3 and float(b["cd"]) <= 0.0 and not _hero_ranged(b):
+			if fd < 2.3 and float(b["cd"]) <= 0.0 and not _hero_ranged(b) and ready_hit:
 				_bot_attack(b, foe)
-			if mode != "soccer" and (mode != "cheese" or bool(plan.get("chase", true))):
+			if fleeing:
+				pass   # 撤退中：只在贴脸时还手，不追
+			elif mode != "soccer" and (mode != "cheese" or bool(plan.get("chase", true))):
 				goal = foe["pos"]
 				stop_r = 4.0 if _hero_ranged(b) else 1.7
+				if hm:
+					var jk: Array = _bot_juke(b, dt, pos, goal, stop_r)
+					goal = jk[0]
+					stop_r = jk[1]
 			elif mode == "soccer" and (bool(foe.get("carrier", false)) or fd < 4.5):
 				# 足球（用户要求像荒野乱斗那样抢球要打）：对方带球就冲上去打他，把他打倒球就掉；
 				# 球不在对方脚下时，身边 4.5 米内有对手也先打（追散球的 1 号除外，不然没人去捡球）
@@ -7654,7 +7687,7 @@ func _bots(dt: float) -> void:
 				if bool(foe.get("carrier", false)) or not (loose and int(b["idx"]) == 0):
 					goal = foe["pos"]
 					stop_r = 4.0 if _hero_ranged(b) else 1.5
-		if not b_carry and float(b["cd"]) <= 0.0:
+		if not b_carry and float(b["cd"]) <= 0.0 and ready_hit:
 			# 够不着近身时远程出手
 			var far: Dictionary = _bot_foe(b, 7.5)
 			if not far.is_empty() and _hero_ranged(b):
@@ -7664,7 +7697,7 @@ func _bots(dt: float) -> void:
 					_hero_fire(b, far)
 			elif not far.is_empty() and pos.distance_to(far["pos"]) > 2.3:
 				var fd2: Vector3 = far["pos"] - pos
-				b["yaw"] = atan2(fd2.x, fd2.z)
+				b["yaw"] = atan2(fd2.x, fd2.z) + _bot_aim_err(b)
 				b["cd"] = 1.4 / float(bot_k[int(b["team"])])
 				b["calm"] = 0.0
 				b["atk_t"] = ATTACK_TIME
@@ -7696,6 +7729,9 @@ func _bots(dt: float) -> void:
 				_ball_kick(b, kd, 15.0 if int(b["team"]) == 0 else 13.5)
 		elif mode == "soccer":
 			b["carry_t"] = 0.0
+		if hm and float(b["cd"]) > cd_before + 0.01:
+			# 真人不会掐着冷却秒按：出手间隔随机拉长一点，偶尔走神多等一会儿
+			b["cd"] = MIND.gap(ps, float(b["cd"]), randf(), randf())
 		var to: Vector3 = goal - pos
 		to.y = 0.0
 		var moving: bool = false
@@ -7775,6 +7811,12 @@ func _bots(dt: float) -> void:
 		_fat_door_fx(b)
 		b["yaw_show"] = lerp_angle(float(b.get("yaw_show", b["yaw"])), float(b["yaw"]), 1.0 - exp(-dt * 13.0))
 		_lively(b, b["turn"], dt, v_now, float(b["yaw_show"]), (1.0 - float(b["atk_t"]) / ATTACK_TIME) if float(b["atk_t"]) > 0.0 else -1.0)
+		if float(b.get("spin", 0.0)) > 0.0:
+			# 打倒人后原地转一圈、蹦一下（真人玩家常这样得意一下）
+			b["spin"] = maxf(0.0, float(b["spin"]) - dt / 0.55)
+			var sp_k: float = 1.0 - float(b["spin"])
+			(b["turn"] as Node3D).rotation.y += TAU * (sp_k * sp_k * (3.0 - 2.0 * sp_k))
+			(b["turn"] as Node3D).position.y += sin(sp_k * PI) * 0.45
 		if float(b["atk_t"]) <= 0.0:
 			_bot_anim(b, "walk" if moving else "idle", v_now)
 		if mode == "cheese":
@@ -7792,6 +7834,126 @@ func _bots(dt: float) -> void:
 					break
 
 
+# ---------- 人机"演员"层（用户 2026-12-12：匹配不到真人时人机要像真人玩家，不能一眼识破）
+# 性格数字在 scripts/pvp/zt_bot_mind.gd（联机服务器的补位人机用同一份）。--botraw 关掉，回到原来的打法对比
+func _bot_persona(team: int) -> Dictionary:
+	if OS.get_cmdline_user_args().has("--botraw"):
+		return {}
+	var rg := RandomNumberGenerator.new()
+	rg.randomize()
+	var s: float = clampf((float(bot_k[team]) - 0.5) / 0.75, 0.0, 1.0)
+	return MIND.persona(rg, s)
+
+
+func _bot_mind(b: Dictionary, dt: float, foe: Dictionary) -> void:
+	var ps: Dictionary = b["ps"]
+	var pos: Vector3 = b["pos"]
+	# 1) 反应时间：换了新目标要先"看见"一会儿才出手；目标丢了 1 秒以上，下一个算新目标
+	b["react_t"] = maxf(0.0, float(b.get("react_t", 0.0)) - dt)
+	if foe.is_empty():
+		b["lost_t"] = float(b.get("lost_t", 0.0)) + dt
+		if float(b["lost_t"]) > 1.0:
+			b["tgt_ref"] = null
+	else:
+		b["lost_t"] = 0.0
+		var ref = foe.get("ref", chef if String(foe["kind"]) == "chef" else null)
+		var cur = b.get("tgt_ref", null)
+		if cur == null or not is_same(cur, ref):
+			if cur == null:
+				b["react_t"] = float(ps["react"]) * randf_range(0.8, 1.3)
+			else:
+				b["react_t"] = maxf(float(b["react_t"]), float(ps["react"]) * 0.5)   # 换目标比第一次看见快一点
+			b["tgt_ref"] = ref
+	# 2) 残血撤退：血少、附近有敌人就往后撤（躲草丛），回到 back_hp 再上。守卫战打老鼠不撤
+	var hpf: float = float(b["hp"]) / BOT_HP
+	if mode == "guard":
+		b["flee"] = false
+	elif bool(b.get("flee", false)):
+		if hpf >= float(ps["back_hp"]):
+			b["flee"] = false
+		else:
+			b["flee_re"] = float(b.get("flee_re", 0.0)) - dt
+			if float(b["flee_re"]) <= 0.0:
+				b["flee_re"] = 0.6
+				b["flee_goal"] = _bot_flee_goal(b)
+	elif hpf < float(ps["flee_hp"]):
+		var th: Dictionary = _bot_foe(b, 7.0)
+		if not th.is_empty():
+			b["flee"] = true
+			b["flee_re"] = 0.6
+			b["flee_goal"] = _bot_flee_goal(b)
+			bot_flee_n += 1
+			if demo:
+				print("ZTFLEE f=", Engine.get_frames_drawn(), " t=", snappedf(clock, 0.1), " ", String(b.get("name", "")), " hp=", int(hpf * 100.0), "% goal=", (b["flee_goal"] as Vector3).snapped(Vector3(0.1, 0.1, 0.1)), " grass=", _in_grass(b["flee_goal"]))
+	# 3) 偶尔犹豫：没敌人的时候每隔几秒有机会站住 0.3~0.8 秒（看看地图）
+	b["pz_t"] = float(b.get("pz_t", 0.0)) - dt
+	b["pz_next"] = float(b.get("pz_next", randf_range(2.0, 6.0))) - dt
+	if float(b["pz_next"]) <= 0.0:
+		b["pz_next"] = randf_range(3.0, 7.0)
+		if randf() < float(ps["pause"]):
+			b["pz_t"] = randf_range(0.3, 0.8)
+
+
+func _bot_flee_goal(b: Dictionary) -> Vector3:
+	# 往离最近敌人的反方向撤 5 米；附近有不挨着敌人的草丛就钻草里
+	var pos: Vector3 = b["pos"]
+	var th: Dictionary = _bot_foe(b, 12.0)
+	var away: Vector3 = b["home"]
+	if not th.is_empty():
+		var dv: Vector3 = pos - (th["pos"] as Vector3)
+		dv.y = 0.0
+		if dv.length() > 0.1:
+			away = pos + dv.normalized() * 5.0
+	for gc in grass:
+		var gp: Vector3 = _cell_pos(gc)
+		if Vector2(gp.x, gp.z).length() > safe_r - 1.0 or gp.distance_to(pos) > 7.0:
+			continue
+		if not th.is_empty() and gp.distance_to(th["pos"]) < pos.distance_to(th["pos"]):
+			continue   # 草在敌人那边，不往那钻
+		away = gp
+		break
+	var lim := Vector2(float(COLS) * CELL * 0.5 - 1.5, float(ROWS) * CELL * 0.5 - 1.5)
+	away = Vector3(clampf(away.x, -lim.x, lim.x), 0.0, clampf(away.z, -lim.y, lim.y))
+	if Vector2(away.x, away.z).length() > safe_r - 1.5:
+		away = away.normalized() * maxf(1.0, safe_r - 1.5)
+	return away
+
+
+func _bot_juke(b: Dictionary, dt: float, pos: Vector3, goal: Vector3, stop_r: float) -> Array:
+	# 打架时左右横移（真人会搓摇杆躲子弹），隔一会儿换方向；站定射击的远程也会边打边挪
+	var ps: Dictionary = b["ps"]
+	var amp: float = float(ps["juke"])
+	var to: Vector3 = goal - pos
+	to.y = 0.0
+	if amp <= 0.0 or to.length() > 6.5 or to.length() < 0.05:
+		return [goal, stop_r]
+	b["jk_t"] = float(b.get("jk_t", 0.0)) - dt
+	if float(b["jk_t"]) <= 0.0:
+		b["jk_t"] = float(ps["juke_t"]) * randf_range(0.7, 1.4)
+		b["jk_s"] = -float(b.get("jk_s", 1.0)) if randf() < 0.8 else float(b.get("jk_s", 1.0))
+		bot_juke_n += 1
+	var side: Vector3 = Vector3(-to.z, 0.0, to.x).normalized() * float(b.get("jk_s", 1.0))
+	if to.length() <= stop_r + 0.4:
+		return [pos + side * amp, 0.25]   # 已经在出手距离：横着挪
+	return [goal + side * amp * 0.6, stop_r]   # 冲过去的路上走点 Z 字
+
+
+func _bot_aim_err(b: Dictionary) -> float:
+	var ps: Dictionary = b.get("ps", {})
+	if ps.is_empty():
+		return 0.0
+	var e: float = float(ps["aim"])
+	return randf_range(-e, e) * (2.5 if randf() < 0.1 else 1.0)   # 偶尔明显打偏
+
+
+func _bot_flair(u: Dictionary) -> void:
+	var ps: Dictionary = u.get("ps", {})
+	if not ps.is_empty() and u.has("turn") and randf() < float(ps["flair"]):
+		u["spin"] = 1.0
+		if demo:
+			print("ZTFLAIR f=", Engine.get_frames_drawn(), " t=", snappedf(clock, 0.1), " ", String(u.get("name", "")))
+
+
 func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
 	bot_atk_n[int(b["team"])] += 1
 	b["calm"] = 0.0
@@ -7805,6 +7967,10 @@ func _bot_attack(b: Dictionary, foe: Dictionary) -> void:
 	b["turn"].rotation.y = float(b["yaw"])
 	_bot_anim(b, "attack", 0.0)
 	var kind: String = String(foe["kind"])
+	var ps: Dictionary = b.get("ps", {})
+	if not ps.is_empty() and kind != "rat" and randf() < float(ps["miss"]):
+		bot_miss_n += 1
+		return   # 挥空了（真人不会每刀都中）：动作照播，不算伤害
 	atk_src = b
 	if kind == "chef":
 		var hunt: bool = mode == "cheese" and count_t >= 0.0
@@ -7882,6 +8048,7 @@ func _bot_hurt(b: Dictionary, dmg: float, push: Vector3, by_chef: bool) -> void:
 	_say("%s 击倒了 %s" % ["你" if by_chef else (String(atk_src.get("name", "队友")) if not atk_src.is_empty() else "队友"), String(b["name"])])
 	if not by_chef and not atk_src.is_empty():
 		atk_src["k"] = int(atk_src.get("k", 0)) + 1
+		_bot_flair(atk_src)
 	if by_chef:
 		me_k += 1
 		kills += 1
@@ -8068,7 +8235,7 @@ func _hero_fire(b: Dictionary, foe: Dictionary) -> void:
 	var h: Dictionary = b["hero"]
 	var to: Vector3 = (foe["pos"] as Vector3) - (b["pos"] as Vector3)
 	to.y = 0.0
-	b["yaw"] = atan2(to.x, to.z)
+	b["yaw"] = atan2(to.x, to.z) + _bot_aim_err(b)
 	b["cd"] = 1.4
 	b["atk_t"] = ATTACK_TIME
 	_bot_anim(b, "attack", 0.0)

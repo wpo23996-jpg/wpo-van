@@ -22,3 +22,4 @@ scripts/pvp/pvp_name_filter.gd
 scripts/pvp/name_block.dat
 scripts/pvp/pvp_layouts.txt
 zt_pvp.tscn
+scripts/pvp/zt_bot_mind.gd

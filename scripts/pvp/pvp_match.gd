@@ -15,6 +15,7 @@ extends RefCounted
 const R = preload("res://scripts/pvp/pvp_rules.gd")
 const W = preload("res://scripts/pvp/pvp_wire.gd")
 const L = preload("res://scripts/pvp/pvp_layout.gd")
+const MIND = preload("res://scripts/pvp/zt_bot_mind.gd")   # 补位人机"演员"性格（和单机 zt_arena 共用；2026-12-12 用户：人机要像真人）
 const FAT = preload("res://scripts/pvp/zt_fat.gd")   # 新玩法「越吃越胖」（和单机 zt_arena、手机预测共用数字）
 const KING = preload("res://scripts/pvp/pvp_king.gd")   # 新玩法「收买鼠王」（模式 id ratking：mode 按 cheese 跑，rule == "ratking"）
 const SWAP = preload("res://scripts/pvp/pvp_swap.gd")   # 新玩法「换身汤」（模式 id swap：mode 按 soccer 跑，rule == "swap"）
@@ -1345,7 +1346,12 @@ func _bot_input(slot: int) -> Dictionary:
 	var build_h: bool = false
 	var build_m: bool = false
 	var upg: bool = false
-	var enemy: Dictionary = _nearest_enemy(me)
+	var k0: float = 1.0 if away.has(slot) else float(ai_k[int(me["team"]) if mode != "guard" else 0])
+	if not bs.has("ps"):
+		bs["ps"] = MIND.persona(rng, clampf((k0 - 0.5) / 0.75, 0.0, 1.0))
+	var ps: Dictionary = bs["ps"]
+	var enemy: Dictionary = _bot_enemy(me, bs)
+	_bot_mind(me, bs, enemy)
 	var rat: Dictionary = _nearest_rat(pos)
 	var fight: bool = false   # 足球：这一步要打人（不是射门）
 	var engage: float = -1.0  # 奶酪争霸：敌人进了这个距离才出手（<0 = 用默认 7.5）
@@ -1454,6 +1460,17 @@ func _bot_input(slot: int) -> Dictionary:
 			for t in turrets:
 				if pos.distance_to(pads[int(t["pad"])]) < 2.2 and int(t["lv"]) < 3 and gold >= up_cost(t) + 60:
 					upg = true
+	# 演员层：残血撤退（贴脸才还手）、没敌人时偶尔停顿
+	var fleeing: bool = bool(bs.get("flee", false)) and ball_holder != slot and not bool(me.get("carrying", false))
+	if fleeing:
+		target = bs.get("flee_goal", target)
+		if not enemy.is_empty() and pos.distance_to(enemy["pos"]) > 3.0:
+			enemy = {}
+			if mode == "soccer":
+				aim_at = Vector3.INF
+				fight = false
+	elif float(bs.get("pz", 0.0)) > 0.0 and (enemy.is_empty() or pos.distance_to(enemy["pos"]) > 9.0) and ball_holder != slot:
+		target = pos
 	# 远程刀光 9 米：敌人或老鼠进了 7.5 米就出手
 	var shoot_r: float = R.REACH + 0.3 if mode == "soccer" else (engage if engage > 0.0 else 7.5)
 	if aim_at == Vector3.INF and not enemy.is_empty() and pos.distance_to(enemy["pos"]) < shoot_r:
@@ -1465,18 +1482,32 @@ func _bot_input(slot: int) -> Dictionary:
 		aim_at = rat["pos"]
 	var aim: float = float(me["yaw"])
 	# 强度倍数 k：越强出手越勤、瞄得越准、走得越快；掉线代打的真人座位用 1.0
-	var k: float = 1.0 if away.has(slot) else float(ai_k[int(me["team"]) if mode != "guard" else 0])
+	var k: float = k0
+	var react_ok: bool = float(bs.get("react", 0.0)) <= 0.0
 	if aim_at != Vector3.INF:
 		# 只在打真人时手下留情（对面人机打我方人机照常，否则整局输赢全被人机互打决定）
 		var foe: bool = _foe_bot(slot) and not enemy.is_empty() and aim_at == (enemy["pos"] as Vector3) and not controlled_by_ai(int(enemy["slot"]))
-		aim = atan2(aim_at.x - pos.x, aim_at.z - pos.z) + rng.randf_range(-1.0, 1.0) * maxf(FOE_AIM if foe else 0.0, maxf(0.0, 1.2 - k) * 0.45)
-		if mode != "soccer" or fight:
+		# 演员层：瞄准偏差每次出手才重抽（以前每帧乱抖），准星跟着目标转有一点滞后，像手指在拖
+		var e: float = maxf(FOE_AIM if foe else 0.0, maxf(float(ps["aim"]), maxf(0.0, 1.2 - k) * 0.3))
+		if not bs.has("ae"):
+			bs["ae"] = rng.randf_range(-e, e)
+		var want_aim: float = atan2(aim_at.x - pos.x, aim_at.z - pos.z) + float(bs["ae"])
+		aim = lerp_angle(float(bs.get("aimv", want_aim)), want_aim, 0.45)
+		bs["aimv"] = aim
+		var vs_player: bool = not enemy.is_empty() and aim_at == (enemy["pos"] as Vector3)
+		if (mode != "soccer" or fight) and (react_ok or not vs_player):
 			if foe:
 				if float(bs.get("cd", 0.0)) <= 0.0 and rng.randf() < 1.0 - exp(-FOE_RATE * k * R.DT):
 					atk = true
-					bs["cd"] = maxf(0.7, FOE_GAP / maxf(0.3, k))
-			else:
+					bs["cd"] = MIND.gap(ps, maxf(0.7, FOE_GAP / maxf(0.3, k)), rng.randf(), rng.randf())
+			elif float(bs.get("cd", 0.0)) <= 0.0:
 				atk = rng.randf() < clampf(0.35 * k, 0.12, 0.5)
+				if atk:
+					bs["cd"] = MIND.gap(ps, 0.3, rng.randf(), rng.randf())   # 真人连按也有间隔
+		if atk:
+			bs["ae"] = rng.randf_range(-e, e) * (2.5 if rng.randf() < 0.1 else 1.0)   # 下一发重新抽偏差，偶尔明显打偏
+	else:
+		bs.erase("aimv")
 	bs["cd"] = float(bs.get("cd", 0.0)) - R.DT
 	var mv: Vector3 = target - pos
 	mv.y = 0.0
@@ -1505,8 +1536,35 @@ func _bot_input(slot: int) -> Dictionary:
 	elif mv.length() > 1.0:
 		mv = mv.normalized()
 	mv *= lerpf(0.86, 1.0, clampf((k - 0.5) / 0.6, 0.0, 1.0))
+	# 演员层：打架时左右横移（搓摇杆躲子弹），隔一会儿换方向
+	if not fleeing and not enemy.is_empty() and float(ps["juke"]) > 0.0 and float(bs.get("stuck", 0.0)) <= 0.0 and ball_holder != slot:
+		var te: Vector3 = (enemy["pos"] as Vector3) - pos
+		te.y = 0.0
+		if te.length() < 6.5 and te.length() > 0.1:
+			bs["jk_t"] = float(bs.get("jk_t", 0.0)) - R.DT
+			if float(bs["jk_t"]) <= 0.0:
+				bs["jk_t"] = float(ps["juke_t"]) * rng.randf_range(0.7, 1.4)
+				bs["jk_s"] = -float(bs.get("jk_s", 1.0)) if rng.randf() < 0.8 else float(bs.get("jk_s", 1.0))
+			var side: Vector3 = Vector3(-te.z, 0, te.x).normalized() * float(bs.get("jk_s", 1.0))
+			mv = (mv + side * clampf(float(ps["juke"]) * 0.6, 0.0, 1.0)).limit_length(1.0)
+	# 打倒人后原地转一圈（真人玩家常搓摇杆转圈得意一下）
+	if float(bs.get("spin", 0.0)) > 0.0:
+		bs["spin"] = float(bs["spin"]) - R.DT
+		var sa: float = (0.5 - float(bs["spin"])) / 0.5 * TAU + float(bs.get("spin0", 0.0))
+		mv = Vector3(sin(sa), 0, cos(sa)) * 0.35
+		atk = false
+	# 摇杆有惯性：方向是拐过去的，不是一帧折返
+	var mv_s: Vector3 = (bs.get("mvs", mv) as Vector3).lerp(mv, 0.35)
+	bs["mvs"] = mv_s
+	mv = mv_s if mv.length() > 0.05 or mv_s.length() > 0.2 else mv
 	var ult_ok: bool = aim_at != Vector3.INF and pos.distance_to(aim_at) < R.ULT_RADIUS
-	var out: Dictionary = {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": float(me["ult"]) >= 1.0 and ult_ok, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "tap": stew_tap or king_tap, "view": float(tick)}
+	# 大招满了不是立刻放：攒一会儿等时机（ult_hold 秒），附近有两个以上敌人或目标残血就早点放
+	if float(me["ult"]) >= 1.0:
+		bs["ult_w"] = float(bs.get("ult_w", 0.0)) + R.DT
+	else:
+		bs["ult_w"] = 0.0
+	var ult_go: bool = float(me["ult"]) >= 1.0 and ult_ok and react_ok and (float(bs["ult_w"]) >= float(ps["ult_hold"]) or (not enemy.is_empty() and float(enemy["hp"]) < R.HP_MAX * 0.35) or _enemies_near(me, R.ULT_RADIUS) >= 2)
+	var out: Dictionary = {"mx": R.quant_axis(mv.x), "mz": R.quant_axis(mv.z), "aim": R.quant_yaw(aim), "atk": atk, "ult": ult_go, "build": build, "build_h": build_h, "build_m": build_m, "upg": upg, "tap": stew_tap or king_tap, "view": float(tick)}
 	if rule == "swap":
 		out = SWAP.bot_mod(self, me, out)   # 换身汤：去捡汤、拿着汤找人泼
 	return out
@@ -1589,6 +1647,101 @@ func _cheese_keeper(team: int) -> Dictionary:
 		if int(p["team"]) == team and float(p["down"]) <= 0.0 and (best.is_empty() or int(p["carry"]) > int(best["carry"])):
 			best = p
 	return best
+
+
+# ---------- 补位人机"演员"层（2026-12-12 用户：匹配不到真人时人机要像真人，不能一眼被识破；单机 zt_arena 同一套）
+# 选目标：残血的看起来更近（会追残血），正在打的不随便换
+func _bot_enemy(me: Dictionary, bs: Dictionary) -> Dictionary:
+	var best: Dictionary = {}
+	var bsc: float = INF
+	if mode == "guard":
+		return best
+	var ps: Dictionary = bs["ps"]
+	for p in players:
+		if int(p["team"]) == int(me["team"]) or float(p["down"]) > 0.0 or _hid(p) or STEW.is_dump(p):
+			continue
+		var d: float = (me["pos"] as Vector3).distance_to(p["pos"])
+		var sc: float = MIND.target_score(ps, d, float(p["hp"]) / R.HP_MAX, int(bs.get("tgt", -1)) == int(p["slot"]))
+		if sc < bsc:
+			bsc = sc
+			best = p
+	return best
+
+
+func _enemies_near(me: Dictionary, r: float) -> int:
+	var n: int = 0
+	for p in players:
+		if int(p["team"]) != int(me["team"]) and float(p["down"]) <= 0.0 and (me["pos"] as Vector3).distance_to(p["pos"]) < r:
+			n += 1
+	return n
+
+
+func _bot_mind(me: Dictionary, bs: Dictionary, enemy: Dictionary) -> void:
+	var ps: Dictionary = bs["ps"]
+	var pos: Vector3 = me["pos"]
+	# 反应时间：7.5 米内出现新目标，要先"看见"一会儿才开火
+	bs["react"] = maxf(0.0, float(bs.get("react", 0.0)) - R.DT)
+	var near: bool = not enemy.is_empty() and pos.distance_to(enemy["pos"]) < 8.0
+	if not near:
+		bs["lost"] = float(bs.get("lost", 0.0)) + R.DT
+		if float(bs["lost"]) > 1.0:
+			bs["tgt"] = -1
+	else:
+		bs["lost"] = 0.0
+		if int(bs.get("tgt", -1)) != int(enemy["slot"]):
+			bs["react"] = float(ps["react"]) * rng.randf_range(0.8, 1.3) if int(bs.get("tgt", -1)) < 0 else maxf(float(bs["react"]), float(ps["react"]) * 0.5)
+			bs["tgt"] = int(enemy["slot"])
+	# 打倒了正在打的人：有机会原地转一圈
+	var kos: int = int(me["kos"])
+	if kos > int(bs.get("kos", 0)) and rng.randf() < float(ps["flair"]):
+		bs["spin"] = 0.5
+		bs["spin0"] = float(me["yaw"])
+	bs["kos"] = kos
+	# 残血撤退：血少、附近有敌人就往后撤（优先钻草），回到 back_hp 再上；守卫战不撤
+	var hpf: float = float(me["hp"]) / R.HP_MAX
+	if mode == "guard" or float(me["down"]) > 0.0:
+		bs["flee"] = false
+	elif bool(bs.get("flee", false)):
+		if hpf >= float(ps["back_hp"]):
+			bs["flee"] = false
+		else:
+			bs["fre"] = float(bs.get("fre", 0.0)) - R.DT
+			if float(bs["fre"]) <= 0.0:
+				bs["fre"] = 0.6
+				bs["flee_goal"] = _bot_flee_goal(me, enemy)
+	elif hpf < float(ps["flee_hp"]) and near and pos.distance_to(enemy["pos"]) < 7.0:
+		bs["flee"] = true
+		bs["fre"] = 0.6
+		bs["flee_goal"] = _bot_flee_goal(me, enemy)
+	# 偶尔犹豫：每隔几秒有机会站住 0.3~0.8 秒
+	bs["pz"] = float(bs.get("pz", 0.0)) - R.DT
+	bs["pzn"] = float(bs.get("pzn", rng.randf_range(2.0, 6.0))) - R.DT
+	if float(bs["pzn"]) <= 0.0:
+		bs["pzn"] = rng.randf_range(3.0, 7.0)
+		if rng.randf() < float(ps["pause"]):
+			bs["pz"] = rng.randf_range(0.3, 0.8)
+
+
+func _bot_flee_goal(me: Dictionary, enemy: Dictionary) -> Vector3:
+	var pos: Vector3 = me["pos"]
+	var away: Vector3 = me["home"]
+	if not enemy.is_empty():
+		var dv: Vector3 = pos - (enemy["pos"] as Vector3)
+		dv.y = 0.0
+		if dv.length() > 0.1:
+			away = pos + dv.normalized() * 5.0
+	for g in lay.get("grass", []):
+		var gp: Vector3 = R.cell_pos(lay, g)
+		if gp.distance_to(pos) > 7.0 or Vector2(gp.x, gp.z).length() > safe_r - 1.0:
+			continue
+		if not enemy.is_empty() and gp.distance_to(enemy["pos"]) < pos.distance_to(enemy["pos"]):
+			continue
+		away = gp
+		break
+	var hw: float = R.half_w(lay) - 1.5
+	away.x = clampf(away.x, -hw, hw)
+	away.y = 0.0
+	return away
 
 
 func _nearest_enemy(me: Dictionary) -> Dictionary:

@@ -717,7 +717,6 @@ func _start_match(mode: String, diff: int, teams: Array, ranked: bool = false) -
 	var seat_names: Array = []
 	var seat_ai: Array = []
 	var seat_peer: Dictionary = {}
-	var ai_names: Array = AI_NAMES.duplicate()
 	for i in cap:
 		seat_names.append("")
 		seat_ai.append(true)
@@ -729,14 +728,11 @@ func _start_match(mode: String, diff: int, teams: Array, ranked: bool = false) -
 			seat_ai[s] = false
 			seat_names[s] = String(peers[pid]["name"]) if peers.has(pid) else "玩家"
 			seat_peer[s] = pid
+	# 补位人机的名字要像真人（幽灵补位）：一部分用和玩家默认名一样的「厨神1234」，其余是各国游戏昵称（2026-12-12 改，见 zt_bot_mind.gd）
+	var ghost_nm: Array = load("res://scripts/pvp/zt_bot_mind.gd").names(rng, cap, "厨神%04d")
 	for i in cap:
 		if seat_ai[i]:
-			# 补位人机的名字要像真人（幽灵补位）：一半用和玩家默认名一样的「厨神1234」，一半用昵称
-			if rng.randf() < 0.5:
-				seat_names[i] = "厨神%04d" % rng.randi_range(1000, 9999)
-			else:
-				seat_names[i] = String(ai_names[rng.randi() % ai_names.size()])
-				ai_names.erase(seat_names[i])
+			seat_names[i] = String(ghost_nm[i])
 	var mid: int = next_match
 	next_match += 1
 	var mt := M.new()
