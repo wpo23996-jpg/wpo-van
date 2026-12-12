@@ -28,6 +28,7 @@ var yaw_max: float = -99.0
 var after: int = 0
 var pan_info: String = "?"
 var allies_n: int = -1
+var finish_at: int = 0   # --finish-at=N：第 N 帧直接判赢跳结算（截结算页用）
 var max_frames: int = 0   # --max-frames=N：跑满 N 帧正常退出（配合 --write-movie 录带声音的战斗片段）
 
 
@@ -37,6 +38,8 @@ func _initialize() -> void:
 			out_dir = a.substr(11)
 		elif a.begins_with("--shot-every="):
 			every = int(a.substr(13))
+		elif a.begins_with("--finish-at="):
+			finish_at = int(a.substr(12))
 		elif a.begins_with("--max-frames="):
 			max_frames = int(a.substr(13))
 	if out_dir != "":
@@ -48,6 +51,8 @@ func _process(_dt: float) -> bool:
 	n += 1
 	if max_frames > 0 and n >= max_frames:
 		return true
+	if finish_at > 0 and n == finish_at and current_scene != null and current_scene.has_method("_finish"):
+		current_scene.call("_finish", true)
 	var sc: Node = current_scene
 	if sc == null or not (sc.get("chef") is Dictionary) or not (sc.get("chef") as Dictionary).has("pos"):
 		return n > 600
