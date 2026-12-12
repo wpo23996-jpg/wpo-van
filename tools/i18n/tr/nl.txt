@@ -94,18 +94,18 @@
 93|Voltooid
 94|Deck
 95|3v3-gevecht
-96|Tomatenchef
-97|Spatelprof
-98|Pepersaus
-99|Kaasjager
-100|Honingpot
-101|Spiegeleiman
-102|Dumplingkoning
-103|Peper
-104|Sushirol
-105|Kippenpoot
-106|Kaasbal
-107|Soepdumpling
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|Co-op 4 spelers
 109|Spelers zoeken
 110|Verlaten
@@ -247,11 +247,11 @@
 246|+{0} jellybeans
 247|Pakken
 248|Pannen opwarmen… {0}%
-249|Wokalliantie
-250|Kaasridders
-251|Pittige ploeg
-252|Honingwerkplaats
-253|Nachtkantine
+249|Gelei Alliantie
+250|Puddingridders
+251|Bruisploeg
+252|Honingsnoepjes
+253|Middernachtdesserts
 254|Potje spelen!
 255|Bescherm de puddingtafel!
 256|Ik maak een team
@@ -960,3 +960,5 @@
 959|Wachten…
 960|Vrienden uitnodigen
 961|Edelstenen
+962|Zeg hoi en speel samen een potje!
+963|Tik hieronder op een snelbericht om te sturen

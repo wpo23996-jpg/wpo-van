@@ -94,18 +94,18 @@
 93|Erledigt
 94|Deck
 95|3v3-Kampf
-96|Tomatenkoch
-97|Pfannenwender-Profi
-98|Chilisoße
-99|Käsejäger
-100|Honigglas
-101|Spiegelei-Mann
-102|Teigtaschenkönig
-103|Pfeffer
-104|Sushirolle
-105|Hähnchenschenkel
-106|Käseball
-107|Suppenteigtasche
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|4er-Koop
 109|Suche Spieler
 110|Verlassen
@@ -247,11 +247,11 @@
 246|+{0} Geleebohnen
 247|Einsammeln
 248|Pfannen heizen… {0}%
-249|Wok-Allianz
-250|Käseritter
-251|Scharfe Truppe
-252|Honigwerkstatt
-253|Nachtküche
+249|Gelee-Allianz
+250|Puddingritter
+251|Brause-Trupp
+252|Honigbonbon-Werk
+253|Mitternachtsdessert
 254|Eine Runde!
 255|Haltet den Puddingstand!
 256|Ich mach ein Team
@@ -960,3 +960,5 @@
 959|Wartet …
 960|Freunde einladen
 961|Edelsteine
+962|Sag Hallo und lade zu einer Runde ein!
+963|Tippe unten auf einen Schnellspruch, um ihn zu senden

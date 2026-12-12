@@ -94,18 +94,18 @@
 93|Fullført
 94|Kortstokk
 95|3v3-kamp
-96|Tomatkokk
-97|Stekespade-proff
-98|Chilisaus
-99|Ostejeger
-100|Honningkrukke
-101|Speilegg-mann
-102|Dumplingkonge
-103|Pepper
-104|Sushirull
-105|Kyllinglår
-106|Osteball
-107|Suppedumpling
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|Samarbeid 4 spillere
 109|Leter etter spillere
 110|Forlat
@@ -247,11 +247,11 @@
 246|+{0} gelébønner
 247|Ta imot
 248|Varmer pannene… {0}%
-249|Wokalliansen
-250|Osteriddere
-251|Sterk tropp
-252|Honningverkstedet
-253|Nattkantina
+249|Geléalliansen
+250|Puddingriddere
+251|Bruselaget
+252|Honninggodteriet
+253|Midnattsdesserter
 254|En runde!
 255|Vokt puddingbordet!
 256|Jeg lager lag
@@ -960,3 +960,5 @@
 959|Venter…
 960|Inviter venner
 961|Edelsteiner
+962|Si hei og bli med på en kamp!
+963|Trykk på en hurtigmelding under for å sende

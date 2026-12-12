@@ -94,18 +94,18 @@
 93|Completato
 94|Mazzo
 95|Battaglia 3v3
-96|Chef pomodoro
-97|Pro della spatola
-98|Salsa piccante
-99|Cacciatore di formaggio
-100|Vasetto di miele
-101|Uomo uovo
-102|Re dei ravioli
-103|Pepe
-104|Rotolo di sushi
-105|Coscia di pollo
-106|Palla di formaggio
-107|Xiaolongbao
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|Coop 4 giocatori
 109|Ricerca giocatori
 110|Esci
@@ -247,11 +247,11 @@
 246|+{0} caramelle
 247|Raccogli
 248|Scaldiamo le padelle… {0}%
-249|Alleanza del wok
-250|Cavalieri del formaggio
-251|Squadra piccante
-252|Officina del miele
-253|Mensa di mezzanotte
+249|Alleanza Gelatina
+250|Cavalieri del Budino
+251|Squadra Frizzante
+252|Bottega del Miele
+253|Dolci di Mezzanotte
 254|Facciamo una partita!
 255|Difendete il banco del budino!
 256|Creo io il gruppo
@@ -960,3 +960,5 @@
 959|In attesa…
 960|Invita amici
 961|Ricarica gemme
+962|Saluta e organizza una partita!
+963|Tocca un messaggio rapido qui sotto per inviarlo

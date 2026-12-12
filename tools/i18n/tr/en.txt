@@ -94,18 +94,18 @@
 93|Completed
 94|Deck
 95|3v3 Battle
-96|Tomato Chef
-97|Spatula Pro
-98|Chili Sauce
-99|Cheese Hunter
-100|Honey Jar
-101|Egg Man
-102|Dumpling King
-103|Pepper
-104|Sushi Roll
-105|Drumstick
-106|Cheese Ball
-107|Soup Bun
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|4-Player Co-op
 109|Finding players
 110|Leave
@@ -247,11 +247,11 @@
 246|+{0} Jelly Beans
 247|Collect
 248|Heating the pans… {0}%
-249|Wok Alliance
-250|Cheese Knights
-251|Spicy Squad
-252|Honey Works
-253|Midnight Diner
+249|Jelly Alliance
+250|Pudding Knights
+251|Fizz Squad
+252|Honey Candy Co.
+253|Midnight Desserts
 254|Let's play!
 255|Guard the pudding stand!
 256|I'll start a party
@@ -960,3 +960,5 @@
 959|Waiting…
 960|Invite Friends
 961|Gem Top-up
+962|Say hi and team up for a match!
+963|Tap a quick message below to send it

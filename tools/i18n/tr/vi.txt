@@ -94,18 +94,18 @@
 93|Hoàn thành
 94|Bộ bài
 95|Đấu 3v3
-96|Bếp cà chua
-97|Cao thủ xẻng
-98|Tương ớt
-99|Thợ săn phô mai
-100|Hũ mật
-101|Trứng ốp la
-102|Vua sủi cảo
-103|Hạt tiêu
-104|Sushi cuộn
-105|Đùi gà rán
-106|Phô mai viên
-107|Tiểu long bao
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|Hợp tác 4 người
 109|Đang tìm người chơi
 110|Thoát
@@ -247,11 +247,11 @@
 246|+{0} kẹo dẻo
 247|Nhận
 248|Đang làm nóng chảo… {0}%
-249|Liên minh Chảo gang
-250|Hiệp sĩ Phô mai
-251|Đội Cay
-252|Xưởng Mật ong
-253|Quán Nửa đêm
+249|Liên Minh Thạch
+250|Hiệp Sĩ Pudding
+251|Đội Sủi Bọt
+252|Lò Kẹo Mật Ong
+253|Tiệm Ngọt Nửa Đêm
 254|Làm một ván nào!
 255|Giữ bàn bánh flan!
 256|Mình lập đội
@@ -960,3 +960,5 @@
 959|Đang chờ…
 960|Mời bạn bè
 961|Nạp đá quý
+962|Chào hỏi rồi rủ đánh một trận!
+963|Chạm tin nhắn nhanh bên dưới để gửi

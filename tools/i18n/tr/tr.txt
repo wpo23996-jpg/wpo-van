@@ -94,18 +94,18 @@
 93|Tamamlandı
 94|Deste
 95|3v3 Savaş
-96|Domates Şef
-97|Spatula Ustası
-98|Acı Sos
-99|Peynir Avcısı
-100|Bal Kavanozu
-101|Sahanda Yumurta
-102|Mantı Kralı
-103|Karabiber
-104|Suşi Rulo
-105|Tavuk But
-106|Peynir Topu
-107|Çorbalı Mantı
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|4 Kişilik Ortak
 109|Oyuncu aranıyor
 110|Çık
@@ -247,11 +247,11 @@
 246|+{0} jöle şeker
 247|Al
 248|Tavalar ısınıyor… %{0}
-249|Wok İttifakı
-250|Peynir Şövalyeleri
-251|Acı Tim
-252|Bal Atölyesi
-253|Gece Lokantası
+249|Jöle İttifakı
+250|Puding Şövalyeleri
+251|Köpük Timi
+252|Ballı Şekerci
+253|Gece Yarısı Tatlıları
 254|Bir el atalım!
 255|Puding tezgâhını koruyun!
 256|Grubu ben kurarım
@@ -960,3 +960,5 @@
 959|Bekleniyor…
 960|Arkadaş Davet Et
 961|Mücevher Yükle
+962|Selam ver, bir maç ayarla!
+963|Göndermek için aşağıdaki hızlı mesaja dokun

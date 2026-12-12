@@ -423,9 +423,9 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 	var nm: String = String(d.get("name", ""))
 	if mine:
 		nm = my_name() if my_name() != "" else "我"
-	_text(prof_body, nm, 30, Vector2(34, 262), Color(1, 1, 1), 300)
+	_text(prof_body, nm, 34, Vector2(34, 258), Color(1, 1, 1), 210)
 	if String(d.get("tag", "")) != "":
-		_text(prof_body, "#" + String(d.get("tag", "")), 18, Vector2(36, 304), Color(0.7, 0.8, 1.0), 180, HORIZONTAL_ALIGNMENT_LEFT, 4)
+		_text(prof_body, "#" + String(d.get("tag", "")), 20, Vector2(36, 302), Color(0.7, 0.8, 1.0), 180, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	# 自己：改名；别人：举报昵称（5 个不同玩家举报就重置，并记进服务器的自学词库）
 	if mine:
 		var rb: Button = m._btn("改名", Vector2(84, 42), Color(0.3, 0.75, 1.0), 18, 0.0, 5)
@@ -441,10 +441,10 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 	var ft: Texture2D = flag_tex(cc)
 	if ft != null:
 		_tex(prof_body, ft, Vector2(34, 338), Vector2(48, 36))
-		_text(prof_body, TranslationServer.get_country_name(cc), 18, Vector2(92, 340), Color(0.9, 0.94, 1.0), 220, HORIZONTAL_ALIGNMENT_LEFT, 4)
+		_text(prof_body, TranslationServer.get_country_name(cc), 20, Vector2(92, 340), Color(0.9, 0.94, 1.0), 220, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	# 中：当前段位牌（挂到下次结算）
 	var bc := _panel(prof_body, Rect2(250, 78, 300, 296), Color(0.12, 0.17, 0.38), 16, Color(0.05, 0.05, 0.09), 5, 6, "tile")
-	_text(bc, "本周段位牌", 22, Vector2(0, 10), Color(1.0, 0.85, 0.3), 300, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(bc, "本周段位牌", 26, Vector2(0, 10), Color(1.0, 0.85, 0.3), 300, HORIZONTAL_ALIGNMENT_CENTER)
 	var letter: String = String(d.get("badge", ""))
 	var bt: Texture2D = badge_tex(letter)
 	var nx: int = int(d.get("next_settle", 0))
@@ -457,14 +457,17 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 		if nx > 0:
 			_text(bc, "挂到 " + local_when(nx), 16, Vector2(0, 222), Color(0.85, 0.9, 1.0), 300, HORIZONTAL_ALIGNMENT_CENTER, 4)
 	else:
-		_text(bc, "还没有段位牌", 24, Vector2(0, 110), Color(0.85, 0.9, 1.0), 300, HORIZONTAL_ALIGNMENT_CENTER)
+		# 协调者 2026-12-12：主页太空、字太小。没牌时也放一块大的“未定级”果冻牌，不只是一行字
+		var nb := _tex(bc, _none_badge(), Vector2(80, 46), Vector2(140, 140))
+		nb.modulate = Color(1, 1, 1, 0.9)
+		_text(bc, "还没有段位牌", 26, Vector2(0, 192), Color(1, 1, 1), 300, HORIZONTAL_ALIGNMENT_CENTER)
 		if nx > 0:
-			_text(bc, "下次结算 " + local_when(nx), 16, Vector2(0, 150), Color(0.75, 0.84, 1.0), 300, HORIZONTAL_ALIGNMENT_CENTER, 4)
+			_text(bc, "下次结算 " + local_when(nx), 18, Vector2(0, 226), Color(0.85, 0.82, 1.0), 300, HORIZONTAL_ALIGNMENT_CENTER, 4)
 	if synced:
 		var g: int = int(d.get("wk_games", 0))
 		var need: int = int(d.get("min_games", RW.MIN_WEEK_GAMES))
 		var tip: String = "本周已打 %d/%d 局排位，够了！" % [g, need] if g >= need else "本周已打 %d/%d 局排位" % [g, need]
-		_text(bc, tip, 16, Vector2(0, 250), Color(0.6, 1.0, 0.6) if g >= need else Color(1.0, 0.85, 0.4), 300, HORIZONTAL_ALIGNMENT_CENTER, 4)
+		_text(bc, tip, 18, Vector2(0, 254), Color(0.6, 1.0, 0.6) if g >= need else Color(1.0, 0.85, 0.4), 300, HORIZONTAL_ALIGNMENT_CENTER, 4)
 	# 右：数据格子（荒野乱斗主页右侧的数据块样式）
 	var stats: Array = [
 		["排位分", str(int(d.get("pts", 0))) if synced else "—", "trophy_small.png"],
@@ -478,10 +481,10 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 	for i in stats.size():
 		var x: float = 578.0 + float(i % 2) * 196.0
 		var y: float = 78.0 + float(i / 2) * 76.0
-		var t := _panel(prof_body, Rect2(x, y, 186, 68), Color(0.14, 0.2, 0.44), 12, Color(0.05, 0.05, 0.09), 4, 4, "row")
-		_tex(t, load(m.LC + String(stats[i][2])), Vector2(8, 14), Vector2(38, 38))
-		_text(t, String(stats[i][0]), 14, Vector2(52, 4), Color(0.72, 0.82, 1.0), 128, HORIZONTAL_ALIGNMENT_LEFT, 3)
-		_text(t, String(stats[i][1]), 22, Vector2(52, 26), Color(1, 1, 1), 128, HORIZONTAL_ALIGNMENT_LEFT, 5)
+		var t := _panel(prof_body, Rect2(x, y, 188, 72), Color(0.14, 0.2, 0.44), 12, Color(0.05, 0.05, 0.09), 4, 4, "row")
+		_tex(t, load(m.LC + String(stats[i][2])), Vector2(8, 12), Vector2(46, 46))
+		_text(t, String(stats[i][0]), 16, Vector2(58, 4), Color(0.85, 0.82, 1.0), 124, HORIZONTAL_ALIGNMENT_LEFT, 3)
+		_text(t, String(stats[i][1]), 26, Vector2(58, 26), Color(1, 1, 1), 124, HORIZONTAL_ALIGNMENT_LEFT, 5)
 	# 自己的主页：战绩记录入口（最近 25 局 + 回放，scripts/zt_battlelog_ui.gd）
 	if mine and m.get("battlelog_ui") != null:
 		var bl: Button = m._btn("战绩记录", Vector2(196, 46), Color(1.0, 0.78, 0.16), 20, 0.0, 5)
@@ -489,7 +492,7 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 		bl.pressed.connect(func() -> void: m.get("battlelog_ui").call("open"))
 		prof_body.add_child(bl)
 	# 下：历史段位牌（最近的在最左）
-	_text(prof_body, "历史段位牌", 22, Vector2(34, 392), Color(1.0, 0.85, 0.3))
+	_text(prof_body, "历史段位牌", 26, Vector2(34, 388), Color(1.0, 0.85, 0.3))
 	var hist: Array = (d.get("hist", []) as Array).duplicate()
 	hist.reverse()
 	var sc := ScrollContainer.new()
@@ -502,8 +505,19 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 	hb.add_theme_constant_override("separation", 10)
 	sc.add_child(hb)
 	if hist.is_empty():
-		var lb: Label = _text(prof_body, "还没有历史段位牌：每周打满 %d 局排位赛，周一结算就能拿到第一块" % RW.MIN_WEEK_GAMES if synced else ("连上排位服务器后显示" if mine else ""), 18, Vector2(34, 480), Color(0.75, 0.84, 1.0), 932, HORIZONTAL_ALIGNMENT_CENTER, 4)
-		lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# 空的时候摆一排半透明“未定级”牌位占位，再压一句大字说明，不留一大片空白
+		for i in 7:
+			var ph := Control.new()
+			ph.custom_minimum_size = Vector2(112, 150)
+			hb.add_child(ph)
+			var pp := _panel(ph, Rect2(0, 0, 112, 146), Color(0.12, 0.17, 0.38), 12, Color(0.05, 0.05, 0.09), 4, 4, "tile")
+			pp.modulate = Color(1, 1, 1, 0.55)
+			var pt := _tex(ph, _none_badge(), Vector2(22, 22), Vector2(68, 68))
+			pt.modulate = Color(1, 1, 1, 0.35)
+		var msg: String = ("还没有历史段位牌：每周打满 %d 局排位赛，周一结算就能拿到第一块" % RW.MIN_WEEK_GAMES) if synced else ("连上排位服务器后显示" if mine else "")
+		if msg != "":
+			var lb: Label = _text(prof_body, msg, 22, Vector2(34, 520), Color(1, 1, 1), 932, HORIZONTAL_ALIGNMENT_CENTER, 6)
+			lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for h in hist:
 		var card := Control.new()
 		card.custom_minimum_size = Vector2(112, 150)

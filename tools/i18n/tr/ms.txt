@@ -94,18 +94,18 @@
 93|Selesai
 94|Dek
 95|Tarung 3v3
-96|Cef Tomat
-97|Jago Sudip
-98|Saus Cili
-99|Pemburu Keju
-100|Pot Madu
-101|Lelaki Telur Ceplok
-102|Raja Ladu
-103|Merica
-104|Gulungan Sushi
-105|Peha Ayam
-106|Bola Keju
-107|Xiaolongbao
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|Co-op 4 Pemain
 109|Mencari pemain
 110|Keluar
@@ -247,11 +247,11 @@
 246|+{0} Kacang jeli
 247|Ambil
 248|Memanaskan kuali… {0}%
-249|Aliansi Kuali
-250|Kesatria Keju
-251|Pasukan Pedas
-252|Bengkel Madu
-253|Kantin Tengah Malam
+249|Pakatan Jeli
+250|Kesatria Puding
+251|Skuad Soda
+252|Kedai Gula Madu
+253|Pencuci Mulut Tengah Malam
 254|Jom main!
 255|Jaga meja puding!
 256|Saya buat pasukan
@@ -960,3 +960,5 @@
 959|Menunggu…
 960|Jemput Rakan
 961|Isi Permata
+962|Tegur dan ajak main sekali!
+963|Ketik mesej pantas di bawah untuk hantar

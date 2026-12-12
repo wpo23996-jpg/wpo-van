@@ -94,18 +94,18 @@
 93|Concluído
 94|Deck
 95|Batalha 3v3
-96|Chef tomate
-97|Mestre da espátula
-98|Molho de pimenta
-99|Caçador de queijo
-100|Pote de mel
-101|Homem-ovo
-102|Rei do guioza
-103|Pimenta-do-reino
-104|Rolinho de sushi
-105|Coxinha de frango
-106|Bola de queijo
-107|Xiaolongbao
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|Coop 4 jogadores
 109|Procurando jogadores
 110|Sair
@@ -247,11 +247,11 @@
 246|+{0} jujubas
 247|Pegar
 248|Esquentando as panelas… {0}%
-249|Aliança do wok
-250|Cavaleiros do queijo
-251|Esquadrão picante
-252|Oficina do mel
-253|Cantina da madrugada
+249|Aliança Gelatina
+250|Cavaleiros do Pudim
+251|Esquadrão Efervescente
+252|Doceria do Mel
+253|Doces da Meia-Noite
 254|Bora jogar!
 255|Protejam a mesa do pudim!
 256|Vou montar o grupo
@@ -960,3 +960,5 @@
 959|Aguardando…
 960|Convidar amigos
 961|Recarga de gemas
+962|Diga oi e chame para uma partida!
+963|Toque numa mensagem rápida abaixo para enviar

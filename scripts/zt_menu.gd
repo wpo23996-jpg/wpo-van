@@ -5929,18 +5929,32 @@ func _fill_chat() -> void:
 	# 左侧频道：战队 + 每个好友
 	var chs: Array = []
 	if _club() != "":
-		chs.append(["club", "战队：" + _club()])
+		chs.append(["club", ZtLang.t("战队") + " · " + ZtLang.t(_club())])
 	for f in _friends():
 		chs.append(["dm:" + String(f), String(f)])
 	var left := _scroll_list(chat_info, Rect2(20, 70, 230, 440))
 	for c in chs:
 		var on: bool = String(c[0]) == chat_ch
-		var b := _btn(String(c[1]), Vector2(216, 56), YELLOW if on else SLATE, 19, 0.0, 4)
-		b.custom_minimum_size = Vector2(216, 56)
+		# 协调者 2026-12-12：聊天页字太小、太空；频道按钮加大并带头像
+		var b := _btn(String(c[1]), Vector2(216, 68), YELLOW if on else Color(0.56, 0.36, 0.94), 21, 0.0, 4)
+		b.custom_minimum_size = Vector2(216, 68)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		if String(c[0]).begins_with("dm:"):
+			var av := _pic(JellySkin.avatar(String(c[1])), Vector2(8, 8), Vector2(50, 50))
+			b.add_child(av)
+			b.text = ""
+			var bl := _label(ZtLang.t(String(c[1])), 20, Color(0.08, 0.08, 0.12) if on else Color(1, 1, 1), 0 if on else 4)
+			bl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			bl.position = Vector2(64, 0)
+			bl.size = Vector2(144, 60)
+			bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			bl.clip_text = true
+			bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(bl)
 		b.pressed.connect(func(): chat_ch = String(c[0]); _fill_chat())
 		left.add_child(b)
 	if chs.is_empty():
-		left.add_child(_label("先加好友或战队", 18, Color(0.8, 0.86, 1.0), 4))
+		left.add_child(_label("先加好友或战队", 22, Color(0.8, 0.86, 1.0), 4))
 	# 右侧：消息列表 + 快捷短语 + 输入框
 	var bg := Panel.new()
 	var cbg: StyleBox = JellySkin.input()
@@ -5956,10 +5970,29 @@ func _fill_chat() -> void:
 	DRAG_SCROLL.attach(chat_scroll)
 	chat_box = VBoxContainer.new()
 	chat_box.custom_minimum_size = Vector2(580, 0)
-	chat_box.add_theme_constant_override("separation", 6)
+	chat_box.add_theme_constant_override("separation", 10)
 	chat_scroll.add_child(chat_box)
-	for m in _chat_log():
+	var clog: Array = _chat_log()
+	for m in clog:
 		_chat_bubble(String(m[0]), String(m[1]))
+	if clog.is_empty():
+		# 没聊过：中间放对方头像 + 一句大字招呼，不留一大片空白
+		var who0: String = chat_ch.substr(3) if chat_ch.begins_with("dm:") else ""
+		var hi := _pic(JellySkin.avatar(who0) if who0 != "" else LC + "person.png", Vector2(266 + 307 - 60, 110), Vector2(120, 120))
+		hi.name = "ChatHello"
+		chat_info.add_child(hi)
+		var hl := _label("打个招呼，约一局吧！", 26, CREAM, 6)
+		hl.name = "ChatHelloText"
+		hl.position = Vector2(266, 246)
+		hl.size = Vector2(614, 40)
+		hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chat_info.add_child(hl)
+		var hl2 := _label("点下面的快捷语，一下就能发出去", 18, Color(0.82, 0.78, 1.0), 4)
+		hl2.name = "ChatHelloText2"
+		hl2.position = Vector2(266, 290)
+		hl2.size = Vector2(614, 30)
+		hl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chat_info.add_child(hl2)
 	var qx: float = 266.0
 	# 快捷语按译文长度排宽度：中文仍是 6 个 96 宽；外语按字宽分配，总宽超出就整体缩字
 	var qws: Array = []
@@ -5974,9 +6007,9 @@ func _fill_chat() -> void:
 	for qi in QUICK_CHAT.size():
 		var q: String = String(QUICK_CHAT[qi])
 		var qw2: float = floorf(float(qws[qi]) * qk)
-		var qb := _btn(ZtLang.t(q), Vector2(qw2, 44), Color(0.56, 0.36, 0.94), maxi(10, int(15.0 * qk)), 0.0, 3)
+		var qb := _btn(ZtLang.t(q), Vector2(qw2, 48), Color(0.56, 0.36, 0.94), maxi(11, int(17.0 * qk)), 0.0, 3)
 		qb.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		qb.position = Vector2(qx, 410)
+		qb.position = Vector2(qx, 408)
 		qb.pressed.connect(_chat_send.bind(q))
 		chat_info.add_child(qb)
 		qx += qw2 + 7.0
@@ -6006,7 +6039,23 @@ func _chat_bubble(who: String, txt: String) -> void:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END if me else BoxContainer.ALIGNMENT_BEGIN
 	chat_box.add_child(row)
-	var l := _label(("" if me else who + "：") + txt, 20, Color(0.08, 0.08, 0.12) if me else Color(1, 1, 1), 0)
+	for nm_ in ["ChatHello", "ChatHelloText", "ChatHelloText2"]:
+		if chat_info != null and chat_info.has_node(nm_):
+			chat_info.get_node(nm_).queue_free()
+	if not me:
+		var av := _pic(JellySkin.avatar(who), Vector2.ZERO, Vector2(52, 52))
+		av.custom_minimum_size = Vector2(52, 52)
+		av.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(av)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	row.add_child(col)
+	if not me:
+		var wl := _label(ZtLang.t(who), 16, YELLOW, 4)
+		wl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		col.add_child(wl)
+	var l := _label(ZtLang.t(txt), 22, Color(0.08, 0.08, 0.12) if me else Color(1, 1, 1), 0)
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	# 聊天气泡换果冻长条：自己=金色，对方=蓝色
 	var sb: StyleBox = JellySkin._nine("row_gold.png" if me else "row_blue.png", 22, 20, 22, 26)
 	if sb == null:
@@ -6018,7 +6067,12 @@ func _chat_bubble(who: String, txt: String) -> void:
 	sb.content_margin_top = 8
 	sb.content_margin_bottom = 12
 	l.add_theme_stylebox_override("normal", sb)
-	row.add_child(l)
+	col.add_child(l)
+	if me:
+		var mav := _pic(LOBBY + "avatar.png", Vector2.ZERO, Vector2(52, 52))
+		mav.custom_minimum_size = Vector2(52, 52)
+		mav.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(mav)
 
 
 func _chat_scroll_end() -> void:

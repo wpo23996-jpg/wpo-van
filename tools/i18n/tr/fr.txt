@@ -94,18 +94,18 @@
 93|Terminé
 94|Deck
 95|Combat 3v3
-96|Chef tomate
-97|Pro de la spatule
-98|Sauce piment
-99|Chasseur de fromage
-100|Pot de miel
-101|Homme-œuf
-102|Roi du ravioli
-103|Poivre
-104|Maki
-105|Pilon de poulet
-106|Boule de fromage
-107|Xiaolongbao
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|Coop 4 joueurs
 109|Recherche de joueurs
 110|Quitter
@@ -247,11 +247,11 @@
 246|+{0} dragées
 247|Récupérer
 248|On chauffe les poêles… {0}%
-249|Alliance du wok
-250|Chevaliers du fromage
-251|Escouade épicée
-252|Atelier du miel
-253|Cantine de minuit
+249|Alliance Gelée
+250|Chevaliers du Flan
+251|Escouade Pétillante
+252|Confiserie du Miel
+253|Desserts de Minuit
 254|On joue !
 255|Protégez le stand à flan !
 256|Je lance un groupe
@@ -960,3 +960,5 @@
 959|En attente…
 960|Inviter des amis
 961|Gemmes
+962|Dis bonjour et lance une partie !
+963|Touche un message rapide ci-dessous pour l’envoyer

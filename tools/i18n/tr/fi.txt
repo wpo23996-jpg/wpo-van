@@ -94,18 +94,18 @@
 93|Valmis
 94|Pakka
 95|3v3-taistelu
-96|Tomaattikokki
-97|Lastamestari
-98|Chilikastike
-99|Juustometsästäjä
-100|Hunajapurkki
-101|Paistinmuna-mies
-102|Nyyttikuningas
-103|Pippuri
-104|Sushirulla
-105|Koipireisi
-106|Juustopallo
-107|Keittonyytti
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|Yhteistyö 4 pelaajaa
 109|Etsitään pelaajia
 110|Poistu
@@ -247,11 +247,11 @@
 246|+{0} hyytelöpapua
 247|Ota
 248|Pannut lämpenevät… {0}%
-249|Wokkiliitto
-250|Juustoritarit
-251|Tulinen ryhmä
-252|Hunajapaja
-253|Keskiyön ruokala
+249|Hyytelöliitto
+250|Vanukasritarit
+251|Poreporukka
+252|Hunajakaramelli
+253|Keskiyön jälkkärit
 254|Pelataan!
 255|Suojelkaa vanukastelinettä!
 256|Teen ryhmän
@@ -960,3 +960,5 @@
 959|Odottaa…
 960|Kutsu kavereita
 961|Jalokivet
+962|Sano hei ja kutsu peliin!
+963|Lähetä napauttamalla pikaviestiä alla

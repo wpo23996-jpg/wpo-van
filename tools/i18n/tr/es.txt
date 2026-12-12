@@ -94,18 +94,18 @@
 93|Completado
 94|Mazo
 95|Batalla 3v3
-96|Chef tomate
-97|Pro de la espátula
-98|Salsa de chile
-99|Cazador de queso
-100|Tarro de miel
-101|Hombre huevo
-102|Rey del dumpling
-103|Pimienta
-104|Rollito de sushi
-105|Muslo de pollo
-106|Bola de queso
-107|Xiaolongbao
+96|GummyBear
+97|PuddingPro
+98|FizzPop
+99|JellyHunter
+100|HoneyFlan
+101|MarshMan
+102|MacaronKing
+103|SugarDust
+104|SwissRoll
+105|CaramelStick
+106|MatchaBall
+107|CustardBun
 108|Coop 4 jugadores
 109|Buscando jugadores
 110|Salir
@@ -247,11 +247,11 @@
 246|+{0} gominolas
 247|Recoger
 248|Calentando sartenes… {0}%
-249|Alianza del wok
-250|Caballeros del queso
-251|Escuadrón picante
-252|Taller de miel
-253|Cantina nocturna
+249|Alianza Gelatina
+250|Caballeros del Flan
+251|Escuadrón Burbuja
+252|Dulcería de Miel
+253|Postres de Medianoche
 254|¡Una partida!
 255|¡Defended el puesto de flan!
 256|Yo armo grupo
@@ -960,3 +960,5 @@
 959|Esperando…
 960|Invitar amigos
 961|Recarga de gemas
+962|¡Saluda y armad una partida!
+963|Toca un mensaje rápido abajo para enviarlo

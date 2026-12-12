@@ -457,32 +457,42 @@ func font() -> Font:
 func font_for(loc: String) -> Font:
 	if _fonts.has(loc):
 		return _fonts[loc]
+	# 2026-12-12 果冻改版（协调者替用户定，用户可再改）：拉丁文换 DynaPuff（圆鼓鼓、像果冻的字形，wght 700 最粗），
+	# 越南语 Grandstander Black，俄语 M PLUS Rounded 1c Black，日语 Mochiy Pop One；中文仍站酷快乐体但加粗一点更“果断”。
+	# 新字体文件缺了就退回原来的 Lilita One / Baloo 2，不会出现方块字。
 	var lilita := _ff("LilitaOne-Regular.ttf")
+	var puff := _weight(_ff("DynaPuff.ttf"), 700)
+	var latin: Font = puff if puff != null else lilita
 	var kuaile := _ff("ZCOOLKuaiLe-Regular.ttf")
+	var kuaile_b := _weight(kuaile, 0, 0.35)
 	var chain: Array = []
 	match loc:
 		"zh_CN":
-			chain = [lilita, kuaile]
+			chain = [latin, kuaile_b]
 		"zh_TW":
-			chain = [lilita, _weight(_ff("Huninn-Regular.ttf"), 0, 0.7)]
+			chain = [latin, _weight(_ff("Huninn-Regular.ttf"), 0, 0.7)]
 		"ja":
-			chain = [lilita, _ff("MPLUSRounded1c-ExtraBold.ttf")]
+			chain = [latin, _ff("MochiyPopOne-Regular.ttf"), _ff("MPLUSRounded1c-ExtraBold.ttf")]
 		"ko":
-			chain = [lilita, _ff("Jua-Regular.ttf")]
+			chain = [latin, _ff("Jua-Regular.ttf")]
 		"th":
-			chain = [lilita, _ff("Mitr-SemiBold.ttf")]
-		"ru", "he":
-			chain = [lilita, _weight(_ff("Rubik.ttf"), 800)]
+			chain = [latin, _ff("Mitr-SemiBold.ttf")]
+		"ru":
+			chain = [latin, _ff("MPLUSRounded1c-Black-Cyr.ttf"), _weight(_ff("Rubik.ttf"), 800)]
+		"he":
+			chain = [latin, _weight(_ff("Rubik.ttf"), 800)]
 		"ar":
-			chain = [lilita, _weight(_ff("BalooBhaijaan2.ttf"), 800)]
-		"tr", "vi":
-			# Lilita One 缺 ğ ş ı 和越南文的声调字母，整句换 Baloo 2，免得一个词里两种字体
-			chain = [_weight(_ff("Baloo2.ttf"), 800)]
+			chain = [latin, _weight(_ff("BalooBhaijaan2.ttf"), 800)]
+		"vi":
+			# 越南文的声调字母 DynaPuff 没有，整句用 Grandstander，免得一个词里两种字体
+			var gs := _weight(_ff("Grandstander.ttf"), 900)
+			chain = [gs if gs != null else _weight(_ff("Baloo2.ttf"), 800)]
 		_:
-			chain = [lilita, _weight(_ff("Baloo2.ttf"), 800)]
+			# 土耳其语的 ğ ş ı İ DynaPuff 都有
+			chain = [latin, _weight(_ff("Baloo2.ttf"), 800)]
 	# 繁中、日文字体缺的简体字（例如人机玩家的中文名）再用站酷快乐体补
 	if loc != "zh_CN":
-		chain.append(kuaile)
+		chain.append(kuaile_b)
 	var sf := SystemFont.new()
 	sf.font_names = PackedStringArray(["PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "sans-serif"])
 	sf.font_weight = 900
