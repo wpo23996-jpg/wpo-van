@@ -123,10 +123,10 @@
 122|Kamp!
 123|Kart · {0}
 124|Varmer pannene… 0%
-125|Samarbeid for 4: forsvar komfyren, slå rottene tilbake!
+125|4 spillere sammen: vokt den store puddingen mot rottene!
 126|Spesialbrett
-127|Stopp rottene fra å gnage på den store puddingen!
-128|Slå og scor, knus den røde ovnen!
+127|Ta godteriet, vokt det – først til 10!
+128|Dytt geléballen i motstanderens mål!
 129|Ekstrembrett
 130|Solo · Forsvar brett 6
 131|Solo · Forsvar brett 5
@@ -813,7 +813,7 @@
 812|Gelégryte
 813|KO til pudding · bær den til tallerkenen din, først til 5 vinner
 814|Gjør motstandere om til pudding og bær dem til tallerkenen din! 5 på tallerkenen vinner
-815|Pudding og på tallerkenen!
+815|Gjør dem til gelé, bær dem til gryta di!
 816|Ble pudding!
 817|Du er en pudding! Bæres du bort, havner du på tallerkenen – trykk som en gal for å komme løs
 818|Kom løs!
@@ -844,7 +844,7 @@
 843|Miksegryta
 844|Kast ingredienser i gryta · Hver rett endrer reglene · Først til 5 vinner
 845|Kast ingredienser i gryta for å lage retter. Først til 5 retter vinner!
-846|Kast mat, endre reglene!
+846|Kast godteri i gryta, snu reglene!
 847|Poeng {0} · Retter {1}
 848|Uavgjort! Ekstratid: neste rett avgjør
 849|Chili

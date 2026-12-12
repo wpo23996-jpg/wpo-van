@@ -123,10 +123,10 @@
 122|Lutar!
 123|Mapa · {0}
 124|Esquentando as panelas… 0%
-125|Coop de 4: proteja o fogão, expulse os ratos!
+125|Cooperativo de 4: proteja o pudim gigante dos ratos!
 126|Fase especial
-127|Impeça os ratos de roer o pudim gigante!
-128|Rebata e marque, destrua o forno vermelho!
+127|Pegue doces, proteja-os, primeiro a 10!
+128|Jogue a bola de gelatina no gol deles!
 129|Fase extrema
 130|Solo · Defesa fase 6
 131|Solo · Defesa fase 5
@@ -813,7 +813,7 @@
 812|Ensopado de Gelatina
 813|Nocaute em pudim · leve ao seu prato, o primeiro a 5 vence
 814|Transforme rivais em pudim e leve ao seu prato! 5 no prato vence
-815|Vira pudim, vai pro prato!
+815|Amoleça o rival e leve para sua panela!
 816|Virou pudim!
 817|Você virou pudim! Se te levarem, vai pro prato — toque sem parar para escapar
 818|Se soltou!
@@ -844,7 +844,7 @@
 843|Caldeirão Mistura
 844|Jogue ingredientes no caldeirão · Cada prato muda as regras · Quem fizer 5 vence
 845|Jogue ingredientes no caldeirão para cozinhar. Quem fizer 5 pratos primeiro vence!
-846|Jogue comida, mude as regras!
+846|Jogue doces no caldeirão e mude as regras!
 847|Pontos {0} · Pratos {1}
 848|Empate! Prorrogação: o próximo prato vence
 849|Pimenta
@@ -909,7 +909,7 @@
 908|Gelatina da Troca
 909|Chute Gelatina · Acerte um rival com a gelatina da troca e controle o corpo dele por 8 s
 910|Jogue a gelatina da troca e controle um rival. Quem fizer 2 gols vence!
-911|Acerte um rival, troque de corpo!
+911|Acerte um rival e troque de corpo!
 912|Apareceu uma gelatina da troca!
 913|Pegou a gelatina da troca!
 914|Pegou a gelatina! Toque em atacar para acertar um rival e trocar de corpo por 8 s

@@ -123,10 +123,10 @@
 122|Vechten!
 123|Kaart · {0}
 124|Pannen opwarmen… 0%
-125|Co-op met 4: verdedig het fornuis, sla de ratten terug!
+125|Co-op met 4: bescherm de grote pudding tegen de ratten!
 126|Speciaal level
-127|Hou de ratten weg van de grote pudding!
-128|Mep en scoor, sloop de rode oven!
+127|Pak het snoep, bewaak het, als eerste 10!
+128|Stuiter de jellybal in hun doel!
 129|Extreem level
 130|Solo · Verdediging level 6
 131|Solo · Verdediging level 5
@@ -813,7 +813,7 @@
 812|Gelei-stoofpot
 813|KO tot pudding · breng hem naar je bord, wie eerst 5 heeft wint
 814|Maak tegenstanders tot pudding en breng ze naar je bord! 5 op het bord wint
-815|Pudding ervan, op het bord!
+815|Maak ze slap, draag ze naar je pot!
 816|Pudding geworden!
 817|Je bent een pudding! Dragen ze je weg, dan beland je op het bord – tik als een gek om los te komen
 818|Losgebroken!
@@ -844,7 +844,7 @@
 843|Mengelmoespot
 844|Gooi ingrediënten in de pot · Elk gerecht verandert de regels · Eerst 5 wint
 845|Gooi ingrediënten in de pot om te koken. Wie eerst 5 gerechten maakt, wint!
-846|Gooi eten, verander de regels!
+846|Gooi snoep in de pot, verander de regels!
 847|Score {0} · Gerechten {1}
 848|Gelijkspel! Verlenging: volgend gerecht wint
 849|Peper
@@ -909,7 +909,7 @@
 908|Wisselgelei
 909|Wiebeltrap · Raak een tegenstander met wisselgelei en bestuur 8 s zijn lijf
 910|Gooi wisselgelei en bestuur een tegenstander. Wie eerst 2 keer scoort, wint!
-911|Raak een tegenstander, wissel van lijf!
+911|Raak een tegenstander, wissel van lichaam!
 912|Er is wisselgelei verschenen!
 913|Wisselgelei gepakt!
 914|Wisselgelei! Tik aanval om een tegenstander te raken en 8 s te wisselen

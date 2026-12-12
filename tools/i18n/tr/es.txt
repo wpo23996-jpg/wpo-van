@@ -123,10 +123,10 @@
 122|¡A luchar!
 123|Mapa · {0}
 124|Calentando sartenes… 0%
-125|¡Coop de 4: protege el fogón, rechaza a las ratas!
+125|Cooperativo de 4: ¡protege el gran pudin de las ratas!
 126|Nivel especial
-127|¡Evita que las ratas mordisqueen el gran flan!
-128|¡Golpea y marca, destroza el horno rojo!
+127|¡Atrapa caramelos, protégelos, el primero a 10!
+128|¡Mete la pelota de gelatina en su portería!
 129|Nivel extremo
 130|Solo · Defensa nivel 6
 131|Solo · Defensa nivel 5
@@ -813,7 +813,7 @@
 812|Guiso de Gelatina
 813|KO en flan · llévalo a tu plato, gana el primero en 5
 814|¡Convierte a los rivales en flan y llévalos a tu plato! 5 en el plato gana
-815|¡Hazlos flan y al plato!
+815|¡Derrítelos y llévalos a tu olla!
 816|¡Hecho flan!
 817|¡Eres un flan! Si te llevan, acabarás en el plato: toca sin parar para escapar
 818|¡Se soltó!
@@ -844,7 +844,7 @@
 843|Olla Revoltijo
 844|Echa ingredientes a la olla · Cada plato cambia las reglas · Gana quien haga 5
 845|Echa ingredientes a la olla para cocinar. ¡Gana quien haga 5 platos primero!
-846|¡Echa comida, cambia las reglas!
+846|¡Echa dulces a la olla y cambia las reglas!
 847|Puntos {0} · Platos {1}
 848|¡Empate! Prórroga: el próximo plato gana
 849|Chile
@@ -909,7 +909,7 @@
 908|Gelatina de Cambio
 909|Patada Gelatina · Lanza gelatina de cambio a un rival y controla su cuerpo 8 s
 910|¡Lanza la gelatina de cambio y controla a un rival! ¡Gana quien marque 2 goles!
-911|¡Salpica a un rival y cambia de cuerpo!
+911|¡Acierta a un rival y cambia de cuerpo!
 912|¡Apareció una gelatina de cambio!
 913|¡Tienes gelatina de cambio!
 914|¡Gelatina de cambio! Toca atacar para lanzarla a un rival y cambiar de cuerpo 8 s

@@ -123,10 +123,10 @@
 122|Bertarung!
 123|Peta · {0}
 124|Memanaskan wajan… 0%
-125|Co-op 4 pemain: jaga kompor, usir tikus!
+125|Co-op 4 pemain: jaga puding besar, usir tikusnya!
 126|Tahap Spesial
-127|Jangan biarkan tikus menggerogoti puding besar!
-128|Pukul dan cetak gol, hancurkan oven merah!
+127|Rebut permen, jaga, kumpulkan 10 duluan!
+128|Pantulkan bola jeli ke gawang lawan!
 129|Tahap Ekstrem
 130|Solo · Pertahanan tahap 6
 131|Solo · Pertahanan tahap 5
@@ -813,7 +813,7 @@
 812|Rebusan Jeli
 813|KO jadi puding · bawa ke piringmu, pertama 5 menang
 814|Ubah lawan jadi puding dan bawa ke piringmu! 5 di piring menang
-815|Jadikan puding, taruh di piring!
+815|Lumpuhkan lawan, bawa ke pancimu!
 816|Jadi puding!
 817|Kamu jadi puding! Kalau dibawa pergi, kamu masuk piring — ketuk sekencangnya untuk lepas
 818|Lepas!
@@ -844,7 +844,7 @@
 843|Kuali Campur Aduk
 844|Lempar bahan ke kuali · Tiap hidangan mengubah aturan · Pertama buat 5 menang
 845|Lempar bahan ke kuali untuk memasak. Yang pertama membuat 5 hidangan menang!
-846|Lempar makanan, ubah aturan!
+846|Lempar manisan ke panci, ubah aturannya!
 847|Skor {0} · Hidangan {1}
 848|Seri! Perpanjangan: hidangan berikutnya menentukan
 849|Cabai
@@ -909,7 +909,7 @@
 908|Jeli Tukar Badan
 909|Tendangan Jeli · Lempar Jeli Tukar Badan ke lawan dan kendalikan tubuhnya 8 dtk
 910|Lempar Jeli Tukar Badan untuk kendalikan lawan. Pertama 2 gol menang!
-911|Siram lawan, tukar badan!
+911|Kenai lawan, tukar tubuh!
 912|Jeli Tukar Badan muncul!
 913|Dapat Jeli Tukar Badan!
 914|Dapat jeli! Ketuk serang untuk lempar ke lawan dan tukar badan 8 dtk

@@ -123,10 +123,10 @@
 122|Taisteluun!
 123|Kartta · {0}
 124|Pannut lämpenevät… 0%
-125|4 pelaajan yhteistyö: puolusta liettä, torju rotat!
+125|4 pelaajan yhteistyö: suojele isoa vanukasta rotilta!
 126|Erikoistaso
-127|Estä rottia nakertamasta isoa vanukasta!
-128|Lyö ja tee maali, murskaa punainen uuni!
+127|Nappaa karkit, puolusta niitä – ensin 10!
+128|Pompauta hyytelöpallo vastustajan maaliin!
 129|Äärimmäinen taso
 130|Yksin · Puolustus taso 6
 131|Yksin · Puolustus taso 5
@@ -813,7 +813,7 @@
 812|Hyytelöpata
 813|Tyrmää vanukkaaksi · kanna omalle lautaselle, ensimmäinen 5:een voittaa
 814|Tee vastustajista vanukkaita ja kanna ne lautasellesi! 5 lautasella voittaa
-815|Vanukkaaksi ja lautaselle!
+815|Hyydytä vastustaja, kanna omaan pataan!
 816|Vanukkaana!
 817|Olet vanukas! Jos sinut kannetaan pois, päädyt lautaselle – napauta kuin hullu päästäksesi irti
 818|Pääsi irti!
@@ -844,7 +844,7 @@
 843|Sekoituspata
 844|Heitä aineksia pataan · Jokainen ruoka muuttaa sääntöjä · Ensin 5 voittaa
 845|Heitä aineksia pataan ja kokkaa. Ensimmäisenä 5 ruokaa tehnyt voittaa!
-846|Heitä ruokaa, muuta sääntöjä!
+846|Heitä makeisia pataan, muuta sääntöjä!
 847|Pisteet {0} · Ruoat {1}
 848|Tasapeli! Jatkoaika: seuraava ruoka ratkaisee
 849|Chili
@@ -909,7 +909,7 @@
 908|Vaihtohyytelö
 909|Hyytelöpotku · Heitä vaihtohyytelö vastustajaan ja ohjaa hänen kehoaan 8 s
 910|Heitä vaihtohyytelöä ja ohjaa vastustajaa. Ensimmäinen 2 maaliin voittaa!
-911|Osu vastustajaan, vaihda kehoa!
+911|Osu vastustajaan, vaihda kehoja!
 912|Kentälle ilmestyi vaihtohyytelö!
 913|Sait vaihtohyytelön!
 914|Vaihtohyytelö! Napauta hyökkäystä, osu vastustajaan ja vaihda kehoa 8 s

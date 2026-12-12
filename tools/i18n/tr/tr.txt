@@ -123,10 +123,10 @@
 122|Savaş!
 123|Harita · {0}
 124|Tavalar ısınıyor… %0
-125|4 kişilik ortak: ocağı koru, fareleri püskürt!
+125|4 kişilik ortak oyun: büyük pudingi farelerden koru!
 126|Özel Bölüm
-127|Farelerin dev pudingi kemirmesini engelle!
-128|Vur, gol at, kırmızı fırını parçala!
+127|Şekerleri kap, koru, ilk 10'a ulaş!
+128|Jöle topu rakip kaleye sok!
 129|Ekstrem Bölüm
 130|Tek · Savunma bölüm 6
 131|Tek · Savunma bölüm 5
@@ -813,7 +813,7 @@
 812|Jöle Güveci
 813|Nakavtla puding yap · kendi tabağına taşı, ilk 5'e ulaşan kazanır
 814|Rakipleri puding yap ve kendi tabağına taşı! Tabakta 5 olan kazanır
-815|Puding yap, tabağa koy!
+815|Rakibi pelte yap, kendi kazanına taşı!
 816|Puding oldun!
 817|Puding oldun! Taşınırsan tabağa konursun — kurtulmak için deli gibi dokun
 818|Kurtuldu!
@@ -844,7 +844,7 @@
 843|Karışık Kazan
 844|Kazana malzeme at · Her yemek kuralları değiştirir · İlk 5 yemeği yapan kazanır
 845|Kazana malzeme atıp yemek pişir. İlk 5 yemeği yapan kazanır!
-846|Yemek at, kuralları değiştir!
+846|Kazana tatlı at, kuralları değiştir!
 847|Puan {0} · Yemek {1}
 848|Berabere! Uzatma: sıradaki yemek kazanır
 849|Biber
@@ -909,7 +909,7 @@
 908|Değiştirme Jölesi
 909|Jöle Vuruşu · Rakibe değiştirme jölesi at, 8 sn onun bedenini yönet
 910|Jöleyi at, rakibi yönet. İlk 2 golü atan kazanır!
-911|Rakibi vur, bedenleri değiş!
+911|Rakibi vur, bedenleri değiştir!
 912|Bir değiştirme jölesi belirdi!
 913|Jöleyi aldın!
 914|Jöle sende! Saldırıya dokun, rakibe at ve 8 sn beden değiştir

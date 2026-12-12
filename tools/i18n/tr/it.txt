@@ -123,10 +123,10 @@
 122|Combatti!
 123|Mappa · {0}
 124|Scaldiamo le padelle… 0%
-125|Coop a 4: difendi i fornelli, respingi i ratti!
+125|Co-op a 4: proteggi il grande budino dai ratti!
 126|Livello speciale
-127|Impedisci ai ratti di rosicchiare il grande budino!
-128|Colpisci e segna, distruggi il forno rosso!
+127|Prendi le caramelle, difendile, primo a 10!
+128|Manda la palla di gelatina nella loro porta!
 129|Livello estremo
 130|Solo · Difesa livello 6
 131|Solo · Difesa livello 5
@@ -813,7 +813,7 @@
 812|Stufato di Gelatina
 813|KO in budino · portalo al tuo piatto, vince chi arriva a 5
 814|Trasforma gli avversari in budini e portali al tuo piatto! 5 nel piatto vincono
-815|Budino e nel piatto!
+815|Sciogli l'avversario, portalo nel tuo pentolone!
 816|Ridotto a budino!
 817|Sei un budino! Se ti portano via finisci nel piatto: tocca come un matto per liberarti
 818|Liberato!
@@ -844,7 +844,7 @@
 843|Pentolone Mescola
 844|Lancia ingredienti nel pentolone · Ogni piatto cambia le regole · Vince chi ne fa 5
 845|Lancia ingredienti nel pentolone per cucinare. Vince chi fa 5 piatti per primo!
-846|Lancia cibo, cambia le regole!
+846|Butta dolci nel pentolone, cambia le regole!
 847|Punti {0} · Piatti {1}
 848|Pareggio! Supplementari: vince il prossimo piatto
 849|Peperoncino
@@ -909,7 +909,7 @@
 908|Gelatina Scambia-corpi
 909|Calcio Gelatina · Colpisci un avversario con la gelatina e guida il suo corpo per 8 s
 910|Lancia la gelatina per guidare un avversario. Vince chi segna 2 gol!
-911|Colpisci un avversario, scambia i corpi!
+911|Colpisci un avversario, scambiatevi i corpi!
 912|È comparsa una gelatina scambia-corpi!
 913|Gelatina presa!
 914|Gelatina presa! Tocca attacco per colpire un avversario e scambiare i corpi per 8 s

@@ -11,31 +11,33 @@ var world: Node3D
 
 # 每张卡：主色（背景中心、四周）、逆光色、角色 [英雄id, 动作, 动作时间秒, 位置, 朝向度, 身高]、道具 [glb, 位置, 高, 朝向, 染色]
 const K: String = "res://assets/zt/"
+const HAT_FROM: float = 0.80   # 帽子从模型高度的多少往上算
+const HAT_LUM: float = 0.55
 # 道具 [glb, 位置, 高度, 朝向（度，或 Vector3 三轴）, 染色, "jelly"=果冻材质]
 const CARDS: Dictionary = {
-	"guard": {   # 布丁保卫战：Wobble 张开双臂护住身后的大布丁，旁边一只小老鼠偷看
+	"guard": {   # 布丁保卫战：Brûlée 张开双臂护住身后的大布丁，旁边一只小老鼠偷看
 		"center": Color(1.0, 0.80, 0.52), "edge": Color(0.30, 0.10, 0.12), "rim": Color(1.0, 0.82, 0.55), "fill": Color(0.95, 0.62, 0.55),
 		"floor": Color(0.62, 0.34, 0.30), "light_dir": Vector3(-0.35, -0.7, 0.45),
-		"heroes": [["captain_wobble", "cheer", 0.55, Vector3(0.15, 0.0, 0.5), 10.0, 1.55]],
+		"heroes": [["madame_brulee", "cheer", 0.55, Vector3(0.15, 0.0, 0.5), 10.0, 1.55]],
 		"props": [[K + "kenney/pudding.glb", Vector3(-0.72, 0.0, -1.0), 1.0, 35.0, Color(0.95, 0.38, 0.58), "jelly"],
 			[K + "c3_rat_v2.glb", Vector3(0.85, 0.0, -0.1), 0.34, -60.0, Color(1, 1, 1), ""]],
 	},
 	"cheese": {   # 糖果争霸：Wobble 和 Fizzy 面对面抢中间一个大甜甜圈糖果
 		"center": Color(0.95, 0.62, 1.0), "edge": Color(0.16, 0.06, 0.26), "rim": Color(1.0, 0.80, 0.95), "fill": Color(0.75, 0.55, 1.0),
 		"floor": Color(0.46, 0.28, 0.62), "light_dir": Vector3(0.0, -0.7, 0.5),
-		"heroes": [["captain_wobble", "attack", 0.18, Vector3(-0.75, 0.0, 0.35), 38.0, 1.5], ["fizzy", "attack", 0.18, Vector3(0.75, 0.0, 0.35), -38.0, 1.5]],
+		"heroes": [["floss", "attack", 0.18, Vector3(-0.75, 0.0, 0.35), 38.0, 1.5], ["fizzy", "attack", 0.18, Vector3(0.75, 0.0, 0.35), -38.0, 1.5]],
 		"props": [[K + "tt/donut_pink.glb", Vector3(0.0, 0.62, 0.45), 0.34, Vector3(75, 0, 12), Color(1, 1, 1), ""]],
 	},
 	"soccer": {   # 果冻足球：Wobble 冲向柠檬黄果冻足球
 		"center": Color(0.62, 0.88, 1.0), "edge": Color(0.04, 0.12, 0.32), "rim": Color(0.85, 0.95, 1.0), "fill": Color(0.55, 0.75, 1.0),
 		"floor": Color(0.30, 0.48, 0.70), "light_dir": Vector3(0.2, -0.7, 0.45),
-		"heroes": [["captain_wobble", "run", 0.3, Vector3(-0.22, 0.0, 0.3), 40.0, 1.55]],
+		"heroes": [["brain_freeze", "run", 0.3, Vector3(-0.22, 0.0, 0.3), 40.0, 1.55]],
 		"props": [["sphere", Vector3(0.48, 0.0, 0.75), 0.5, 0.0, Color(1.0, 0.84, 0.20), "jelly"]],
 	},
 	"stew": {   # 果冻大乱炖：Wobble 得意地站在大盘子边，盘里已经有两块布丁
 		"center": Color(1.0, 0.62, 0.36), "edge": Color(0.28, 0.06, 0.04), "rim": Color(1.0, 0.72, 0.42), "fill": Color(1.0, 0.55, 0.40),
 		"floor": Color(0.60, 0.26, 0.18), "light_dir": Vector3(-0.3, -0.7, 0.45),
-		"heroes": [["captain_wobble", "cheer", 0.7, Vector3(-0.45, 0.0, 0.55), 25.0, 1.55]],
+		"heroes": [["jelly_jab", "cheer", 0.7, Vector3(-0.45, 0.0, 0.55), 25.0, 1.55]],
 		"props": [[K + "cc/w/kitchen_plate.glb", Vector3(0.75, 0.0, -0.1), 0.16, 0.0, Color(1, 1, 1), ""],
 			[K + "kenney/pudding.glb", Vector3(0.55, 0.12, -0.15), 0.5, 20.0, Color(0.35, 0.65, 1.0), "jelly"],
 			[K + "kenney/pudding.glb", Vector3(1.0, 0.12, 0.05), 0.42, -15.0, Color(1.0, 0.45, 0.66), "jelly"]],
@@ -43,14 +45,14 @@ const CARDS: Dictionary = {
 	"brew": {   # 百变果冻锅：Molten 站在冒紫光的大锅后面，一根辣椒飞起来
 		"center": Color(0.88, 0.50, 1.0), "edge": Color(0.12, 0.04, 0.20), "rim": Color(0.95, 0.70, 1.0), "fill": Color(0.80, 0.45, 0.95),
 		"floor": Color(0.40, 0.22, 0.50), "light_dir": Vector3(0.25, -0.7, 0.45),
-		"heroes": [["molten", "attack", 0.25, Vector3(-0.45, 0.0, -0.15), 30.0, 1.55]],
+		"heroes": [["molten", "attack", 0.25, Vector3(-0.45, 0.0, -0.15), 30.0, 1.55, "nohat"]],
 		"props": [[K + "soup_pot.glb", Vector3(0.45, 0.0, 0.45), 0.72, -20.0, Color(1, 1, 1), ""],
 			["sphere", Vector3(0.42, 0.78, 0.35), 0.26, 0.0, Color(0.75, 0.35, 1.0), "jelly"]],
 	},
 	"ratking": {   # 收买鼠王：鼠王坐在蛋糕上，Wobble 递上一个甜甜圈
 		"center": Color(1.0, 0.82, 0.48), "edge": Color(0.22, 0.12, 0.04), "rim": Color(1.0, 0.86, 0.55), "fill": Color(0.95, 0.70, 0.45),
 		"floor": Color(0.52, 0.36, 0.20), "light_dir": Vector3(0.0, -0.7, 0.5),
-		"heroes": [["captain_wobble", "attack", 0.12, Vector3(-0.65, 0.0, 0.45), 38.0, 1.45]],
+		"heroes": [["grandpa_fruitcake", "attack", 0.12, Vector3(-0.65, 0.0, 0.45), 38.0, 1.45]],
 		"props": [[K + "tt/cake_chocolate.glb", Vector3(0.6, 0.0, -0.1), 0.55, -20.0, Color(1, 1, 1), ""],
 			[K + "king.glb", Vector3(0.6, 0.55, -0.1), 0.95, -35.0, Color(1, 1, 1), ""],
 			[K + "tt/donut_chocolate.glb", Vector3(0.0, 0.7, 0.6), 0.2, Vector3(70, 0, 0), Color(1, 1, 1), ""]],
@@ -187,6 +189,8 @@ void fragment() {
 		inst.position = h[3]
 		inst.rotation_degrees.y = float(h[4])
 		world.add_child(inst)
+		if h.size() > 6 and String(h[6]) == "nohat":
+			_strip_hat(inst)
 		var ap: AnimationPlayer = inst.find_child("AnimationPlayer", true, false)
 		if ap != null:
 			var nm: String = String((def.get("anims", {}) as Dictionary).get(String(h[1]), String(h[1])))
@@ -257,6 +261,137 @@ void fragment() {
 	cam.look_at(Vector3(0.0, 0.92, 0.0))
 	cam.current = true
 
+
+# 去掉模型头顶的白色厨师帽（只在渲染卡片时，不动游戏里的模型）：
+# 头顶最上面一段里、贴图是白色的三角形删掉，剩下的洞用一圈往中间收的巧克力顶盖补上。
+func _strip_hat(inst: Node3D) -> void:
+	for mn in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		var am: Mesh = mi.mesh
+		var ab: AABB = am.get_aabb()
+		var thr := ab.position.y + ab.size.y * HAT_FROM
+		var nm := ArrayMesh.new()
+		var ovs: Array = []
+		for si in am.get_surface_count():
+			var arr: Array = am.surface_get_arrays(si)
+			var mat: Material = mi.get_active_material(si)
+			var img: Image = null
+			if mat is ShaderMaterial and (mat as ShaderMaterial).get_shader_parameter("tex") is Texture2D:
+				img = ((mat as ShaderMaterial).get_shader_parameter("tex") as Texture2D).get_image()
+			elif mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture != null:
+				img = (mat as StandardMaterial3D).albedo_texture.get_image()
+			if img != null and img.is_compressed():
+				img.decompress()
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			var keep := PackedInt32Array()
+			var dropped := 0
+			for t in range(0, idx.size(), 3):
+				var cy := 0.0
+				var col := Color(0, 0, 0)
+				for k in 3:
+					var vi := idx[t + k]
+					cy += v[vi].y / 3.0
+					if img != null:
+						var u := uv[vi]
+						col += img.get_pixel(clampi(int(fposmod(u.x, 1.0) * img.get_width()), 0, img.get_width() - 1), clampi(int(fposmod(u.y, 1.0) * img.get_height()), 0, img.get_height() - 1)) / 3.0
+				var lum := col.r * 0.3 + col.g * 0.59 + col.b * 0.11
+				var chroma := maxf(col.r, maxf(col.g, col.b)) - minf(col.r, minf(col.g, col.b))
+				if img != null and cy > thr and lum > HAT_LUM and chroma < 0.18:
+					dropped += 1
+					continue
+				keep.append_array([idx[t], idx[t + 1], idx[t + 2]])
+			print("strip_hat: surface ", si, " dropped ", dropped, " of ", idx.size() / 3)
+			arr[Mesh.ARRAY_INDEX] = keep
+			if dropped > 0 and img != null:
+				_cap_hole(arr, thr, ab, img)
+			nm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, am.surface_get_format(si) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+			nm.surface_set_material(si, am.surface_get_material(si))
+			ovs.append(mi.get_surface_override_material(si))
+		mi.mesh = nm
+		for si in ovs.size():
+			if ovs[si] != null:
+				mi.set_surface_override_material(si, ovs[si])
+
+# 帽子删掉后头顶是个洞：找出只属于一个三角形的边（洞口），复制洞口顶点做一圈朝上的顶盖，
+# 往中间一个微微鼓起的点收（像熔岩蛋糕的圆顶），颜色取头上一块巧克力色。
+func _cap_hole(arr: Array, thr: float, ab: AABB, img: Image) -> void:
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var nv := v.size()
+	# 顶点位置相同的合并成一个键（贴图接缝处顶点会重复）
+	var key := func(i: int) -> Vector3i: return Vector3i(roundi(v[i].x * 2000.0), roundi(v[i].y * 2000.0), roundi(v[i].z * 2000.0))
+	var ec: Dictionary = {}
+	var erep: Dictionary = {}
+	for t in range(0, idx.size(), 3):
+		for k in 3:
+			var a: int = idx[t + k]
+			var b: int = idx[t + (k + 1) % 3]
+			var ka: Vector3i = key.call(a)
+			var kb: Vector3i = key.call(b)
+			var e := [ka, kb] if str(ka) < str(kb) else [kb, ka]
+			var es := str(e)
+			ec[es] = int(ec.get(es, 0)) + 1
+			erep[es] = [a, b]
+	var low := ab.position.y + ab.size.y * (HAT_FROM - 0.12)
+	var edges: Array = []
+	var cen := Vector3.ZERO
+	for es in ec:
+		if int(ec[es]) == 1:
+			var ab2: Array = erep[es]
+			if v[ab2[0]].y > low and v[ab2[1]].y > low:
+				edges.append(ab2)
+				cen += v[ab2[0]] + v[ab2[1]]
+	if edges.is_empty():
+		return
+	cen /= float(edges.size() * 2)
+	var rad := 0.0
+	for e in edges:
+		rad = maxf(rad, Vector2(v[e[0]].x - cen.x, v[e[0]].z - cen.z).length())
+	cen.y += rad * 0.12
+	# 取巧克力色的 UV：头部中段、偏棕、不太暗
+	var cuv := uv[edges[0][0]]
+	var best := 1e9
+	for i in nv:
+		if v[i].y < ab.position.y + ab.size.y * 0.6 or v[i].y > thr:
+			continue
+		var c := img.get_pixel(clampi(int(fposmod(uv[i].x, 1.0) * img.get_width()), 0, img.get_width() - 1), clampi(int(fposmod(uv[i].y, 1.0) * img.get_height()), 0, img.get_height() - 1))
+		var d := absf(c.r - 0.22) + absf(c.g - 0.11) + absf(c.b - 0.06)
+		if d < best:
+			best = d
+			cuv = uv[i]
+	print("cap: edges ", edges.size(), " centre ", cen, " r ", rad)
+	var src: Array = []   # 新顶点从哪个旧顶点复制骨骼权重
+	var pos: Array = []
+	var nrm: Array = []
+	var tris := PackedInt32Array()
+	src.append(edges[0][0]); pos.append(cen); nrm.append(Vector3(0, 0.35, 1).normalized())
+	for e in edges:
+		var i0 := nv + src.size()
+		for k in 2:
+			src.append(e[k]); pos.append(v[e[k]]); nrm.append((v[e[k]] - cen + Vector3(0, rad * 0.15, 0)).normalized())
+		tris.append_array([nv, i0, i0 + 1, nv, i0 + 1, i0])   # 两面都画，不管洞口绕向
+	for ai in Mesh.ARRAY_MAX:
+		if ai == Mesh.ARRAY_INDEX or arr[ai] == null:
+			continue
+		var a = arr[ai]
+		var stride: int = a.size() / nv
+		for j in src.size():
+			var si: int = src[j]
+			if ai == Mesh.ARRAY_VERTEX:
+				a.append(pos[j])
+			elif ai == Mesh.ARRAY_NORMAL:
+				a.append(nrm[j])
+			elif ai == Mesh.ARRAY_TEX_UV:
+				a.append(cuv)
+			else:
+				for q in stride:
+					a.append(a[si * stride + q])
+		arr[ai] = a
+	idx.append_array(tris)
+	arr[Mesh.ARRAY_INDEX] = idx
 
 func _fit(m: Node3D, hgt: float) -> void:
 	var box := AABB()
