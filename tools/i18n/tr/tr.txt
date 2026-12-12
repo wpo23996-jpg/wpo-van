@@ -143,11 +143,11 @@
 142|Bölüm {0}
 143|Önceki bölümü bitirince açılır
 144|Kule Savunması · Bölüm {0} {1}  |  5 dalga · Biber/bal kuleleri
-145|2 sandık (300 altın)
+145|2 sandık (300 jöle şeker)
 146|50 Mücevher
 147|Sürpriz Kutu
-148|100 altın
-149|150 altın
+148|100 jöle şeker
+149|150 jöle şeker
 150|10 Mücevher
 151|Şef şapkası (paso XP +100)
 152|Alındı
@@ -167,7 +167,7 @@
 166|Lüks etkin, kalan süre: 14 gün
 167|Lüks Paso etkinleşti!
 168|Almak için Lüksü etkinleştir
-169|Sürpriz kutu: 400 altın
+169|Sürpriz kutu: 400 jöle şeker
 170|Sürpriz Kutu: 30 mücevher
 171|Sürpriz Kutu: paso XP +150
 172|Kazanılan: {0}
@@ -191,7 +191,7 @@
 190|Kilitli
 191|Önce bölüm {0}'i bitir
 192|Oyun Rehberi
-193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Altın kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca şeker çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, köfteyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede altınla kuleleri kalıcı olarak yükselt
+193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Jöle şeker kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca şeker çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, köfteyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede jöle şekerla kuleleri kalıcı olarak yükselt
 194|Kahraman Görünümleri
 195|Oluştur
 196|Kendin birleştir\nsaç, kıyafet, şapka\nsilah, renkler
@@ -199,7 +199,7 @@
 198|Savaşta
 199|Seç
 200|{0} Mücevher
-201|Altın +100
+201|Jöle şeker +100
 202|Mücevher yetersiz
 203|Kahraman değişti
 204|Yeni görünüm giyildi
@@ -215,24 +215,24 @@
 214|Maks. Seviye
 215|Puanla yükselt ×{0}
 216|Yükselt ({0}      )
-217|Yeterli altın yok. Bir bölüm oyna ya da mağazaya bak
+217|Yeterli jöle şeker yok. Bir bölüm oyna ya da mağazaya bak
 218|Yükseltildi! Sonraki savaşta geçerli
 219|Günün Fırsat Kutusu
-220|300 mücevher + 500 altın
+220|300 mücevher + 500 jöle şeker
 221|Bugün alındı
 222|¥12  %70 İNDİRİM
-223|Günlük bedava altın
+223|Günlük bedava jöle şeker
 224|Yarın gel
 225|Bedava al
 226|60 Mücevher
 227|980 Mücevher
-228|1000 altın
-229|3000 altın
+228|1000 jöle şeker
+229|3000 jöle şeker
 230|Mücevher Yükle · Test
-231|Altın ve kutular
-232|Efsanevi kostümler · Altın · Puan
+231|Jöle şeker ve kutular
+232|Efsanevi kostümler · Jöle şeker · Puan
 233|Mücevher yetersiz. Yukarıdan yükle
-234|Altın +{0}
+234|Jöle şeker +{0}
 235|Test Ödemesi
 236|Beta test ödemesi: gerçek para çekilmez, her şey hemen gelir.\nÇıkıştan önce App Store satın alımlarıyla değiştirilecek.
 237|İptal
@@ -241,10 +241,10 @@
 240|Mücevher +{0} alındı
 241|Efsanevi Kahraman Görünümü
 242|Kule Yükseltme Puanı
-243|Bir yığın altın
+243|Bir yığın jöle şeker
 244|{0} · Kahraman görünümlerine eklendi
 245|×{0} · Kule Atölyesinde bedava yükseltme
-246|+{0} altın
+246|+{0} jöle şeker
 247|Al
 248|Tavalar ısınıyor… %{0}
 249|Wok İttifakı
@@ -681,22 +681,22 @@
 680|{0} g {1} sa
 681|{0} sa {1} dk
 682|Dereceli
-683|Haftanın altını
+683|Haftanın jöle şekeri
 684|Dünya
 685|Ülkem
 686|Sıra
 687|Rütbe Rozeti
 688|Rütbe Puanı
-689|Bu haftaki altın
+689|Bu haftaki jöle şeker
 690|Sıralama sunucusuna bağlanılıyor…
 691|Sıralama sunucusu henüz açılmadı, dünya sıralaması görüntülenemiyor
 692|Rütbe rozetleri her hafta verilir: {0} ({1} kaldı) · Katılmak için bu hafta {2} dereceli maç oyna · Yapay zekâ maçları sayılmaz
-693|Bu hafta çevrim içi maçlarda kazanılan altın (galibiyet 90, beraberlik 40, mağlubiyet 15, Şeker Hazinesi'nde toplanan her şeker için +5) · Sıfırlanma {0}
+693|Bu hafta çevrim içi maçlarda kazanılan jöle şeker (galibiyet 90, beraberlik 40, mağlubiyet 15, Şeker Hazinesi'nde toplanan her şeker için +5) · Sıfırlanma {0}
 694|Sıralama sunucusuna ulaşılamıyor. Sonra tekrar dene
 695|Burada henüz kimse yok. Listeye girmek için bir çevrimiçi maç oyna!
-696|Bu hafta henüz kimse altın kazanmadı
+696|Bu hafta henüz kimse jöle şeker kazanmadı
 697|Sıralamaya girmek için bir çevrimiçi maç oyna
-698|Bu hafta henüz altın yok
+698|Bu hafta henüz jöle şeker yok
 699|Sıran çevrimiçi olunca görünür
 700|Sıralama sunucusuna ulaşılamıyor
 701|Ad değiştir
@@ -714,7 +714,7 @@
 713|Ülke Sırası
 714|Dereceli Galibiyet
 715|Dereceli Maç
-716|Toplam altın
+716|Toplam jöle şeker
 717|Geçmiş Rütbe Rozetleri
 718|Henüz geçmiş rozet yok: bir haftada {0} dereceli maç oyna, ilkini pazartesi al
 719|Sıralama sunucusuna bağlanınca görünür
@@ -767,8 +767,8 @@
 766|Rütbe Puanı {0}
 767|Sonraki dağıtım {0} ({1} kaldı)
 768|Bu hafta {0}/{1}
-769|Yükselt {0} altın
-770|Yeterli altın yok
+769|Yükselt {0} jöle şeker
+770|Yeterli jöle şeker yok
 771|Seviye {0}! Saldırı ve can +{1}%
 772|7 karakterli kod
 773|Takım kodu 7 karakterdir

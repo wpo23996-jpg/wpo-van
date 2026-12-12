@@ -143,11 +143,11 @@
 142|Tahap {0}
 143|Tamatkan tahap sebelumnya untuk membuka
 144|Tower defense · Tahap {0} {1}  |  5 gelombang · Menara cili/madu
-145|2 peti harta (300 syiling)
+145|2 peti harta (300 kacang jeli)
 146|50 Permata
 147|Kotak Kejutan
-148|100 Syiling
-149|150 Syiling
+148|100 Kacang jeli
+149|150 Kacang jeli
 150|10 Permata
 151|Topi cef (XP pass +100)
 152|Sudah diklaim
@@ -167,7 +167,7 @@
 166|Deluxe aktif, sisa waktu: 14 hari
 167|Pass Deluxe aktif!
 168|Aktifkan Deluxe untuk klaim
-169|Kotak kejutan: 400 syiling
+169|Kotak kejutan: 400 kacang jeli
 170|Kotak Kejutan: 30 permata
 171|Kotak Kejutan: XP pass +150
 172|Dapat: {0}
@@ -191,7 +191,7 @@
 190|Terkunci
 191|Tamatkan tahap {0} dulu
 192|Panduan Permainan
-193|· Geser kiri untuk bergerak, ketik kuali di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas menggigit puding; habis 20, anda kalah\n· Pecahkan peti untuk gula-gula; tong minyak meletup\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar bebola daging: jebakan lengket\n· 1–3 bintang mengikut baki puding; makin banyak bintang, makin banyak hadiah\n· Guna syiling di bengkel untuk naik taraf menara selama-lamanya
+193|· Geser kiri untuk bergerak, ketik kuali di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas menggigit puding; habis 20, anda kalah\n· Pecahkan peti untuk gula-gula; tong minyak meletup\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar bebola daging: jebakan lengket\n· 1–3 bintang mengikut baki puding; makin banyak bintang, makin banyak hadiah\n· Guna kacang jeli di bengkel untuk naik taraf menara selama-lamanya
 194|Kulit Wira
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
@@ -199,7 +199,7 @@
 198|Bertugas
 199|Pilih
 200|{0} Permata
-201|Syiling +100
+201|Kacang jeli +100
 202|Permata kurang
 203|Wira diganti
 204|Kostum baru dipakai
@@ -215,24 +215,24 @@
 214|Tahap Maks
 215|Tingkatkan dgn poin ×{0}
 216|Tingkatkan ({0}      )
-217|Syiling tak cukup. Main satu peringkat atau lihat kedai
+217|Kacang jeli tak cukup. Main satu peringkat atau lihat kedai
 218|Berjaya! Berlaku di pertarungan seterusnya
 219|Kotak Promo Harian
-220|300 permata + 500 syiling
+220|300 permata + 500 kacang jeli
 221|Dibeli hari ini
 222|¥12  DISKAUN 70%
-223|Syiling percuma harian
+223|Kacang jeli percuma harian
 224|Kembali besok
 225|Klaim percuma
 226|60 Permata
 227|980 Permata
-228|1000 Syiling
-229|3000 Syiling
+228|1000 Kacang jeli
+229|3000 Kacang jeli
 230|Isi Permata · Ujian
-231|Syiling & kotak
-232|Kulit legenda · Syiling · Mata
+231|Kacang jeli & kotak
+232|Kulit legenda · Kacang jeli · Mata
 233|Permata kurang. Isi semula di atas
-234|Syiling +{0}
+234|Kacang jeli +{0}
 235|Bayaran Ujian
 236|Bayaran uji beta: tiada wang asli yang ditarik, item langsung masuk.\nAkan diganti pembelian App Store sebelum rilis.
 237|Batal
@@ -241,10 +241,10 @@
 240|Permata +{0} diterima
 241|Kulit Wira Legenda
 242|Poin Peningkatan Menara
-243|Timbunan syiling
+243|Timbunan kacang jeli
 244|{0} · Ditambah ke Kulit Wira
 245|×{0} · Peningkatan percuma di Bengkel Menara
-246|+{0} Syiling
+246|+{0} Kacang jeli
 247|Ambil
 248|Memanaskan kuali… {0}%
 249|Aliansi Kuali
@@ -681,22 +681,22 @@
 680|{0} h {1} j
 681|{0} j {1} m
 682|Kedudukan
-683|Syiling mingguan
+683|Kacang jeli mingguan
 684|Global
 685|Negara Saya
 686|Kedudukan
 687|Lencana Kedudukan
 688|Mata Kedudukan
-689|Syiling minggu ini
+689|Kacang jeli minggu ini
 690|Menyambung ke pelayan kedudukan…
 691|Pelayan kedudukan belum dibuka, papan global belum boleh dilihat
 692|Lencana diberi setiap minggu: {0} ({1} lagi) · Main {2} perlawanan kedudukan minggu ini untuk layak · Lawan AI tidak dikira
-693|Syiling diperoleh dalam perlawanan dalam talian minggu ini (menang 90, seri 40, kalah 15, +5 setiap gula-gula dikutip dalam Rebutan Gula-gula) · Ditetapkan semula {0}
+693|Kacang jeli diperoleh dalam perlawanan dalam talian minggu ini (menang 90, seri 40, kalah 15, +5 setiap gula-gula dikutip dalam Rebutan Gula-gula) · Ditetapkan semula {0}
 694|Tidak dapat menyambung ke pelayan kedudukan. Cuba lagi nanti
 695|Belum ada sesiapa. Main satu perlawanan dalam talian untuk masuk!
-696|Belum ada yang dapat syiling minggu ini
+696|Belum ada yang dapat kacang jeli minggu ini
 697|Main satu perlawanan dalam talian untuk masuk kedudukan
-698|Belum ada syiling minggu ini
+698|Belum ada kacang jeli minggu ini
 699|Kedudukan anda dipaparkan apabila dalam talian
 700|Tidak dapat menyambung ke pelayan kedudukan
 701|Tukar nama
@@ -714,7 +714,7 @@
 713|Kedudukan Negara
 714|Kemenangan Kedudukan
 715|Jumlah Perlawanan Kedudukan
-716|Jumlah syiling
+716|Jumlah kacang jeli
 717|Lencana Terdahulu
 718|Belum ada lencana terdahulu: main {0} perlawanan kedudukan dalam seminggu, dapatkan yang pertama pada hari Isnin
 719|Dipaparkan selepas bersambung ke pelayan kedudukan
@@ -767,8 +767,8 @@
 766|Mata Kedudukan {0}
 767|Agihan seterusnya {0} ({1} lagi)
 768|Minggu ini {0}/{1}
-769|Naik taraf {0} syiling
-770|Syiling tak cukup
+769|Naik taraf {0} kacang jeli
+770|Kacang jeli tak cukup
 771|Tahap {0}! Serangan dan HP +{1}%
 772|Kod 7 aksara
 773|Kod pasukan mempunyai 7 aksara

@@ -143,11 +143,11 @@
 142|Taso {0}
 143|Läpäise edellinen taso avataksesi
 144|Tornipuolustus · Taso {0} {1}  |  5 aaltoa · Chili-/hunajatornit
-145|2 arkkua (300 kolikkoa)
+145|2 arkkua (300 hyytelöpapua)
 146|50 jalokiveä
 147|Yllätyslaatikko
-148|100 kolikkoa
-149|150 kolikkoa
+148|100 hyytelöpapua
+149|150 hyytelöpapua
 150|10 jalokiveä
 151|Kokinhattu (passin XP +100)
 152|Lunastettu
@@ -167,7 +167,7 @@
 166|Deluxe aktiivinen, aikaa jäljellä: 14 pv
 167|Deluxe-passi aktivoitu!
 168|Aktivoi Deluxe lunastaaksesi
-169|Yllätyslaatikko: 400 kolikkoa
+169|Yllätyslaatikko: 400 hyytelöpapua
 170|Yllätyslaatikko: 30 jalokiveä
 171|Yllätyslaatikko: passin XP +150
 172|Saatu: {0}
@@ -191,7 +191,7 @@
 190|Lukittu
 191|Läpäise ensin taso {0}
 192|Peliopas
-193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi karkkia; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Kolikoilla päivität torneja pysyvästi pajassa
+193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi karkkia; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Hyytelöpavuilla päivität torneja pysyvästi pajassa
 194|Sankariasut
 195|Luo
 196|Yhdistele itse\nkampaus, asu, hattu\nase, värit
@@ -199,7 +199,7 @@
 198|Taistelussa
 199|Valitse
 200|{0} jalokiveä
-201|Kolikot +100
+201|Hyytelöpavut +100
 202|Ei tarpeeksi jalokiviä
 203|Sankari vaihdettu
 204|Uusi asu päällä
@@ -215,24 +215,24 @@
 214|Maksimitaso
 215|Päivitä pisteillä ×{0}
 216|Päivitä ({0}      )
-217|Kolikot eivät riitä. Pelaa taso tai katso kauppaa
+217|Hyytelöpavut eivät riitä. Pelaa taso tai katso kauppaa
 218|Päivitetty! Voimassa seuraavasta taistelusta
 219|Päivän tarjous
-220|300 jalokiveä + 500 kolikkoa
+220|300 jalokiveä + 500 hyytelöpapua
 221|Ostettu tänään
 222|¥12  -70 %
-223|Päivän ilmaiset kolikot
+223|Päivän ilmaiset hyytelöpavut
 224|Tule huomenna
 225|Lunasta ilmaiseksi
 226|60 jalokiveä
 227|980 jalokiveä
-228|1000 kolikkoa
-229|3000 kolikkoa
+228|1000 hyytelöpapua
+229|3000 hyytelöpapua
 230|Jalokivet · Testi
-231|Kolikot ja laatikot
-232|Legendaariset asut · Kolikot · Pisteet
+231|Hyytelöpavut ja laatikot
+232|Legendaariset asut · Hyytelöpavut · Pisteet
 233|Ei tarpeeksi jalokiviä. Lataa yllä
-234|Kolikot +{0}
+234|Hyytelöpavut +{0}
 235|Testimaksu
 236|Beetan testimaksu: oikeaa rahaa ei veloiteta, kaikki tulee heti.\nKorvataan App Store -ostoilla ennen julkaisua.
 237|Peruuta
@@ -241,10 +241,10 @@
 240|Jalokivet +{0} saatu
 241|Legendaarinen sankariasu
 242|Tornien päivityspisteet
-243|Kasa kolikoita
+243|Kasa hyytelöpapuja
 244|{0} · Lisätty sankariasuihin
 245|×{0} · Ilmainen päivitys tornipajassa
-246|+{0} kolikkoa
+246|+{0} hyytelöpapua
 247|Ota
 248|Pannut lämpenevät… {0}%
 249|Wokkiliitto
@@ -681,22 +681,22 @@
 680|{0} pv {1} t
 681|{0} t {1} min
 682|Ranked
-683|Viikon kolikot
+683|Viikon hyytelöpavut
 684|Maailma
 685|Oma maa
 686|Sija
 687|Tasomerkki
 688|Rankipisteet
-689|Kolikot tällä viikolla
+689|Hyytelöpavut tällä viikolla
 690|Yhdistetään tulospalvelimeen…
 691|Tulospalvelin ei ole vielä käytössä, joten maailman tulostaulua ei näy
 692|Tasomerkit jaetaan viikoittain: {0} (vielä {1}) · Pelaa tällä viikolla {2} ranked-ottelua osallistuaksesi · Tekoälyottelut eivät lasketa
-693|Tällä viikolla verkko-otteluista ansaitut kolikot (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta tilassa Karkkiaarre poimitusta karkista) · Nollautuu {0}
+693|Tällä viikolla verkko-otteluista ansaitut hyytelöpavut (voitto 90, tasapeli 40, tappio 15, +5 jokaisesta tilassa Karkkiaarre poimitusta karkista) · Nollautuu {0}
 694|Tulospalvelimeen ei saada yhteyttä. Yritä myöhemmin uudelleen
 695|Täällä ei ole vielä ketään. Pelaa yksi verkko-ottelu päästäksesi listalle!
-696|Kukaan ei ole vielä ansainnut kolikoita tällä viikolla
+696|Kukaan ei ole vielä ansainnut hyytelöpapuja tällä viikolla
 697|Pelaa yksi verkko-ottelu päästäksesi listalle
-698|Ei vielä kolikoita tällä viikolla
+698|Ei vielä hyytelöpapuja tällä viikolla
 699|Sijoituksesi näkyy, kun olet verkossa
 700|Tulospalvelimeen ei saada yhteyttä
 701|Nimeä uudelleen
@@ -714,7 +714,7 @@
 713|Maan sija
 714|Ranked-voitot
 715|Ranked-ottelut
-716|Kolikot yhteensä
+716|Hyytelöpavut yhteensä
 717|Aiemmat tasomerkit
 718|Ei vielä aiempia merkkejä: pelaa {0} ranked-ottelua viikossa, niin saat ensimmäisen maanantaina
 719|Näkyy, kun tulospalvelin on yhdistetty
@@ -767,8 +767,8 @@
 766|Rankipisteet {0}
 767|Seuraava jako {0} (vielä {1})
 768|Tällä viikolla {0}/{1}
-769|Päivitä {0} kolikkoa
-770|Kolikot eivät riitä
+769|Päivitä {0} hyytelöpapua
+770|Hyytelöpavut eivät riitä
 771|Taso {0}! Hyökkäys ja HP +{1}%
 772|7-merkkinen koodi
 773|Tiimikoodissa on 7 merkkiä

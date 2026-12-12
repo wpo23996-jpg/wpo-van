@@ -143,11 +143,11 @@
 142|Level {0}
 143|Haal het vorige level om te ontgrendelen
 144|Torenverdediging · Level {0} {1}  |  5 golven · Peper-/honingtorens
-145|2 kisten (300 munten)
+145|2 kisten (300 jellybeans)
 146|50 edelstenen
 147|Verrassingsdoos
-148|100 munten
-149|150 munten
+148|100 jellybeans
+149|150 jellybeans
 150|10 edelstenen
 151|Koksmuts (pas-XP +100)
 152|Opgehaald
@@ -167,7 +167,7 @@
 166|Deluxe actief, resterend: 14 dagen
 167|Deluxe-pas geactiveerd!
 168|Activeer Deluxe om op te halen
-169|Verrassingsdoos: 400 munten
+169|Verrassingsdoos: 400 jellybeans
 170|Verrassingsdoos: 30 edelstenen
 171|Verrassingsdoos: pas-XP +150
 172|Gekregen: {0}
@@ -191,7 +191,7 @@
 190|Vergrendeld
 191|Haal eerst level {0}
 192|Spelgids
-193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort knagen pudding weg; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor snoep; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met gehaktballen: plakval\n· 1–3 sterren op basis van resterende pudding; meer sterren, meer beloning\n· Gebruik munten in de werkplaats om torens blijvend te upgraden
+193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort knagen pudding weg; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor snoep; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met gehaktballen: plakval\n· 1–3 sterren op basis van resterende pudding; meer sterren, meer beloning\n· Gebruik jellybeans in de werkplaats om torens blijvend te upgraden
 194|Heldenskins
 195|Maken
 196|Stel zelf samen\nhaar, kleding, hoed\nwapen, kleuren
@@ -199,7 +199,7 @@
 198|In gevecht
 199|Kiezen
 200|{0} edelstenen
-201|Munten +100
+201|Jellybeans +100
 202|Te weinig edelstenen
 203|Held gewisseld
 204|Nieuwe skin aan
@@ -215,24 +215,24 @@
 214|Max. level
 215|Upgrade met punten ×{0}
 216|Upgrade ({0}      )
-217|Niet genoeg munten. Speel een level of kijk in de winkel
+217|Niet genoeg jellybeans. Speel een level of kijk in de winkel
 218|Geüpgraded! Werkt vanaf het volgende gevecht
 219|Dagdeal
-220|300 edelstenen + 500 munten
+220|300 edelstenen + 500 jellybeans
 221|Vandaag gekocht
 222|¥12  70% KORTING
-223|Dagelijkse gratis munten
+223|Dagelijkse gratis jellybeans
 224|Kom morgen terug
 225|Gratis ophalen
 226|60 edelstenen
 227|980 edelstenen
-228|1000 munten
-229|3000 munten
+228|1000 jellybeans
+229|3000 jellybeans
 230|Edelstenen · Test
-231|Munten & dozen
-232|Legendarische skins · Munten · Punten
+231|Jellybeans & dozen
+232|Legendarische skins · Jellybeans · Punten
 233|Te weinig edelstenen. Vul hierboven aan
-234|Munten +{0}
+234|Jellybeans +{0}
 235|Testbetaling
 236|Bèta-testbetaling: er wordt geen echt geld afgeschreven, alles komt meteen binnen.\nWordt vóór de release vervangen door App Store-aankopen.
 237|Annuleren
@@ -241,10 +241,10 @@
 240|Edelstenen +{0} ontvangen
 241|Legendarische heldenskin
 242|Toren-upgradepunten
-243|Een berg munten
+243|Een berg jellybeans
 244|{0} · Toegevoegd aan heldenskins
 245|×{0} · Gratis upgrade in de torenwerkplaats
-246|+{0} munten
+246|+{0} jellybeans
 247|Pakken
 248|Pannen opwarmen… {0}%
 249|Wokalliantie
@@ -681,22 +681,22 @@
 680|{0} d {1} u
 681|{0} u {1} min
 682|Ranked
-683|Munten van de week
+683|Jellybeans van de week
 684|Wereld
 685|Mijn land
 686|Plaats
 687|Rangbadge
 688|Rangpunten
-689|Munten deze week
+689|Jellybeans deze week
 690|Verbinden met de ranglijstserver…
 691|De ranglijstserver is nog niet online; de wereldranglijst is niet beschikbaar
 692|Rangbadges worden wekelijks uitgereikt: {0} (over {1}) · Speel deze week {2} ranked potjes om mee te doen · Potjes tegen AI tellen niet
-693|Munten verdiend in online potjes deze week (winst 90, gelijk 40, verlies 15, +5 per opgepakt snoepje in Snoepschat) · Reset {0}
+693|Jellybeans verdiend in online potjes deze week (winst 90, gelijk 40, verlies 15, +5 per opgepakt snoepje in Snoepschat) · Reset {0}
 694|Ranglijstserver niet bereikbaar. Probeer het later opnieuw
 695|Nog niemand hier. Speel een online potje om erop te komen!
-696|Niemand heeft deze week munten verdiend
+696|Niemand heeft deze week jellybeans verdiend
 697|Speel een online potje om in de ranglijst te komen
-698|Nog geen munten deze week
+698|Nog geen jellybeans deze week
 699|Je plaats verschijnt zodra je online bent
 700|Ranglijstserver niet bereikbaar
 701|Hernoemen
@@ -714,7 +714,7 @@
 713|Landelijke plaats
 714|Ranked overwinningen
 715|Ranked potjes
-716|Totaal munten
+716|Totaal jellybeans
 717|Eerdere rangbadges
 718|Nog geen eerdere badges: speel {0} ranked potjes in een week en krijg maandag je eerste
 719|Zichtbaar na verbinding met de ranglijstserver
@@ -767,8 +767,8 @@
 766|Rangpunten {0}
 767|Volgende uitreiking {0} (over {1})
 768|Deze week {0}/{1}
-769|Upgrade {0} munten
-770|Niet genoeg munten
+769|Upgrade {0} jellybeans
+770|Niet genoeg jellybeans
 771|Level {0}! Aanval en HP +{1}%
 772|Code van 7 tekens
 773|De teamcode heeft 7 tekens

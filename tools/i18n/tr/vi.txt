@@ -143,11 +143,11 @@
 142|Màn {0}
 143|Qua màn trước để mở khóa
 144|Thủ thành · Màn {0} {1}  |  5 đợt chuột · Tháp ớt/mật ong
-145|2 rương (300 xu)
+145|2 rương (300 kẹo dẻo)
 146|50 Đá quý
 147|Hộp bí ẩn
-148|100 xu
-149|150 xu
+148|100 kẹo dẻo
+149|150 kẹo dẻo
 150|10 Đá quý
 151|Mũ đầu bếp (KN thẻ +100)
 152|Đã nhận
@@ -167,7 +167,7 @@
 166|Đã kích hoạt Cao cấp, còn lại: 14 ngày
 167|Đã kích hoạt Thẻ Cao cấp!
 168|Kích hoạt Cao cấp mới nhận được
-169|Hộp bất ngờ: 400 xu
+169|Hộp bất ngờ: 400 kẹo dẻo
 170|Hộp bí ẩn: 30 đá quý
 171|Hộp bí ẩn: KN thẻ +150
 172|Nhận được: {0}
@@ -191,7 +191,7 @@
 190|Chưa mở
 191|Qua màn {0} trước
 192|Hướng dẫn
-193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy kẹo; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng xu ở xưởng để nâng tháp vĩnh viễn
+193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy kẹo; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng kẹo dẻo ở xưởng để nâng tháp vĩnh viễn
 194|Trang phục anh hùng
 195|Tạo nhân vật
 196|Tự phối\ntóc, áo, mũ\nvũ khí, màu
@@ -199,7 +199,7 @@
 198|Đang ra trận
 199|Chọn ra trận
 200|{0} Đá quý
-201|Xu +100
+201|Kẹo dẻo +100
 202|Không đủ đá quý
 203|Đã đổi nhân vật ra trận
 204|Đã thay trang phục mới
@@ -215,24 +215,24 @@
 214|Đã tối đa
 215|Nâng bằng điểm ×{0}
 216|Nâng cấp ({0}      )
-217|Không đủ xu. Hãy chơi một màn hoặc xem cửa hàng
+217|Không đủ kẹo dẻo. Hãy chơi một màn hoặc xem cửa hàng
 218|Nâng cấp thành công, áp dụng từ trận sau
 219|Hộp ưu đãi ngày
-220|300 đá quý + 500 xu
+220|300 đá quý + 500 kẹo dẻo
 221|Đã mua hôm nay
 222|¥12  Giảm 70%
-223|Xu miễn phí mỗi ngày
+223|Kẹo dẻo miễn phí mỗi ngày
 224|Mai quay lại
 225|Nhận miễn phí
 226|60 Đá quý
 227|980 Đá quý
-228|1000 xu
-229|3000 xu
+228|1000 kẹo dẻo
+229|3000 kẹo dẻo
 230|Nạp đá quý · Thử
-231|Xu và hộp
-232|Trang phục huyền thoại · Xu · Điểm
+231|Kẹo dẻo và hộp
+232|Trang phục huyền thoại · Kẹo dẻo · Điểm
 233|Không đủ đá quý, có thể nạp ở trên
-234|Xu +{0}
+234|Kẹo dẻo +{0}
 235|Thanh toán thử
 236|Thanh toán thử: không trừ tiền thật, xác nhận là nhận ngay.\nTrước khi phát hành sẽ đổi sang mua hàng App Store.
 237|Hủy
@@ -241,10 +241,10 @@
 240|Đã nhận +{0} đá quý
 241|Trang phục anh hùng huyền thoại
 242|Điểm nâng tháp
-243|Một đống xu
+243|Một đống kẹo dẻo
 244|{0} · Đã thêm vào trang phục
 245|×{0} · Nâng miễn phí một cấp ở xưởng tháp
-246|+{0} xu
+246|+{0} kẹo dẻo
 247|Nhận
 248|Đang làm nóng chảo… {0}%
 249|Liên minh Chảo gang
@@ -681,22 +681,22 @@
 680|{0} ngày {1} giờ
 681|{0} giờ {1} phút
 682|Xếp hạng
-683|Xu trong tuần
+683|Kẹo dẻo trong tuần
 684|Toàn cầu
 685|Nước tôi
 686|Hạng
 687|Huy hiệu hạng
 688|Điểm hạng
-689|Xu tuần này
+689|Kẹo dẻo tuần này
 690|Đang kết nối máy chủ xếp hạng…
 691|Máy chủ xếp hạng chưa mở, tạm thời chưa xem được bảng toàn cầu
 692|Huy hiệu hạng trao mỗi tuần: {0} (còn {1}) · Đánh đủ {2} trận xếp hạng tuần này mới được xét · Trận đấu AI không tính
-693|Xu kiếm được từ trận trực tuyến tuần này (thắng 90, hòa 40, thua 15, +5 mỗi viên kẹo nhặt trong Kho Kẹo) · Đặt lại {0}
+693|Kẹo dẻo kiếm được từ trận trực tuyến tuần này (thắng 90, hòa 40, thua 15, +5 mỗi viên kẹo nhặt trong Kho Kẹo) · Đặt lại {0}
 694|Không kết nối được máy chủ xếp hạng, thử lại sau nhé
 695|Bảng này chưa có ai. Đánh một trận trực tuyến là lên bảng!
-696|Tuần này chưa ai kiếm được xu
+696|Tuần này chưa ai kiếm được kẹo dẻo
 697|Đánh một trận trực tuyến là lên bảng
-698|Tuần này chưa có xu
+698|Tuần này chưa có kẹo dẻo
 699|Kết nối mạng để hiện hạng của bạn
 700|Không kết nối được máy chủ xếp hạng
 701|Đổi tên
@@ -714,7 +714,7 @@
 713|Hạng quốc gia
 714|Trận thắng xếp hạng
 715|Tổng trận xếp hạng
-716|Tổng số xu
+716|Tổng số kẹo dẻo
 717|Huy hiệu hạng trước đây
 718|Chưa có huy hiệu trước đây: mỗi tuần đánh đủ {0} trận xếp hạng, thứ Hai trao là có cái đầu tiên
 719|Hiển thị sau khi kết nối máy chủ xếp hạng
@@ -767,8 +767,8 @@
 766|Điểm hạng {0}
 767|Lần trao tiếp {0} (còn {1})
 768|Tuần này {0}/{1}
-769|Nâng cấp {0} xu
-770|Không đủ xu
+769|Nâng cấp {0} kẹo dẻo
+770|Không đủ kẹo dẻo
 771|Cấp {0}! Tấn công và máu +{1}%
 772|Mã đội 7 ký tự
 773|Mã đội gồm 7 ký tự

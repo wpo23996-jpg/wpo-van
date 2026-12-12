@@ -143,11 +143,11 @@
 142|Fase {0}
 143|Conclua a fase anterior para liberar
 144|Tower defense · Fase {0} {1}  |  5 ondas · Torres de pimenta/mel
-145|2 baús (300 moedas)
+145|2 baús (300 jujubas)
 146|50 gemas
 147|Caixa surpresa
-148|100 moedas
-149|150 moedas
+148|100 jujubas
+149|150 jujubas
 150|10 gemas
 151|Chapéu de chef (XP do passe +100)
 152|Resgatado
@@ -167,7 +167,7 @@
 166|Deluxe ativo, tempo restante: 14 dias
 167|Passe Deluxe ativado!
 168|Ative o Deluxe para resgatar
-169|Caixa surpresa: 400 moedas
+169|Caixa surpresa: 400 jujubas
 170|Caixa surpresa: 30 gemas
 171|Caixa surpresa: XP do passe +150
 172|Ganhou: {0}
@@ -191,7 +191,7 @@
 190|Bloqueado
 191|Conclua a fase {0} primeiro
 192|Guia do jogo
-193|· Arraste à esquerda para mover, toque na frigideira à direita para bater\n· Toque no chão livre para construir uma torre, toque numa torre para evoluir ou reciclar\n· Ratos que chegam ao portão dourado roem o pudim; perdeu os 20, perdeu\n· Quebre caixas para pegar doces; barris de óleo explodem\n· Deixe lento com mel e acenda com pimenta: caramelo tostado\n· Deixe lento com mel e acerte almôndegas: armadilha grudenta\n· De 1 a 3 estrelas pelo pudim que sobrou; mais estrelas, mais prêmios\n· Use moedas na oficina para evoluir torres para sempre
+193|· Arraste à esquerda para mover, toque na frigideira à direita para bater\n· Toque no chão livre para construir uma torre, toque numa torre para evoluir ou reciclar\n· Ratos que chegam ao portão dourado roem o pudim; perdeu os 20, perdeu\n· Quebre caixas para pegar doces; barris de óleo explodem\n· Deixe lento com mel e acenda com pimenta: caramelo tostado\n· Deixe lento com mel e acerte almôndegas: armadilha grudenta\n· De 1 a 3 estrelas pelo pudim que sobrou; mais estrelas, mais prêmios\n· Use jujubas na oficina para evoluir torres para sempre
 194|Visuais de herói
 195|Criar
 196|Combine do seu jeito\ncabelo, roupa, chapéu\narma, cores
@@ -199,7 +199,7 @@
 198|Em batalha
 199|Escolher
 200|{0} gemas
-201|Moedas +100
+201|Jujubas +100
 202|Gemas insuficientes
 203|Herói trocado
 204|Novo visual equipado
@@ -215,24 +215,24 @@
 214|Nível máx.
 215|Evoluir com pontos ×{0}
 216|Evoluir ({0}      )
-217|Moedas insuficientes. Jogue uma fase ou veja a loja
+217|Jujubas insuficientes. Jogue uma fase ou veja a loja
 218|Evoluído! Vale a partir da próxima batalha
 219|Oferta do dia
-220|300 gemas + 500 moedas
+220|300 gemas + 500 jujubas
 221|Comprado hoje
 222|¥12  -70%
-223|Moedas grátis do dia
+223|Jujubas grátis do dia
 224|Volte amanhã
 225|Pegar grátis
 226|60 gemas
 227|980 gemas
-228|1000 moedas
-229|3000 moedas
+228|1000 jujubas
+229|3000 jujubas
 230|Recarga de gemas · Teste
-231|Moedas e caixas
-232|Skins lendárias · Moedas · Pontos
+231|Jujubas e caixas
+232|Skins lendárias · Jujubas · Pontos
 233|Gemas insuficientes. Recarregue acima
-234|Moedas +{0}
+234|Jujubas +{0}
 235|Pagamento de teste
 236|Pagamento de teste: nenhum dinheiro real é cobrado, tudo chega na hora.\nSerá trocado por compras da App Store antes do lançamento.
 237|Cancelar
@@ -241,10 +241,10 @@
 240|Gemas +{0} recebidas
 241|Visual de herói lendário
 242|Pontos de evolução de torre
-243|Uma pilha de moedas
+243|Uma pilha de jujubas
 244|{0} · Adicionado aos visuais de herói
 245|×{0} · Evolução grátis na oficina de torres
-246|+{0} moedas
+246|+{0} jujubas
 247|Pegar
 248|Esquentando as panelas… {0}%
 249|Aliança do wok
@@ -681,22 +681,22 @@
 680|{0} d {1} h
 681|{0} h {1} min
 682|Ranqueada
-683|Moedas da semana
+683|Jujubas da semana
 684|Global
 685|Meu país
 686|Posição
 687|Insígnia de rank
 688|Pontos de rank
-689|Moedas nesta semana
+689|Jujubas nesta semana
 690|Conectando ao servidor de ranking…
 691|O servidor de ranking ainda não está no ar; ranking global indisponível
 692|Insígnias são dadas toda semana: {0} (em {1}) · Jogue {2} partidas ranqueadas nesta semana para participar · Partidas contra IA não contam
-693|Moedas ganhas em partidas online nesta semana (vitória 90, empate 40, derrota 15, +5 por doce pego no Tesouro de Doces) · Zera {0}
+693|Jujubas ganhas em partidas online nesta semana (vitória 90, empate 40, derrota 15, +5 por doce pego no Tesouro de Doces) · Zera {0}
 694|Não foi possível conectar ao servidor de ranking. Tente mais tarde
 695|Ninguém aqui ainda. Jogue uma partida online para entrar!
-696|Ninguém ganhou moedas nesta semana
+696|Ninguém ganhou jujubas nesta semana
 697|Jogue uma partida online para entrar no ranking
-698|Ainda sem moedas nesta semana
+698|Ainda sem jujubas nesta semana
 699|Sua posição aparece quando estiver online
 700|Servidor de ranking indisponível
 701|Renomear
@@ -714,7 +714,7 @@
 713|Posição no país
 714|Vitórias ranqueadas
 715|Partidas ranqueadas
-716|Moedas no total
+716|Jujubas no total
 717|Insígnias anteriores
 718|Ainda sem insígnias anteriores: jogue {0} ranqueadas numa semana e ganhe a primeira na segunda-feira
 719|Exibido ao conectar ao servidor de ranking
@@ -767,8 +767,8 @@
 766|Pontos de rank {0}
 767|Próxima entrega {0} (em {1})
 768|Nesta semana {0}/{1}
-769|Melhorar {0} moedas
-770|Moedas insuficientes
+769|Melhorar {0} jujubas
+770|Jujubas insuficientes
 771|Nível {0}! Ataque e vida +{1}%
 772|Código de 7 caracteres
 773|O código de equipe tem 7 caracteres

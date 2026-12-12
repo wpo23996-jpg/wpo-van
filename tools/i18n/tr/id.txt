@@ -143,11 +143,11 @@
 142|Tahap {0}
 143|Selesaikan tahap sebelumnya untuk membuka
 144|Tower defense · Tahap {0} {1}  |  5 gelombang · Menara cabai/madu
-145|2 peti harta (300 koin)
+145|2 peti harta (300 kacang jeli)
 146|50 Permata
 147|Kotak Kejutan
-148|100 Koin
-149|150 Koin
+148|100 Kacang jeli
+149|150 Kacang jeli
 150|10 Permata
 151|Topi koki (XP pass +100)
 152|Sudah diklaim
@@ -167,7 +167,7 @@
 166|Deluxe aktif, sisa waktu: 14 hari
 167|Pass Deluxe aktif!
 168|Aktifkan Deluxe untuk klaim
-169|Kotak kejutan: 400 koin
+169|Kotak kejutan: 400 kacang jeli
 170|Kotak Kejutan: 30 permata
 171|Kotak Kejutan: XP pass +150
 172|Dapat: {0}
@@ -191,7 +191,7 @@
 190|Terkunci
 191|Selesaikan tahap {0} dulu
 192|Panduan Permainan
-193|· Geser kiri untuk bergerak, ketuk wajan di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas menggerogoti puding; habis 20, kamu kalah\n· Pecahkan peti untuk permen; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar bakso: jebakan lengket\n· 1–3 bintang sesuai sisa puding; makin banyak bintang, makin banyak hadiah\n· Pakai koin di bengkel untuk meningkatkan menara selamanya
+193|· Geser kiri untuk bergerak, ketuk wajan di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas menggerogoti puding; habis 20, kamu kalah\n· Pecahkan peti untuk permen; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar bakso: jebakan lengket\n· 1–3 bintang sesuai sisa puding; makin banyak bintang, makin banyak hadiah\n· Pakai kacang jeli di bengkel untuk meningkatkan menara selamanya
 194|Skin Pahlawan
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
@@ -199,7 +199,7 @@
 198|Bertugas
 199|Pilih
 200|{0} Permata
-201|Koin +100
+201|Kacang jeli +100
 202|Permata kurang
 203|Pahlawan diganti
 204|Kostum baru dipakai
@@ -215,24 +215,24 @@
 214|Level Maks
 215|Tingkatkan dgn poin ×{0}
 216|Tingkatkan ({0}      )
-217|Koin tidak cukup. Mainkan level atau lihat toko
+217|Kacang jeli tidak cukup. Mainkan level atau lihat toko
 218|Berhasil! Berlaku di pertarungan berikutnya
 219|Kotak Promo Harian
-220|300 permata + 500 koin
+220|300 permata + 500 kacang jeli
 221|Dibeli hari ini
 222|¥12  DISKON 70%
-223|Koin gratis harian
+223|Kacang jeli gratis harian
 224|Kembali besok
 225|Klaim gratis
 226|60 Permata
 227|980 Permata
-228|1000 Koin
-229|3000 Koin
+228|1000 Kacang jeli
+229|3000 Kacang jeli
 230|Isi Permata · Uji
-231|Koin & kotak
-232|Skin legendaris · Koin · Poin
+231|Kacang jeli & kotak
+232|Skin legendaris · Kacang jeli · Poin
 233|Permata kurang. Isi ulang di atas
-234|Koin +{0}
+234|Kacang jeli +{0}
 235|Pembayaran Uji
 236|Pembayaran uji beta: tidak ada uang asli yang ditarik, item langsung masuk.\nAkan diganti pembelian App Store sebelum rilis.
 237|Batal
@@ -241,10 +241,10 @@
 240|Permata +{0} diterima
 241|Skin Pahlawan Legendaris
 242|Poin Peningkatan Menara
-243|Setumpuk koin
+243|Setumpuk kacang jeli
 244|{0} · Ditambahkan ke Skin Pahlawan
 245|×{0} · Peningkatan gratis di Bengkel Menara
-246|+{0} Koin
+246|+{0} Kacang jeli
 247|Ambil
 248|Memanaskan wajan… {0}%
 249|Aliansi Wajan
@@ -681,22 +681,22 @@
 680|{0} h {1} j
 681|{0} j {1} m
 682|Peringkat
-683|Koin mingguan
+683|Kacang jeli mingguan
 684|Global
 685|Negaraku
 686|Posisi
 687|Lencana Peringkat
 688|Poin Peringkat
-689|Koin minggu ini
+689|Kacang jeli minggu ini
 690|Menghubungkan ke server peringkat…
 691|Server peringkat belum aktif, jadi papan global belum bisa dilihat
 692|Lencana dibagikan tiap minggu: {0} ({1} lagi) · Main {2} pertandingan peringkat minggu ini untuk ikut · Lawan AI tidak dihitung
-693|Koin dari pertandingan online minggu ini (menang 90, seri 40, kalah 15, +5 tiap permen yang diambil di Rebutan Permen) · Direset {0}
+693|Kacang jeli dari pertandingan online minggu ini (menang 90, seri 40, kalah 15, +5 tiap permen yang diambil di Rebutan Permen) · Direset {0}
 694|Tidak bisa terhubung ke server peringkat. Coba lagi nanti
 695|Belum ada siapa pun. Main satu pertandingan online untuk masuk!
-696|Belum ada yang dapat koin minggu ini
+696|Belum ada yang dapat kacang jeli minggu ini
 697|Main satu pertandingan online untuk masuk peringkat
-698|Belum ada koin minggu ini
+698|Belum ada kacang jeli minggu ini
 699|Posisimu muncul saat online
 700|Tidak bisa terhubung ke server peringkat
 701|Ganti nama
@@ -714,7 +714,7 @@
 713|Peringkat Negara
 714|Menang Peringkat
 715|Total Pertandingan Peringkat
-716|Total koin
+716|Total kacang jeli
 717|Lencana Sebelumnya
 718|Belum ada lencana sebelumnya: main {0} pertandingan peringkat dalam seminggu, dapatkan yang pertama hari Senin
 719|Tampil setelah terhubung ke server peringkat
@@ -767,8 +767,8 @@
 766|Poin Peringkat {0}
 767|Pembagian berikutnya {0} ({1} lagi)
 768|Minggu ini {0}/{1}
-769|Tingkatkan {0} koin
-770|Koin tidak cukup
+769|Tingkatkan {0} kacang jeli
+770|Kacang jeli tidak cukup
 771|Level {0}! Serangan dan HP +{1}%
 772|Kode tim 7 karakter
 773|Kode tim terdiri dari 7 karakter
