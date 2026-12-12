@@ -7278,7 +7278,7 @@ func _make_bot(file: String, team: int, idx: int, home: Vector3, bname: String) 
 			anim.get_animation(an).loop_mode = Animation.LOOP_LINEAR if (an == "walk" or an == "idle" or an == "run") else Animation.LOOP_NONE
 		_ensure_idle(anim)
 	var stride_w: Dictionary = _measure_stride(inst, anim)
-	if demo:
+	if demo or OS.get_cmdline_user_args().has("--botlog"):
 		print("ZTBOT ", own.get_file() if has_own else file, " stride=", stride_w)
 	if anim != null:
 		if anim.has_animation("idle"):

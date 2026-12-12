@@ -69,6 +69,7 @@ const HERO_DEFS: Array = [
 	"res://assets/zt/heroes/molten/hero.json",   # 甜品英雄（2026-12-12）
 	"res://assets/zt/heroes/floss/hero.json",   # 甜品英雄（2026-12-12）
 ]
+const DESSERT_IDS: Array = ["captain_wobble", "madame_brulee", "jelly_jab", "fizzy", "grandpa_fruitcake", "brain_freeze", "molten", "floss"]
 var hero_defs: Dictionary = {}   # 英雄 id -> hero.json 内容
 var HEROES: Array = [
 	["hero_mech_chef", "星际机甲主厨", 0, 2, "近战击飞 · 光子平底锅", "classic"],
@@ -474,6 +475,14 @@ func _load_hero_defs() -> void:
 		if String(cd.get("id", "")) == "cc_player" and ResourceLoader.exists(String(cd.get("model", ""))):
 			hero_defs["cc_player"] = cd
 			HEROES.insert(mini(1, HEROES.size()), ["cc_player", String(cd.get("name", "我的角色")), 0, 1, String(cd.get("about", "自己捏的角色")), "classic"])
+	# 果冻改版（2026-12-12）：英雄页里 8 个甜品英雄排最前（按 DESSERT_IDS 顺序），旧人类英雄留在后面
+	var front: Array = []
+	for did in DESSERT_IDS:
+		for h in HEROES:
+			if String(h[0]) == did:
+				front.append(h)
+	var rest: Array = HEROES.filter(func(h): return not DESSERT_IDS.has(String(h[0])))
+	HEROES = front + rest
 
 
 func _hero_spawn(id: String) -> Node3D:
@@ -2200,6 +2209,7 @@ func _matchmaking() -> void:
 	match_found = 1
 	match_t = 0.0
 	match_names = _ghost_names(match_total)
+	_vs_pick_roster()
 	match_box = Control.new()
 	match_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	match_box.z_index = 85
@@ -2467,6 +2477,21 @@ const VS_ALLIES: Array = [["res://assets/zt/hero_flame.glb", "烈焰辣椒妹"],
 const VS_ENEMIES: Array = [["res://assets/zt/bots/king.glb", "盔甲鼠王"], ["res://assets/zt/bots/bomber.glb", "炸弹鼠"], ["res://assets/zt/bots/shield.glb", "盾牌鼠"]]
 
 
+var vs_roster: Array = []   # 这局每个位置的人机甜品英雄 {model, hero}（0 是玩家自己，留空）
+
+
+func _vs_pick_roster() -> void:
+	# 果冻改版（2026-12-12）：人机都从甜品英雄里抽，不和玩家撞、整局不重复
+	var pool: Array = []
+	for path in HERO_DEFS:
+		var d: Dictionary = ZtHero.load_def(String(path))
+		var id: String = String(d.get("id", ""))
+		if DESSERT_IDS.has(id) and id != hero_id and ResourceLoader.exists(String(d.get("model", ""))):
+			pool.append({"model": String(d["model"]), "hero": String(d.get("name", id))})
+	pool.shuffle()
+	vs_roster = [{}] + pool
+
+
 func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> Control:
 	# 一张队伍卡：队伍色厚边框、3D 人物（自己是当前英雄，电脑随机英雄）、底部名字条和奖杯
 	var hold := Control.new()
@@ -2497,6 +2522,8 @@ func _vs_card(parent: Control, pos: Vector2, blue: bool, me: bool, idx: int) -> 
 	else:
 		# 卡片上的角色 = 这一局真正上场的角色（和战斗里的人机顺序一致）
 		var cast: Array = VS_ALLIES[(idx - 1) % VS_ALLIES.size()] if blue else VS_ENEMIES[(idx - 3) % VS_ENEMIES.size()]
+		if idx < vs_roster.size() and not (vs_roster[idx] as Dictionary).is_empty():
+			cast = [String(vs_roster[idx]["model"]), String(vs_roster[idx]["hero"])]
 		if ResourceLoader.exists(String(cast[0])):
 			cast_file = String(cast[0])
 			cast_name = String(cast[1])
@@ -2716,6 +2743,12 @@ func _commit_match() -> void:
 	if match_total == 6 and mn.size() >= 6:
 		mn = mn.slice(0, 3) + [""] + mn.slice(3, 6)
 	Engine.set_meta("zt_match_names", mn)
+	# 人机用哪个甜品英雄：和 VS 卡片上画的一致（位置顺序同 zt_arena._make_bot：0 我、1.. 队友、再对手）
+	var ro: Array = []
+	for i in match_total:
+		var rd: Dictionary = vs_roster[i] if i < vs_roster.size() else {}
+		ro.append({"name": String(match_names[i]) if i < match_names.size() else "", "model": String(rd.get("model", ""))})
+	Engine.set_meta("zt_match_roster", ro)
 	# 玩家选的英雄：新英雄给出 hero.json 路径，战斗场景可据此换上场模型
 	Engine.set_meta("zt_hero_id", hero_id)
 	Engine.set_meta("zt_hero_json", "")
@@ -4676,7 +4709,7 @@ func _build_help() -> void:
 
 
 func _build_wardrobe() -> void:
-	var card := _popup_root("wardrobe", "主厨外观", Vector2(1010, 560))
+	var card := _popup_root("wardrobe", "英雄", Vector2(1010, 560))
 	wardrobe_info = Control.new()
 	wardrobe_info.position = Vector2(34, 84)
 	card.add_child(wardrobe_info)
