@@ -11,9 +11,9 @@ const SLATE := Color(0.24, 0.27, 0.37)
 const PANEL := Color(0.12, 0.17, 0.32)
 const THUMBS: String = "res://assets/zt/cc/thumbs/"
 const MENU_SAVE: String = "user://zt_save.cfg"
-# 果冻主题：头全换成甜品头，照人头做的帽子、眼镜面罩戴不上，先收起这两页（零件还在，以后有甜品头饰再放出来）
-const TABS: Array = [["preset", "推荐"], ["head", "甜品头"], ["body", "上衣"], ["legs", "裤子鞋"], ["back", "背饰"],
-	["weapon", "武器"], ["offhand", "盾"], ["color", "颜色"]]
+# 果冻主题：头全换成甜品头；头饰页只放甜品头饰，照人头做的眼镜面罩戴不上，先收起（零件还在）
+const TABS: Array = [["preset", "推荐"], ["head", "甜品头"], ["hat", "头饰"], ["body", "上衣"], ["legs", "裤子鞋"],
+	["back", "背饰"], ["weapon", "武器"], ["offhand", "盾"], ["color", "颜色"]]
 const MOTIONS: Array = [["lobby_idle", "待机"], ["walk", "走"], ["run", "跑"], ["attack", "攻击"], ["cheer", "欢呼"], ["hit", "受击"]]
 
 var font: Font
@@ -603,9 +603,8 @@ func _random() -> void:
 		var o: Array = _free_options(cat)
 		c[cat] = String(o[randi() % o.size()][0])
 	# 帽子、眼镜、盾一半概率不戴，看起来不会太花
-	c["hat"] = "none"
 	c["face"] = "none"
-	for cat in ["offhand"]:
+	for cat in ["hat", "offhand"]:
 		var o: Array = _free_options(cat)
 		c[cat] = String(o[randi() % o.size()][0]) if randf() < 0.5 else "none"
 	if not ZtCC.hat_ok(String(c["head"]), String(c["hat"])):

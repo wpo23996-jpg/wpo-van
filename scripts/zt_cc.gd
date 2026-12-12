@@ -117,6 +117,10 @@ const WEAPONS: Array = [
 	["gem", "宝石", "Gem_Small", "atk_throw", "throw", 0.72, false],
 	["potion_blue", "冰霜药水", "potion_medium_blue", "atk_throw", "throw", 0.72, false],
 	["potion_orange", "南瓜药水", "potion_medium_orange", "atk_throw", "throw", 0.72, false],
+	# 果冻主题（用户 Gemini+TRELLIS，2026-12-12）
+	["whisk", "打蛋器", "whisk", "atk_1h_chop", "melee", 0.40, false],
+	["piping_bag", "裱花袋", "piping_bag", "atk_shoot1h", "ranged", 0.12, false],
+	["candy_bomb", "糖果炸弹", "candy_bomb", "atk_throw", "throw", 0.72, false],
 ]
 # 每种远程武器的手感不一样：射程（米）、弹速、伤害、弹体大小；lob = 高抛，blast = 落地爆炸半径
 const RANGED_DMG_K: float = 0.75
@@ -148,6 +152,8 @@ const SHOTS: Dictionary = {
 	"mushroom": {"lob": true, "range": 7.0, "dmg": 30.0, "blast": 2.0, "flight": 0.8, "apex": 3.6, "size_m": 0.45},
 	"potion_blue": {"lob": true, "range": 8.0, "dmg": 28.0, "blast": 1.8, "flight": 0.75, "apex": 3.6, "size_m": 0.42},
 	"potion_orange": {"lob": true, "range": 7.5, "dmg": 30.0, "blast": 1.9, "flight": 0.8, "apex": 3.6, "size_m": 0.42},
+	"piping_bag": {"range": 8.0, "speed": 15.0, "dmg": 25.0, "size_m": 0.42, "model": "res://assets/zt/cc/x/hat_cream.glb", "spin": 0.0},
+	"candy_bomb": {"lob": true, "range": 7.0, "dmg": 42.0, "blast": 2.3, "flight": 0.95, "apex": 4.4, "size_m": 0.5},
 }
 const OFFHANDS: Array = [
 	["none", "不拿", ""],
@@ -194,6 +200,12 @@ const PRESETS: Array = [
 	["柠檬马卡龙", {"head": "D_macaron_yellow", "body": "Protagonist_B", "legs": "Protagonist_B", "hat": "none", "face": "none", "back": "Protagonist_B_Backpack", "weapon": "honey_jar", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["巧克力甜甜圈", {"head": "D_donut_choc", "body": "Survivalist", "legs": "Survivalist", "hat": "none", "face": "none", "back": "none", "weapon": "crossbow", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["草莓蛋糕", {"head": "D_cake_berry", "body": "Cleric", "legs": "Cleric", "hat": "none", "face": "none", "back": "none", "weapon": "holy_book", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["彩虹打蛋侠", {"head": "D_rainbow", "body": "Hiker", "legs": "Hiker", "hat": "H_antenna", "face": "none", "back": "none", "weapon": "whisk", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["柠檬裱花师", {"head": "D_lemon_cube", "body": "Protagonist_A", "legs": "Protagonist_A", "hat": "H_clip", "face": "none", "back": "none", "weapon": "piping_bag", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["爱心炸弹", {"head": "D_heart", "body": "Rogue", "legs": "Rogue", "hat": "none", "face": "none", "back": "B_lollipop", "weapon": "candy_bomb", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["雨伞果冻", {"head": "J_soda", "body": "Farmer", "legs": "Farmer", "hat": "H_umbrella", "face": "none", "back": "B_ring", "weapon": "whisk", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["叶子果冻", {"head": "J_lime", "body": "Ranger", "legs": "Ranger", "hat": "H_leaf", "face": "none", "back": "Ranger_Quiver", "weapon": "bow", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
+	["奶油果冻", {"head": "J_grape", "body": "Tiefling", "legs": "Tiefling", "hat": "H_cream", "face": "none", "back": "none", "weapon": "piping_bag", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	# 精选套装（BUNDLES）里的推荐搭配：没解锁时格子上挂锁
 	["暗夜伯爵", {"head": "D_cake_choc", "body": "Vampire", "legs": "Vampire", "hat": "none", "face": "none", "back": "Vampire_Wings", "weapon": "vampire_sword", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
 	["夜视狙击手", {"head": "J_soda", "body": "Marksman", "legs": "Marksman", "hat": "none", "face": "none", "back": "none", "weapon": "rifle", "offhand": "none", "outfit": 0, "hair": 0, "skin": 0}],
@@ -245,7 +257,12 @@ static func options(cat: String) -> Array:
 		"legs":
 			for x in m.get("legs", []):
 				if not HIDE_PARTS.has(String(x["id"])) and not JELLY_HIDE.has(String(x["id"])): out.append([String(x["id"]), label(String(x["id"]))])
-		"hat", "face":
+		"hat":
+			# 果冻主题：只给甜品头饰（照人头做的旧帽子戴不上甜品头）
+			out.append(["none", "不戴"])
+			for h in HATS:
+				out.append([String(h[0]), String(h[1])])
+		"face":
 			out.append(["none", "不戴"])
 			for x in m.get("headwear", []):
 				var face: bool = FACE_WEAR.has(String(x["id"]))
@@ -253,6 +270,8 @@ static func options(cat: String) -> Array:
 					out.append([String(x["id"]), label(String(x["id"]))])
 		"back":
 			out.append(["none", "不背"])
+			for b in BACKS_X:
+				out.append([String(b[0]), String(b[1])])
 			for x in m.get("back", []):
 				if not HIDE_PARTS.has(String(x["id"])) and not JELLY_HIDE.has(String(x["id"])):
 					out.append([String(x["id"]), label(String(x["id"]))])
@@ -265,19 +284,22 @@ static func options(cat: String) -> Array:
 
 # ---------- 果冻主题（用户 2026-12-12：游戏改成果冻甜品主题，捏的角色要融进去）
 # 头就是甜品（和 8 个甜品英雄同一条规矩：头是甜品、不露人类肤色），人头全部不再给选。
-# 甜品头：[id, 名字, 模型, 旋转（度）, 宽度倍数（相对原来人头）, 眼睛高度（0 底 1 顶）, 眼睛往前推（相对半宽）, 手的颜色]
+# 甜品头：[id, 名字, 模型, 旋转（度）, 宽度倍数（相对原来人头）, 眼睛高度（0 底 1 顶）, 眼睛往前推（相对半宽）, 手的颜色, 可选：头饰戴在多高（0–1，顶上有樱桃奶油的头用）]
 # 模型来自 Tiny Treats（CC0）和 Kenney Food Kit（CC0），见 THIRD_PARTY.md；正式的果冻头等用户出图后按同样方式加进来。
 const DESSERT_HEADS: Array = [
-	["J_cherry", "樱桃果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#e8364f")],
-	["J_lime", "青柠果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#7ed957")],
-	["J_grape", "葡萄果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#8e5cf0")],
-	["J_soda", "苏打果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#3ba7f0")],
-	["J_lemon", "柠檬果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#ffc93c")],
-	["J_peach", "蜜桃果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#ff9a5a")],
-	["J_berry", "草莓果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#ff7eb0")],
-	["J_mint", "薄荷果冻", "res://assets/zt/cc/jelly_mold.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#5fe0c8")],
+	["J_cherry", "樱桃果冻", "res://assets/zt/cc/x/head_cherry_jelly.glb", Vector3.ZERO, 1.0, 0.36, 1.0, Color("#e8364f"), 0.74],
+	["J_lime", "青柠果冻", "res://assets/zt/cc/x/head_cherry_jelly.glb", Vector3.ZERO, 1.0, 0.36, 1.0, Color("#7ed957"), 0.74],
+	["J_grape", "葡萄果冻", "res://assets/zt/cc/x/head_cherry_jelly.glb", Vector3.ZERO, 1.0, 0.36, 1.0, Color("#8e5cf0"), 0.74],
+	["J_soda", "苏打果冻", "res://assets/zt/cc/x/head_cherry_jelly.glb", Vector3.ZERO, 1.0, 0.36, 1.0, Color("#3ba7f0"), 0.74],
+	["J_lemon", "柠檬果冻", "res://assets/zt/cc/x/head_cherry_jelly.glb", Vector3.ZERO, 1.0, 0.36, 1.0, Color("#ffc93c"), 0.74],
+	["J_peach", "蜜桃果冻", "res://assets/zt/cc/x/head_cherry_jelly.glb", Vector3.ZERO, 1.0, 0.36, 1.0, Color("#ff9a5a"), 0.74],
+	["J_berry", "草莓果冻", "res://assets/zt/cc/x/head_cherry_jelly.glb", Vector3.ZERO, 1.0, 0.36, 1.0, Color("#ff7eb0"), 0.74],
+	["J_mint", "薄荷果冻", "res://assets/zt/cc/x/head_cherry_jelly.glb", Vector3.ZERO, 1.0, 0.36, 1.0, Color("#5fe0c8"), 0.74],
+	["D_rainbow", "三层果冻", "res://assets/zt/cc/x/head_rainbow_jelly.glb", Vector3.ZERO, 0.9, 0.42, 1.0, Color("#ffb3c7"), 0.8],
+	["D_lemon_cube", "柠檬果冻块", "res://assets/zt/cc/x/head_lemon_cube.glb", Vector3.ZERO, 0.95, 0.42, 1.0, Color("#ffc93c")],
+	["D_heart", "爱心果冻", "res://assets/zt/cc/x/head_heart_jelly.glb", Vector3.ZERO, 1.0, 0.5, 1.0, Color("#ff8f8f"), 0.84],
 	["D_pudding", "焦糖布丁", "res://assets/zt/kenney/pudding.glb", Vector3.ZERO, 1.0, 0.45, 1.0, Color("#ffd27a")],
-	["D_cupcake", "纸杯蛋糕", "res://assets/zt/tt/cupcake.glb", Vector3.ZERO, 0.95, 0.28, 1.0, Color("#ff9fc4")],
+	["D_cupcake", "纸杯蛋糕", "res://assets/zt/tt/cupcake.glb", Vector3.ZERO, 0.95, 0.28, 1.0, Color("#ff9fc4"), 0.8],
 	["D_macaron_pink", "草莓马卡龙", "res://assets/zt/tt/macaron_pink.gltf", Vector3.ZERO, 1.05, 0.5, 1.0, Color("#ff9fc4")],
 	["D_macaron_blue", "蓝莓马卡龙", "res://assets/zt/tt/macaron_blue.gltf", Vector3.ZERO, 1.05, 0.5, 1.0, Color("#8fd0ff")],
 	["D_macaron_yellow", "柠檬马卡龙", "res://assets/zt/tt/macaron_yellow.gltf", Vector3.ZERO, 1.05, 0.5, 1.0, Color("#ffe27a")],
@@ -292,6 +314,28 @@ const DESSERT_HEADS: Array = [
 const JELLY_HIDE: Array = ["Werewolf_Wolf", "Monster", "MonsterCostume", "Robot_One", "Robot_Two", "Caveman"]
 # 人头上的零件（量身高用的隐形参照头：甜品头挂在骨头上不算身高，留一颗人头隐形占位，所有甜品头身高一致）
 const REF_HEAD: String = "Rogue"
+
+
+# 甜品头饰（用户 Gemini 出图 + TRELLIS，2026-12-12）：[id, 名字, 模型, 宽度（相对头宽）, 放哪（top 头顶 / side 头顶偏一边）, 往下压（相对头饰高）, 歪（度）]
+const HATS: Array = [
+	["H_cream", "奶油顶", "res://assets/zt/cc/x/hat_cream.glb", 0.5, "top", 0.12, 0.0],
+	["H_leaf", "叶子帽", "res://assets/zt/cc/x/hat_leaf.glb", 0.95, "top", 0.45, 0.0],
+	["H_umbrella", "小纸伞", "res://assets/zt/cc/x/hat_umbrella.glb", 0.55, "top", 0.3, -12.0],
+	["H_antenna", "巧克力棒天线", "res://assets/zt/cc/x/hat_choco_antenna.glb", 0.5, "top", 0.15, 0.0],
+	["H_clip", "糖果发夹", "res://assets/zt/cc/x/hat_candy_clip.glb", 0.42, "side", 0.25, 18.0],
+]
+# 甜品背饰：[id, 名字, 模型, 挂哪根骨头, 位置（骨架空间，KayKit 单位）, 大小（模型最长边）, 转（度）]
+const BACKS_X: Array = [
+	["B_lollipop", "棒棒糖背旗", "res://assets/zt/cc/x/back_lollipop.glb", "chest", Vector3(0.22, 0.95, -0.32), 1.25, Vector3(0, 0, -18)],
+	["B_ring", "甜甜圈游泳圈", "res://assets/zt/cc/x/back_donut_ring.glb", "hips", Vector3(0, 0.62, 0.0), 1.05, Vector3.ZERO],
+]
+
+
+static func _xrow(list: Array, id: String) -> Array:
+	for r in list:
+		if String(r[0]) == id:
+			return r
+	return []
 
 
 static func dessert_row(id: String) -> Array:
@@ -336,7 +380,7 @@ static func hat_ok(head: String, hat: String) -> bool:
 	if hat == "none":
 		return true
 	if not dessert_row(head).is_empty():
-		return false   # 帽子是照人头做的，戴在甜品头上会悬空或插进去
+		return not _xrow(HATS, hat).is_empty()   # 只有甜品头饰能戴；照人头做的旧帽子戴在甜品头上会悬空或插进去
 	if HAT_ONLY.has(hat):
 		return (HAT_ONLY[hat] as Array).has(head)
 	return not NO_HAT_HEADS.has(head)
@@ -384,6 +428,10 @@ static func make_def(cfg: Dictionary, cname: String = "我的角色") -> Diction
 		for k in ["range", "speed", "dmg", "size_m", "lob", "blast", "flight", "apex"]:
 			if st.has(k):
 				d["projectile"][k] = st[k]
+		if st.has("model"):
+			# 裱花袋打出去的是一团奶油
+			d["projectile"]["model"] = st["model"]
+			d["projectile"]["spin_deg"] = float(st.get("spin", 0.0))
 		# 用户定的规矩（2026-12-11）：近战伤害永远比远程高。近战一下 34（zt_arena _swing_lands），远程和投掷统一打 75 折，最高 31.5
 		d["projectile"]["dmg"] = float(st.get("dmg", 26.0)) * RANGED_DMG_K
 	return d
@@ -483,6 +531,7 @@ static func dress(inst: Node3D, def: Dictionary) -> void:
 		for m in _meshes("headwear", hat): keep[String(m)] = "hat"
 	for m in _meshes("headwear", String(cfg.get("face", "none"))): keep[String(m)] = "hat"
 	for m in _meshes("back", String(cfg.get("back", "none"))): keep[String(m)] = "back"
+	var xback: Array = _xrow(BACKS_X, String(cfg.get("back", "none")))
 	var w: Array = weapon_row(cfg)
 	var oh: String = String(_row(OFFHANDS, String(cfg.get("offhand", "none")))[2]) if offhand_ok(cfg) else ""
 	var sh: Shader = load(SHADER)
@@ -510,7 +559,9 @@ static func dress(inst: Node3D, def: Dictionary) -> void:
 	# 武器、盾挂在手上的 handslot 骨头（KayKit 的武器原点就是握把，挂上去不用再调位置）
 	var sk: Skeleton3D = inst.find_child("Skeleton3D", true, false)
 	if sk != null and not drow.is_empty():
-		_dessert_head(inst, sk, drow, sh)
+		_dessert_head(inst, sk, drow, sh, _xrow(HATS, hat))
+	if sk != null and not xback.is_empty():
+		_xattach(sk, xback, sh)
 	if sk != null:
 		_hold(sk, "handslot.r", String(w[2]), sh)
 		_hold(sk, "handslot.l", oh, sh)
@@ -537,7 +588,7 @@ static func dress(inst: Node3D, def: Dictionary) -> void:
 			lib.add_animation("lobby_idle", la)
 
 
-const HOLD_SCALE: Dictionary = {"kitchen_pan_A": 0.75, "kitchen_knife": 0.75, "kitchen_honey_jar": 0.6, "kitchen_plate": 0.5, "kitchen_pot_throw": 0.42}
+const HOLD_SCALE: Dictionary = {"whisk": 0.8, "kitchen_pan_A": 0.75, "kitchen_knife": 0.75, "kitchen_honey_jar": 0.6, "kitchen_plate": 0.5, "kitchen_pot_throw": 0.42}
 
 
 static func _hold(sk: Skeleton3D, bone: String, file: String, sh: Shader) -> void:
@@ -614,7 +665,7 @@ static func _toon(mi: MeshInstance3D, sh: Shader, nm: String, mk: Dictionary, oc
 const JELLY_HEAD_SHADER: String = "res://assets/zt/cc/cc_jelly_head.gdshader"
 
 
-static func _dessert_head(inst: Node3D, sk: Skeleton3D, d: Array, sh: Shader) -> void:
+static func _dessert_head(inst: Node3D, sk: Skeleton3D, d: Array, sh: Shader, hat: Array = []) -> void:
 	var bi: int = sk.find_bone("head")
 	var ps: PackedScene = load(String(d[2])) if ResourceLoader.exists(String(d[2])) else null
 	if bi < 0 or ps == null:
@@ -679,6 +730,11 @@ static func _dessert_head(inst: Node3D, sk: Skeleton3D, d: Array, sh: Shader) ->
 			var jm := ShaderMaterial.new()
 			jm.shader = load(JELLY_HEAD_SHADER)
 			jm.set_shader_parameter("base", d[7])
+			var t0: Material = (mi as MeshInstance3D).mesh.surface_get_material(0)
+			if t0 is StandardMaterial3D and (t0 as StandardMaterial3D).albedo_texture != null:
+				# 有贴图的果冻头（樱桃果冻模）：浅色果冻部分换成选的颜色，樱桃这类鲜艳的地方保留原色
+				jm.set_shader_parameter("tex", (t0 as StandardMaterial3D).albedo_texture)
+				jm.set_shader_parameter("use_tex", true)
 			jm.set_shader_parameter("bottom_y", box.position.y)
 			jm.set_shader_parameter("top_y", box.end.y)
 			for si in (mi as MeshInstance3D).mesh.get_surface_count():
@@ -714,6 +770,108 @@ static func _dessert_head(inst: Node3D, sk: Skeleton3D, d: Array, sh: Shader) ->
 		dot.name = "Head_eyedot"
 		dot.transform = Transform3D(Basis.from_scale(Vector3.ONE * hw * 0.08), Vector3(side * hw * 0.3 - hw * 0.04, ey + hw * 0.07, fz + hw * 0.035))
 		wob.add_child(dot)
+	if not hat.is_empty():
+		_hat(wob, hat, tris, hw, sh, hh * float(d[8]) if d.size() > 8 else -1.0)
+
+
+# 头饰挂在头的晃动节点上（跟着头一起晃）；从上往下打线找头顶表面，坐在上面
+static func _hat(wob: Node3D, h: Array, tris: PackedVector3Array, hw: float, sh: Shader, d_top: float = -1.0) -> void:
+	var ps: PackedScene = load(String(h[2])) if ResourceLoader.exists(String(h[2])) else null
+	if ps == null:
+		return
+	var src: Node3D = ps.instantiate()
+	var holder := Node3D.new()
+	holder.name = "Hat"
+	var box := AABB()
+	var first := true
+	for mn in src.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		mi.owner = null
+		var xf: Transform3D = mi.global_transform if mi.is_inside_tree() else mi.transform
+		mi.get_parent().remove_child(mi)
+		mi.transform = xf
+		mi.name = "Head_hat"
+		holder.add_child(mi)
+		var a: AABB = xf * mi.get_aabb()
+		box = a if first else box.merge(a)
+		first = false
+		_toon(mi, sh, "Hat", {}, null, null, null)
+	src.free()
+	if first:
+		holder.free()
+		return
+	var k: float = hw * 2.0 * float(h[3]) / maxf(box.size.x, 0.0001)
+	var side: bool = String(h[4]) == "side"
+	var x: float = hw * 0.55 if side else 0.0
+	var top: float = _top_y(tris, x, 0.0)
+	if d_top >= 0.0:
+		top = minf(top, d_top)   # 头顶上本来就有东西（樱桃、奶油）：头饰戴在果冻本体顶上，不顶在樱桃上
+	var y: float = top - box.size.y * k * float(h[5])
+	holder.transform = Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(float(h[6]))) * Basis.from_scale(Vector3.ONE * k), Vector3(x, y, 0.0))
+	wob.add_child(holder)
+
+
+# 从正上方沿 -Y 打到 (x, z) 的最高表面
+static func _top_y(tris: PackedVector3Array, x: float, z: float) -> float:
+	var best: float = -INF
+	var p := Vector2(x, z)
+	for i in range(0, tris.size() - 2, 3):
+		var a: Vector3 = tris[i]
+		var b: Vector3 = tris[i + 1]
+		var c: Vector3 = tris[i + 2]
+		var v0 := Vector2(b.x - a.x, b.z - a.z)
+		var v1 := Vector2(c.x - a.x, c.z - a.z)
+		var v2 := p - Vector2(a.x, a.z)
+		var den: float = v0.x * v1.y - v1.x * v0.y
+		if absf(den) < 1e-12:
+			continue
+		var u: float = (v2.x * v1.y - v1.x * v2.y) / den
+		var w: float = (v0.x * v2.y - v2.x * v0.y) / den
+		if u < 0.0 or w < 0.0 or u + w > 1.0:
+			continue
+		best = maxf(best, a.y + u * (b.y - a.y) + w * (c.y - a.y))
+	return best if best > -INF else 0.0
+
+
+# 甜品背饰：挂骨头，位置在骨架空间里给
+static func _xattach(sk: Skeleton3D, b: Array, sh: Shader) -> void:
+	var bi: int = sk.find_bone(String(b[3]))
+	var ps: PackedScene = load(String(b[2])) if ResourceLoader.exists(String(b[2])) else null
+	if bi < 0 or ps == null:
+		return
+	var src: Node3D = ps.instantiate()
+	var holder := Node3D.new()
+	holder.name = "BackX"
+	var box := AABB()
+	var first := true
+	for mn in src.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mn
+		mi.owner = null
+		var xf: Transform3D = mi.transform
+		mi.get_parent().remove_child(mi)
+		mi.transform = xf
+		mi.name = "Back_" + String(b[0])
+		holder.add_child(mi)
+		var a: AABB = xf * mi.get_aabb()
+		box = a if first else box.merge(a)
+		first = false
+		_toon(mi, sh, "BackX", {}, null, null, null)
+	src.free()
+	if first:
+		holder.free()
+		return
+	var k: float = float(b[5]) / maxf(box.get_longest_axis_size(), 0.0001)
+	var r: Vector3 = b[6]
+	var rot := Basis.from_euler(Vector3(deg_to_rad(r.x), deg_to_rad(r.y), deg_to_rad(r.z)))
+	holder.transform = Transform3D(rot * Basis.from_scale(Vector3.ONE * k), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -box.get_center())
+	var ba := BoneAttachment3D.new()
+	ba.name = "BackX_" + String(b[0])
+	ba.bone_name = String(b[3])
+	sk.add_child(ba)
+	var place := Node3D.new()
+	place.transform = sk.get_bone_global_rest(bi).affine_inverse() * Transform3D(Basis.IDENTITY, b[4])
+	ba.add_child(place)
+	place.add_child(holder)
 
 
 static func _mat_eye() -> StandardMaterial3D:

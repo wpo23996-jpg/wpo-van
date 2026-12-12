@@ -67,3 +67,4 @@
 ## 捏角色的甜品头（2026-12-12 果冻主题）
 - 甜品头直接用上面列出的 Tiny Treats（CC0）和 Kenney Food Kit 布丁（CC0）模型，挂在角色的 head 骨上。
 - `cc/jelly_mold.glb`：果冻模具头，本项目自己用 Blender 脚本生成（tools/cc/make_jelly_mold.py），颜色由 cc/cc_jelly_head.gdshader 上。临时用，等正式果冻头模型替换。
+- `cc/x/`（果冻头、头饰、背饰）和 `cc/w/whisk|piping_bag|candy_bomb.glb`：用户自己用 Gemini 出图、TRELLIS.2 生成（2026-12-12，IMG_8104–8118），本项目原创资产；tools/cc/prep_trellis.py 做减面、朝向、缩放和贴图导出。J_* 果冻头已改用 cc/x/head_cherry_jelly.glb，jelly_mold.glb 留作备用。

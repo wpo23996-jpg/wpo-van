@@ -12,6 +12,8 @@ uniform float bottom_y = 0.0;       // 头底边、顶边（模型自己的坐�
 uniform float top_y = 1.0;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float flash = 0.0;
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform bool use_tex = false;     // 有贴图：浅色（不鲜艳）的地方换成 base 色，鲜艳的（樱桃）保留原色
 varying float hy;
 
 void vertex() {
@@ -36,5 +38,17 @@ void fragment() {
 	float s1 = smoothstep(0.955, 0.975, dot(n, normalize(vec3(-0.5, 0.5, 0.71))));
 	float s2 = smoothstep(0.988, 0.994, dot(n, normalize(vec3(-0.25, 0.62, 0.74))));
 	c = mix(c, vec3(1.0), max(s1, s2) * spec);
+	if (use_tex) {
+		vec3 t = texture(tex, UV).rgb;
+		float mxc = max(t.r, max(t.g, t.b));
+		float sat = (mxc - min(t.r, min(t.g, t.b))) / max(mxc, 0.001);
+		// 浅色果冻：用贴图的明暗乘上果冻色（保留棱和果粒的明暗）；鲜艳部分照原贴图上光
+		float keep = smoothstep(0.45, 0.65, sat) * smoothstep(0.7, 0.76, hy);   // 只有顶上的樱桃保留原色
+		float lumt = dot(t, vec3(0.299, 0.587, 0.114));
+		vec3 jel = c * clamp(lumt * 1.25, 0.55, 1.15);
+		vec3 orig = t * mix(0.75, 1.08, smoothstep(-0.5, 0.5, l));
+		orig = mix(orig, vec3(1.0), max(s1, s2) * spec * 0.6);
+		c = mix(jel, orig, keep);
+	}
 	ALBEDO = mix(c * tint.rgb, vec3(1.0), flash);
 }
