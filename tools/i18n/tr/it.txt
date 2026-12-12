@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Un frame rate più alto è più fluido, ma consuma più batteria e scalda di più.
 955|Torna alle impostazioni
+956|Eroi

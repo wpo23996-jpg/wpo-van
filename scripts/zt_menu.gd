@@ -109,6 +109,7 @@ var home_tab: Button
 var help_btn: Button
 var title_box: Control
 var title_lab: Label
+var title_ic: TextureRect   # 页面标题左边的小图标，按页面换（商店=甜品摊、工坊=打蛋器木勺…）
 var toast: Label
 var toast_t: float = 0.0
 var pages: Dictionary = {}
@@ -1126,7 +1127,8 @@ func _build_top() -> void:
 	title_box.position = Vector2(122, 4)
 	title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title_box)
-	title_box.add_child(_pic(ART + "icon_hat.png", Vector2(8, 6), Vector2(58, 44)))
+	title_ic = _pic(ART + "icon_hat.png", Vector2(8, 6), Vector2(58, 44))
+	title_box.add_child(title_ic)
 	title_lab = _label("", 40, YELLOW, 12)
 	title_lab.position = Vector2(74, -2)
 	title_box.add_child(title_lab)
@@ -1311,6 +1313,9 @@ func _show_page(name_: String, instant: bool = false) -> void:
 	shade.color = looks[name_][1]
 	if title_lab != null:
 		title_lab.text = String(looks[name_][2])
+		if title_ic != null:
+			var tic: Dictionary = {"shop": LC + "shop_stall.png", "workshop": LC + "tools.png", "modes": LC + "trophy.png", "ranked": LC + "trophy.png"}
+			title_ic.texture = load(String(tic.get(name_, ART + "icon_hat.png")))
 		# 大厅和通行证照目标影片：通行证页自带「返回大厅」，右上是三个货币条加齿轮
 		var lobby_bar: bool = name_ == "home" or name_ == "pass"
 		var soft: bool = not instant
@@ -1755,7 +1760,7 @@ const ICONS: String = "res://assets/zt/ui/icons/"
 # where each piece cut from the target video sits on a 1280x720 screen (left, top), at its own pixel size
 const VBOX: Dictionary = {"rank_badge": [100, 0], "trophy_small": [166, 36], "coin_stack": [310, 32], "chest_pink": [390, 4], "coin": [835, 8], "gem": [963, 7], "gem_b": [1091, 8], "plus_green": [1158, 13], "gear": [1208, 3], "clipboard": [1193, 73], "trophy": [1188, 147], "red_dot": [1234, 142], "chef_hat": [27, 187], "shop_stall": [34, 297], "tools": [25, 395], "medal": [10, 556], "hex_dark": [276, 627], "mode_badge": [990, 481], "person": [1194, 530], "swords": [874, 606], "info": [936, 586], "pass_badge": [14, 74], "row_badge": [140, 350], "lv_hex": [410, 90], "arrow": [1211, 349]}
 # 影片里的几处字（错字按用户决定处理，集中放在这里）
-const VTXT: Dictionary = {"chef": "厨师", "rank": "排行", "pick": "选择", "invite_tag": "推荐好友", "done": "已完成", "trophy_note": "卡组"}
+const VTXT: Dictionary = {"chef": "英雄", "rank": "排行", "pick": "选择", "invite_tag": "推荐好友", "done": "已完成", "trophy_note": "卡组"}
 const V_INK := Color(0.12, 0.13, 0.2)
 
 
@@ -4213,7 +4218,7 @@ func _fill_team() -> void:
 		slot.size = Vector2(164, 210)
 		team_info.add_child(slot)
 		if mine or bot:
-			var face := _pic(LOBBY + "avatar.png" if mine else ART + "avatar_chef.png", Vector2(32, 18), Vector2(100, 100))
+			var face := _pic(LOBBY + "avatar.png" if mine else JellySkin.avatar("slot%d" % i), Vector2(32, 18), Vector2(100, 100))
 			slot.add_child(face)
 		else:
 			var plus := _label("+", 80, Color(0.6, 0.72, 1.0), 0)
@@ -5603,10 +5608,11 @@ func _social_clear(n: Control) -> void:
 
 func _social_row(parent: Control, w: float, nm: String, sub: String, btns: Array) -> Panel:
 	var row := Panel.new()
-	row.add_theme_stylebox_override("panel", _box(Color(0.14, 0.2, 0.44), 12, INK, 4, 4))
+	var rsb: StyleBox = JellySkin.row()
+	row.add_theme_stylebox_override("panel", rsb if rsb != null else _box(Color(0.14, 0.2, 0.44), 12, INK, 4, 4))
 	row.custom_minimum_size = Vector2(w, 78)
 	parent.add_child(row)
-	row.add_child(_pic(ART + "avatar_chef.png", Vector2(10, 7), Vector2(64, 64)))
+	row.add_child(_pic(JellySkin.avatar(nm), Vector2(10, 7), Vector2(64, 64)))
 	var a := _label(nm, 24, Color(1, 1, 1), 7)
 	a.position = Vector2(86, 6)
 	row.add_child(a)
@@ -5669,6 +5675,7 @@ func _fill_friends(focus_search: bool = false) -> void:
 	search_input.size = Vector2(230, 54)
 	search_input.add_theme_font_override("font", font)
 	search_input.add_theme_font_size_override("font_size", 20)
+	_jelly_input(search_input)
 	search_input.text_submitted.connect(func(_t): _social_search())
 	friends_info.add_child(search_input)
 	var go := _btn("", Vector2(80, 54), Color(0.3, 0.7, 1.0), 20, 0.0, 5)
@@ -5698,10 +5705,11 @@ func _social_search() -> void:
 		if fl.has(nm):
 			continue
 		var row := Panel.new()
-		row.add_theme_stylebox_override("panel", _box(Color(0.14, 0.2, 0.44), 10, INK, 3, 3))
+		var rsb: StyleBox = JellySkin.row()
+		row.add_theme_stylebox_override("panel", rsb if rsb != null else _box(Color(0.14, 0.2, 0.44), 10, INK, 3, 3))
 		row.custom_minimum_size = Vector2(316, 62)
 		search_res.add_child(row)
-		row.add_child(_pic(ART + "avatar_chef.png", Vector2(6, 6), Vector2(50, 50)))
+		row.add_child(_pic(JellySkin.avatar(String(nm)), Vector2(6, 6), Vector2(50, 50)))
 		var a := _label(String(nm), 20, Color(1, 1, 1), 6)
 		a.position = Vector2(64, 4)
 		row.add_child(a)
@@ -5738,6 +5746,16 @@ func _social_invite(nm: String) -> void:
 	_say("「%s」加入了队伍（AI 队友）" % nm)
 
 
+func _jelly_input(e: LineEdit) -> void:
+	var sb: StyleBox = JellySkin.input()
+	if sb == null:
+		return
+	for sn in ["normal", "focus", "read_only"]:
+		e.add_theme_stylebox_override(sn, sb)
+	e.add_theme_color_override("font_color", Color(1, 1, 1))
+	e.add_theme_color_override("font_placeholder_color", Color(0.78, 0.7, 0.86, 0.8))
+
+
 func _social_dm(nm: String) -> void:
 	chat_ch = "dm:" + nm
 	_open("chat")
@@ -5763,6 +5781,7 @@ func _fill_club() -> void:
 		inp.size = Vector2(270, 56)
 		inp.add_theme_font_override("font", font)
 		inp.add_theme_font_size_override("font_size", 22)
+		_jelly_input(inp)
 		club_info.add_child(inp)
 		var mk := _btn("创建", Vector2(270, 62), YELLOW, 26)
 		mk.position = Vector2(30, 350)
@@ -5898,6 +5917,7 @@ func _fill_chat() -> void:
 	chat_input.size = Vector2(480, 56)
 	chat_input.add_theme_font_override("font", font)
 	chat_input.add_theme_font_size_override("font_size", 22)
+	_jelly_input(chat_input)
 	chat_input.text_submitted.connect(func(t): _chat_send(t))
 	chat_info.add_child(chat_input)
 	var send := _btn("发送", Vector2(124, 56), YELLOW, 24, 0.0, 5)

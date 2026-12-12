@@ -1,4 +1,5 @@
 extends Control
+const JellySkin = preload("res://scripts/zt_jelly_skin.gd")
 # 大厅里的联机部分（挂在 zt_menu 下面）。zt_menu.gd 里只有几处挂钩：
 #   _ready 末尾挂上本节点；_matchmaking 开头问这里要不要走真匹配；_match_cancel 通知这里；
 #   _open("team") 联机时改开这里的组队面板；VS 卡片的 AI 标记问这里哪个座位是 AI。
@@ -743,7 +744,7 @@ func fill_team() -> void:
 			p.size = card.size
 			card.add_child(p)
 		if has:
-			card.add_child(menu.call("_pic", "res://assets/zt/ui/art/avatar_chef.png", Vector2(19, 18), Vector2(100, 100)))
+			card.add_child(menu.call("_pic", JellySkin.avatar(String(m["name"])), Vector2(19, 18), Vector2(100, 100)))
 			var nl: Label = menu.call("_label", String(m["name"]), 18, Color(1, 1, 1), 6)
 			nl.position = Vector2(0, 128)
 			nl.size = Vector2(138, 28)

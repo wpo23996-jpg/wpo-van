@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Taxas maiores são mais fluidas, mas gastam mais bateria e esquentam mais.
 955|Voltar às configurações
+956|Heróis

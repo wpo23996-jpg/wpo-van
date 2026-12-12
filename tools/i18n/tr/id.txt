@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Frame rate tinggi lebih mulus, tapi lebih boros baterai dan lebih panas.
 955|Kembali ke Pengaturan
+956|Pahlawan

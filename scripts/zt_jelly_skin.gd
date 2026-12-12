@@ -113,5 +113,40 @@ static func tile() -> StyleBox:
 	return sb
 
 
+static func _nine(file: String, l: int, t: int, r: int, b: int) -> StyleBox:
+	var tx: Texture2D = _tex(file)
+	if tx == null:
+		return null
+	var sb := StyleBoxTexture.new()
+	sb.texture = tx
+	sb.texture_margin_left = l
+	sb.texture_margin_top = t
+	sb.texture_margin_right = r
+	sb.texture_margin_bottom = b
+	return sb
+
+
+static func row() -> StyleBox:
+	# 好友/战队/排行列表的一行：⑦ 深紫果冻长条
+	return _nine("row_dark.png", 22, 20, 22, 26)
+
+
+static func input() -> StyleBox:
+	# 输入框：⑦ 深紫凹槽
+	var sb: StyleBox = _nine("input_box.png", 22, 20, 22, 22)
+	if sb != null:
+		sb.content_margin_left = 16
+		sb.content_margin_right = 12
+	return sb
+
+
+const AVATARS: Array = ["captain_wobble", "fizzy", "madame_brulee", "jelly_jab", "grandpa_fruitcake", "brain_freeze", "molten", "floss"]
+
+
+static func avatar(seed: String) -> String:
+	# 人机/好友/排行的头像：8 个甜品英雄按名字固定挑一个（同一个名字每次都一样）
+	return "res://assets/zt/ui/art/avatars/%s.png" % AVATARS[absi(seed.hash()) % AVATARS.size()]
+
+
 static func close_icon() -> Texture2D:
 	return _tex("btn_close.png")

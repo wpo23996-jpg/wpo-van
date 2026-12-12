@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Höhere Bildraten sind flüssiger, brauchen aber mehr Akku und machen das Handy wärmer.
 955|Zurück zu Einstellungen
+956|Helden

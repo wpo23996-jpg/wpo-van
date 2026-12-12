@@ -954,3 +954,4 @@
 953|{0} IPS
 954|Plus d'images par seconde, c'est plus fluide, mais ça consomme plus et chauffe davantage.
 955|Retour aux paramètres
+956|Héros

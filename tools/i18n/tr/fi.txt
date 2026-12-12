@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Suurempi kuvataajuus on sujuvampi, mutta kuluttaa akkua ja lämmittää enemmän.
 955|Takaisin asetuksiin
+956|Sankarit

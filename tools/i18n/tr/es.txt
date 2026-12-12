@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Más fotogramas se ve más fluido, pero gasta más batería y calienta más.
 955|Volver a ajustes
+956|Héroes

@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Higher frame rates feel smoother but use more battery and run warmer.
 955|Back to Settings
+956|Heroes

@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Khung hình càng cao càng mượt, nhưng tốn pin và nóng máy hơn.
 955|Quay lại cài đặt
+956|Anh hùng

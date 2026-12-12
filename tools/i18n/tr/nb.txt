@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Høyere bildefrekvens er jevnere, men bruker mer batteri og blir varmere.
 955|Tilbake til innstillinger
+956|Helter

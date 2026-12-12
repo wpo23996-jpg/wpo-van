@@ -86,6 +86,10 @@ for kind, src in {"purple": "06/btn_purple", "slate": "06/btn_grey"}.items():
         place(UI + "jelly/btn_%s_%d.png" % (kind, hgt), src, w, hgt)
 # 大厅左右小块（情报/厨师/商店/工坊/排行/好友/战队/聊天）的深紫果冻底：九宫格用
 img = Image.open(os.path.join(cut, "06/sq_dark.png"))
+for nm, src, hh in (("row_dark", "07/row_dark", 72), ("input_box", "07/input_box", 64)):   # 列表行、输入框九宫格
+    img = Image.open(os.path.join(cut, src + ".png"))
+    place(UI + "jelly/%s.png" % nm, src, round(img.width * hh / img.height), hh)
+img = Image.open(os.path.join(cut, "06/sq_dark.png"))
 place(UI + "jelly/tile_dark.png", "06/sq_dark", round(img.width * 84 / img.height), 84)
 
 # VS 底图：蓝/红放射线，按旧图尺寸铺满裁切
@@ -169,6 +173,7 @@ Image.fromarray(out, "RGBA").save(UI + "lobby_c/pattern_kitchen.png")
 print("ok", len(MAP) + len(NEW), "张图 + VS 底图 2 + 暗纹（%d 个剪影）" % len(pick))
 
 # 模式卡 ⑬-1 布丁保卫战（手绘海报版，2026-12-12 先放进游戏给用户看方向，不满意就 git 还原这两张）
-mc = Image.open(os.path.join(raw, "13-1_模式卡_布丁保卫战.png")).convert("RGB")
-for t, (w, h) in {"banner_guard.jpg": (1024, 576), "lobby/thumb_guard.jpg": (512, 288)}.items():
-    mc.resize((w, h), Image.LANCZOS).save(UI + t, quality=90)
+if False:  # 用户 2026-12-12 不喜欢这版，已撤回，等干净版
+  mc = Image.open(os.path.join(raw, "13-1_模式卡_布丁保卫战.png")).convert("RGB")
+  for t, (w, h) in {"banner_guard.jpg": (1024, 576), "lobby/thumb_guard.jpg": (512, 288)}.items():
+      mc.resize((w, h), Image.LANCZOS).save(UI + t, quality=90)

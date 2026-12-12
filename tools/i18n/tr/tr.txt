@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Yüksek kare hızı daha akıcıdır ama daha çok pil harcar ve ısınır.
 955|Ayarlara Dön
+956|Kahramanlar

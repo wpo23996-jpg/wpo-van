@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Kadar bingkai tinggi lebih lancar, tetapi guna lebih bateri dan lebih panas.
 955|Kembali ke Tetapan
+956|Wira

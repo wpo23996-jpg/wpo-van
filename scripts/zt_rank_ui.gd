@@ -1,4 +1,5 @@
 extends Node
+const JellySkin = preload("res://scripts/zt_jelly_skin.gd")
 # 全球排行榜、玩家主页、段位牌（菜单这边的界面）。数据来自排位中心（scripts/pvp/pvp_rank_client.gd，挂在 /root/ZtRank）。
 # 用户 2026-12-11：全球排行榜配国旗（主榜是排位，奶酪另一个榜）；S/A/B/C/D 牌每周结算、挂主页一周、有历史；
 # 做玩家主页；匹配成功的 VS 卡片上也显示牌子。数据存在我们自己的服务器，不用苹果 Game Center。
@@ -311,7 +312,7 @@ func _row_body(p: Control, pos: int, d: Dictionary) -> void:
 	if ft != null:
 		_tex(p, ft, Vector2(90, 14), Vector2(44, 33))
 	var av := _panel(p, Rect2(146, 6, 50, 50), Color(0.08, 0.09, 0.14), 8, Color(0.05, 0.05, 0.09), 2, 0)
-	_tex(av, load(m.ART + "avatar_chef.png"), Vector2(2, 2), Vector2(46, 46))
+	_tex(av, load(JellySkin.avatar(String(d.get("name", "")))), Vector2(2, 2), Vector2(46, 46))
 	_text(p, String(d.get("name", "玩家")), 24, Vector2(210, 2), Color(1, 1, 1), 480)
 	_text(p, "#" + String(d.get("tag", "")), 14, Vector2(212, 34), Color(0.7, 0.8, 1.0), 300, HORIZONTAL_ALIGNMENT_LEFT, 3)
 	var bt: Texture2D = badge_tex(String(d.get("badge", "")))

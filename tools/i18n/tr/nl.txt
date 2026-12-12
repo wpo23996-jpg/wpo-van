@@ -954,3 +954,4 @@
 953|{0} FPS
 954|Een hogere framerate is vloeiender, maar kost meer batterij en wordt warmer.
 955|Terug naar instellingen
+956|Helden
