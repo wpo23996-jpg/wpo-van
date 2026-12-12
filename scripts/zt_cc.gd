@@ -588,7 +588,7 @@ static func dress(inst: Node3D, def: Dictionary) -> void:
 			lib.add_animation("lobby_idle", la)
 
 
-const HOLD_SCALE: Dictionary = {"whisk": 0.8, "kitchen_pan_A": 0.75, "kitchen_knife": 0.75, "kitchen_honey_jar": 0.6, "kitchen_plate": 0.5, "kitchen_pot_throw": 0.42}
+const HOLD_SCALE: Dictionary = {"whisk": 0.6, "kitchen_pan_A": 0.75, "kitchen_knife": 0.75, "kitchen_honey_jar": 0.6, "kitchen_plate": 0.5, "kitchen_pot_throw": 0.42}
 
 
 static func _hold(sk: Skeleton3D, bone: String, file: String, sh: Shader) -> void:
