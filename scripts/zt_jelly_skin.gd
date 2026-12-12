@@ -55,7 +55,7 @@ static func button(col: Color, size: Vector2, state: String) -> StyleBox:
 	var sb := StyleBoxTexture.new()
 	sb.texture = t
 	var h: float = float(hgt)
-	var round_ends: bool = kind == "yellow"   # 黄色是两头全圆的长条，其余是圆角方
+	var round_ends: bool = kind in ["yellow", "purple", "slate"]   # 黄/紫/灰是两头全圆的胶囊（紫灰 2026-12-12 换正式图），其余是圆角方
 	sb.texture_margin_left = h * (0.56 if round_ends else 0.44)
 	sb.texture_margin_right = h * (0.5 if round_ends else 0.34)
 	sb.texture_margin_top = h * 0.44
@@ -96,6 +96,20 @@ static func panel(kind: String, state: String = "normal") -> StyleBox:
 		sb.modulate_color = Color(0.88, 0.88, 0.9)
 	elif state == "disabled":
 		sb.modulate_color = Color(0.6, 0.6, 0.66)
+	return sb
+
+
+static func tile() -> StyleBox:
+	# 大厅左右两列小块（情报/厨师/商店/工坊/排行/好友/战队/聊天）的深紫果冻底，第七批 ⑥ 的深色方块
+	var t: Texture2D = _tex("tile_dark.png")
+	if t == null:
+		return null
+	var sb := StyleBoxTexture.new()
+	sb.texture = t
+	sb.texture_margin_left = 22
+	sb.texture_margin_right = 22
+	sb.texture_margin_top = 22
+	sb.texture_margin_bottom = 26
 	return sb
 
 

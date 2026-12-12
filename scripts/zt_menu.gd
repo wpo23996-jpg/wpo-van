@@ -1812,7 +1812,14 @@ func _vlab(parent: Control, text: String, size: int, rect: Rect2, align: int = H
 
 func _vpanel(parent: Control, rect: Rect2, col: Color, radius: int = 8, edge: Color = Color(0, 0, 0, 0), bw: int = 0, depth: int = 0, skew: float = 0.0) -> Panel:
 	var p := Panel.new()
-	p.add_theme_stylebox_override("panel", _box(col, radius, edge, bw, depth, skew))
+	var jt: StyleBox = null
+	if col.is_equal_approx(Color(0.22, 0.26, 0.35)) or col.is_equal_approx(Color(0.22, 0.27, 0.36)):
+		jt = JellySkin.tile()   # 大厅两侧小块：有果冻美术图就用图（用户 2026-12-12：不要代码画的块）
+	if jt != null:
+		p.add_theme_stylebox_override("panel", jt)
+		rect = Rect2(rect.position - Vector2(2, 4), rect.size + Vector2(4, 10))   # 图带底边厚度和影子，略放大
+	else:
+		p.add_theme_stylebox_override("panel", _box(col, radius, edge, bw, depth, skew))
 	p.position = rect.position - (parent.position if parent.has_meta("v") else Vector2.ZERO)
 	p.size = rect.size
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE

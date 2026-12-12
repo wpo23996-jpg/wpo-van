@@ -28,6 +28,7 @@ var yaw_max: float = -99.0
 var after: int = 0
 var pan_info: String = "?"
 var allies_n: int = -1
+var max_frames: int = 0   # --max-frames=N：跑满 N 帧正常退出（配合 --write-movie 录带声音的战斗片段）
 
 
 func _initialize() -> void:
@@ -36,6 +37,8 @@ func _initialize() -> void:
 			out_dir = a.substr(11)
 		elif a.begins_with("--shot-every="):
 			every = int(a.substr(13))
+		elif a.begins_with("--max-frames="):
+			max_frames = int(a.substr(13))
 	if out_dir != "":
 		DirAccess.make_dir_recursive_absolute(out_dir)
 	change_scene_to_file("res://zt_arena.tscn")
@@ -43,6 +46,8 @@ func _initialize() -> void:
 
 func _process(_dt: float) -> bool:
 	n += 1
+	if max_frames > 0 and n >= max_frames:
+		return true
 	var sc: Node = current_scene
 	if sc == null or not (sc.get("chef") is Dictionary) or not (sc.get("chef") as Dictionary).has("pos"):
 		return n > 600
