@@ -43,9 +43,9 @@ void fragment() {
 		float mxc = max(t.r, max(t.g, t.b));
 		float sat = (mxc - min(t.r, min(t.g, t.b))) / max(mxc, 0.001);
 		// 浅色果冻：用贴图的明暗乘上果冻色（保留棱和果粒的明暗）；鲜艳部分照原贴图上光
-		float keep = smoothstep(0.45, 0.65, sat) * smoothstep(0.7, 0.76, hy);   // 只有顶上的樱桃保留原色
+		float keep = smoothstep(0.45, 0.65, sat) * smoothstep(0.64, 0.69, hy);   // 只有顶上的樱桃保留原色
 		float lumt = dot(t, vec3(0.299, 0.587, 0.114));
-		vec3 jel = c * clamp(lumt * 1.25, 0.55, 1.15);
+		vec3 jel = c * clamp(0.93 + (lumt - 0.7) * 0.3, 0.84, 1.04);   // 贴图明暗只留一点，免得烤进去的果粒变成一块糊斑
 		vec3 orig = t * mix(0.75, 1.08, smoothstep(-0.5, 0.5, l));
 		orig = mix(orig, vec3(1.0), max(s1, s2) * spec * 0.6);
 		c = mix(jel, orig, keep);
