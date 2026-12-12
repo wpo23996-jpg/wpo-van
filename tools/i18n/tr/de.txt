@@ -123,10 +123,10 @@
 122|Kampf!
 123|Karte · {0}
 124|Pfannen heizen… 0%
-125|4er-Koop: Herd verteidigen, Ratten zurückschlagen!
+125|4er-Koop: Beschütze den großen Pudding vor den Ratten!
 126|Sonderlevel
-127|Halte die Ratten vom großen Pudding fern!
-128|Schwing und triff, zerstör den roten Ofen!
+127|Schnapp dir Bonbons, verteidige sie – zuerst 10!
+128|Stoß den Wackelball ins gegnerische Tor!
 129|Extremlevel
 130|Solo · Verteidigung Level 6
 131|Solo · Verteidigung Level 5
@@ -192,7 +192,7 @@
 191|Erst Level {0} abschließen
 192|Spielanleitung
 193|· Links ziehen zum Bewegen, rechts auf die Pfanne tippen zum Schlagen\n· Auf freien Boden tippen für einen Turm, auf einen Turm zum Verbessern oder Abbauen\n· Ratten am goldenen Tor knabbern Pudding weg; sind alle 20 weg, verlierst du\n· Kisten zerschlagen gibt Bonbons; Ölfässer explodieren\n· Mit Honig verlangsamen, mit Chili anzünden: Karamell-Röstung\n· Mit Honig verlangsamen, mit Fleischbällchen treffen: Klebefalle\n· 1–3 Sterne je nach übrigem Pudding; mehr Sterne, mehr Belohnung\n· Münzen verbessern Türme dauerhaft in der Werkstatt
-194|Koch-Skins
+194|Helden-Skins
 195|Erstellen
 196|Selbst kombinieren\nFrisur, Kleidung, Hut\nWaffe, Farben
 197|Modell antippen zum Drehen
@@ -239,10 +239,10 @@
 238|Bezahlen
 239|Deluxe-Pass freigeschaltet
 240|Edelsteine +{0} erhalten
-241|Legendärer Koch-Skin
+241|Legendärer Helden-Skin
 242|Turm-Verbesserungspunkte
 243|Ein Haufen Münzen
-244|{0} · Zu den Koch-Skins hinzugefügt
+244|{0} · Zu den Helden-Skins hinzugefügt
 245|×{0} · Gratis-Upgrade in der Turmwerkstatt
 246|+{0} Münzen
 247|Einsammeln
@@ -813,7 +813,7 @@
 812|Wackelpudding-Eintopf
 813|K.o. zum Pudding · trag ihn zu deinem Teller, wer zuerst 5 hat, gewinnt
 814|Mach Gegner zu Pudding und trag sie zu deinem Teller! 5 auf dem Teller gewinnen
-815|Pudding draus, ab auf den Teller!
+815|Weich sie auf, trag sie in deinen Topf!
 816|Zu Pudding gemacht!
 817|Du bist ein Pudding! Tragen sie dich weg, landest du auf dem Teller – tippe wie wild, um dich zu befreien
 818|Befreit!
@@ -844,7 +844,7 @@
 843|Mischmasch-Topf
 844|Zutaten in den Topf werfen · Jedes Gericht ändert die Regeln · Wer zuerst 5 hat, gewinnt
 845|Wirf Zutaten in den Topf und koche Gerichte. Wer zuerst 5 hat, gewinnt!
-846|Zutaten werfen, Regeln ändern!
+846|Wirf Süßes in den Topf, ändere die Regeln!
 847|Punkte {0} · Gerichte {1}
 848|Gleichstand! Verlängerung: nächstes Gericht entscheidet
 849|Chili
@@ -909,7 +909,7 @@
 908|Tausch-Wackelpudding
 909|Wackel-Kick · Triff einen Gegner mit Tausch-Wackelpudding und steuere 8 s seinen Körper
 910|Tausch-Wackelpudding werfen, Gegner steuern. Wer zuerst 2 Tore schießt, gewinnt!
-911|Gegner treffen, Körper tauschen!
+911|Triff einen Gegner, tausche die Körper!
 912|Ein Tausch-Wackelpudding ist aufgetaucht!
 913|Tausch-Wackelpudding geholt!
 914|Tausch-Wackelpudding! Tippe Angriff, triff einen Gegner und tausche 8 s die Körper

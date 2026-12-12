@@ -123,10 +123,10 @@
 122|Fight!
 123|Map · {0}
 124|Heating the pans… 0%
-125|4-player co-op: guard the stove, beat back the rats!
+125|4-player co-op: guard the big pudding!
 126|Special Stage
-127|Stop the rats nibbling the big pudding!
-128|Swing to score, blast the red oven!
+127|Grab the candy, guard it, first to 10!
+128|Bounce the jelly ball into their goal!
 129|Extreme Stage
 130|Solo · Defense Stage 6
 131|Solo · Defense Stage 5
@@ -192,7 +192,7 @@
 191|Clear stage {0} first
 192|Game Guide
 193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate nibble the pudding; lose all 20 and you lose\n· Break crates for candy; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on pudding left; more stars, more rewards\n· Spend coins in the Workshop to permanently upgrade towers
-194|Chef Skins
+194|Hero Skins
 195|Create
 196|Mix your own\nhair, outfit, hat\nweapon, colors
 197|Tap model to rotate
@@ -239,10 +239,10 @@
 238|Confirm
 239|Deluxe Pass unlocked
 240|Gems +{0} received
-241|Legendary Chef Skin
+241|Legendary Hero Skin
 242|Tower Upgrade Points
 243|A pile of coins
-244|{0} · Added to Chef Skins
+244|{0} · Added to Hero Skins
 245|×{0} · Free upgrade in the Tower Workshop
 246|+{0} Coins
 247|Collect
@@ -813,7 +813,7 @@
 812|Jelly Stew
 813|KO into a pudding · carry it to your plate, first to 5 wins
 814|Turn foes into puddings and carry them to your plate! 5 on the plate wins
-815|Pudding them, plate them!
+815|Wobble them, carry them to your pot!
 816|Puddinged!
 817|You're a pudding! If they carry you off, you're dessert — tap like crazy to break free
 818|Broke free!
@@ -844,7 +844,7 @@
 843|Mix-Up Pot
 844|Toss food in the pot · Each dish changes the rules · First to 5 dishes wins
 845|Toss food into the pot to cook dishes. First to 5 dishes wins!
-846|Toss food, change the rules!
+846|Toss sweets in the pot, flip the rules!
 847|Score {0} · Dishes {1}
 848|Tie! Overtime: next dish wins
 849|Chili
@@ -909,7 +909,7 @@
 908|Swap Jelly
 909|Jiggle Kick · Hit a foe with Swap Jelly and drive their body for 8s
 910|Throw Swap Jelly to drive a foe's body. First to 2 goals wins!
-911|Splash a foe, swap bodies!
+911|Splat a foe, swap bodies!
 912|A Swap Jelly appeared!
 913|Got Swap Jelly!
 914|Got Swap Jelly! Tap attack to throw it at a foe and swap bodies for 8s

@@ -123,10 +123,10 @@
 122|Berlawan!
 123|Peta · {0}
 124|Memanaskan kuali… 0%
-125|Co-op 4 pemain: jaga kompor, usir tikus!
+125|Co-op 4 pemain: jaga puding besar, halau tikus!
 126|Tahap Spesial
-127|Jangan biarkan tikus menggigit puding besar!
-128|Pukul dan cetak gol, hancurkan oven merah!
+127|Rebut gula-gula, jaga, kumpul 10 dahulu!
+128|Lantunkan bola jeli ke gol lawan!
 129|Tahap Ekstrem
 130|Solo · Pertahanan tahap 6
 131|Solo · Pertahanan tahap 5
@@ -192,7 +192,7 @@
 191|Tamatkan tahap {0} dulu
 192|Panduan Permainan
 193|· Geser kiri untuk bergerak, ketik kuali di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas menggigit puding; habis 20, anda kalah\n· Pecahkan peti untuk gula-gula; tong minyak meletup\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar bebola daging: jebakan lengket\n· 1–3 bintang mengikut baki puding; makin banyak bintang, makin banyak hadiah\n· Guna syiling di bengkel untuk naik taraf menara selama-lamanya
-194|Kostum Cef
+194|Kulit Wira
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
 197|Ketik model untuk memutar
@@ -239,10 +239,10 @@
 238|Bayar
 239|Pass Deluxe terbuka
 240|Permata +{0} diterima
-241|Kostum Cef Legendaris
+241|Kulit Wira Legenda
 242|Poin Peningkatan Menara
 243|Timbunan syiling
-244|{0} · Ditambahkan ke kostum
+244|{0} · Ditambah ke Kulit Wira
 245|×{0} · Peningkatan percuma di Bengkel Menara
 246|+{0} Syiling
 247|Ambil
@@ -813,7 +813,7 @@
 812|Rebusan Jeli
 813|KO jadi puding · bawa ke pinggan anda, pertama 5 menang
 814|Jadikan lawan puding dan bawa ke pinggan anda! 5 di pinggan menang
-815|Jadikan puding, letak di pinggan!
+815|Lembikkan lawan, bawa ke periuk anda!
 816|Jadi puding!
 817|Anda jadi puding! Jika dibawa pergi, anda masuk pinggan — ketik sekuat hati untuk lepas
 818|Terlepas!
@@ -844,7 +844,7 @@
 843|Periuk Campur Aduk
 844|Baling bahan ke dalam kawah · Setiap hidangan tukar peraturan · Siapa dulu 5 menang
 845|Baling bahan ke dalam kawah untuk memasak. Siapa dulu buat 5 hidangan menang!
-846|Baling makanan, tukar peraturan!
+846|Baling manisan ke periuk, tukar peraturan!
 847|Skor {0} · Hidangan {1}
 848|Seri! Masa tambahan: hidangan seterusnya menentukan
 849|Cili
@@ -909,7 +909,7 @@
 908|Jeli Tukar Badan
 909|Tendangan Jeli · Baling Jeli Tukar Badan ke lawan dan kawal badannya 8 saat
 910|Baling jeli untuk kawal badan lawan. Pertama 2 gol menang!
-911|Simbah lawan, tukar badan!
+911|Kena lawan, tukar badan!
 912|Jeli Tukar Badan muncul!
 913|Dapat Jeli Tukar Badan!
 914|Dapat jeli! Ketik serang untuk baling ke lawan dan tukar badan 8 saat

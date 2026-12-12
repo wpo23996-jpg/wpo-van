@@ -123,10 +123,10 @@
 122|Bertarung!
 123|Peta · {0}
 124|Memanaskan wajan… 0%
-125|Co-op 4 pemain: jaga kompor, usir tikus!
+125|Co-op 4 pemain: jaga puding besar, usir tikusnya!
 126|Tahap Spesial
-127|Jangan biarkan tikus menggerogoti puding besar!
-128|Pukul dan cetak gol, hancurkan oven merah!
+127|Rebut permen, jaga, kumpulkan 10 duluan!
+128|Pantulkan bola jeli ke gawang lawan!
 129|Tahap Ekstrem
 130|Solo · Pertahanan tahap 6
 131|Solo · Pertahanan tahap 5
@@ -192,7 +192,7 @@
 191|Selesaikan tahap {0} dulu
 192|Panduan Permainan
 193|· Geser kiri untuk bergerak, ketuk wajan di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas menggerogoti puding; habis 20, kamu kalah\n· Pecahkan peti untuk permen; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar bakso: jebakan lengket\n· 1–3 bintang sesuai sisa puding; makin banyak bintang, makin banyak hadiah\n· Pakai koin di bengkel untuk meningkatkan menara selamanya
-194|Kostum Koki
+194|Skin Pahlawan
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
 197|Ketuk model untuk memutar
@@ -239,10 +239,10 @@
 238|Bayar
 239|Pass Deluxe terbuka
 240|Permata +{0} diterima
-241|Kostum Koki Legendaris
+241|Skin Pahlawan Legendaris
 242|Poin Peningkatan Menara
 243|Setumpuk koin
-244|{0} · Ditambahkan ke kostum
+244|{0} · Ditambahkan ke Skin Pahlawan
 245|×{0} · Peningkatan gratis di Bengkel Menara
 246|+{0} Koin
 247|Ambil
@@ -813,7 +813,7 @@
 812|Rebusan Jeli
 813|KO jadi puding · bawa ke piringmu, pertama 5 menang
 814|Ubah lawan jadi puding dan bawa ke piringmu! 5 di piring menang
-815|Jadikan puding, taruh di piring!
+815|Lumpuhkan lawan, bawa ke pancimu!
 816|Jadi puding!
 817|Kamu jadi puding! Kalau dibawa pergi, kamu masuk piring — ketuk sekencangnya untuk lepas
 818|Lepas!
@@ -844,7 +844,7 @@
 843|Kuali Campur Aduk
 844|Lempar bahan ke kuali · Tiap hidangan mengubah aturan · Pertama buat 5 menang
 845|Lempar bahan ke kuali untuk memasak. Yang pertama membuat 5 hidangan menang!
-846|Lempar makanan, ubah aturan!
+846|Lempar manisan ke panci, ubah aturannya!
 847|Skor {0} · Hidangan {1}
 848|Seri! Perpanjangan: hidangan berikutnya menentukan
 849|Cabai
@@ -909,7 +909,7 @@
 908|Jeli Tukar Badan
 909|Tendangan Jeli · Lempar Jeli Tukar Badan ke lawan dan kendalikan tubuhnya 8 dtk
 910|Lempar Jeli Tukar Badan untuk kendalikan lawan. Pertama 2 gol menang!
-911|Siram lawan, tukar badan!
+911|Kenai lawan, tukar tubuh!
 912|Jeli Tukar Badan muncul!
 913|Dapat Jeli Tukar Badan!
 914|Dapat jeli! Ketuk serang untuk lempar ke lawan dan tukar badan 8 dtk

@@ -123,10 +123,10 @@
 122|Lutar!
 123|Mapa · {0}
 124|Esquentando as panelas… 0%
-125|Coop de 4: proteja o fogão, expulse os ratos!
+125|Cooperativo de 4: proteja o pudim gigante dos ratos!
 126|Fase especial
-127|Impeça os ratos de roer o pudim gigante!
-128|Rebata e marque, destrua o forno vermelho!
+127|Pegue doces, proteja-os, primeiro a 10!
+128|Jogue a bola de gelatina no gol deles!
 129|Fase extrema
 130|Solo · Defesa fase 6
 131|Solo · Defesa fase 5
@@ -192,7 +192,7 @@
 191|Conclua a fase {0} primeiro
 192|Guia do jogo
 193|· Arraste à esquerda para mover, toque na frigideira à direita para bater\n· Toque no chão livre para construir uma torre, toque numa torre para evoluir ou reciclar\n· Ratos que chegam ao portão dourado roem o pudim; perdeu os 20, perdeu\n· Quebre caixas para pegar doces; barris de óleo explodem\n· Deixe lento com mel e acenda com pimenta: caramelo tostado\n· Deixe lento com mel e acerte almôndegas: armadilha grudenta\n· De 1 a 3 estrelas pelo pudim que sobrou; mais estrelas, mais prêmios\n· Use moedas na oficina para evoluir torres para sempre
-194|Visuais do chef
+194|Visuais de herói
 195|Criar
 196|Combine do seu jeito\ncabelo, roupa, chapéu\narma, cores
 197|Toque no modelo para girar
@@ -239,10 +239,10 @@
 238|Pagar
 239|Passe Deluxe liberado
 240|Gemas +{0} recebidas
-241|Visual de chef lendário
+241|Visual de herói lendário
 242|Pontos de evolução de torre
 243|Uma pilha de moedas
-244|{0} · Adicionado aos visuais
+244|{0} · Adicionado aos visuais de herói
 245|×{0} · Evolução grátis na oficina de torres
 246|+{0} moedas
 247|Pegar
@@ -813,7 +813,7 @@
 812|Ensopado de Gelatina
 813|Nocaute em pudim · leve ao seu prato, o primeiro a 5 vence
 814|Transforme rivais em pudim e leve ao seu prato! 5 no prato vence
-815|Vira pudim, vai pro prato!
+815|Amoleça o rival e leve para sua panela!
 816|Virou pudim!
 817|Você virou pudim! Se te levarem, vai pro prato — toque sem parar para escapar
 818|Se soltou!
@@ -844,7 +844,7 @@
 843|Caldeirão Mistura
 844|Jogue ingredientes no caldeirão · Cada prato muda as regras · Quem fizer 5 vence
 845|Jogue ingredientes no caldeirão para cozinhar. Quem fizer 5 pratos primeiro vence!
-846|Jogue comida, mude as regras!
+846|Jogue doces no caldeirão e mude as regras!
 847|Pontos {0} · Pratos {1}
 848|Empate! Prorrogação: o próximo prato vence
 849|Pimenta
@@ -909,7 +909,7 @@
 908|Gelatina da Troca
 909|Chute Gelatina · Acerte um rival com a gelatina da troca e controle o corpo dele por 8 s
 910|Jogue a gelatina da troca e controle um rival. Quem fizer 2 gols vence!
-911|Acerte um rival, troque de corpo!
+911|Acerte um rival e troque de corpo!
 912|Apareceu uma gelatina da troca!
 913|Pegou a gelatina da troca!
 914|Pegou a gelatina! Toque em atacar para acertar um rival e trocar de corpo por 8 s

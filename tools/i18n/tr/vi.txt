@@ -123,10 +123,10 @@
 122|Khai chiến!
 123|Bản đồ · {0}
 124|Đang làm nóng chảo… 0%
-125|Hợp tác 4 người, giữ bếp lò, đẩy lùi chuột!
+125|Hợp tác 4 người: bảo vệ bánh pudding lớn, đẩy lùi lũ chuột!
 126|Màn đặc biệt
-127|Ngăn chuột gặm bánh flan khổng lồ!
-128|Vung chảo sút bóng, phá tan lò đỏ!
+127|Giành kẹo, giữ kẹo, ai đủ 10 viên trước!
+128|Húc bóng thạch vào khung thành đối thủ!
 129|Màn cực hạn
 130|Đơn · Thủ thành màn 6
 131|Đơn · Thủ thành màn 5
@@ -192,7 +192,7 @@
 191|Qua màn {0} trước
 192|Hướng dẫn
 193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy kẹo; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng xu ở xưởng để nâng tháp vĩnh viễn
-194|Trang phục đầu bếp
+194|Trang phục anh hùng
 195|Tạo nhân vật
 196|Tự phối\ntóc, áo, mũ\nvũ khí, màu
 197|Chạm mô hình để xoay
@@ -239,7 +239,7 @@
 238|Thanh toán
 239|Đã mở Thẻ Cao cấp
 240|Đã nhận +{0} đá quý
-241|Trang phục huyền thoại
+241|Trang phục anh hùng huyền thoại
 242|Điểm nâng tháp
 243|Một đống xu
 244|{0} · Đã thêm vào trang phục
@@ -813,7 +813,7 @@
 812|Thạch Hầm Loạn
 813|Hạ gục thành bánh flan · mang về đĩa nhà, ai đủ 5 trước thắng
 814|Biến đối thủ thành bánh flan và mang về đĩa nhà! Đủ 5 trên đĩa là thắng
-815|Biến flan, lên đĩa!
+815|Đánh đối thủ mềm nhũn, vác về nồi nhà!
 816|Thành bánh flan rồi!
 817|Bạn thành bánh flan! Bị mang đi sẽ lên đĩa — chạm liên tục để thoát
 818|Thoát rồi!
@@ -844,7 +844,7 @@
 843|Nồi Thập Cẩm
 844|Ném nguyên liệu vào nồi · Mỗi món đổi luật cả sân · Ai nấu đủ 5 món trước thắng
 845|Ném nguyên liệu vào nồi để nấu món. Ai nấu đủ 5 món trước thắng!
-846|Ném đồ ăn, đổi luật chơi!
+846|Ném đồ ngọt vào nồi, đổi luật cả sân!
 847|Điểm {0} · Món {1}
 848|Hòa! Hiệp phụ: món tiếp theo quyết định
 849|Ớt
@@ -909,7 +909,7 @@
 908|Thạch Hoán Đổi
 909|Cú sút Thạch · Ném thạch hoán đổi trúng đối thủ, điều khiển cơ thể họ 8 giây
 910|Ném thạch để điều khiển đối thủ. Ai ghi 2 bàn trước thắng!
-911|Hắt trúng đối thủ, đổi thân xác!
+911|Ném trúng đối thủ, đổi thân xác!
 912|Một miếng thạch hoán đổi xuất hiện!
 913|Lấy được thạch hoán đổi!
 914|Có thạch! Chạm tấn công để ném vào đối thủ, trúng thì hoán đổi 8 giây
