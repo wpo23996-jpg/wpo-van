@@ -293,6 +293,9 @@ func _row(pos: int, d: Dictionary, mine: bool) -> Control:
 	var cols: Array = [Color(0.95, 0.72, 0.18), Color(0.72, 0.78, 0.88), Color(0.82, 0.52, 0.3)]
 	var bg: Color = cols[pos - 1].darkened(0.35) if pos >= 1 and pos <= 3 else Color(0.14, 0.2, 0.44)
 	var p := _panel(hold, Rect2(0, 0, ROW_W, 62), bg, 12, Color(1.0, 0.78, 0.16) if mine else Color(0.05, 0.05, 0.09), 4, 4)
+	var rsb: StyleBox = JellySkin.row()
+	if rsb != null and not mine and not (pos >= 1 and pos <= 3):
+		p.add_theme_stylebox_override("panel", rsb)
 	_row_body(p, pos, d)
 	var b := Button.new()
 	b.flat = true
@@ -506,15 +509,16 @@ func _build_ranked() -> void:
 	var root: Control = m._page_root("ranked")
 	# 左：我的段位
 	var info := Panel.new()
-	info.add_theme_stylebox_override("panel", m._box(Color(0.10, 0.12, 0.24, 0.94), 18, ink, 6, 10, -0.04))
+	var info_sb: StyleBox = JellySkin.panel("dark")   # 果冻深紫面板（UI 基准图 v2），没有图才用代码画的
+	info.add_theme_stylebox_override("panel", info_sb if info_sb != null else m._box(Color(0.10, 0.12, 0.24, 0.94), 18, ink, 6, 10, -0.04))
 	info.position = Vector2(46, 108)
 	info.size = Vector2(376, 582)
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(info)
 	_text(info, "我的段位", 26, Vector2(0, 18), Color(1.0, 0.84, 0.3), 376, HORIZONTAL_ALIGNMENT_CENTER, 6)
 	rk_page_badge = _tex(info, null, Vector2(98, 62), Vector2(180, 180))
-	rk_page_none = _text(info, "还没有段位牌", 22, Vector2(0, 136), Color(0.75, 0.84, 1.0), 376, HORIZONTAL_ALIGNMENT_CENTER, 5)
-	rk_page_pts = _text(info, "", 24, Vector2(0, 250), Color(1, 1, 1), 376, HORIZONTAL_ALIGNMENT_CENTER, 6)
+	rk_page_none = _text(info, "还没有段位牌", 18, Vector2(0, 222), Color(0.85, 0.88, 1.0), 376, HORIZONTAL_ALIGNMENT_CENTER, 5)
+	rk_page_pts = _text(info, "", 24, Vector2(0, 256), Color(1, 1, 1), 376, HORIZONTAL_ALIGNMENT_CENTER, 6)
 	rk_page_pts.set_meta("zl_maxw", 320.0)   # 外语长句在卡片内缩字，别贴到斜边外
 	rk_page_week = _text(info, "", 19, Vector2(30, 296), Color(1, 1, 1), 316, HORIZONTAL_ALIGNMENT_LEFT, 5)
 	var track := Panel.new()
@@ -602,15 +606,17 @@ func _build_ranked() -> void:
 		div.size = Vector2(inner.size.x, 5)
 		div.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		inner.add_child(div)
-		var title: Label = m._label(String(it[1]), 34 if sz.x > 300.0 else 26, Color(1, 1, 1), 12 if sz.x > 300.0 else 9)
-		title.position = Vector2(106, 6) if sz.x > 300.0 else Vector2(84, 10)
+		var wide: bool = sz.x > 300.0
+		var title: Label = m._label(String(it[1]), 34 if wide else 20, Color(1, 1, 1), 12 if wide else 7)
+		title.position = Vector2(106, 6) if wide else Vector2(64, 22)
 		title.set_meta("zl_maxw", sz.x - title.position.x - 16.0)   # 窄卡上外语标题缩字，别出卡
 		inner.add_child(title)
 		var sub: Label = m._label(String(it[2]), 16 if sz.x > 300.0 else 14, Color(1.0, 0.96, 0.9), 5)
 		sub.position = Vector2(108, 50) if sz.x > 300.0 else Vector2(86, 48)
 		sub.set_meta("zl_maxw", sz.x - sub.position.x - 16.0)
+		sub.visible = wide
 		inner.add_child(sub)
-		var hs: float = 114.0 if sz.x > 300.0 else 92.0
+		var hs: float = 114.0 if wide else 74.0
 		_tex(card, load(String(it[5]) if it.size() > 5 else ui + "hex_%s.png" % mode), Vector2(-10, -14), Vector2(hs, hs))
 		var pill := Panel.new()
 		pill.add_theme_stylebox_override("panel", m._box(Color(0.86, 0.16, 0.28), 10, ink, 3, 3, 0.10))
@@ -643,8 +649,10 @@ func _build_ranked() -> void:
 	if br == null:
 		return
 	rk_home = m._vgroup(br, Rect2(474, 605, 210, 95))
-	var bgp: Panel = m._vgrad(rk_home, Rect2(474, 605, 210, 95), Color(0.98, 0.32, 0.40), Color(0.80, 0.12, 0.24), 6, ink, 3)
-	m._shine(bgp, 2.8)
+	var bgp: Panel = m._vjelly(rk_home, Rect2(474, 605, 210, 95), Color(0.90, 0.21, 0.31))   # 红色果冻按钮图
+	if bgp == null:
+		bgp = m._vgrad(rk_home, Rect2(474, 605, 210, 95), Color(0.98, 0.32, 0.40), Color(0.80, 0.12, 0.24), 6, ink, 3)
+		m._shine(bgp, 2.8)
 	rk_home_badge = m._pic(RANK_ART + "badge_S.png", Vector2(2, 4), Vector2(84, 84))
 	rk_home.add_child(rk_home_badge)
 	m._vlab(rk_home, "排位赛", 30, Rect2(560, 610, 120, 44), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 8)
@@ -670,7 +678,8 @@ func refresh_ranked_card() -> void:
 	for k in rk_cards:
 		(rk_cards[k] as Control).visible = on and String(m.get("arena_mode")) == String(k)
 	if rk_page_badge != null:
-		rk_page_badge.texture = badge_tex(bd) if bd != "" else null
+		rk_page_badge.texture = badge_tex(bd) if bd != "" else load(RANK_ART + "badge_D.png")
+		rk_page_badge.modulate = Color(1, 1, 1) if bd != "" else Color(0.5, 0.5, 0.58, 0.7)   # 还没牌子：灰的 D 牌占位
 		rk_page_none.visible = bd == ""
 		rk_page_pts.text = ("排位分 %d" % int(d.get("pts", RW.START_POINTS))) if synced else "连上排位服务器后显示"
 		rk_page_week.text = ("本周排位 %d/%d 局" % [g, need]) if synced else ""
