@@ -192,7 +192,7 @@
 191|Önce bölüm {0}'i bitir
 192|Oyun Rehberi
 193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Altın kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca şeker çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, köfteyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede altınla kuleleri kalıcı olarak yükselt
-194|Şef Görünümleri
+194|Kahraman Görünümleri
 195|Oluştur
 196|Kendin birleştir\nsaç, kıyafet, şapka\nsilah, renkler
 197|Döndürmek için modele dokun
@@ -239,10 +239,10 @@
 238|Öde
 239|Lüks Paso açıldı
 240|Mücevher +{0} alındı
-241|Efsanevi Şef Görünümü
+241|Efsanevi Kahraman Görünümü
 242|Kule Yükseltme Puanı
 243|Bir yığın altın
-244|{0} · Şef görünümlerine eklendi
+244|{0} · Kahraman görünümlerine eklendi
 245|×{0} · Kule Atölyesinde bedava yükseltme
 246|+{0} altın
 247|Al

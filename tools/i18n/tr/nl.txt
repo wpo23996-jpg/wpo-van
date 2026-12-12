@@ -192,7 +192,7 @@
 191|Haal eerst level {0}
 192|Spelgids
 193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort knagen pudding weg; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor snoep; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met gehaktballen: plakval\n· 1–3 sterren op basis van resterende pudding; meer sterren, meer beloning\n· Gebruik munten in de werkplaats om torens blijvend te upgraden
-194|Chef-skins
+194|Heldenskins
 195|Maken
 196|Stel zelf samen\nhaar, kleding, hoed\nwapen, kleuren
 197|Tik op model om te draaien
@@ -239,10 +239,10 @@
 238|Betalen
 239|Deluxe-pas ontgrendeld
 240|Edelstenen +{0} ontvangen
-241|Legendarische chef-skin
+241|Legendarische heldenskin
 242|Toren-upgradepunten
 243|Een berg munten
-244|{0} · Toegevoegd aan chef-skins
+244|{0} · Toegevoegd aan heldenskins
 245|×{0} · Gratis upgrade in de torenwerkplaats
 246|+{0} munten
 247|Pakken

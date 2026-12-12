@@ -192,7 +192,7 @@
 191|Termine d'abord le niveau {0}
 192|Guide du jeu
 193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée grignotent le flan ; perds les 20 et c'est fini\n· Casse les caisses pour des bonbons ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux boulettes : piège collant\n· 1 à 3 étoiles selon le flan restant ; plus d'étoiles, plus de récompenses\n· Les pièces améliorent les tours pour de bon à l'atelier
-194|Tenues du chef
+194|Tenues des héros
 195|Créer
 196|Compose ton style\ncoiffure, tenue, chapeau\narme, couleurs
 197|Touche le modèle pour tourner
@@ -239,7 +239,7 @@
 238|Payer
 239|Pass Deluxe débloqué
 240|Gemmes +{0} reçues
-241|Tenue de chef légendaire
+241|Tenue de héros légendaire
 242|Points d'amélioration
 243|Un tas de pièces
 244|{0} · Ajouté aux tenues

@@ -192,7 +192,7 @@
 191|Supera primero el nivel {0}
 192|Guía del juego
 193|· Arrastra a la izquierda para moverte, toca la sartén a la derecha para golpear\n· Toca suelo libre para construir una torre, toca una torre para mejorarla o reciclarla\n· Las ratas que llegan a la puerta dorada mordisquean el flan; si pierdes los 20, pierdes\n· Rompe cajas para conseguir caramelos; los barriles de aceite explotan\n· Ralentiza con miel y prende con chile: caramelo tostado\n· Ralentiza con miel y golpea con albóndigas: trampa pegajosa\n· De 1 a 3 estrellas según el flan restante; más estrellas, más premios\n· Usa las monedas en el taller para mejorar torres para siempre
-194|Aspectos de chef
+194|Aspectos de héroe
 195|Crear
 196|Combina a tu gusto\npeinado, ropa, gorro\narma, colores
 197|Toca el modelo para girar
@@ -239,10 +239,10 @@
 238|Pagar
 239|Pase Deluxe desbloqueado
 240|Gemas +{0} recibidas
-241|Aspecto de chef legendario
+241|Aspecto de héroe legendario
 242|Puntos de mejora de torre
 243|Un montón de monedas
-244|{0} · Añadido a aspectos de chef
+244|{0} · Añadido a aspectos de héroe
 245|×{0} · Mejora gratis en el taller de torres
 246|+{0} monedas
 247|Recoger

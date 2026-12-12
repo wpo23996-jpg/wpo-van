@@ -192,7 +192,7 @@
 191|Clear stage {0} first
 192|Game Guide
 193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate nibble the pudding; lose all 20 and you lose\n· Break crates for candy; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on pudding left; more stars, more rewards\n· Spend coins in the Workshop to permanently upgrade towers
-194|Chef Skins
+194|Hero Skins
 195|Create
 196|Mix your own\nhair, outfit, hat\nweapon, colors
 197|Tap model to rotate
@@ -239,10 +239,10 @@
 238|Confirm
 239|Deluxe Pass unlocked
 240|Gems +{0} received
-241|Legendary Chef Skin
+241|Legendary Hero Skin
 242|Tower Upgrade Points
 243|A pile of coins
-244|{0} · Added to Chef Skins
+244|{0} · Added to Hero Skins
 245|×{0} · Free upgrade in the Tower Workshop
 246|+{0} Coins
 247|Collect

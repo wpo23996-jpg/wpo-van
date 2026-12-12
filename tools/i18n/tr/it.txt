@@ -192,7 +192,7 @@
 191|Completa prima il livello {0}
 192|Guida al gioco
 193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rosicchiano il budino; persi tutti e 20 hai perso\n· Rompi le casse per le caramelle; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le polpette: trappola appiccicosa\n· Da 1 a 3 stelle in base al budino rimasto; più stelle, più premi\n· Usa le monete in officina per potenziare le torri per sempre
-194|Skin dello chef
+194|Skin eroe
 195|Crea
 196|Combina a piacere\ncapelli, abiti, cappello\narma, colori
 197|Tocca il modello per ruotarlo
@@ -239,10 +239,10 @@
 238|Paga
 239|Pass Deluxe sbloccato
 240|Gemme +{0} ricevute
-241|Skin chef leggendaria
+241|Skin eroe leggendaria
 242|Punti potenziamento torri
 243|Un mucchio di monete
-244|{0} · Aggiunto alle skin
+244|{0} · Aggiunta alle skin eroe
 245|×{0} · Potenziamento gratis in officina
 246|+{0} monete
 247|Raccogli

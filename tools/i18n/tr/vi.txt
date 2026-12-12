@@ -192,7 +192,7 @@
 191|Qua màn {0} trước
 192|Hướng dẫn
 193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy kẹo; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng xu ở xưởng để nâng tháp vĩnh viễn
-194|Trang phục đầu bếp
+194|Trang phục anh hùng
 195|Tạo nhân vật
 196|Tự phối\ntóc, áo, mũ\nvũ khí, màu
 197|Chạm mô hình để xoay
@@ -239,7 +239,7 @@
 238|Thanh toán
 239|Đã mở Thẻ Cao cấp
 240|Đã nhận +{0} đá quý
-241|Trang phục huyền thoại
+241|Trang phục anh hùng huyền thoại
 242|Điểm nâng tháp
 243|Một đống xu
 244|{0} · Đã thêm vào trang phục

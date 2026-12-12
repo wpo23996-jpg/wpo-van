@@ -192,7 +192,7 @@
 191|Fullfør brett {0} først
 192|Spillguide
 193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten gnager pudding; mister du alle 20, taper du\n· Knus kasser for godteri; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med kjøttboller: klissfelle\n· 1–3 stjerner etter gjenværende pudding; flere stjerner, flere belønninger\n· Bruk mynter i verkstedet for å oppgradere tårn for godt
-194|Kokkedrakter
+194|Heltedrakter
 195|Lag
 196|Sett sammen selv\nfrisyre, klær, hatt\nvåpen, farger
 197|Trykk på modellen for å snu
@@ -239,10 +239,10 @@
 238|Betal
 239|Deluxe-pass låst opp
 240|Edelsteiner +{0} mottatt
-241|Legendarisk kokkedrakt
+241|Legendarisk heltedrakt
 242|Tårnoppgraderingspoeng
 243|En haug med mynter
-244|{0} · Lagt til i kokkedrakter
+244|{0} · Lagt til i heltedrakter
 245|×{0} · Gratis oppgradering i tårnverkstedet
 246|+{0} mynter
 247|Ta imot

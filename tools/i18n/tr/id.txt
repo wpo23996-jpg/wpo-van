@@ -192,7 +192,7 @@
 191|Selesaikan tahap {0} dulu
 192|Panduan Permainan
 193|· Geser kiri untuk bergerak, ketuk wajan di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas menggerogoti puding; habis 20, kamu kalah\n· Pecahkan peti untuk permen; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar bakso: jebakan lengket\n· 1–3 bintang sesuai sisa puding; makin banyak bintang, makin banyak hadiah\n· Pakai koin di bengkel untuk meningkatkan menara selamanya
-194|Kostum Koki
+194|Skin Pahlawan
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
 197|Ketuk model untuk memutar
@@ -239,10 +239,10 @@
 238|Bayar
 239|Pass Deluxe terbuka
 240|Permata +{0} diterima
-241|Kostum Koki Legendaris
+241|Skin Pahlawan Legendaris
 242|Poin Peningkatan Menara
 243|Setumpuk koin
-244|{0} · Ditambahkan ke kostum
+244|{0} · Ditambahkan ke Skin Pahlawan
 245|×{0} · Peningkatan gratis di Bengkel Menara
 246|+{0} Koin
 247|Ambil
