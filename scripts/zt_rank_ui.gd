@@ -108,6 +108,12 @@ static func badge_tex(letter: String) -> Texture2D:
 	return load(p) if letter != "" and ResourceLoader.exists(p) else null
 
 
+# 还没有段位牌时的“未定级”灰问号牌（第十批 21）；没有图就用灰掉的 D 牌
+static func _none_badge() -> Texture2D:
+	var p: String = RANK_ART + "badge_none.png"
+	return load(p) if ResourceLoader.exists(p) else load(RANK_ART + "badge_D.png")
+
+
 static func flag_tex(cc: String) -> Texture2D:
 	var p: String = FLAGS + cc.to_lower() + ".png"
 	return load(p) if cc.length() == 2 and ResourceLoader.exists(p) else null
@@ -221,6 +227,12 @@ func _fill_board() -> void:
 	_my_row({})
 	board_seq += 1
 	var seq: int = board_seq
+	if OS.get_environment("ZT_FAKE_BOARD") != "":   # 截图自查用：不连服务器，塞 8 行假数据看排版
+		var fake: Array = []
+		for i in 8:
+			fake.append({"tag": "T%d" % i, "name": ["Wobble", "Fizzy", "Floss", "Molten", "Jab", "Scoop", "Brulee", "Cake"][i], "cc": ["us", "gb", "de", "fr", "au", "ca", "jp", "br"][i], "badge": ["S", "A", "A", "B", "C", "C", "D", ""][i], "pts": 1500 - i * 90, "cheese": 40 - i})
+		_on_top.call_deferred(seq, {"rows": fake})
+		return
 	if not bool(rk.call("available")):
 		_board_status("排位服务器还没开通，暂时看不到全球榜")
 		return
@@ -293,8 +305,8 @@ func _row(pos: int, d: Dictionary, mine: bool) -> Control:
 	var cols: Array = [Color(0.95, 0.72, 0.18), Color(0.72, 0.78, 0.88), Color(0.82, 0.52, 0.3)]
 	var bg: Color = cols[pos - 1].darkened(0.35) if pos >= 1 and pos <= 3 else Color(0.14, 0.2, 0.44)
 	var p := _panel(hold, Rect2(0, 0, ROW_W, 62), bg, 12, Color(1.0, 0.78, 0.16) if mine else Color(0.05, 0.05, 0.09), 4, 4)
-	var rsb: StyleBox = JellySkin.row()
-	if rsb != null and not mine and not (pos >= 1 and pos <= 3):
+	var rsb: StyleBox = _row_sb(pos, mine)
+	if rsb != null:   # 果冻长条
 		p.add_theme_stylebox_override("panel", rsb)
 	_row_body(p, pos, d)
 	var b := Button.new()
@@ -309,7 +321,21 @@ func _row(pos: int, d: Dictionary, mine: bool) -> Control:
 	return hold
 
 
+# 前三名金/银/铜、“我”蓝：深紫果冻长条按亮度重新上色的图（place_batch10.py 生成）
+func _row_sb(pos: int, mine: bool) -> StyleBox:
+	var nm: String = "dark"
+	if pos >= 1 and pos <= 3:
+		nm = ["gold", "silver", "bronze"][pos - 1]
+	elif mine:
+		nm = "blue"
+	var sb: StyleBox = JellySkin._nine("row_%s.png" % nm, 22, 20, 22, 26)
+	return sb if sb != null else JellySkin.row()
+
+
 func _row_body(p: Control, pos: int, d: Dictionary) -> void:
+	if pos >= 1 and pos <= 3 and ResourceLoader.exists("res://assets/zt/ui/jelly/medal_%d.png" % pos):
+		# 前三名：金银铜果冻奖牌垫在名次数字下面（第十批 23）
+		_tex(p, load("res://assets/zt/ui/jelly/medal_%d.png" % pos), Vector2(22, -6), Vector2(50, 70))
 	_text(p, str(pos) if pos > 0 else "—", 28 if pos <= 3 else 24, Vector2(8, 10), Color(1, 1, 1) if pos > 3 else Color(1.0, 0.95, 0.7), 70, HORIZONTAL_ALIGNMENT_CENTER)
 	var ft: Texture2D = flag_tex(String(d.get("cc", "")))
 	if ft != null:
@@ -333,6 +359,9 @@ func _my_row(d: Dictionary) -> void:
 	_clear(board_me)
 	var mine: Dictionary = d if not d.is_empty() else me()
 	var p := _panel(board_me, Rect2(0, 0, 1112, 66), Color(0.2, 0.3, 0.62), 12, Color(1.0, 0.78, 0.16), 4, 4)
+	var msb: StyleBox = _row_sb(0, true)
+	if msb != null:
+		p.add_theme_stylebox_override("panel", msb)
 	var row: Dictionary = mine.duplicate()
 	row["cheese"] = int(mine.get("wk_cheese", 0))
 	if row.get("name", "") == "":
@@ -522,13 +551,15 @@ func _build_ranked() -> void:
 	rk_page_pts.set_meta("zl_maxw", 320.0)   # 外语长句在卡片内缩字，别贴到斜边外
 	rk_page_week = _text(info, "", 19, Vector2(30, 296), Color(1, 1, 1), 316, HORIZONTAL_ALIGNMENT_LEFT, 5)
 	var track := Panel.new()
-	track.add_theme_stylebox_override("panel", m._box(Color(0.04, 0.05, 0.1), 8, ink, 2))
+	var tsb: StyleBox = JellySkin.bar("track")   # 果冻进度条（第十批 22）
+	track.add_theme_stylebox_override("panel", tsb if tsb != null else m._box(Color(0.04, 0.05, 0.1), 8, ink, 2))
 	track.position = Vector2(30, 330)
 	track.size = Vector2(316, 22)
 	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(track)
 	rk_page_fill = Panel.new()
-	rk_page_fill.add_theme_stylebox_override("panel", m._box(Color(1.0, 0.74, 0.16), 8))
+	var fsb: StyleBox = JellySkin.bar("yellow")
+	rk_page_fill.add_theme_stylebox_override("panel", fsb if fsb != null else m._box(Color(1.0, 0.74, 0.16), 8))
 	rk_page_fill.position = Vector2(2, 2)
 	rk_page_fill.size = Vector2(0, 18)
 	rk_page_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -678,8 +709,8 @@ func refresh_ranked_card() -> void:
 	for k in rk_cards:
 		(rk_cards[k] as Control).visible = on and String(m.get("arena_mode")) == String(k)
 	if rk_page_badge != null:
-		rk_page_badge.texture = badge_tex(bd) if bd != "" else load(RANK_ART + "badge_D.png")
-		rk_page_badge.modulate = Color(1, 1, 1) if bd != "" else Color(0.5, 0.5, 0.58, 0.7)   # 还没牌子：灰的 D 牌占位
+		rk_page_badge.texture = badge_tex(bd) if bd != "" else _none_badge()
+		rk_page_badge.modulate = Color(1, 1, 1) if bd != "" or ResourceLoader.exists(RANK_ART + "badge_none.png") else Color(0.5, 0.5, 0.58, 0.7)   # 还没牌子：灰问号牌
 		rk_page_none.visible = bd == ""
 		rk_page_pts.text = ("排位分 %d" % int(d.get("pts", RW.START_POINTS))) if synced else "连上排位服务器后显示"
 		rk_page_week.text = ("本周排位 %d/%d 局" % [g, need]) if synced else ""
@@ -687,8 +718,8 @@ func refresh_ranked_card() -> void:
 		var nx: int = int(d.get("next_settle", 0))
 		rk_page_next.text = ("下次结算 %s（还有 %s）" % [local_when(nx), left_text(nx)]) if nx > 0 else ""
 	if rk_home != null:
-		rk_home_badge.texture = badge_tex(bd) if bd != "" else load(RANK_ART + "badge_D.png")
-		rk_home_badge.modulate = Color(1, 1, 1) if bd != "" else Color(0.55, 0.55, 0.6, 0.85)   # 还没牌子：灰的
+		rk_home_badge.texture = badge_tex(bd) if bd != "" else _none_badge()
+		rk_home_badge.modulate = Color(1, 1, 1) if bd != "" or ResourceLoader.exists(RANK_ART + "badge_none.png") else Color(0.55, 0.55, 0.6, 0.85)   # 还没牌子：灰的
 		rk_home_week.text = ("本周 %d/%d 局" % [g, need]) if synced else "3v3 排位"
 		rk_home_on.visible = on
 

@@ -1650,6 +1650,11 @@ func _build_home() -> void:
 		tail.polygon = PackedVector2Array([Vector2(66, 50), Vector2(84, 50), Vector2(80, 66), Vector2(86, 72), Vector2(72, 86), Vector2(74, 66)])
 		tail.color = Color(1, 1, 1)
 		bub.add_child(tail)
+		if ResourceLoader.exists(LC + "invite_bubble.png"):
+			# 果冻版奶油气泡（第十批 24）：图自带尖角，代码画的白框和尖角不要了
+			bub.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+			tail.visible = false
+			bub.add_child(_pic(LC + "invite_bubble.png", Vector2(0, -3), Vector2(158, 63)))
 		var bl2 := _vl("邀请", 26, Color(0.17, 0.18, 0.22), 0)
 		bl2.add_theme_constant_override("shadow_offset_y", 0)
 		bl2.size = Vector2(158, 53)
@@ -1692,6 +1697,9 @@ func _build_home() -> void:
 	_vlab(home_banner, "厨神通行证", 30, Rect2(124, 588, 200, 42), HORIZONTAL_ALIGNMENT_LEFT)
 	var pbar := _vpanel(home_banner, Rect2(95, 652, 245, 26), Color(0.2, 0.23, 0.31), 2)
 	home_pass_fill = _vpanel(pbar, Rect2(0, 0, 57, 26), Color(0.94, 0.64, 0.2), 2)
+	if JellySkin.bar("track") != null:   # 果冻进度条（第十批 22）
+		pbar.add_theme_stylebox_override("panel", JellySkin.bar("track"))
+		home_pass_fill.add_theme_stylebox_override("panel", JellySkin.bar("green"))
 	home_lv_lab = _vlab(pbar, "Lv.18", 21, Rect2(62, 0, 80, 26), HORIZONTAL_ALIGNMENT_CENTER, Color(1, 1, 1), 4)
 	_vs(home_banner, "hex_dark")
 	var lvtag := _vpanel(home_banner, Rect2(280, 567, 82, 30), Color(0.79, 0.27, 0.22), 2, Color(0.45, 0.1, 0.08), 1)
@@ -1703,12 +1711,20 @@ func _build_home() -> void:
 	home_br = br
 	var mg := _vgroup(br, Rect2(988, 480, 282, 118))
 	var mode := _vpanel(mg, Rect2(992, 502, 276, 94), Color(0.2, 0.25, 0.34), 3, Color(0.05, 0.06, 0.1), 2)
-	_vpanel(mode, Rect2(2, 2, 272, 22), Color(0.02, 0.02, 0.04), 2)
+	var mode_tile: StyleBox = JellySkin.tile()
+	if mode_tile != null:   # 模式框：深紫果冻底块，顶上一条半透明深色时间条
+		mode.add_theme_stylebox_override("panel", mode_tile)
+		_vpanel(mode, Rect2(8, 5, 260, 20), Color(0.10, 0.04, 0.14, 0.55), 6)
+	else:
+		_vpanel(mode, Rect2(2, 2, 272, 22), Color(0.02, 0.02, 0.04), 2)
 	var left_t := _vl("剩余时间：14天", 15, Color(0.82, 0.84, 0.88), 0)
 	left_t.position = Vector2(80, 2)
 	left_t.size = Vector2(150, 22)
 	left_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	mode.add_child(left_t)
+	if ResourceLoader.exists(LC + "clock.png"):   # 剩余时间前面一个小闹钟（第十批 24）
+		left_t.position.x = 64.0
+		mode.add_child(_pic(LC + "clock.png", Vector2(220, 1), Vector2(19, 23)))
 	home_mode_name = _vl("灶台守卫战", 25, Color(1, 1, 1), 5)
 	home_mode_name.position = Vector2(14, 26)
 	home_mode_name.set_meta("zl_maxw", 178.0)   # 外语模式名别压到右边的人数框
@@ -1717,7 +1733,10 @@ func _build_home() -> void:
 	home_mode_sub.position = Vector2(14, 58)
 	home_mode_sub.set_meta("zl_maxw", 178.0)
 	mode.add_child(home_mode_sub)
-	_vpanel(mode, Rect2(196, 24, 78, 68), Color(0.15, 0.41, 0.74), 2)
+	if ResourceLoader.exists("res://assets/zt/ui/jelly/sq_purple.png"):   # 右边人数小方块：深紫果冻（第十批 24）
+		mode.add_child(_pic("res://assets/zt/ui/jelly/sq_purple.png", Vector2(194, 24), Vector2(76, 66)))
+	else:
+		_vpanel(mode, Rect2(196, 24, 78, 68), Color(0.15, 0.41, 0.74), 2)
 	_vs(mg, "person")
 	_vlab(mg, "+45", 21, Rect2(1190, 566, 76, 28))
 	home_mode_pic = _vs(mg, "mode_badge")

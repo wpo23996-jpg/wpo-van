@@ -131,6 +131,17 @@ static func row() -> StyleBox:
 	return _nine("row_dark.png", 22, 20, 22, 26)
 
 
+static func bar(kind: String) -> StyleBox:
+	# 进度条（第十批 22）：track = 深紫凹槽，yellow/green/red/blue = 填充条；高 32，两头圆的不拉伸
+	var sb: StyleBox = _nine("bar_%s.png" % kind, 15, 10, 15, 10)
+	if sb != null:
+		sb.content_margin_left = 0
+		sb.content_margin_right = 0
+		sb.content_margin_top = 0
+		sb.content_margin_bottom = 0
+	return sb
+
+
 static func input() -> StyleBox:
 	# 输入框：⑦ 深紫凹槽
 	var sb: StyleBox = _nine("input_box.png", 22, 20, 22, 22)
