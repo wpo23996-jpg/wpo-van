@@ -962,3 +962,160 @@
 961|Gem Top-up
 962|Say hi and team up for a match!
 963|Tap a quick message below to send it
+964|Chili!
+965|Slushie!
+966|You're a pudding! Tap fast to struggle; fill the bar to revive on the spot
+967|Mech Trooper
+968|Scavenger
+969|Lumberjack
+970|Werewolf
+971|Dust Mask
+972|Mech Thruster Wings
+973|Big Basket
+974|Iron Collar
+975|Chest Pouch
+976|Knife Chest Pouch
+977|Mace
+978|Black Iron Sword
+979|Big Axe
+980|Scavenger Knife
+981|Robot Blade
+982|Stone Axe
+983|Felling Axe
+984|Trumpet
+985|Giant Carrot
+986|Guitar
+987|Mech Greataxe
+988|Iron Pitchfork
+989|Vine Spear
+990|Gatling
+991|Longbow
+992|Leaf Bow
+993|Heavy Crossbow
+994|Antler Staff
+995|Spellbook
+996|Gilded Book
+997|Darts
+998|Grenade
+999|Juggling Bottles
+1000|Juggling Ball
+1001|Lettuce Ball
+1002|Golden Goblet
+1003|Flask
+1004|Poison Mushroom
+1005|Gem
+1006|Frost Potion
+1007|Pumpkin Potion
+1008|Whisk
+1009|Piping Bag
+1010|Candy Bomb
+1011|Clear Riot Shield
+1012|Wooden Door Shield
+1013|Colorful Round Shield
+1014|Colorful Square Shield
+1015|Colorful Spiked Shield
+1016|Colorful Crest Shield
+1017|Viking Round Shield
+1018|Cherry Jelly Hero
+1019|Lime Wrench
+1020|Grape Mage
+1021|Pudding Knight
+1022|Macaron Magic
+1023|Soda Driver
+1024|Cupcake Clown
+1025|Lemon Ninja
+1026|Puff Sprite
+1027|Donut Muscle
+1028|Strawberry Potion
+1029|Cinnamon Guitarist
+1030|Mint Scavenger
+1031|Cake Lumberjack
+1032|Lemon Macaron
+1033|Chocolate Donut
+1034|Strawberry Cake
+1035|Rainbow Whisker
+1036|Lemon Piper
+1037|Heart Bomb
+1038|Umbrella Jelly
+1039|Leaf Jelly
+1040|Cream Jelly
+1041|Night Count
+1042|Night-Vision Sniper
+1043|Star Macaron
+1044|Night Hunter Bundle
+1045|Free for sharing the game
+1046|Star Hero Bundle
+1047|When a friend enters your invite code and finishes their first online match, you both get it
+1048|Cherry Jelly
+1049|Lime Jelly
+1050|Grape Jelly
+1051|Soda Jelly
+1052|Lemon Jelly
+1053|Peach Jelly
+1054|Strawberry Jelly
+1055|Mint Jelly
+1056|Triple-Layer Jelly
+1057|Lemon Jelly Cube
+1058|Heart Jelly
+1059|Caramel Pudding
+1060|Cupcake
+1061|Strawberry Macaron
+1062|Blueberry Macaron
+1063|Cream Puff
+1064|Pink Frosted Donut
+1065|Cinnamon Roll
+1066|Chocolate Cake
+1067|Whipped Cream Top
+1068|Leaf Hat
+1069|Paper Umbrella
+1070|Chocolate Stick Antenna
+1071|Candy Hair Clip
+1072|Lollipop Banner
+1073|Donut Float
+1074|Dessert Head
+1075|Headwear
+1076|Thrown
+1077|Featured Bundles
+1078|Share
+1079|Invite
+1080|Hand Color
+1081|Match Head
+1082|Unlocked "{0}"! {1}
+1083|Close
+1084|Owned
+1085|Share Game
+1086|My invite code  {0}
+1087|(shown once connected)
+1088|Copy
+1089|Invite code copied
+1090|Enter a friend's code
+1091|Friend's code entered: reward after your first online match
+1092|Share text copied. Send it to a friend!
+1093|Text copied
+1094|Enter a friend's invite code first
+1095|Can't reach the server. Try again later
+1096|Checking…
+1097|Done! Finish your first online match and you both get this bundle
+1098|That invite code doesn't exist
+1099|You can't use your own code
+1100|Only new players (no online matches yet) can enter a code
+1101|You've already entered an invite code
+1102|Didn't work. Try again later
+1103|You're a pudding!
+1104|You're a pudding! If you're carried off within 5 s you go on the plate. Tap fast to break free
+1105|Picked up!
+1106|Help break free!
+1107|Puddinged! +1
+1108|Caramel Alley
+1109|Jelly Dessert Bar
+1110|Ice Cream Freezer
+1111|Cake Bakery
+1112|Soda Dock
+1113|Midnight Candy Factory
+1114|Golden Pudding Hall
+1115|Candy Market
+1116|Gummy Cellar
+1117|Matcha Pitch
+1118|Lava Cake Arena
+1119|Tap fast to revive! {0}%
+1120|Default Chef

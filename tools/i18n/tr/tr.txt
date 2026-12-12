@@ -962,3 +962,160 @@
 961|Mücevher Yükle
 962|Selam ver, bir maç ayarla!
 963|Göndermek için aşağıdaki hızlı mesaja dokun
+964|Biber!
+965|Buzlu!
+966|Puding oldun! Kurtulmak için ekrana hızlı dokun; çubuk dolunca yerinde dirilirsin
+967|Meka Asker
+968|Hurdacı
+969|Oduncu
+970|Kurt Adam
+971|Toz Maskesi
+972|Meka Jet Kanatları
+973|Büyük Sepet
+974|Demir Yaka
+975|Göğüs Çantası
+976|Bıçaklı Göğüs Çantası
+977|Gürz
+978|Kara Demir Kılıç
+979|Büyük Balta
+980|Hurdacı Bıçağı
+981|Robot Bıçağı
+982|Taş Balta
+983|Oduncu Baltası
+984|Trompet
+985|Dev Havuç
+986|Gitar
+987|Meka Dev Balta
+988|Demir Yaba
+989|Sarmaşık Mızrak
+990|Gatling
+991|Uzun Yay
+992|Yaprak Yay
+993|Ağır Arbalet
+994|Boynuz Asa
+995|Büyü Kitabı
+996|Altın Kenarlı Kitap
+997|Dartlar
+998|El Bombası
+999|Hokkabaz Şişeleri
+1000|Hokkabaz Topu
+1001|Marul Topu
+1002|Altın Kadeh
+1003|Matara
+1004|Zehirli Mantar
+1005|Mücevher
+1006|Buz İksiri
+1007|Balkabağı İksiri
+1008|Çırpıcı
+1009|Krema Torbası
+1010|Şeker Bombası
+1011|Şeffaf Çevik Kalkan
+1012|Ahşap Kapı Kalkanı
+1013|Renkli Yuvarlak Kalkan
+1014|Renkli Kare Kalkan
+1015|Renkli Dikenli Kalkan
+1016|Renkli Armalı Kalkan
+1017|Viking Yuvarlak Kalkanı
+1018|Kiraz Jöle Kahramanı
+1019|Misket Limonu Anahtar
+1020|Üzüm Büyücü
+1021|Puding Şövalye
+1022|Makaron Büyüsü
+1023|Gazoz Sürücü
+1024|Kek Palyaço
+1025|Limon Ninja
+1026|Ekler Elf
+1027|Donut Kaslı
+1028|Çilek İksiri
+1029|Tarçın Gitarist
+1030|Nane Hurdacı
+1031|Pasta Oduncu
+1032|Limonlu Makaron
+1033|Çikolatalı Donut
+1034|Çilekli Pasta
+1035|Gökkuşağı Çırpıcı
+1036|Limon Pastacı
+1037|Kalp Bombası
+1038|Şemsiye Jöle
+1039|Yaprak Jöle
+1040|Kremalı Jöle
+1041|Gece Kontu
+1042|Gece Görüşlü Keskin Nişancı
+1043|Yıldız Makaron
+1044|Gece Avcısı Paketi
+1045|Oyunu paylaşana bedava
+1046|Yıldız Kahraman Paketi
+1047|Bir arkadaşın kodunu girip ilk çevrimiçi maçını oynayınca ikiniz de kazanırsınız
+1048|Kiraz Jöle
+1049|Misket Limonu Jöle
+1050|Üzüm Jöle
+1051|Gazoz Jöle
+1052|Limon Jöle
+1053|Şeftali Jöle
+1054|Çilek Jöle
+1055|Nane Jöle
+1056|Üç Katlı Jöle
+1057|Limon Jöle Küpü
+1058|Kalp Jöle
+1059|Karamelli Puding
+1060|Kek
+1061|Çilekli Makaron
+1062|Yaban Mersinli Makaron
+1063|Ekler
+1064|Pembe Donut
+1065|Tarçınlı Çörek
+1066|Çikolatalı Pasta
+1067|Krema Tepesi
+1068|Yaprak Şapka
+1069|Kâğıt Şemsiye
+1070|Çikolata Çubuğu Anten
+1071|Şeker Toka
+1072|Lolipop Bayrak
+1073|Donut Simidi
+1074|Tatlı Kafa
+1075|Başlık
+1076|Fırlatma
+1077|Öne Çıkan Paketler
+1078|Paylaş
+1079|Davet
+1080|El Rengi
+1081|Kafayla Aynı
+1082|"{0}" açıldı! {1}
+1083|Kapat
+1084|Sahip
+1085|Oyunu Paylaş
+1086|Davet kodum  {0}
+1087|(bağlanınca görünür)
+1088|Kopyala
+1089|Kod kopyalandı
+1090|Arkadaşının kodunu gir
+1091|Arkadaş kodu girildi: ilk çevrimiçi maçından sonra ödül
+1092|Paylaşım metni kopyalandı, arkadaşına gönder!
+1093|Metin kopyalandı
+1094|Önce bir arkadaşının kodunu gir
+1095|Sunucuya bağlanılamıyor, sonra tekrar dene
+1096|Kontrol ediliyor…
+1097|Tamam! İlk çevrimiçi maçından sonra ikiniz de bu paketi alırsınız
+1098|Böyle bir kod yok
+1099|Kendi kodunu giremezsin
+1100|Sadece yeni oyuncular (henüz çevrimiçi maç yok) kod girebilir
+1101|Zaten bir davet kodu girdin
+1102|Olmadı, sonra tekrar dene
+1103|Puding oldun!
+1104|Puding oldun! 5 sn içinde taşınırsan tabağa konursun. Kurtulmak için hızlı dokun
+1105|Kaldırdın!
+1106|Kurtulmasına yardım et!
+1107|Puding! +1
+1108|Karamel Arka Sokak
+1109|Jöle Tatlı Bar
+1110|Dondurma Deposu
+1111|Pasta Fırını
+1112|Gazoz İskelesi
+1113|Gece Yarısı Şeker Fabrikası
+1114|Altın Puding Salonu
+1115|Şeker Pazarı
+1116|Jelibon Mahzeni
+1117|Matcha Sahası
+1118|Lav Kek Arenası
+1119|Dirilmek için hızlı dokun! %{0}
+1120|Varsayılan Şef

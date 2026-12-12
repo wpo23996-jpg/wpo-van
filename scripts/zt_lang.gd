@@ -65,6 +65,7 @@ class ZtTranslation extends Translation:
 			var kinds: Array = []
 			var longest := ""
 			var lit := ""
+			var nlit := 0
 			var i := 0
 			while i < src.length():
 				var c := src[i]
@@ -90,6 +91,7 @@ class ZtTranslation extends Translation:
 						i = j + 1
 						continue
 				lit += c
+				nlit += 1
 				pat += _esc(c)
 				i += 1
 			if lit.length() > longest.length():
@@ -100,9 +102,10 @@ class ZtTranslation extends Translation:
 				continue
 			var re := RegEx.new()
 			if re.compile("^" + pat + "$") == OK:
-				tpls.append([re, kinds, String(table[k]), longest])
+				tpls.append([re, kinds, String(table[k]), longest, nlit])
 		# 固定片段越长越先试，避免「%s」这种太宽的模板抢先
-		tpls.sort_custom(func(a, b): return String(a[3]).length() > String(b[3]).length())
+		# 一样长时固定字总数多的先试（「武器：%s · %s」要比「%s · %s」先）
+		tpls.sort_custom(func(a, b): return String(a[3]).length() > String(b[3]).length() or (String(a[3]).length() == String(b[3]).length() and int(a[4]) > int(b[4])))
 
 	static func _esc(c: String) -> String:
 		if "\\^$.|?*+()[]{}".find(c) >= 0:

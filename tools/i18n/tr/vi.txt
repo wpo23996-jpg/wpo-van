@@ -962,3 +962,160 @@
 961|Nạp đá quý
 962|Chào hỏi rồi rủ đánh một trận!
 963|Chạm tin nhắn nhanh bên dưới để gửi
+964|Ớt!
+965|Đá bào!
+966|Bạn thành bánh pudding rồi! Chạm nhanh để vùng vẫy; đầy thanh là hồi sinh tại chỗ
+967|Lính máy
+968|Người nhặt ve chai
+969|Bác tiều phu
+970|Người sói
+971|Mặt nạ chống bụi
+972|Cánh phản lực máy
+973|Gùi lớn
+974|Vòng cổ sắt
+975|Túi đeo ngực
+976|Túi ngực gắn dao
+977|Chùy gai
+978|Kiếm sắt đen
+979|Rìu lớn
+980|Dao nhặt ve chai
+981|Lưỡi dao robot
+982|Rìu đá
+983|Rìu tiều phu
+984|Kèn trumpet
+985|Cà rốt khổng lồ
+986|Đàn guitar
+987|Rìu khổng lồ máy
+988|Chĩa sắt
+989|Giáo dây leo
+990|Súng Gatling
+991|Cung dài
+992|Cung lá
+993|Nỏ nặng
+994|Gậy sừng hươu
+995|Sách phép
+996|Sách viền vàng
+997|Phi tiêu
+998|Lựu đạn
+999|Chai tung hứng
+1000|Bóng tung hứng
+1001|Bóng xà lách
+1002|Cúp vàng
+1003|Bình nước
+1004|Nấm độc
+1005|Đá quý
+1006|Thuốc băng giá
+1007|Thuốc bí ngô
+1008|Cây đánh trứng
+1009|Túi bắt kem
+1010|Bom kẹo
+1011|Khiên trong suốt
+1012|Khiên cửa gỗ
+1013|Khiên tròn sặc sỡ
+1014|Khiên vuông sặc sỡ
+1015|Khiên gai sặc sỡ
+1016|Khiên huy hiệu sặc sỡ
+1017|Khiên tròn Viking
+1018|Hiệp sĩ thạch anh đào
+1019|Cờ lê chanh xanh
+1020|Pháp sư nho
+1021|Kỵ sĩ pudding
+1022|Phép thuật macaron
+1023|Tài xế soda
+1024|Chú hề cupcake
+1025|Ninja chanh
+1026|Tiên bánh su
+1027|Donut lực sĩ
+1028|Thuốc dâu tây
+1029|Nghệ sĩ guitar quế
+1030|Bạc hà nhặt ve chai
+1031|Tiều phu bánh kem
+1032|Macaron chanh
+1033|Donut sô-cô-la
+1034|Bánh kem dâu
+1035|Cầu vồng đánh trứng
+1036|Thợ bắt kem chanh
+1037|Bom trái tim
+1038|Thạch ô
+1039|Thạch lá
+1040|Thạch kem
+1041|Bá tước bóng đêm
+1042|Xạ thủ nhìn đêm
+1043|Macaron ngân hà
+1044|Gói Thợ Săn Đêm
+1045|Tặng miễn phí khi chia sẻ game
+1046|Gói Anh Hùng Ngân Hà
+1047|Khi bạn bè nhập mã của bạn và đánh xong trận online đầu tiên, cả hai đều được tặng
+1048|Thạch anh đào
+1049|Thạch chanh xanh
+1050|Thạch nho
+1051|Thạch soda
+1052|Thạch chanh
+1053|Thạch đào
+1054|Thạch dâu
+1055|Thạch bạc hà
+1056|Thạch ba tầng
+1057|Khối thạch chanh
+1058|Thạch trái tim
+1059|Pudding caramel
+1060|Cupcake
+1061|Macaron dâu
+1062|Macaron việt quất
+1063|Bánh su kem
+1064|Donut hồng
+1065|Bánh quế cuộn
+1066|Bánh sô-cô-la
+1067|Chóp kem
+1068|Mũ lá
+1069|Ô giấy
+1070|Ăng-ten thanh sô-cô-la
+1071|Kẹp tóc kẹo
+1072|Cờ kẹo mút
+1073|Phao donut
+1074|Đầu tráng miệng
+1075|Mũ
+1076|Ném
+1077|Gói nổi bật
+1078|Chia sẻ
+1079|Mời bạn
+1080|Màu tay
+1081|Theo màu đầu
+1082|Đã mở khóa "{0}"! {1}
+1083|Đóng
+1084|Đã có
+1085|Chia sẻ game
+1086|Mã mời của tôi  {0}
+1087|(hiện khi đã kết nối)
+1088|Sao chép
+1089|Đã sao chép mã
+1090|Nhập mã của bạn bè
+1091|Đã nhập mã bạn bè: nhận quà sau trận online đầu tiên
+1092|Đã sao chép nội dung chia sẻ, gửi cho bạn bè nhé!
+1093|Đã sao chép
+1094|Hãy nhập mã của bạn bè trước
+1095|Không kết nối được máy chủ, thử lại sau
+1096|Đang kiểm tra…
+1097|Xong! Sau trận online đầu tiên, cả hai sẽ nhận gói này
+1098|Không có mã này
+1099|Không thể nhập mã của chính mình
+1100|Chỉ người chơi mới (chưa đánh online) mới nhập được mã
+1101|Bạn đã nhập mã mời rồi
+1102|Không thành công, thử lại sau
+1103|Bạn thành bánh pudding rồi!
+1104|Bạn thành bánh pudding rồi! Bị khiêng đi trong 5 giây là lên đĩa. Chạm nhanh để thoát
+1105|Nhấc lên rồi!
+1106|Giúp thoát ra!
+1107|Pudding! +1
+1108|Hẻm Caramel
+1109|Quầy Tráng Miệng Thạch
+1110|Kho Lạnh Kem
+1111|Tiệm Bánh Kem
+1112|Bến Soda
+1113|Nhà Máy Kẹo Nửa Đêm
+1114|Sảnh Pudding Vàng
+1115|Chợ Kẹo
+1116|Hầm Kẹo Dẻo
+1117|Sân Matcha
+1118|Đấu Trường Bánh Lava
+1119|Chạm nhanh để hồi sinh! {0}%
+1120|Đầu bếp mặc định

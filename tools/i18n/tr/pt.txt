@@ -962,3 +962,160 @@
 961|Recarga de gemas
 962|Diga oi e chame para uma partida!
 963|Toque numa mensagem rápida abaixo para enviar
+964|Pimenta!
+965|Raspadinha!
+966|Você virou pudim! Toque rápido para se debater; com a barra cheia você revive no lugar
+967|Soldado meca
+968|Catador
+969|Lenhador
+970|Lobisomem
+971|Máscara contra poeira
+972|Asas propulsoras meca
+973|Cesto grande
+974|Gola de ferro
+975|Bolsa de peito
+976|Bolsa de peito com faca
+977|Maça
+978|Espada de ferro negro
+979|Machado grande
+980|Faca de catador
+981|Lâmina robô
+982|Machado de pedra
+983|Machado de lenhador
+984|Trompete
+985|Cenoura gigante
+986|Violão
+987|Machadão meca
+988|Forcado de ferro
+989|Lança de cipó
+990|Gatling
+991|Arco longo
+992|Arco de folha
+993|Besta pesada
+994|Cajado de chifre
+995|Livro de magias
+996|Livro dourado
+997|Dardos
+998|Granada
+999|Garrafas de malabares
+1000|Bola de malabares
+1001|Bola de alface
+1002|Cálice dourado
+1003|Cantil
+1004|Cogumelo venenoso
+1005|Gema
+1006|Poção de gelo
+1007|Poção de abóbora
+1008|Batedor
+1009|Saco de confeitar
+1010|Bomba de doce
+1011|Escudo antimotim
+1012|Escudo porta de madeira
+1013|Escudo redondo colorido
+1014|Escudo quadrado colorido
+1015|Escudo de espinhos colorido
+1016|Escudo brasão colorido
+1017|Escudo redondo viking
+1018|Herói Gelatina de Cereja
+1019|Chave Limão
+1020|Mago Uva
+1021|Cavaleiro Pudim
+1022|Magia Macaron
+1023|Piloto Refri
+1024|Palhaço Cupcake
+1025|Ninja Limão-siciliano
+1026|Fada Bomba de Creme
+1027|Bombadão Donut
+1028|Poção Morango
+1029|Guitarrista Canela
+1030|Catador Hortelã
+1031|Lenhador Bolo
+1032|Macaron de limão
+1033|Donut de chocolate
+1034|Bolo de morango
+1035|Batedor Arco-íris
+1036|Confeiteiro Limão
+1037|Bomba Coração
+1038|Gelatina Guarda-chuva
+1039|Gelatina Folha
+1040|Gelatina Creme
+1041|Conde da Noite
+1042|Atirador de Visão Noturna
+1043|Macaron Estelar
+1044|Pacote Caçador Noturno
+1045|Grátis por compartilhar o jogo
+1046|Pacote Herói Estelar
+1047|Quando um amigo digita seu código e termina a primeira partida online, vocês dois ganham
+1048|Gelatina de cereja
+1049|Gelatina de limão
+1050|Gelatina de uva
+1051|Gelatina de refri
+1052|Gelatina de limão-siciliano
+1053|Gelatina de pêssego
+1054|Gelatina de morango
+1055|Gelatina de hortelã
+1056|Gelatina de três camadas
+1057|Cubo de gelatina de limão
+1058|Gelatina de coração
+1059|Pudim de caramelo
+1060|Cupcake
+1061|Macaron de morango
+1062|Macaron de mirtilo
+1063|Bomba de creme
+1064|Donut rosa
+1065|Rolinho de canela
+1066|Bolo de chocolate
+1067|Topo de chantili
+1068|Chapéu de folha
+1069|Guarda-chuva de papel
+1070|Antena de chocolate
+1071|Presilha de doce
+1072|Bandeira de pirulito
+1073|Boia de donut
+1074|Cabeça de doce
+1075|Acessório de cabeça
+1076|Arremesso
+1077|Pacotes em destaque
+1078|Compartilhe
+1079|Convide
+1080|Cor das mãos
+1081|Igual à cabeça
+1082|"{0}" desbloqueado! {1}
+1083|Fechar
+1084|Já tem
+1085|Compartilhar jogo
+1086|Meu código de convite  {0}
+1087|(aparece ao conectar)
+1088|Copiar
+1089|Código copiado
+1090|Digitar código de amigo
+1091|Código de amigo digitado: prêmio após sua primeira partida online
+1092|Texto copiado, mande para um amigo!
+1093|Texto copiado
+1094|Digite primeiro o código de um amigo
+1095|Sem conexão com o servidor. Tente mais tarde
+1096|Verificando…
+1097|Pronto! Ao terminar sua primeira partida online, vocês dois ganham este pacote
+1098|Esse código não existe
+1099|Você não pode usar o próprio código
+1100|Só jogadores novos (sem partida online) podem digitar
+1101|Você já digitou um código de convite
+1102|Não deu certo. Tente mais tarde
+1103|Você virou pudim!
+1104|Você virou pudim! Se for levado em 5 s, vai para o prato. Toque rápido para escapar
+1105|Pegou!
+1106|Ajude a escapar!
+1107|Virou pudim! +1
+1108|Beco do Caramelo
+1109|Bar de Sobremesas Gelatina
+1110|Câmara de Sorvete
+1111|Confeitaria de Bolos
+1112|Cais do Refri
+1113|Fábrica de Doces da Meia-noite
+1114|Salão do Pudim Dourado
+1115|Mercado de Doces
+1116|Porão das Balas de Goma
+1117|Campo de Matcha
+1118|Arena Petit Gâteau
+1119|Toque rápido para reviver! {0}%
+1120|Chef padrão

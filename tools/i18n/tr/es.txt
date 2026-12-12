@@ -962,3 +962,160 @@
 961|Recarga de gemas
 962|¡Saluda y armad una partida!
 963|Toca un mensaje rápido abajo para enviarlo
+964|¡Chile!
+965|¡Granizado!
+966|¡Eres un flan! Toca rápido para forcejear; con la barra llena revives en el sitio
+967|Soldado meca
+968|Chatarrero
+969|Leñador
+970|Hombre lobo
+971|Mascarilla antipolvo
+972|Alas propulsoras meca
+973|Cesto grande
+974|Collar de hierro
+975|Riñonera de pecho
+976|Bolsa de pecho con cuchillo
+977|Maza
+978|Espada de hierro negro
+979|Hacha grande
+980|Cuchillo de chatarrero
+981|Hoja robot
+982|Hacha de piedra
+983|Hacha de leñador
+984|Trompeta
+985|Zanahoria gigante
+986|Guitarra
+987|Gran hacha meca
+988|Horca de hierro
+989|Lanza de enredadera
+990|Gatling
+991|Arco largo
+992|Arco de hoja
+993|Ballesta pesada
+994|Bastón de asta
+995|Libro de hechizos
+996|Libro dorado
+997|Dardos
+998|Granada
+999|Botellas de malabares
+1000|Pelota de malabares
+1001|Bola de lechuga
+1002|Copa dorada
+1003|Cantimplora
+1004|Seta venenosa
+1005|Gema
+1006|Poción de escarcha
+1007|Poción de calabaza
+1008|Batidor
+1009|Manga pastelera
+1010|Bomba de caramelo
+1011|Escudo antidisturbios
+1012|Escudo puerta de madera
+1013|Escudo redondo colorido
+1014|Escudo cuadrado colorido
+1015|Escudo de pinchos colorido
+1016|Escudo de blasón colorido
+1017|Escudo redondo vikingo
+1018|Héroe Gelatina Cereza
+1019|Llave Lima
+1020|Mago Uva
+1021|Caballero Flan
+1022|Magia Macaron
+1023|Piloto Soda
+1024|Payaso Cupcake
+1025|Ninja Limón
+1026|Duende Profiterol
+1027|Musculitos Dónut
+1028|Poción Fresa
+1029|Guitarrista Canela
+1030|Chatarrero Menta
+1031|Leñador Pastel
+1032|Macaron de limón
+1033|Dónut de chocolate
+1034|Pastel de fresa
+1035|Batidor Arcoíris
+1036|Pastelero Limón
+1037|Bomba Corazón
+1038|Gelatina Paraguas
+1039|Gelatina Hoja
+1040|Gelatina Crema
+1041|Conde Nocturno
+1042|Francotirador nocturno
+1043|Macaron Estelar
+1044|Lote Cazador Nocturno
+1045|Gratis por compartir el juego
+1046|Lote Héroe Estelar
+1047|Cuando un amigo pone tu código y termina su primera partida en línea, los dos lo recibís
+1048|Gelatina de cereza
+1049|Gelatina de lima
+1050|Gelatina de uva
+1051|Gelatina de soda
+1052|Gelatina de limón
+1053|Gelatina de melocotón
+1054|Gelatina de fresa
+1055|Gelatina de menta
+1056|Gelatina de tres capas
+1057|Cubo de gelatina de limón
+1058|Gelatina corazón
+1059|Flan de caramelo
+1060|Cupcake
+1061|Macaron de fresa
+1062|Macaron de arándano
+1063|Profiterol
+1064|Dónut glaseado rosa
+1065|Rollo de canela
+1066|Pastel de chocolate
+1067|Copete de nata
+1068|Sombrero de hoja
+1069|Sombrilla de papel
+1070|Antena de chocolate
+1071|Horquilla de caramelo
+1072|Banderín de piruleta
+1073|Flotador dónut
+1074|Cabeza de postre
+1075|Tocado
+1076|Arrojadiza
+1077|Lotes destacados
+1078|Compartir
+1079|Invitar
+1080|Color de manos
+1081|Igual que la cabeza
+1082|¡«{0}» desbloqueado! {1}
+1083|Cerrar
+1084|En posesión
+1085|Compartir juego
+1086|Mi código de invitación  {0}
+1087|(se muestra al conectar)
+1088|Copiar
+1089|Código copiado
+1090|Poner código de un amigo
+1091|Código de amigo puesto: premio tras tu primera partida en línea
+1092|Texto copiado, ¡envíaselo a un amigo!
+1093|Texto copiado
+1094|Primero pon el código de un amigo
+1095|No se puede conectar al servidor. Inténtalo más tarde
+1096|Comprobando…
+1097|¡Listo! Al terminar tu primera partida en línea, los dos recibís este lote
+1098|Ese código no existe
+1099|No puedes poner tu propio código
+1100|Solo jugadores nuevos (sin partidas en línea) pueden poner un código
+1101|Ya pusiste un código de invitación
+1102|No funcionó. Inténtalo más tarde
+1103|¡Eres un flan!
+1104|¡Eres un flan! Si te llevan en 5 s acabas en el plato. Toca rápido para soltarte
+1105|¡Atrapado!
+1106|¡Ayuda a soltarse!
+1107|¡Hecho flan! +1
+1108|Callejón Caramelo
+1109|Barra de postres Gelatina
+1110|Cámara de helados
+1111|Pastelería
+1112|Muelle Soda
+1113|Fábrica de dulces de medianoche
+1114|Salón del Flan Dorado
+1115|Mercado de dulces
+1116|Bodega de gominolas
+1117|Campo Matcha
+1118|Arena Volcán de Chocolate
+1119|¡Toca rápido para revivir! {0}%
+1120|Chef por defecto

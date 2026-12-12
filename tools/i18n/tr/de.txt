@@ -962,3 +962,160 @@
 961|Edelsteine
 962|Sag Hallo und lade zu einer Runde ein!
 963|Tippe unten auf einen Schnellspruch, um ihn zu senden
+964|Chili!
+965|Slush!
+966|Du bist ein Pudding! Schnell tippen zum Zappeln; volle Leiste = Wiederbelebung an Ort und Stelle
+967|Mech-Soldat
+968|Plünderer
+969|Holzfäller
+970|Werwolf
+971|Staubmaske
+972|Mech-Schubflügel
+973|Große Kiepe
+974|Eisenkragen
+975|Brusttasche
+976|Messer-Brusttasche
+977|Streitkolben
+978|Schwarzeisenschwert
+979|Große Axt
+980|Plünderermesser
+981|Roboterklinge
+982|Steinaxt
+983|Fällaxt
+984|Trompete
+985|Riesenkarotte
+986|Gitarre
+987|Mech-Großaxt
+988|Eisengabel
+989|Rankenspeer
+990|Gatling
+991|Langbogen
+992|Blattbogen
+993|Schwere Armbrust
+994|Geweihstab
+995|Zauberbuch
+996|Goldrand-Buch
+997|Wurfpfeile
+998|Granate
+999|Jonglierflaschen
+1000|Jonglierball
+1001|Salatball
+1002|Goldkelch
+1003|Feldflasche
+1004|Giftpilz
+1005|Edelstein
+1006|Frosttrank
+1007|Kürbistrank
+1008|Schneebesen
+1009|Spritzbeutel
+1010|Bonbonbombe
+1011|Durchsichtiger Schutzschild
+1012|Holztür-Schild
+1013|Bunter Rundschild
+1014|Bunter Viereckschild
+1015|Bunter Stachelschild
+1016|Bunter Wappenschild
+1017|Wikinger-Rundschild
+1018|Kirschgelee-Held
+1019|Limettenschlüssel
+1020|Traubenmagier
+1021|Puddingritter
+1022|Macaron-Magie
+1023|Soda-Fahrer
+1024|Cupcake-Clown
+1025|Zitronen-Ninja
+1026|Windbeutel-Elf
+1027|Donut-Muskelprotz
+1028|Erdbeertrank
+1029|Zimt-Gitarrist
+1030|Minz-Plünderer
+1031|Kuchen-Holzfäller
+1032|Zitronen-Macaron
+1033|Schoko-Donut
+1034|Erdbeerkuchen
+1035|Regenbogen-Schneebesen
+1036|Zitronen-Konditor
+1037|Herzbombe
+1038|Schirm-Gelee
+1039|Blatt-Gelee
+1040|Sahne-Gelee
+1041|Nachtgraf
+1042|Nachtsicht-Scharfschütze
+1043|Sternen-Macaron
+1044|Nachtjäger-Bundle
+1045|Gratis fürs Teilen des Spiels
+1046|Sternenheld-Bundle
+1047|Wenn ein Freund deinen Code eingibt und sein erstes Online-Match beendet, bekommt ihr es beide
+1048|Kirschgelee
+1049|Limettengelee
+1050|Traubengelee
+1051|Sodagelee
+1052|Zitronengelee
+1053|Pfirsichgelee
+1054|Erdbeergelee
+1055|Minzgelee
+1056|Dreischichtgelee
+1057|Zitronengelee-Würfel
+1058|Herzgelee
+1059|Karamellpudding
+1060|Cupcake
+1061|Erdbeer-Macaron
+1062|Blaubeer-Macaron
+1063|Windbeutel
+1064|Rosa Donut
+1065|Zimtschnecke
+1066|Schokokuchen
+1067|Sahnehaube
+1068|Blatthut
+1069|Papierschirmchen
+1070|Schokostangen-Antenne
+1071|Bonbon-Haarspange
+1072|Lutscher-Fahne
+1073|Donut-Schwimmring
+1074|Dessertkopf
+1075|Kopfschmuck
+1076|Wurf
+1077|Top-Bundles
+1078|Teilen
+1079|Einladen
+1080|Handfarbe
+1081|Wie Kopf
+1082|„{0}“ freigeschaltet! {1}
+1083|Schließen
+1084|Im Besitz
+1085|Spiel teilen
+1086|Mein Einladungscode  {0}
+1087|(sichtbar nach Serververbindung)
+1088|Kopieren
+1089|Code kopiert
+1090|Code eines Freundes eingeben
+1091|Freundescode eingegeben: Belohnung nach deinem ersten Online-Match
+1092|Text kopiert – schick ihn an Freunde!
+1093|Text kopiert
+1094|Gib zuerst den Code eines Freundes ein
+1095|Server nicht erreichbar, versuch es später
+1096|Wird geprüft …
+1097|Fertig! Nach deinem ersten Online-Match bekommt ihr beide dieses Bundle
+1098|Diesen Code gibt es nicht
+1099|Du kannst nicht deinen eigenen Code eingeben
+1100|Nur neue Spieler (noch kein Online-Match) können einen Code eingeben
+1101|Du hast schon einen Code eingegeben
+1102|Hat nicht geklappt, versuch es später
+1103|Du bist ein Pudding!
+1104|Du bist ein Pudding! Wirst du in 5 s weggetragen, landest du auf dem Teller. Schnell tippen zum Befreien
+1105|Hochgehoben!
+1106|Hilf beim Befreien!
+1107|Gepuddingt! +1
+1108|Karamellgasse
+1109|Gelee-Dessertbar
+1110|Eiscreme-Kühlhaus
+1111|Kuchenbäckerei
+1112|Soda-Kai
+1113|Mitternachts-Bonbonfabrik
+1114|Goldene Puddinghalle
+1115|Bonbonmarkt
+1116|Gummikeller
+1117|Matcha-Platz
+1118|Lavakuchen-Arena
+1119|Schnell tippen zum Wiederbeleben! {0}%
+1120|Standard-Koch

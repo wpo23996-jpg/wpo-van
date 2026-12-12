@@ -962,3 +962,160 @@
 961|Jalokivet
 962|Sano hei ja kutsu peliin!
 963|Lähetä napauttamalla pikaviestiä alla
+964|Chili!
+965|Hile!
+966|Olet vanukas! Napauta nopeasti rimpuillaksesi; täysi palkki = herää samassa paikassa
+967|Mekasotilas
+968|Romunkerääjä
+969|Puunhakkaaja
+970|Ihmissusi
+971|Pölynaamari
+972|Mekan rakettisiivet
+973|Iso selkäkori
+974|Rautakaulus
+975|Rintalaukku
+976|Veitsirintalaukku
+977|Nuija
+978|Mustarautamiekka
+979|Iso kirves
+980|Romunkerääjän veitsi
+981|Robottiterä
+982|Kivikirves
+983|Kaatokirves
+984|Trumpetti
+985|Jättiporkkana
+986|Kitara
+987|Mekan suurkirves
+988|Rautahanko
+989|Köynnöskeihäs
+990|Gatling
+991|Pitkäjousi
+992|Lehtijousi
+993|Raskas varsijousi
+994|Sarvisauva
+995|Loitsukirja
+996|Kultareunainen kirja
+997|Tikat
+998|Kranaatti
+999|Jongleerauspullot
+1000|Jongleerauspallo
+1001|Salaattipallo
+1002|Kultainen malja
+1003|Juomapullo
+1004|Myrkkysieni
+1005|Jalokivi
+1006|Huurrejuoma
+1007|Kurpitsajuoma
+1008|Vispilä
+1009|Pursotinpussi
+1010|Karkkipommi
+1011|Läpinäkyvä mellakkakilpi
+1012|Puuovikilpi
+1013|Värikäs pyöreä kilpi
+1014|Värikäs neliökilpi
+1015|Värikäs piikkikilpi
+1016|Värikäs vaakunakilpi
+1017|Viikinkien pyöreä kilpi
+1018|Kirsikkahyytelösankari
+1019|Limettiavain
+1020|Rypälemaagi
+1021|Vanukasritari
+1022|Macaron-taika
+1023|Limukuski
+1024|Kuppikakkupelle
+1025|Sitruunaninja
+1026|Tuulihattukeiju
+1027|Munkkikorsto
+1028|Mansikkajuoma
+1029|Kanelikitaristi
+1030|Mintturomunkerääjä
+1031|Kakkupuunhakkaaja
+1032|Sitruunamacaron
+1033|Suklaamunkki
+1034|Mansikkakakku
+1035|Sateenkaarivispilä
+1036|Sitruunakondiittori
+1037|Sydänpommi
+1038|Sateenvarjohyytelö
+1039|Lehtihyytelö
+1040|Kermahyytelö
+1041|Yön kreivi
+1042|Pimeänäkötarkka-ampuja
+1043|Tähtimacaron
+1044|Yönmetsästäjä-paketti
+1045|Ilmainen pelin jakamisesta
+1046|Tähtisankari-paketti
+1047|Kun kaveri syöttää koodisi ja pelaa ensimmäisen verkko-ottelunsa, saatte sen molemmat
+1048|Kirsikkahyytelö
+1049|Limettihyytelö
+1050|Rypälehyytelö
+1051|Limuhyytelö
+1052|Sitruunahyytelö
+1053|Persikkahyytelö
+1054|Mansikkahyytelö
+1055|Minttuhyytelö
+1056|Kolmikerroshyytelö
+1057|Sitruunahyytelökuutio
+1058|Sydänhyytelö
+1059|Karamellivanukas
+1060|Kuppikakku
+1061|Mansikkamacaron
+1062|Mustikkamacaron
+1063|Tuulihattu
+1064|Pinkki munkki
+1065|Korvapuusti
+1066|Suklaakakku
+1067|Kermavaahtohuippu
+1068|Lehtihattu
+1069|Paperivarjo
+1070|Suklaatikkuantenni
+1071|Karkkihiussolki
+1072|Tikkarilippu
+1073|Munkkiuimarengas
+1074|Jälkiruokapää
+1075|Päähine
+1076|Heitto
+1077|Suositut paketit
+1078|Jaa
+1079|Kutsu
+1080|Käsien väri
+1081|Kuin pää
+1082|"{0}" avattu! {1}
+1083|Sulje
+1084|Omistettu
+1085|Jaa peli
+1086|Kutsukoodini  {0}
+1087|(näkyy, kun yhteys on muodostettu)
+1088|Kopioi
+1089|Kutsukoodi kopioitu
+1090|Syötä kaverin koodi
+1091|Kaverin koodi syötetty: palkinto ensimmäisen verkko-ottelun jälkeen
+1092|Jakoteksti kopioitu, lähetä se kaverille!
+1093|Teksti kopioitu
+1094|Syötä ensin kaverin kutsukoodi
+1095|Palvelimeen ei saada yhteyttä, yritä myöhemmin
+1096|Tarkistetaan…
+1097|Valmista! Ensimmäisen verkko-ottelusi jälkeen saatte molemmat tämän paketin
+1098|Kutsukoodia ei ole olemassa
+1099|Et voi syöttää omaa koodiasi
+1100|Vain uudet pelaajat (ei verkko-otteluita) voivat syöttää koodin
+1101|Olet jo syöttänyt kutsukoodin
+1102|Ei onnistunut, yritä myöhemmin
+1103|Olet vanukas!
+1104|Olet vanukas! Jos sinut kannetaan pois 5 sekunnissa, päädyt lautaselle. Napauta nopeasti päästäksesi irti
+1105|Nostettu!
+1106|Auta irti!
+1107|Vanukkaaksi! +1
+1108|Karamellikuja
+1109|Hyytelöjälkiruokabaari
+1110|Jäätelöpakastamo
+1111|Kakkuleipomo
+1112|Limulaituri
+1113|Keskiyön karkkitehdas
+1114|Kultainen vanukassali
+1115|Karkkitori
+1116|Viinikumikellari
+1117|Matcha-kenttä
+1118|Laavakakkuareena
+1119|Napauta nopeasti herätäksesi! {0}%
+1120|Oletuskokki

@@ -962,3 +962,160 @@
 961|Ricarica gemme
 962|Saluta e organizza una partita!
 963|Tocca un messaggio rapido qui sotto per inviarlo
+964|Peperoncino!
+965|Granita!
+966|Sei un budino! Tocca veloce per divincolarti; barra piena = rinasci sul posto
+967|Soldato meca
+968|Raccattatore
+969|Taglialegna
+970|Lupo mannaro
+971|Maschera antipolvere
+972|Ali propulsori meca
+973|Gerla grande
+974|Collare di ferro
+975|Borsello da petto
+976|Borsello con coltello
+977|Mazza ferrata
+978|Spada di ferro nero
+979|Grande ascia
+980|Coltello da raccattatore
+981|Lama robot
+982|Ascia di pietra
+983|Ascia da taglialegna
+984|Tromba
+985|Carota gigante
+986|Chitarra
+987|Grande ascia meca
+988|Forcone di ferro
+989|Lancia di liana
+990|Gatling
+991|Arco lungo
+992|Arco di foglia
+993|Balestra pesante
+994|Bastone di corna
+995|Libro di incantesimi
+996|Libro dorato
+997|Freccette
+998|Granata
+999|Bottiglie da giocoliere
+1000|Palla da giocoliere
+1001|Palla di lattuga
+1002|Calice d'oro
+1003|Borraccia
+1004|Fungo velenoso
+1005|Gemma
+1006|Pozione di gelo
+1007|Pozione di zucca
+1008|Frusta
+1009|Sac à poche
+1010|Bomba caramella
+1011|Scudo antisommossa
+1012|Scudo porta di legno
+1013|Scudo tondo colorato
+1014|Scudo quadrato colorato
+1015|Scudo chiodato colorato
+1016|Scudo araldico colorato
+1017|Scudo tondo vichingo
+1018|Eroe Gelatina Ciliegia
+1019|Chiave Lime
+1020|Mago Uva
+1021|Cavaliere Budino
+1022|Magia Macaron
+1023|Pilota Soda
+1024|Clown Cupcake
+1025|Ninja Limone
+1026|Folletto Bignè
+1027|Muscoloso Ciambella
+1028|Pozione Fragola
+1029|Chitarrista Cannella
+1030|Raccattatore Menta
+1031|Taglialegna Torta
+1032|Macaron al limone
+1033|Ciambella al cioccolato
+1034|Torta alle fragole
+1035|Frusta Arcobaleno
+1036|Pasticcere Limone
+1037|Bomba Cuore
+1038|Gelatina Ombrello
+1039|Gelatina Foglia
+1040|Gelatina Panna
+1041|Conte della Notte
+1042|Cecchino a visione notturna
+1043|Macaron Stellare
+1044|Pacchetto Cacciatore Notturno
+1045|Gratis condividendo il gioco
+1046|Pacchetto Eroe Stellare
+1047|Quando un amico inserisce il tuo codice e finisce la prima partita online, lo ricevete entrambi
+1048|Gelatina ciliegia
+1049|Gelatina lime
+1050|Gelatina uva
+1051|Gelatina soda
+1052|Gelatina limone
+1053|Gelatina pesca
+1054|Gelatina fragola
+1055|Gelatina menta
+1056|Gelatina a tre strati
+1057|Cubo di gelatina al limone
+1058|Gelatina cuore
+1059|Crème caramel
+1060|Cupcake
+1061|Macaron alla fragola
+1062|Macaron al mirtillo
+1063|Bignè
+1064|Ciambella glassa rosa
+1065|Girella alla cannella
+1066|Torta al cioccolato
+1067|Ciuffo di panna
+1068|Cappello di foglia
+1069|Ombrellino di carta
+1070|Antenna di cioccolato
+1071|Fermaglio caramella
+1072|Bandiera lecca-lecca
+1073|Salvagente ciambella
+1074|Testa dolce
+1075|Copricapo
+1076|Lancio
+1077|Pacchetti in evidenza
+1078|Condividi
+1079|Invita
+1080|Colore mani
+1081|Come la testa
+1082|«{0}» sbloccato! {1}
+1083|Chiudi
+1084|Posseduto
+1085|Condividi il gioco
+1086|Il mio codice invito  {0}
+1087|(visibile dopo la connessione)
+1088|Copia
+1089|Codice copiato
+1090|Inserisci il codice di un amico
+1091|Codice amico inserito: premio dopo la prima partita online
+1092|Testo copiato, mandalo a un amico!
+1093|Testo copiato
+1094|Prima inserisci il codice di un amico
+1095|Server non raggiungibile, riprova più tardi
+1096|Verifica in corso…
+1097|Fatto! Dopo la tua prima partita online ricevete entrambi questo pacchetto
+1098|Questo codice non esiste
+1099|Non puoi usare il tuo codice
+1100|Solo i nuovi giocatori (senza partite online) possono inserirlo
+1101|Hai già inserito un codice invito
+1102|Non è riuscito, riprova più tardi
+1103|Sei un budino!
+1104|Sei un budino! Se ti portano via entro 5 s finisci nel piatto. Tocca veloce per liberarti
+1105|Preso!
+1106|Aiutalo a liberarsi!
+1107|Budino fatto! +1
+1108|Vicolo Caramello
+1109|Bancone Dolci Gelatina
+1110|Cella dei Gelati
+1111|Forno delle Torte
+1112|Molo Soda
+1113|Fabbrica di Caramelle di Mezzanotte
+1114|Sala del Budino d'Oro
+1115|Mercato delle Caramelle
+1116|Cantina delle Gommose
+1117|Campo Matcha
+1118|Arena Tortino Fondente
+1119|Tocca veloce per rinascere! {0}%
+1120|Chef predefinito

@@ -962,3 +962,160 @@
 961|Isi Permata
 962|Tegur dan ajak main sekali!
 963|Ketik mesej pantas di bawah untuk hantar
+964|Cili!
+965|Ais Kisar!
+966|Anda jadi puding! Ketuk skrin pantas untuk meronta; bar penuh = hidup semula di tempat
+967|Askar Meka
+968|Pemungut Sampah
+969|Penebang Kayu
+970|Serigala Jadian
+971|Topeng Habuk
+972|Sayap Jet Meka
+973|Bakul Besar
+974|Kolar Besi
+975|Beg Dada
+976|Beg Dada Berpisau
+977|Cokmar Berduri
+978|Pedang Besi Hitam
+979|Kapak Besar
+980|Pisau Pemungut
+981|Bilah Robot
+982|Kapak Batu
+983|Kapak Penebang
+984|Trompet
+985|Lobak Merah Gergasi
+986|Gitar
+987|Kapak Gergasi Meka
+988|Serampang Besi
+989|Lembing Akar
+990|Gatling
+991|Busur Panjang
+992|Busur Daun
+993|Busur Silang Berat
+994|Tongkat Tanduk
+995|Buku Mantera
+996|Buku Bertepi Emas
+997|Dart
+998|Bom Tangan
+999|Botol Juggling
+1000|Bola Juggling
+1001|Bola Salad
+1002|Piala Emas
+1003|Botol Air
+1004|Cendawan Beracun
+1005|Permata
+1006|Ramuan Fros
+1007|Ramuan Labu
+1008|Pemukul Telur
+1009|Beg Krim
+1010|Bom Gula-gula
+1011|Perisai Lutsinar
+1012|Perisai Pintu Kayu
+1013|Perisai Bulat Berwarna
+1014|Perisai Segi Empat Berwarna
+1015|Perisai Berduri Berwarna
+1016|Perisai Lambang Berwarna
+1017|Perisai Bulat Viking
+1018|Wira Jeli Ceri
+1019|Sepana Limau Nipis
+1020|Ahli Sihir Anggur
+1021|Kesatria Puding
+1022|Sihir Makaron
+1023|Pemandu Soda
+1024|Badut Kek Cawan
+1025|Ninja Lemon
+1026|Pari-pari Pof
+1027|Donut Sasa
+1028|Ramuan Strawberi
+1029|Pemain Gitar Kayu Manis
+1030|Pemungut Pudina
+1031|Penebang Kek
+1032|Makaron Lemon
+1033|Donut Coklat
+1034|Kek Strawberi
+1035|Pemukul Pelangi
+1036|Penghias Lemon
+1037|Bom Hati
+1038|Jeli Payung
+1039|Jeli Daun
+1040|Jeli Krim
+1041|Bangsawan Malam
+1042|Penembak Tepat Malam
+1043|Makaron Bintang
+1044|Pakej Pemburu Malam
+1045|Percuma dengan berkongsi permainan
+1046|Pakej Wira Bintang
+1047|Apabila rakan masukkan kod anda dan main perlawanan dalam talian pertamanya, kamu berdua dapat
+1048|Jeli Ceri
+1049|Jeli Limau Nipis
+1050|Jeli Anggur
+1051|Jeli Soda
+1052|Jeli Lemon
+1053|Jeli Pic
+1054|Jeli Strawberi
+1055|Jeli Pudina
+1056|Jeli Tiga Lapis
+1057|Kiub Jeli Lemon
+1058|Jeli Hati
+1059|Puding Karamel
+1060|Kek Cawan
+1061|Makaron Strawberi
+1062|Makaron Beri Biru
+1063|Pof Krim
+1064|Donut Merah Jambu
+1065|Roti Kayu Manis
+1066|Kek Coklat
+1067|Topi Krim
+1068|Topi Daun
+1069|Payung Kertas
+1070|Antena Batang Coklat
+1071|Klip Gula-gula
+1072|Bendera Lolipop
+1073|Pelampung Donut
+1074|Kepala Pencuci Mulut
+1075|Hiasan Kepala
+1076|Baling
+1077|Pakej Pilihan
+1078|Kongsi
+1079|Jemput
+1080|Warna Tangan
+1081|Sama dengan Kepala
+1082|"{0}" dibuka! {1}
+1083|Tutup
+1084|Dimiliki
+1085|Kongsi Permainan
+1086|Kod jemputan saya  {0}
+1087|(dipaparkan selepas bersambung)
+1088|Salin
+1089|Kod disalin
+1090|Masukkan kod rakan
+1091|Kod rakan dimasukkan: ganjaran selepas perlawanan dalam talian pertama
+1092|Teks kongsi disalin, hantar kepada rakan!
+1093|Teks disalin
+1094|Masukkan kod rakan dahulu
+1095|Tidak dapat sambung ke pelayan, cuba lagi nanti
+1096|Menyemak…
+1097|Siap! Selepas perlawanan dalam talian pertama, kamu berdua dapat pakej ini
+1098|Kod itu tidak wujud
+1099|Tidak boleh guna kod sendiri
+1100|Hanya pemain baharu (belum main dalam talian) boleh masukkan kod
+1101|Anda sudah memasukkan kod jemputan
+1102|Tidak berjaya, cuba lagi nanti
+1103|Anda jadi puding!
+1104|Anda jadi puding! Jika diangkut pergi dalam 5 saat, anda masuk pinggan. Ketuk pantas untuk lepas
+1105|Diangkat!
+1106|Bantu lepaskan!
+1107|Puding! +1
+1108|Lorong Karamel
+1109|Bar Pencuci Mulut Jeli
+1110|Bilik Sejuk Aiskrim
+1111|Kedai Roti Kek
+1112|Jeti Soda
+1113|Kilang Gula-gula Tengah Malam
+1114|Dewan Puding Emas
+1115|Pasar Gula-gula
+1116|Bilik Bawah Tanah Gula Getah
+1117|Padang Matcha
+1118|Arena Kek Lava
+1119|Ketuk pantas untuk hidup semula! {0}%
+1120|Cef Lalai

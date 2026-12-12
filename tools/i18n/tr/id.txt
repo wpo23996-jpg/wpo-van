@@ -962,3 +962,160 @@
 961|Isi Permata
 962|Sapa dan ajak main bareng!
 963|Ketuk pesan cepat di bawah untuk mengirim
+964|Cabai!
+965|Es Serut!
+966|Kamu jadi puding! Ketuk layar cepat untuk meronta; bar penuh = bangkit di tempat
+967|Prajurit Meka
+968|Pemulung
+969|Penebang Kayu
+970|Manusia Serigala
+971|Masker Debu
+972|Sayap Jet Meka
+973|Keranjang Besar
+974|Kerah Besi
+975|Tas Dada
+976|Tas Dada Berpisau
+977|Gada Berduri
+978|Pedang Besi Hitam
+979|Kapak Besar
+980|Pisau Pemulung
+981|Bilah Robot
+982|Kapak Batu
+983|Kapak Penebang
+984|Terompet
+985|Wortel Raksasa
+986|Gitar
+987|Kapak Raksasa Meka
+988|Garpu Besi
+989|Tombak Sulur
+990|Gatling
+991|Busur Panjang
+992|Busur Daun
+993|Busur Silang Berat
+994|Tongkat Tanduk
+995|Buku Mantra
+996|Buku Bertepi Emas
+997|Panah Lempar
+998|Granat
+999|Botol Juggling
+1000|Bola Juggling
+1001|Bola Selada
+1002|Piala Emas
+1003|Botol Minum
+1004|Jamur Beracun
+1005|Permata
+1006|Ramuan Es
+1007|Ramuan Labu
+1008|Pengocok Telur
+1009|Kantong Krim
+1010|Bom Permen
+1011|Perisai Bening
+1012|Perisai Pintu Kayu
+1013|Perisai Bundar Warna-warni
+1014|Perisai Kotak Warna-warni
+1015|Perisai Duri Warna-warni
+1016|Perisai Lambang Warna-warni
+1017|Perisai Bundar Viking
+1018|Pahlawan Jeli Ceri
+1019|Kunci Limau
+1020|Penyihir Anggur
+1021|Ksatria Puding
+1022|Sihir Makaron
+1023|Pengemudi Soda
+1024|Badut Cupcake
+1025|Ninja Lemon
+1026|Peri Sus
+1027|Donat Kekar
+1028|Ramuan Stroberi
+1029|Gitaris Kayu Manis
+1030|Pemulung Mint
+1031|Penebang Kue
+1032|Makaron Lemon
+1033|Donat Cokelat
+1034|Kue Stroberi
+1035|Pengocok Pelangi
+1036|Pembuat Hias Lemon
+1037|Bom Hati
+1038|Jeli Payung
+1039|Jeli Daun
+1040|Jeli Krim
+1041|Bangsawan Malam
+1042|Penembak Jitu Malam
+1043|Makaron Bintang
+1044|Paket Pemburu Malam
+1045|Gratis dengan membagikan game
+1046|Paket Pahlawan Bintang
+1047|Saat teman memasukkan kodemu dan main laga online pertamanya, kalian berdua dapat
+1048|Jeli Ceri
+1049|Jeli Limau
+1050|Jeli Anggur
+1051|Jeli Soda
+1052|Jeli Lemon
+1053|Jeli Persik
+1054|Jeli Stroberi
+1055|Jeli Mint
+1056|Jeli Tiga Lapis
+1057|Kubus Jeli Lemon
+1058|Jeli Hati
+1059|Puding Karamel
+1060|Cupcake
+1061|Makaron Stroberi
+1062|Makaron Bluberi
+1063|Kue Sus
+1064|Donat Merah Muda
+1065|Roti Kayu Manis
+1066|Kue Cokelat
+1067|Topi Krim
+1068|Topi Daun
+1069|Payung Kertas
+1070|Antena Batang Cokelat
+1071|Jepit Permen
+1072|Bendera Lolipop
+1073|Pelampung Donat
+1074|Kepala Hidangan Penutup
+1075|Hiasan Kepala
+1076|Lempar
+1077|Paket Pilihan
+1078|Bagikan
+1079|Undang
+1080|Warna Tangan
+1081|Sama dengan Kepala
+1082|"{0}" terbuka! {1}
+1083|Tutup
+1084|Dimiliki
+1085|Bagikan Game
+1086|Kode undanganku  {0}
+1087|(muncul setelah terhubung)
+1088|Salin
+1089|Kode disalin
+1090|Masukkan kode teman
+1091|Kode teman dimasukkan: hadiah setelah laga online pertamamu
+1092|Teks bagikan disalin, kirim ke teman!
+1093|Teks disalin
+1094|Masukkan kode teman dulu
+1095|Tak bisa terhubung ke server, coba lagi nanti
+1096|Memeriksa…
+1097|Selesai! Setelah laga online pertamamu, kalian berdua dapat paket ini
+1098|Kode itu tidak ada
+1099|Tidak bisa memakai kodemu sendiri
+1100|Hanya pemain baru (belum pernah main online) yang bisa memasukkan kode
+1101|Kamu sudah memasukkan kode undangan
+1102|Gagal, coba lagi nanti
+1103|Kamu jadi puding!
+1104|Kamu jadi puding! Jika dibawa pergi dalam 5 detik, kamu masuk piring. Ketuk cepat untuk lepas
+1105|Terangkat!
+1106|Bantu lepaskan!
+1107|Puding! +1
+1108|Gang Karamel
+1109|Bar Hidangan Jeli
+1110|Gudang Es Krim
+1111|Toko Roti Kue
+1112|Dermaga Soda
+1113|Pabrik Permen Tengah Malam
+1114|Aula Puding Emas
+1115|Pasar Permen
+1116|Gudang Jeli Kenyal
+1117|Lapangan Matcha
+1118|Arena Kue Lava
+1119|Ketuk cepat untuk bangkit! {0}%
+1120|Koki Bawaan

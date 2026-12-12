@@ -962,3 +962,160 @@
 961|Edelsteiner
 962|Si hei og bli med på en kamp!
 963|Trykk på en hurtigmelding under for å sende
+964|Chili!
+965|Slush!
+966|Du er en pudding! Trykk fort for å sprelle; full stolpe = gjenoppliving på stedet
+967|Mekasoldat
+968|Skraplesanker
+969|Tømmerhogger
+970|Varulv
+971|Støvmaske
+972|Mekarakettvinger
+973|Stor kiep
+974|Jernkrage
+975|Brystveske
+976|Brystveske med kniv
+977|Morgenstjerne
+978|Svartjernsverd
+979|Stor øks
+980|Sankekniv
+981|Robotblad
+982|Steinøks
+983|Felleøks
+984|Trompet
+985|Kjempegulrot
+986|Gitar
+987|Mekastorøks
+988|Jerngreip
+989|Rankespyd
+990|Gatling
+991|Langbue
+992|Bladbue
+993|Tung armbrøst
+994|Geviststav
+995|Trylleformelbok
+996|Gullkantet bok
+997|Dartpiler
+998|Granat
+999|Sjongleringsflasker
+1000|Sjongleringsball
+1001|Salatball
+1002|Gullbeger
+1003|Feltflaske
+1004|Giftsopp
+1005|Edelstein
+1006|Frosteliksir
+1007|Gresskareliksir
+1008|Visp
+1009|Sprøytepose
+1010|Godterbombe
+1011|Gjennomsiktig opprørsskjold
+1012|Tredørsskjold
+1013|Fargerikt rundt skjold
+1014|Fargerikt firkantskjold
+1015|Fargerikt piggskjold
+1016|Fargerikt våpenskjold
+1017|Vikingrundskjold
+1018|Kirsebærgelé-helt
+1019|Limenøkkel
+1020|Druemagiker
+1021|Puddingridder
+1022|Makronmagi
+1023|Brussjåfør
+1024|Cupcake-klovn
+1025|Sitronninja
+1026|Vannbakkelsalv
+1027|Smultringmuskel
+1028|Jordbæreliksir
+1029|Kanelgitarist
+1030|Mynteskraplesanker
+1031|Kaketømmerhogger
+1032|Sitronmakron
+1033|Sjokoladesmultring
+1034|Jordbærkake
+1035|Regnbuevisper
+1036|Sitronkonditor
+1037|Hjertebombe
+1038|Paraplygelé
+1039|Bladgelé
+1040|Kremgelé
+1041|Nattgreve
+1042|Nattsyn-snikskytter
+1043|Stjernemakron
+1044|Nattjeger-pakke
+1045|Gratis for å dele spillet
+1046|Stjernehelt-pakken
+1047|Når en venn skriver inn koden din og spiller sin første nettkamp, får dere den begge
+1048|Kirsebærgelé
+1049|Limegelé
+1050|Druegelé
+1051|Brusgelé
+1052|Sitrongelé
+1053|Ferskengelé
+1054|Jordbærgelé
+1055|Myntegelé
+1056|Trelagsgelé
+1057|Sitrongelé-terning
+1058|Hjertegelé
+1059|Karamellpudding
+1060|Cupcake
+1061|Jordbærmakron
+1062|Blåbærmakron
+1063|Vannbakkels
+1064|Rosa smultring
+1065|Kanelbolle
+1066|Sjokoladekake
+1067|Kremtopp
+1068|Bladhatt
+1069|Papirparaply
+1070|Sjokoladestang-antenne
+1071|Godterihårspenne
+1072|Kjærlighet-på-pinne-flagg
+1073|Smultring-badering
+1074|Desserthode
+1075|Hodepynt
+1076|Kast
+1077|Utvalgte pakker
+1078|Del
+1079|Inviter
+1080|Håndfarge
+1081|Som hodet
+1082|«{0}» låst opp! {1}
+1083|Lukk
+1084|Eid
+1085|Del spillet
+1086|Min invitasjonskode  {0}
+1087|(vises når du er tilkoblet)
+1088|Kopier
+1089|Kode kopiert
+1090|Skriv inn en venns kode
+1091|Vennekode skrevet inn: belønning etter din første nettkamp
+1092|Delingstekst kopiert, send den til en venn!
+1093|Tekst kopiert
+1094|Skriv inn en venns kode først
+1095|Får ikke kontakt med serveren, prøv senere
+1096|Sjekker …
+1097|Ferdig! Etter din første nettkamp får dere begge denne pakken
+1098|Den koden finnes ikke
+1099|Du kan ikke bruke din egen kode
+1100|Bare nye spillere (ingen nettkamper ennå) kan skrive inn en kode
+1101|Du har allerede skrevet inn en kode
+1102|Det gikk ikke, prøv senere
+1103|Du er en pudding!
+1104|Du er en pudding! Blir du båret bort innen 5 s, havner du på tallerkenen. Trykk fort for å komme løs
+1105|Løftet opp!
+1106|Hjelp å komme løs!
+1107|Pudding! +1
+1108|Karamellsmuget
+1109|Gelédessertbaren
+1110|Iskremfryseren
+1111|Kakebakeriet
+1112|Brusbrygga
+1113|Midnattsgodterifabrikken
+1114|Den gylne puddingsalen
+1115|Godterimarkedet
+1116|Gummikjelleren
+1117|Matchabanen
+1118|Lavakake-arenaen
+1119|Trykk fort for å gjenopplives! {0}%
+1120|Standardkokk

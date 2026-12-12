@@ -351,6 +351,8 @@ func _build_top() -> void:
 	frame.add_child(back)
 	var title := _label("捏角色", 40, Color(1, 1, 1), 10)
 	title.position = Vector2(104, 6)
+	title.set_meta("zl_maxw", 124.0)   # 外语长了缩字，别压到右边的“试做”牌
+	title.set_meta("zl_minf", 0.45)
 	frame.add_child(title)
 	var tag := _label("试做", 16, INK, 0)
 	var tp := Panel.new()
@@ -390,6 +392,9 @@ func _build_tabs() -> void:
 		var w: float = 136.0 if String(t[1]).length() > 3 else 112.0
 		var b := _btn(String(t[1]), Vector2(w, 46), SLATE, 20, -0.12, 5)
 		b.position = Vector2(x, y)
+		b.set_meta("zl_maxw", w - 12.0)   # 外语长了缩字，按钮不撑宽压到隔壁
+		b.set_meta("zl_w0", w)
+		b.set_meta("zl_minf", 0.45)
 		b.pressed.connect(_show_tab.bind(String(t[0])))
 		frame.add_child(b)
 		tab_btns[t[0]] = b
@@ -538,6 +543,8 @@ func _card(cat: String, id: String, text: String, size: Vector2, on: bool, block
 		tp.size = Vector2(70, 26)
 		tp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tag.size = Vector2(70, 24)
+		tag.set_meta("zl_maxw", 64.0)
+		tag.set_meta("zl_w0", 70.0)
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		tp.add_child(tag)

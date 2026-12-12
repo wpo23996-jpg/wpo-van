@@ -962,3 +962,160 @@
 961|Gemmes
 962|Dis bonjour et lance une partie !
 963|Touche un message rapide ci-dessous pour l’envoyer
+964|Piment !
+965|Granité !
+966|Tu es un flan ! Tapote vite pour te débattre ; jauge pleine = tu reviens sur place
+967|Soldat méca
+968|Récupérateur
+969|Bûcheron
+970|Loup-garou
+971|Masque anti-poussière
+972|Ailes propulseurs méca
+973|Grande hotte
+974|Col de fer
+975|Pochette de poitrine
+976|Pochette à couteau
+977|Masse d'armes
+978|Épée de fer noir
+979|Grande hache
+980|Couteau de récup
+981|Lame robot
+982|Hache de pierre
+983|Hache de bûcheron
+984|Trompette
+985|Carotte géante
+986|Guitare
+987|Grande hache méca
+988|Fourche de fer
+989|Lance de liane
+990|Gatling
+991|Arc long
+992|Arc feuille
+993|Arbalète lourde
+994|Bâton en bois de cerf
+995|Grimoire
+996|Livre doré
+997|Fléchettes
+998|Grenade
+999|Bouteilles de jonglage
+1000|Balle de jonglage
+1001|Boule de laitue
+1002|Coupe dorée
+1003|Gourde
+1004|Champignon vénéneux
+1005|Gemme
+1006|Potion de givre
+1007|Potion citrouille
+1008|Fouet
+1009|Poche à douille
+1010|Bombe bonbon
+1011|Bouclier anti-émeute
+1012|Bouclier porte en bois
+1013|Bouclier rond coloré
+1014|Bouclier carré coloré
+1015|Bouclier à pointes coloré
+1016|Bouclier blason coloré
+1017|Bouclier rond viking
+1018|Héros Gelée Cerise
+1019|Clé Citron Vert
+1020|Mage Raisin
+1021|Chevalier Flan
+1022|Magie Macaron
+1023|Pilote Soda
+1024|Clown Cupcake
+1025|Ninja Citron
+1026|Lutin Chou
+1027|Costaud Donut
+1028|Potion Fraise
+1029|Guitariste Cannelle
+1030|Récup Menthe
+1031|Bûcheron Gâteau
+1032|Macaron Citron
+1033|Donut Chocolat
+1034|Gâteau Fraise
+1035|Fouetteur Arc-en-ciel
+1036|Pâtissier Citron
+1037|Bombe Cœur
+1038|Gelée Parapluie
+1039|Gelée Feuille
+1040|Gelée Crème
+1041|Comte de la Nuit
+1042|Sniper Vision Nocturne
+1043|Macaron Stellaire
+1044|Pack Chasseur nocturne
+1045|Offert en partageant le jeu
+1046|Pack Héros stellaire
+1047|Quand un ami entre ton code et finit sa première partie en ligne, vous le recevez tous les deux
+1048|Gelée cerise
+1049|Gelée citron vert
+1050|Gelée raisin
+1051|Gelée soda
+1052|Gelée citron
+1053|Gelée pêche
+1054|Gelée fraise
+1055|Gelée menthe
+1056|Gelée trois couches
+1057|Cube de gelée citron
+1058|Gelée cœur
+1059|Flan caramel
+1060|Cupcake
+1061|Macaron fraise
+1062|Macaron myrtille
+1063|Chou à la crème
+1064|Donut glaçage rose
+1065|Roulé cannelle
+1066|Gâteau chocolat
+1067|Chantilly
+1068|Chapeau feuille
+1069|Ombrelle en papier
+1070|Antenne bâton chocolat
+1071|Barrette bonbon
+1072|Fanion sucette
+1073|Bouée donut
+1074|Tête dessert
+1075|Couvre-chef
+1076|Lancer
+1077|Packs à la une
+1078|Partage
+1079|Invite
+1080|Couleur des mains
+1081|Comme la tête
+1082|« {0} » débloqué ! {1}
+1083|Fermer
+1084|Possédé
+1085|Partager le jeu
+1086|Mon code d'invitation  {0}
+1087|(affiché une fois connecté)
+1088|Copier
+1089|Code copié
+1090|Entrer le code d'un ami
+1091|Code d'ami entré : cadeau après ta première partie en ligne
+1092|Texte copié, envoie-le à un ami !
+1093|Texte copié
+1094|Entre d'abord le code d'un ami
+1095|Serveur injoignable, réessaie plus tard
+1096|Vérification…
+1097|C'est fait ! Après ta première partie en ligne, vous recevez tous les deux ce pack
+1098|Ce code n'existe pas
+1099|Tu ne peux pas entrer ton propre code
+1100|Seuls les nouveaux joueurs (sans partie en ligne) peuvent entrer un code
+1101|Tu as déjà entré un code
+1102|Échec, réessaie plus tard
+1103|Tu es un flan !
+1104|Tu es un flan ! Emporté dans les 5 s, tu finis dans l'assiette. Tapote vite pour t'échapper
+1105|Attrapé !
+1106|Aide-le !
+1107|Flan réussi ! +1
+1108|Ruelle Caramel
+1109|Bar à desserts Gelée
+1110|Chambre froide Glace
+1111|Pâtisserie Gâteau
+1112|Quai Soda
+1113|Usine de bonbons de minuit
+1114|Salle du Flan doré
+1115|Marché aux bonbons
+1116|Cave à gommes
+1117|Terrain Matcha
+1118|Arène Fondant
+1119|Tapote vite pour revenir ! {0}%
+1120|Chef par défaut

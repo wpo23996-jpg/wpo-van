@@ -962,3 +962,160 @@
 961|Edelstenen
 962|Zeg hoi en speel samen een potje!
 963|Tik hieronder op een snelbericht om te sturen
+964|Peper!
+965|Slush!
+966|Je bent een pudding! Tik snel om te spartelen; volle balk = ter plekke herleven
+967|Mecha-soldaat
+968|Sprokkelaar
+969|Houthakker
+970|Weerwolf
+971|Stofmasker
+972|Mecha-stuwvleugels
+973|Grote draagmand
+974|IJzeren kraag
+975|Borsttasje
+976|Borsttas met mes
+977|Knots
+978|Zwartijzeren zwaard
+979|Grote bijl
+980|Sprokkelmes
+981|Robotkling
+982|Stenen bijl
+983|Kapbijl
+984|Trompet
+985|Reuzenwortel
+986|Gitaar
+987|Mecha-strijdbijl
+988|IJzeren hooivork
+989|Rankspeer
+990|Gatling
+991|Handboog
+992|Bladboog
+993|Zware kruisboog
+994|Geweistaf
+995|Spreukenboek
+996|Goudrandboek
+997|Dartpijlen
+998|Granaat
+999|Jongleerflessen
+1000|Jongleerbal
+1001|Slabal
+1002|Gouden beker
+1003|Veldfles
+1004|Giftige paddenstoel
+1005|Edelsteen
+1006|Vorstdrankje
+1007|Pompoendrankje
+1008|Garde
+1009|Spuitzak
+1010|Snoepbom
+1011|Doorzichtig oproerschild
+1012|Houten-deurschild
+1013|Kleurig rond schild
+1014|Kleurig vierkant schild
+1015|Kleurig stekelschild
+1016|Kleurig wapenschild
+1017|Viking-rondschild
+1018|Kersengelei-held
+1019|Limoensleutel
+1020|Druivenmagiër
+1021|Puddingridder
+1022|Macaronmagie
+1023|Frisdrankcoureur
+1024|Cupcake-clown
+1025|Citroenninja
+1026|Soesjeself
+1027|Donut-krachtpatser
+1028|Aardbeiendrankje
+1029|Kaneelgitarist
+1030|Muntsprokkelaar
+1031|Taarthouthakker
+1032|Citroenmacaron
+1033|Chocoladedonut
+1034|Aardbeientaart
+1035|Regenbooggarde
+1036|Citroenbanketbakker
+1037|Hartbom
+1038|Paraplugelei
+1039|Bladgelei
+1040|Roomgelei
+1041|Graaf van de Nacht
+1042|Nachtzicht-sluipschutter
+1043|Sterrenmacaron
+1044|Nachtjager-bundel
+1045|Gratis voor het delen van de game
+1046|Sterrenheld-bundel
+1047|Als een vriend je code invult en zijn eerste online potje speelt, krijgen jullie hem allebei
+1048|Kersengelei
+1049|Limoengelei
+1050|Druivengelei
+1051|Frisdrankgelei
+1052|Citroengelei
+1053|Perzikgelei
+1054|Aardbeiengelei
+1055|Muntgelei
+1056|Drielaagse gelei
+1057|Citroengelei-blokje
+1058|Hartgelei
+1059|Karamelpudding
+1060|Cupcake
+1061|Aardbeienmacaron
+1062|Bosbessenmacaron
+1063|Roomsoes
+1064|Roze donut
+1065|Kaneelbroodje
+1066|Chocoladetaart
+1067|Slagroomtopje
+1068|Bladhoed
+1069|Papieren parasolletje
+1070|Chocostaaf-antenne
+1071|Snoephaarspeld
+1072|Lollyvaantje
+1073|Donut-zwemband
+1074|Desserthoofd
+1075|Hoofddeksel
+1076|Werpen
+1077|Uitgelichte bundels
+1078|Delen
+1079|Uitnodigen
+1080|Handkleur
+1081|Zoals hoofd
+1082|'{0}' ontgrendeld! {1}
+1083|Sluiten
+1084|In bezit
+1085|Game delen
+1086|Mijn uitnodigingscode  {0}
+1087|(zichtbaar na verbinding)
+1088|Kopiëren
+1089|Code gekopieerd
+1090|Code van een vriend invullen
+1091|Vriendcode ingevuld: beloning na je eerste online potje
+1092|Deeltekst gekopieerd, stuur hem naar een vriend!
+1093|Tekst gekopieerd
+1094|Vul eerst de code van een vriend in
+1095|Kan server niet bereiken, probeer het later
+1096|Controleren…
+1097|Klaar! Na je eerste online potje krijgen jullie allebei deze bundel
+1098|Die code bestaat niet
+1099|Je kunt je eigen code niet invullen
+1100|Alleen nieuwe spelers (nog geen online potje) kunnen een code invullen
+1101|Je hebt al een code ingevuld
+1102|Niet gelukt, probeer het later
+1103|Je bent een pudding!
+1104|Je bent een pudding! Word je binnen 5 s weggedragen, dan beland je op het bord. Tik snel om los te komen
+1105|Opgetild!
+1106|Help bevrijden!
+1107|Gepudd! +1
+1108|Karamelsteeg
+1109|Gelei-dessertbar
+1110|IJsvriezer
+1111|Taartbakkerij
+1112|Frisdrankkade
+1113|Middernacht-snoepfabriek
+1114|Gouden Puddingzaal
+1115|Snoepmarkt
+1116|Gummykelder
+1117|Matchaveld
+1118|Lavataart-arena
+1119|Tik snel om te herleven! {0}%
+1120|Standaardchef
