@@ -956,7 +956,7 @@
 955|Zurück zu Einstellungen
 956|Helden
 957|Goldener Wackel-Skin
-958|Ab Lv.%d: Goldener Wackel-Skin
+958|Ab Lv.{0}: Goldener Wackel-Skin
 959|Wartet …
 960|Freunde einladen
 961|Edelsteine

@@ -956,7 +956,7 @@
 955|Back to Settings
 956|Heroes
 957|Golden Jelly Skin
-958|Unlocks at Lv.%d: Golden Jelly Skin
+958|Unlocks at Lv.{0}: Golden Jelly Skin
 959|Waiting…
 960|Invite Friends
 961|Gem Top-up

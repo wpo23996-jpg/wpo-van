@@ -956,7 +956,7 @@
 955|Quay lại cài đặt
 956|Anh hùng
 957|Trang phục Thạch Vàng
-958|Mở khóa ở Lv.%d: Trang phục Thạch Vàng
+958|Mở khóa ở Lv.{0}: Trang phục Thạch Vàng
 959|Đang chờ…
 960|Mời bạn bè
 961|Nạp đá quý

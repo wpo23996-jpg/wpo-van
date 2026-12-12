@@ -956,7 +956,7 @@
 955|Ayarlara Dön
 956|Kahramanlar
 957|Altın Jöle Kostümü
-958|Lv.%d'de açılır: Altın Jöle Kostümü
+958|Lv.{0}'de açılır: Altın Jöle Kostümü
 959|Bekleniyor…
 960|Arkadaş Davet Et
 961|Mücevher Yükle

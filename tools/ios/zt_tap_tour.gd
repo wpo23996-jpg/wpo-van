@@ -283,7 +283,7 @@ func _find(want: String, nth: int) -> Control:
 	if hits.is_empty():
 		return null
 	# 文字完全一样的优先（「好友」不要点到「推荐好友」）
-	var exact: Array = hits.filter(func(h): return String(h.get("text")).strip_edges() == want)
+	var exact: Array = hits.filter(func(h): return String(h.get("text")).strip_edges() == want or _shown(h).strip_edges() == want)
 	if not exact.is_empty():
 		hits = exact
 	if nth > 0:
@@ -295,10 +295,25 @@ func _collect(n: Node, want: String, hits: Array) -> void:
 	if n is Control:
 		var c: Control = n
 		var t = c.get("text")
-		if t is String and String(t).find(want) >= 0 and _visible(c):
+		if t is String and (String(t).find(want) >= 0 or _shown(c).find(want) >= 0) and _visible(c):
 			hits.append(c)
 	for ch in n.get_children():
 		_collect(ch, want, hits)
+
+
+# 屏幕上实际显示的字（自动翻译开着时 text 是原文，显示的是译文，比如简体中文界面的改名）
+func _shown(c: Control) -> String:
+	var t = c.get("text")
+	if not (t is String):
+		return ""
+	# 果冻皮肤把「×」关闭键换成了红叉软糖图（文字清空），当成「×」
+	if String(t) == "" and c is Button:
+		for ch in c.get_children():
+			if ch is TextureRect and (ch as TextureRect).texture != null and (ch as TextureRect).texture.resource_path.ends_with("btn_close.png"):
+				return "×"
+	if c.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED:
+		return String(t)
+	return String(c.atr(String(t)))
 
 
 func _center(c: Control) -> Vector2:

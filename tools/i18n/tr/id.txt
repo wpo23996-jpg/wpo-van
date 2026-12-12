@@ -956,7 +956,7 @@
 955|Kembali ke Pengaturan
 956|Pahlawan
 957|Skin Jeli Emas
-958|Terbuka di Lv.%d: Skin Jeli Emas
+958|Terbuka di Lv.{0}: Skin Jeli Emas
 959|Menunggu…
 960|Undang Teman
 961|Isi Permata

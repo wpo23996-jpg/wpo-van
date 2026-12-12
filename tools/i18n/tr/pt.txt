@@ -956,7 +956,7 @@
 955|Voltar às configurações
 956|Heróis
 957|Skin de gelatina dourada
-958|Desbloqueia no Lv.%d: skin de gelatina dourada
+958|Desbloqueia no Lv.{0}: skin de gelatina dourada
 959|Aguardando…
 960|Convidar amigos
 961|Recarga de gemas

@@ -1,4 +1,5 @@
 extends Node
+const JellySkin = preload("res://scripts/zt_jelly_skin.gd")
 # 大锅换规则的「菜谱」弹窗（大厅 → 选战场 → 大锅换规则卡上的「菜谱」按钮）。
 #   · 20 道菜：自己做过/见过的菜显示食材、效果；没见过的只显示「？？？」（菜谱是隐藏的，要自己在锅里试出来）。
 #   · 全球首创：联机对局里全世界第一个做出这道菜的玩家（排位中心记录，全服一样），显示国旗和昵称；
@@ -127,13 +128,21 @@ func _card(r: Dictionary, how: int) -> Control:
 	p.custom_minimum_size = Vector2(526, 104)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var col: Color = Color(0.30, 0.22, 0.48) if mine else Color(0.20, 0.22, 0.31)
-	p.add_theme_stylebox_override("panel", m._box(col, 14, Color(0.05, 0.05, 0.09), 4, 4))
+	# 果冻美术：深紫果冻长条（和好友/排行列表同一张图），做出过的菜亮一点；缺图照旧代码画
+	var jrow: StyleBox = JellySkin.row()
+	if jrow != null:
+		p.add_theme_stylebox_override("panel", jrow)
+		if mine:
+			p.self_modulate = Color(1.25, 1.12, 1.35)
+	else:
+		p.add_theme_stylebox_override("panel", m._box(col, 14, Color(0.05, 0.05, 0.09), 4, 4))
 	# 左边：菜的图（缺图时用两样食材的图；没做过就是问号框）
 	var slot := Panel.new()
 	slot.position = Vector2(10, 10)
 	slot.size = Vector2(84, 84)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.add_theme_stylebox_override("panel", m._box(Color(0.10, 0.11, 0.18), 12, Color(0, 0, 0, 0), 0, 0))
+	var jtile: StyleBox = JellySkin.tile()
+	slot.add_theme_stylebox_override("panel", jtile if jtile != null else m._box(Color(0.10, 0.11, 0.18), 12, Color(0, 0, 0, 0), 0, 0))
 	p.add_child(slot)
 	var dish_tex: Texture2D = _icon(ICON_DIR + "dish_%d.png" % id)
 	if mine and dish_tex != null:

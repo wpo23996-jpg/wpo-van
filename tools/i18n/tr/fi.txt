@@ -956,7 +956,7 @@
 955|Takaisin asetuksiin
 956|Sankarit
 957|Kultainen hyytelöasu
-958|Avautuu tasolla %d: kultainen hyytelöasu
+958|Avautuu tasolla {0}: kultainen hyytelöasu
 959|Odottaa…
 960|Kutsu kavereita
 961|Jalokivet

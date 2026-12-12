@@ -956,7 +956,7 @@
 955|Torna alle impostazioni
 956|Eroi
 957|Skin gelatina dorata
-958|Si sblocca al Lv.%d: skin gelatina dorata
+958|Si sblocca al Lv.{0}: skin gelatina dorata
 959|In attesa…
 960|Invita amici
 961|Ricarica gemme

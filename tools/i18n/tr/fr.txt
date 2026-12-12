@@ -956,7 +956,7 @@
 955|Retour aux paramètres
 956|Héros
 957|Skin gelée dorée
-958|Débloqué au Lv.%d : skin gelée dorée
+958|Débloqué au Lv.{0} : skin gelée dorée
 959|En attente…
 960|Inviter des amis
 961|Gemmes

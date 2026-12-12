@@ -956,7 +956,7 @@
 955|Terug naar instellingen
 956|Helden
 957|Gouden gelei-skin
-958|Ontgrendeld op Lv.%d: gouden gelei-skin
+958|Ontgrendeld op Lv.{0}: gouden gelei-skin
 959|Wachten…
 960|Vrienden uitnodigen
 961|Edelstenen

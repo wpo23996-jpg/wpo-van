@@ -956,7 +956,7 @@
 955|Kembali ke Tetapan
 956|Wira
 957|Kulit Jeli Emas
-958|Dibuka pada Lv.%d: Kulit Jeli Emas
+958|Dibuka pada Lv.{0}: Kulit Jeli Emas
 959|Menunggu…
 960|Jemput Rakan
 961|Isi Permata

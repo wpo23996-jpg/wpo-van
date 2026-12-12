@@ -956,7 +956,7 @@
 955|Tilbake til innstillinger
 956|Helter
 957|Gyllen gelé-skin
-958|Låses opp på Lv.%d: gyllen gelé-skin
+958|Låses opp på Lv.{0}: gyllen gelé-skin
 959|Venter…
 960|Inviter venner
 961|Edelsteiner
