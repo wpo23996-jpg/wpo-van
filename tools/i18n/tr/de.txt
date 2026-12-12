@@ -39,7 +39,7 @@
 38|Endlose Flut
 39|Kein Ende. Wie viele Wellen hältst du durch?
 40|Chili-Blaster
-41|Fleischbällchen-Katapult
+41|Gummibonbons-Katapult
 42|Honigtopf
 43|Klassischer weißer Koch
 44|Weiße Kochjacke · Silberschwarzer Wok
@@ -61,8 +61,8 @@
 60|Episch
 61|Legendär
 62|Honig-Verlangsamung plus Chili-Feuer löst Karamell-Kritisch aus!
-63|Fleischbällchen auf brennende Ratten = „Wok-Explosion“ mit mehr Fläche
-64|Fleischbällchen auf honiglangsame Ratten hinterlassen eine Klebefalle
+63|Gummibonbons auf brennende Ratten = „Wok-Explosion“ mit mehr Fläche
+64|Gummibonbons auf honiglangsame Ratten hinterlassen eine Klebefalle
 65|Kisten zerschlagen gibt Bonbons. Ölfässer explodieren
 66|Türme lassen sich zweimal verbessern und ändern dann ihr Aussehen
 67|Stumm
@@ -149,7 +149,7 @@
 148|100 Geleebohnen
 149|150 Geleebohnen
 150|10 Edelsteine
-151|Kochmütze (Pass-EP +100)
+151|Wackelwürfel (Pass-EP +100)
 152|Abgeholt
 153|Tippen zum Abholen
 154|Gesperrt
@@ -191,7 +191,7 @@
 190|Gesperrt
 191|Erst Level {0} abschließen
 192|Spielanleitung
-193|· Links ziehen zum Bewegen, rechts auf die Pfanne tippen zum Schlagen\n· Auf freien Boden tippen für einen Turm, auf einen Turm zum Verbessern oder Abbauen\n· Ratten am goldenen Tor knabbern Pudding weg; sind alle 20 weg, verlierst du\n· Kisten zerschlagen gibt Bonbons; Ölfässer explodieren\n· Mit Honig verlangsamen, mit Chili anzünden: Karamell-Röstung\n· Mit Honig verlangsamen, mit Fleischbällchen treffen: Klebefalle\n· 1–3 Sterne je nach übrigem Pudding; mehr Sterne, mehr Belohnung\n· Geleebohnen verbessern Türme dauerhaft in der Werkstatt
+193|· Links ziehen zum Bewegen, rechts auf die Pfanne tippen zum Schlagen\n· Auf freien Boden tippen für einen Turm, auf einen Turm zum Verbessern oder Abbauen\n· Ratten am goldenen Tor knabbern Pudding weg; sind alle 20 weg, verlierst du\n· Kisten zerschlagen gibt Bonbons; Ölfässer explodieren\n· Mit Honig verlangsamen, mit Chili anzünden: Karamell-Röstung\n· Mit Honig verlangsamen, mit Gummibonbons treffen: Klebefalle\n· 1–3 Sterne je nach übrigem Pudding; mehr Sterne, mehr Belohnung\n· Geleebohnen verbessern Türme dauerhaft in der Werkstatt
 194|Helden-Skins
 195|Erstellen
 196|Selbst kombinieren\nFrisur, Kleidung, Hut\nWaffe, Farben
@@ -207,7 +207,7 @@
 206|Angriff
 207|Feuerrate
 208|Reichweite
-209|Honig + Fleischbällchen =
+209|Honig + Gummibonbons =
 210|Honig + Chili =
 211|Klebefalle
 212|Karamell-Kritisch
@@ -317,7 +317,7 @@
 316|Gegner hat 10 Käse! Hau sie um
 317|Chili-Flamme  60
 318|Honigtopf  50
-319|Fleischbällchen  70
+319|Gummibonbons  70
 320|Welle {0}/{1}
 321|Nächste Welle: 0:{0}
 322|Ratten übrig: {0}
@@ -614,7 +614,7 @@
 613|Totstellratte
 614|Zangenratte
 615|Klatschnass: nur 30 % Feuerschaden
-616|Hasst Schläge: Pfanne und Fleischbällchen machen doppelten Schaden
+616|Hasst Schläge: Pfanne und Gummibonbons machen doppelten Schaden
 617|Hält einen Topfdeckel, der Fernschüsse von vorne blockt
 618|Von der Seite oder hinten angreifen; ein Nahkampfschlag haut den Deckel weg
 619|Gräbt sich unter Türmen durch und taucht seitlich auf
@@ -955,3 +955,5 @@
 954|Höhere Bildraten sind flüssiger, brauchen aber mehr Akku und machen das Handy wärmer.
 955|Zurück zu Einstellungen
 956|Helden
+957|Goldener Wackel-Skin
+958|Ab Lv.%d: Goldener Wackel-Skin

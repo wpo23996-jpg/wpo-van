@@ -39,7 +39,7 @@
 38|Ratti infiniti
 39|Nessuna fine. Quante ondate reggerai?
 40|Spara-peperoncino
-41|Catapulta di polpette
+41|Catapulta di caramelle gommose
 42|Vasetto di miele
 43|Chef bianco classico
 44|Giacca bianca · Wok argento e nero
@@ -61,8 +61,8 @@
 60|Epico
 61|Leggendario
 62|Miele che rallenta + fuoco di peperoncino = critico al caramello!
-63|Polpette sui ratti in fiamme = «saltato esplosivo» con area maggiore
-64|Polpette sui ratti col miele lasciano una trappola appiccicosa
+63|Caramelle gommose sui ratti in fiamme = «saltato esplosivo» con area maggiore
+64|Caramelle gommose sui ratti col miele lasciano una trappola appiccicosa
 65|Rompi le casse per avere caramelle. I barili d'olio esplodono
 66|Le torri si potenziano due volte e al massimo cambiano aspetto
 67|Muto
@@ -149,7 +149,7 @@
 148|100 caramelle
 149|150 caramelle
 150|10 gemme
-151|Cappello da chef (PE pass +100)
+151|Cubo di gelatina (PE pass +100)
 152|Riscattato
 153|Tocca per riscattare
 154|Bloccato
@@ -191,7 +191,7 @@
 190|Bloccato
 191|Completa prima il livello {0}
 192|Guida al gioco
-193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rosicchiano il budino; persi tutti e 20 hai perso\n· Rompi le casse per le caramelle; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le polpette: trappola appiccicosa\n· Da 1 a 3 stelle in base al budino rimasto; più stelle, più premi\n· Usa le caramelle in officina per potenziare le torri per sempre
+193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rosicchiano il budino; persi tutti e 20 hai perso\n· Rompi le casse per le caramelle; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le caramelle gommose: trappola appiccicosa\n· Da 1 a 3 stelle in base al budino rimasto; più stelle, più premi\n· Usa le caramelle in officina per potenziare le torri per sempre
 194|Skin eroe
 195|Crea
 196|Combina a piacere\ncapelli, abiti, cappello\narma, colori
@@ -207,7 +207,7 @@
 206|Attacco
 207|Cadenza
 208|Gittata
-209|Miele + polpetta =
+209|Miele + caramella gommosa =
 210|Miele + peperoncino =
 211|Trappola appiccicosa
 212|Critico al caramello
@@ -317,7 +317,7 @@
 316|Gli avversari hanno 10 formaggi! Mettili KO
 317|Peperoncino fiamma  60
 318|Vasetto di miele  50
-319|Polpette  70
+319|Caramelle gommose  70
 320|Ondata {0}/{1}
 321|Prossima ondata: 0:{0}
 322|Ratti rimasti: {0}
@@ -614,7 +614,7 @@
 613|Ratto finto morto
 614|Ratto pinza
 615|Fradicio: subisce solo il 30% dei danni da fuoco
-616|Odia le botte: padella e polpette fanno danno doppio
+616|Odia le botte: padella e caramelle gommose fanno danno doppio
 617|Regge un coperchio che blocca i colpi frontali
 618|Colpisci di lato o da dietro; un colpo ravvicinato fa volare il coperchio
 619|Scava sotto le torrette e sbuca di lato
@@ -955,3 +955,5 @@
 954|Un frame rate più alto è più fluido, ma consuma più batteria e scalda di più.
 955|Torna alle impostazioni
 956|Eroi
+957|Skin gelatina dorata
+958|Si sblocca al Lv.%d: skin gelatina dorata

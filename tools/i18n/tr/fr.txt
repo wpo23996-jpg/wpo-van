@@ -39,7 +39,7 @@
 38|Vagues sans fin
 39|Pas de fin. Combien de vagues tiendras-tu ?
 40|Canon à piment
-41|Catapulte à boulettes
+41|Catapulte à bonbons
 42|Pot de miel
 43|Chef blanc classique
 44|Veste blanche · Wok argent et noir
@@ -61,8 +61,8 @@
 60|Épique
 61|Légendaire
 62|Miel + feu de piment = coup critique Caramel grillé !
-63|Une boulette sur un rat en feu = « Sauté explosif », zone plus grande
-64|Boulette sur un rat ralenti au miel = piège collant
+63|Une bonbon sur un rat en feu = « Sauté explosif », zone plus grande
+64|Bonbon sur un rat ralenti au miel = piège collant
 65|Casse les caisses pour des bonbons. Les barils d'huile explosent
 66|Les tours s'améliorent deux fois et changent d'aspect au max
 67|Muet
@@ -149,7 +149,7 @@
 148|100 dragées
 149|150 dragées
 150|10 gemmes
-151|Toque (XP du pass +100)
+151|Cube de gelée (XP du pass +100)
 152|Récupéré
 153|Touche pour récupérer
 154|Verrouillé
@@ -191,7 +191,7 @@
 190|Verrouillé
 191|Termine d'abord le niveau {0}
 192|Guide du jeu
-193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée grignotent le flan ; perds les 20 et c'est fini\n· Casse les caisses pour des bonbons ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux boulettes : piège collant\n· 1 à 3 étoiles selon le flan restant ; plus d'étoiles, plus de récompenses\n· Les dragées améliorent les tours pour de bon à l'atelier
+193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée grignotent le flan ; perds les 20 et c'est fini\n· Casse les caisses pour des bonbons ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux bonbons : piège collant\n· 1 à 3 étoiles selon le flan restant ; plus d'étoiles, plus de récompenses\n· Les dragées améliorent les tours pour de bon à l'atelier
 194|Tenues des héros
 195|Créer
 196|Compose ton style\ncoiffure, tenue, chapeau\narme, couleurs
@@ -207,7 +207,7 @@
 206|Attaque
 207|Cadence
 208|Portée
-209|Miel + boulette =
+209|Miel + bonbon =
 210|Miel + piment =
 211|Piège collant
 212|Critique Caramel grillé
@@ -317,7 +317,7 @@
 316|L'adversaire a 10 fromages ! Mets-les K.O.
 317|Lance-piment  60
 318|Pot de miel  50
-319|Boulettes  70
+319|Bonbons  70
 320|Vague {0}/{1}
 321|Vague suivante : 0:{0}
 322|Rats restants : {0}
@@ -614,7 +614,7 @@
 613|Rat faux-mort
 614|Rat pince
 615|Trempé : ne subit que 30 % des dégâts de feu
-616|Craint les coups : poêle et boulettes infligent le double
+616|Craint les coups : poêle et bonbons infligent le double
 617|Tient un couvercle qui bloque les tirs de face
 618|Frappez de côté ou de dos ; un coup au corps à corps fait sauter le couvercle
 619|Creuse sous les tourelles et ressort sur le côté
@@ -955,3 +955,5 @@
 954|Plus d'images par seconde, c'est plus fluide, mais ça consomme plus et chauffe davantage.
 955|Retour aux paramètres
 956|Héros
+957|Skin gelée dorée
+958|Débloqué au Lv.%d : skin gelée dorée

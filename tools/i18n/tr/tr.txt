@@ -39,7 +39,7 @@
 38|Sonsuz Akın
 39|Sonu yok. Kaç dalga dayanabilirsin?
 40|Biber Topu
-41|Köfte Mancınığı
+41|Jöle Mancınığı
 42|Bal Kavanozu
 43|Klasik Beyaz Şef
 44|Beyaz şef ceketi · Gümüş-siyah wok
@@ -61,8 +61,8 @@
 60|Destansı
 61|Efsanevi
 62|Bal yavaşlatması ve biber ateşi karamel kritik vuruşu tetikler!
-63|Yanan farelere köfte = daha geniş alanlı "sac patlaması"
-64|Balla yavaşlamış farelere köfte yapışkan tuzak bırakır
+63|Yanan farelere jöle = daha geniş alanlı "sac patlaması"
+64|Balla yavaşlamış farelere jöle yapışkan tuzak bırakır
 65|Şeker için sandıkları kır. Yağ varilleri patlar
 66|Kuleler iki kez yükseltilir, en üst seviyede görünümleri değişir
 67|Sessiz
@@ -149,7 +149,7 @@
 148|100 jöle şeker
 149|150 jöle şeker
 150|10 Mücevher
-151|Şef şapkası (paso XP +100)
+151|Jöle küpü (paso XP +100)
 152|Alındı
 153|Almak için dokun
 154|Kilitli
@@ -191,7 +191,7 @@
 190|Kilitli
 191|Önce bölüm {0}'i bitir
 192|Oyun Rehberi
-193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Jöle şeker kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca şeker çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, köfteyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede jöle şekerla kuleleri kalıcı olarak yükselt
+193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Jöle şeker kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca şeker çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, jöleyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede jöle şekerla kuleleri kalıcı olarak yükselt
 194|Kahraman Görünümleri
 195|Oluştur
 196|Kendin birleştir\nsaç, kıyafet, şapka\nsilah, renkler
@@ -207,7 +207,7 @@
 206|Saldırı
 207|Atış Hızı
 208|Menzil
-209|Bal + köfte =
+209|Bal + jöle =
 210|Bal + biber =
 211|Yapışkan Tuzak
 212|Karamel Kritik
@@ -317,7 +317,7 @@
 316|Rakipte 10 peynir var! Nakavt et
 317|Biber Alevi  60
 318|Bal Kavanozu  50
-319|Köfte Atışı  70
+319|Jöle Atışı  70
 320|Dalga {0}/{1}
 321|Sonraki dalga: 0:{0}
 322|Kalan fare: {0}
@@ -614,7 +614,7 @@
 613|Ölü Taklitçi Fare
 614|Kerpeten Fare
 615|Sırılsıklam: ateş hasarının yalnızca %30'unu alır
-616|Darbeden nefret eder: tava ve köfte çift hasar verir
+616|Darbeden nefret eder: tava ve jöle çift hasar verir
 617|Önden gelen atışları engelleyen bir tencere kapağı tutar
 618|Yandan ya da arkadan vur; tek yakın darbe kapağı uçurur
 619|Kulelerin altından kazıp yandan çıkar
@@ -955,3 +955,5 @@
 954|Yüksek kare hızı daha akıcıdır ama daha çok pil harcar ve ısınır.
 955|Ayarlara Dön
 956|Kahramanlar
+957|Altın Jöle Kostümü
+958|Lv.%d'de açılır: Altın Jöle Kostümü

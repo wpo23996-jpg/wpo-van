@@ -39,7 +39,7 @@
 38|Eindeloze zwerm
 39|Geen einde. Hoeveel golven hou je vol?
 40|Pepershooter
-41|Gehaktbalkatapult
+41|Snoepkatapult
 42|Honingpot
 43|Klassieke witte chef
 44|Wit koksbuis · Zilverzwarte wok
@@ -61,8 +61,8 @@
 60|Episch
 61|Legendarisch
 62|Honingvertraging plus pepervuur geeft een karamel-voltreffer!
-63|Gehaktballen op brandende ratten = 'wokexplosie' met groter bereik
-64|Gehaktballen op ratten met honing laten een plakval achter
+63|Snoepjes op brandende ratten = 'wokexplosie' met groter bereik
+64|Snoepjes op ratten met honing laten een plakval achter
 65|Sla kratten kapot voor snoep. Olievaten ontploffen
 66|Torens kun je twee keer upgraden; op max veranderen ze van uiterlijk
 67|Dempen
@@ -149,7 +149,7 @@
 148|100 jellybeans
 149|150 jellybeans
 150|10 edelstenen
-151|Koksmuts (pas-XP +100)
+151|Geleiblokje (pas-XP +100)
 152|Opgehaald
 153|Tik om op te halen
 154|Vergrendeld
@@ -191,7 +191,7 @@
 190|Vergrendeld
 191|Haal eerst level {0}
 192|Spelgids
-193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort knagen pudding weg; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor snoep; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met gehaktballen: plakval\n· 1–3 sterren op basis van resterende pudding; meer sterren, meer beloning\n· Gebruik jellybeans in de werkplaats om torens blijvend te upgraden
+193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort knagen pudding weg; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor snoep; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met snoepjes: plakval\n· 1–3 sterren op basis van resterende pudding; meer sterren, meer beloning\n· Gebruik jellybeans in de werkplaats om torens blijvend te upgraden
 194|Heldenskins
 195|Maken
 196|Stel zelf samen\nhaar, kleding, hoed\nwapen, kleuren
@@ -207,7 +207,7 @@
 206|Aanval
 207|Vuursnelheid
 208|Bereik
-209|Honing + gehaktbal =
+209|Honing + snoepje =
 210|Honing + peper =
 211|Plakval
 212|Karamel-voltreffer
@@ -317,7 +317,7 @@
 316|Tegenstanders hebben 10 kaas! Sla ze knock-out
 317|Pepervlam  60
 318|Honingpot  50
-319|Gehaktballen  70
+319|Snoepjes  70
 320|Golf {0}/{1}
 321|Volgende golf: 0:{0}
 322|Ratten over: {0}
@@ -614,7 +614,7 @@
 613|Doodhouderrat
 614|Tangrat
 615|Kletsnat: krijgt maar 30% vuurschade
-616|Haat klappen: pan en gehaktballen doen dubbele schade
+616|Haat klappen: pan en snoepjes doen dubbele schade
 617|Houdt een pandeksel vast dat schoten van voren tegenhoudt
 618|Val aan van opzij of achter; één klap van dichtbij slaat het deksel weg
 619|Graaft onder torens door en komt opzij boven
@@ -955,3 +955,5 @@
 954|Een hogere framerate is vloeiender, maar kost meer batterij en wordt warmer.
 955|Terug naar instellingen
 956|Helden
+957|Gouden gelei-skin
+958|Ontgrendeld op Lv.%d: gouden gelei-skin

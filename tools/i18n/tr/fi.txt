@@ -39,7 +39,7 @@
 38|Loputon lauma
 39|Ei loppua. Montako aaltoa kestät?
 40|Chilitykki
-41|Lihapullalinko
+41|Kumikarkkilinko
 42|Hunajapurkki
 43|Klassinen valkoinen kokki
 44|Valkoinen kokintakki · Hopeamusta wokki
@@ -61,8 +61,8 @@
 60|Eeppinen
 61|Legendaarinen
 62|Hunajan hidastus ja chilin tuli laukaisevat karamellikriittisen!
-63|Lihapulla palavaan rottaan = ”wokkiräjähdys”, isompi alue
-64|Lihapulla hunajan hidastamaan rottaan jättää tahmeansa
+63|Kumikarkki palavaan rottaan = ”wokkiräjähdys”, isompi alue
+64|Kumikarkki hunajan hidastamaan rottaan jättää tahmeansa
 65|Riko laatikoita saadaksesi karkkia. Öljytynnyrit räjähtävät
 66|Tornit voi päivittää kahdesti, ja maksimissa ulkonäkö muuttuu
 67|Mykistä
@@ -149,7 +149,7 @@
 148|100 hyytelöpapua
 149|150 hyytelöpapua
 150|10 jalokiveä
-151|Kokinhattu (passin XP +100)
+151|Hyytelökuutio (passin XP +100)
 152|Lunastettu
 153|Lunasta napauttamalla
 154|Lukittu
@@ -191,7 +191,7 @@
 190|Lukittu
 191|Läpäise ensin taso {0}
 192|Peliopas
-193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi karkkia; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu lihapullilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Hyytelöpavuilla päivität torneja pysyvästi pajassa
+193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi karkkia; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu kumikarkeilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Hyytelöpavuilla päivität torneja pysyvästi pajassa
 194|Sankariasut
 195|Luo
 196|Yhdistele itse\nkampaus, asu, hattu\nase, värit
@@ -207,7 +207,7 @@
 206|Hyökkäys
 207|Tulinopeus
 208|Kantama
-209|Hunaja + lihapulla =
+209|Hunaja + kumikarkki =
 210|Hunaja + chili =
 211|Tahmea ansa
 212|Karamellikriittinen
@@ -317,7 +317,7 @@
 316|Vastustajilla on 10 juustoa! Tyrmää heidät
 317|Chililiekki  60
 318|Hunajapurkki  50
-319|Lihapullat  70
+319|Kumikarkit  70
 320|Aalto {0}/{1}
 321|Seuraava aalto: 0:{0}
 322|Rottia jäljellä: {0}
@@ -614,7 +614,7 @@
 613|Kuollutta esittävä rotta
 614|Pihtirotta
 615|Litimärkä: ottaa vain 30 % tulivahingosta
-616|Inhoaa iskuja: paistinpannu ja lihapullat tekevät tuplavahingon
+616|Inhoaa iskuja: paistinpannu ja kumikarkit tekevät tuplavahingon
 617|Pitää kattilankantta, joka torjuu kaukoiskut edestä
 618|Iske sivulta tai takaa; yksi lähi-isku lennättää kannen
 619|Kaivautuu tornien ali ja nousee sivulta
@@ -955,3 +955,5 @@
 954|Suurempi kuvataajuus on sujuvampi, mutta kuluttaa akkua ja lämmittää enemmän.
 955|Takaisin asetuksiin
 956|Sankarit
+957|Kultainen hyytelöasu
+958|Avautuu tasolla %d: kultainen hyytelöasu

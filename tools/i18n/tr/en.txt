@@ -39,7 +39,7 @@
 38|Endless Swarm
 39|No end in sight. How many waves can you last?
 40|Chili Blaster
-41|Meatball Catapult
+41|Gummy Catapult
 42|Honey Pot
 43|Classic White Chef
 44|White chef coat · Silver-black wok
@@ -61,8 +61,8 @@
 60|Epic
 61|Legendary
 62|Honey slow plus chili fire triggers a Caramel Sear crit!
-63|Meatballs on burning rats cause a "Sizzle Blast" with bigger splash
-64|Hit honey-slowed rats with meatballs to leave a Sticky Trap
+63|Gummies on burning rats cause a "Sizzle Blast" with bigger splash
+64|Hit honey-slowed rats with gummies to leave a Sticky Trap
 65|Break crates for candy. Oil barrels explode when hit
 66|Towers upgrade twice and change look when maxed
 67|Mute
@@ -149,7 +149,7 @@
 148|100 Jelly Beans
 149|150 Jelly Beans
 150|10 Gems
-151|Chef Hat (Pass XP +100)
+151|Jelly Cube (Pass XP +100)
 152|Claimed
 153|Tap to claim
 154|Locked
@@ -191,7 +191,7 @@
 190|Locked
 191|Clear stage {0} first
 192|Game Guide
-193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate nibble the pudding; lose all 20 and you lose\n· Break crates for candy; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with meatballs to leave a Sticky Trap\n· Earn 1–3 stars based on pudding left; more stars, more rewards\n· Spend jelly beans in the Workshop to permanently upgrade towers
+193|· Drag with your left hand to move, tap the pan on the right to swing\n· Tap empty ground to build a tower, tap a tower to upgrade or recycle\n· Rats that reach the golden gate nibble the pudding; lose all 20 and you lose\n· Break crates for candy; oil barrels explode when hit\n· Slow with honey, then ignite with chili for a Caramel Sear\n· Slow with honey, then hit with gummies to leave a Sticky Trap\n· Earn 1–3 stars based on pudding left; more stars, more rewards\n· Spend jelly beans in the Workshop to permanently upgrade towers
 194|Hero Skins
 195|Create
 196|Mix your own\nhair, outfit, hat\nweapon, colors
@@ -207,7 +207,7 @@
 206|Attack
 207|Fire Rate
 208|Range
-209|Honey + Meatball =
+209|Honey + Gummy =
 210|Honey + Chili =
 211|Sticky Trap
 212|Caramel Sear Crit
@@ -317,7 +317,7 @@
 316|Enemies have 10 cheese! Knock them out
 317|Chili Flamer  60
 318|Honey Pot  50
-319|Meatball Toss  70
+319|Gummy Toss  70
 320|Wave {0}/{1}
 321|Next wave: 0:{0}
 322|Rats left: {0}
@@ -614,7 +614,7 @@
 613|Possum Rat
 614|Pliers Rat
 615|Soaking wet: takes only 30% fire damage
-616|Hates being smacked: pan hits and meatballs deal double damage
+616|Hates being smacked: pan hits and gummies deal double damage
 617|Holds a pot lid that blocks ranged shots from the front
 618|Hit from the side or back; one melee smack knocks the lid away
 619|Tunnels under towers and pops up from the side
@@ -955,3 +955,5 @@
 954|Higher frame rates feel smoother but use more battery and run warmer.
 955|Back to Settings
 956|Heroes
+957|Golden Jelly Skin
+958|Unlocks at Lv.%d: Golden Jelly Skin

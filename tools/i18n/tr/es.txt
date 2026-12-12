@@ -39,7 +39,7 @@
 38|Ratas sin fin
 39|Sin final. ¿Cuántas oleadas aguantarás?
 40|Lanzachiles
-41|Catapulta de albóndigas
+41|Catapulta de gominolas
 42|Tarro de miel
 43|Chef blanco clásico
 44|Chaqueta blanca · Wok plateado y negro
@@ -61,8 +61,8 @@
 60|Épico
 61|Legendario
 62|¡Miel que ralentiza + fuego de chile = crítico de caramelo!
-63|Albóndigas sobre ratas en llamas = «salteado explosivo» con más área
-64|Albóndigas sobre ratas con miel dejan una trampa pegajosa
+63|Gominolas sobre ratas en llamas = «salteado explosivo» con más área
+64|Gominolas sobre ratas con miel dejan una trampa pegajosa
 65|Rompe cajas para conseguir caramelos. Los barriles de aceite explotan
 66|Las torres mejoran dos veces y cambian de aspecto al máximo
 67|Silencio
@@ -149,7 +149,7 @@
 148|100 gominolas
 149|150 gominolas
 150|10 gemas
-151|Gorro de chef (XP del pase +100)
+151|Cubo de gelatina (XP del pase +100)
 152|Reclamado
 153|Toca para reclamar
 154|Bloqueado
@@ -191,7 +191,7 @@
 190|Bloqueado
 191|Supera primero el nivel {0}
 192|Guía del juego
-193|· Arrastra a la izquierda para moverte, toca la sartén a la derecha para golpear\n· Toca suelo libre para construir una torre, toca una torre para mejorarla o reciclarla\n· Las ratas que llegan a la puerta dorada mordisquean el flan; si pierdes los 20, pierdes\n· Rompe cajas para conseguir caramelos; los barriles de aceite explotan\n· Ralentiza con miel y prende con chile: caramelo tostado\n· Ralentiza con miel y golpea con albóndigas: trampa pegajosa\n· De 1 a 3 estrellas según el flan restante; más estrellas, más premios\n· Usa las gominolas en el taller para mejorar torres para siempre
+193|· Arrastra a la izquierda para moverte, toca la sartén a la derecha para golpear\n· Toca suelo libre para construir una torre, toca una torre para mejorarla o reciclarla\n· Las ratas que llegan a la puerta dorada mordisquean el flan; si pierdes los 20, pierdes\n· Rompe cajas para conseguir caramelos; los barriles de aceite explotan\n· Ralentiza con miel y prende con chile: caramelo tostado\n· Ralentiza con miel y golpea con gominolas: trampa pegajosa\n· De 1 a 3 estrellas según el flan restante; más estrellas, más premios\n· Usa las gominolas en el taller para mejorar torres para siempre
 194|Aspectos de héroe
 195|Crear
 196|Combina a tu gusto\npeinado, ropa, gorro\narma, colores
@@ -207,7 +207,7 @@
 206|Ataque
 207|Cadencia
 208|Alcance
-209|Miel + albóndiga =
+209|Miel + gominola =
 210|Miel + chile =
 211|Trampa pegajosa
 212|Crítico de caramelo
@@ -317,7 +317,7 @@
 316|¡El rival tiene 10 quesos! Derríbalos
 317|Lanzallamas chile  60
 318|Tarro de miel  50
-319|Albóndigas  70
+319|Gominolas  70
 320|Oleada {0}/{1}
 321|Próxima oleada: 0:{0}
 322|Ratas restantes: {0}
@@ -614,7 +614,7 @@
 613|Rata hacerse la muerta
 614|Rata alicate
 615|Empapada: solo recibe el 30 % del daño de fuego
-616|Odia los golpes: sartén y albóndigas hacen el doble
+616|Odia los golpes: sartén y gominolas hacen el doble
 617|Lleva una tapadera que bloquea disparos de frente
 618|Ataca de lado o por detrás; un golpe cuerpo a cuerpo le quita la tapadera
 619|Excava bajo las torres y sale por un lado
@@ -955,3 +955,5 @@
 954|Más fotogramas se ve más fluido, pero gasta más batería y calienta más.
 955|Volver a ajustes
 956|Héroes
+957|Skin de gelatina dorada
+958|Se desbloquea en Lv.%d: skin de gelatina dorada

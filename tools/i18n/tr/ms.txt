@@ -39,7 +39,7 @@
 38|Gelombang Tanpa Akhir
 39|Tak ada akhir. Berapa gelombang anda bertahan?
 40|Penembak Cili
-41|Ketapel Bebola Daging
+41|Ketapel Gula-gula Jeli
 42|Pot Madu
 43|Cef Putih Klasik
 44|Baju cef putih · Kuali perak-hitam
@@ -61,8 +61,8 @@
 60|Epik
 61|Legendaris
 62|Madu memperlambat + api cili = kritikal karamel!
-63|Bebola Daging ke tikus terbakar = "tumis meledak" dengan area lebih luas
-64|Bebola Daging ke tikus bermadu meninggalkan jebakan lengket
+63|Gula-gula Jeli ke tikus terbakar = "tumis meledak" dengan area lebih luas
+64|Gula-gula Jeli ke tikus bermadu meninggalkan jebakan lengket
 65|Pecahkan peti untuk dapat gula-gula. Tong minyak meletup
 66|Menara boleh ditingkatkan dua kali dan berubah rupa apabila maksimum
 67|Senyap
@@ -149,7 +149,7 @@
 148|100 Kacang jeli
 149|150 Kacang jeli
 150|10 Permata
-151|Topi cef (XP pass +100)
+151|Kiub jeli (XP pass +100)
 152|Sudah diklaim
 153|Ketik untuk klaim
 154|Terkunci
@@ -191,7 +191,7 @@
 190|Terkunci
 191|Tamatkan tahap {0} dulu
 192|Panduan Permainan
-193|· Geser kiri untuk bergerak, ketik kuali di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas menggigit puding; habis 20, anda kalah\n· Pecahkan peti untuk gula-gula; tong minyak meletup\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar bebola daging: jebakan lengket\n· 1–3 bintang mengikut baki puding; makin banyak bintang, makin banyak hadiah\n· Guna kacang jeli di bengkel untuk naik taraf menara selama-lamanya
+193|· Geser kiri untuk bergerak, ketik kuali di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas menggigit puding; habis 20, anda kalah\n· Pecahkan peti untuk gula-gula; tong minyak meletup\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar gula-gula jeli: jebakan lengket\n· 1–3 bintang mengikut baki puding; makin banyak bintang, makin banyak hadiah\n· Guna kacang jeli di bengkel untuk naik taraf menara selama-lamanya
 194|Kulit Wira
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
@@ -207,7 +207,7 @@
 206|Serangan
 207|Laju Tembak
 208|Jangkauan
-209|Madu + bebola daging =
+209|Madu + gula-gula jeli =
 210|Madu + cili =
 211|Jebakan Lengket
 212|Kritikal Karamel
@@ -317,7 +317,7 @@
 316|Lawan punya 10 keju! Tumbangkan mereka
 317|Api Cili  60
 318|Pot Madu  50
-319|Lempar Bebola Daging  70
+319|Lempar Gula-gula Jeli  70
 320|Gelombang {0}/{1}
 321|Gelombang seterusnya: 0:{0}
 322|Sisa tikus: {0}
@@ -614,7 +614,7 @@
 613|Tikus Pura-pura Mati
 614|Tikus Playar
 615|Basah kuyup: hanya terima 30% kerosakan api
-616|Benci dipukul: kuali dan bebola daging beri kerosakan berganda
+616|Benci dipukul: kuali dan gula-gula jeli beri kerosakan berganda
 617|Memegang tudung periuk yang menahan tembakan dari depan
 618|Serang dari sisi atau belakang; satu pukulan dekat menerbangkan tudung
 619|Menggali di bawah menara dan keluar dari sisi
@@ -955,3 +955,5 @@
 954|Kadar bingkai tinggi lebih lancar, tetapi guna lebih bateri dan lebih panas.
 955|Kembali ke Tetapan
 956|Wira
+957|Kulit Jeli Emas
+958|Dibuka pada Lv.%d: Kulit Jeli Emas

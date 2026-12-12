@@ -3951,11 +3951,11 @@ func _fill_pass() -> void:
 	var sbox: SubViewportContainer = stg["box"]
 	sbox.position = Vector2(-48, 74)
 	pass_ult.add_child(sbox)
-	_vlab(pass_ult, "星际机甲主厨", 21, Rect2(1036, 484, 234, 30))
+	_vlab(pass_ult, "黄金果冻皮肤", 21, Rect2(1036, 484, 234, 30))
 	var us := _vpanel(pass_ult, Rect2(1046, 520, 214, 38), Color(0.69, 0.52, 0.25), 3)
 	_vlab(us, "终极奖励 +45", 20, Rect2(0, 0, 214, 38))
 	_vs(pass_ult, "arrow")
-	_vtap(pass_ult, _say.bind("Lv.%d 解锁：星际机甲主厨" % PASS_MAX))
+	_vtap(pass_ult, _say.bind("Lv.%d 解锁：黄金果冻皮肤" % PASS_MAX))
 	# daily tasks
 	_vpanel(mid, Rect2(222, 583, 130, 32), Color(0.22, 0.3, 0.4), 3, Color(0, 0, 0, 0), 0, 0, -0.2)
 	_vlab(mid, "每日任务", 19, Rect2(222, 583, 130, 32))
@@ -5004,7 +5004,8 @@ func _fill_workshop() -> void:
 	var drum: Dictionary = _stage(640.0, false)
 	var drum_box: SubViewportContainer = drum["box"]
 	drum_box.position = Vector2(400, 86)
-	wk_root.add_child(drum_box)
+	# 用户线程 2026-12-12：炮塔下面的蓝色金属圆台和果冻画风不搭；果冻炮塔图自带底座，圆台不再放
+	drum_box.queue_free()
 	wk_art = _pic(ART + String(t[5]), Vector2(492, 96), Vector2(456, 420))
 	wk_root.add_child(wk_art)
 	var dmg_k: float = 1.0 + 0.08 * float(lv - 1)

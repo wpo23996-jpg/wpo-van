@@ -39,7 +39,7 @@
 38|Bầy chuột vô tận
 39|Không có hồi kết, bạn trụ được mấy đợt?
 40|Súng ớt
-41|Máy bắn thịt viên
+41|Máy bắn kẹo dẻo
 42|Hũ mật ong
 43|Đầu bếp trắng cổ điển
 44|Áo bếp trắng · Chảo bạc đen
@@ -61,8 +61,8 @@
 60|Sử thi
 61|Huyền thoại
 62|Mật ong làm chậm + lửa ớt = chí mạng caramel!
-63|Thịt viên trúng chuột đang cháy gây "xào nổ chảo gang", lan rộng hơn
-64|Thịt viên trúng chuột dính mật ong để lại bẫy kéo sợi
+63|Kẹo dẻo trúng chuột đang cháy gây "xào nổ chảo gang", lan rộng hơn
+64|Kẹo dẻo trúng chuột dính mật ong để lại bẫy kéo sợi
 65|Đập thùng gỗ để lấy kẹo. Thùng dầu đập là nổ
 66|Tháp nâng cấp được hai lần, tối đa sẽ đổi ngoại hình
 67|Tắt tiếng
@@ -149,7 +149,7 @@
 148|100 kẹo dẻo
 149|150 kẹo dẻo
 150|10 Đá quý
-151|Mũ đầu bếp (KN thẻ +100)
+151|Khối thạch (KN thẻ +100)
 152|Đã nhận
 153|Chạm để nhận
 154|Chưa mở
@@ -191,7 +191,7 @@
 190|Chưa mở
 191|Qua màn {0} trước
 192|Hướng dẫn
-193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy kẹo; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném thịt viên, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng kẹo dẻo ở xưởng để nâng tháp vĩnh viễn
+193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy kẹo; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném kẹo dẻo, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng kẹo dẻo ở xưởng để nâng tháp vĩnh viễn
 194|Trang phục anh hùng
 195|Tạo nhân vật
 196|Tự phối\ntóc, áo, mũ\nvũ khí, màu
@@ -207,7 +207,7 @@
 206|Tấn công
 207|Tốc bắn
 208|Tầm bắn
-209|Mật ong + thịt viên =
+209|Mật ong + kẹo dẻo =
 210|Mật ong + ớt =
 211|Bẫy kéo sợi
 212|Chí mạng caramel
@@ -317,7 +317,7 @@
 316|Đối thủ đủ 10 miếng! Mau hạ gục họ
 317|Ớt phun lửa  60
 318|Hũ mật ong  50
-319|Ném thịt viên  70
+319|Ném kẹo dẻo  70
 320|Đợt {0}/{1}
 321|Đợt sau: 0:{0}
 322|Chuột còn lại: {0}
@@ -614,7 +614,7 @@
 613|Chuột Giả Chết
 614|Chuột Kìm
 615|Ướt sũng: chỉ nhận 30% sát thương lửa
-616|Sợ bị đập: chảo và thịt viên gây sát thương gấp đôi
+616|Sợ bị đập: chảo và kẹo dẻo gây sát thương gấp đôi
 617|Cầm nắp nồi chặn đạn tầm xa từ phía trước
 618|Đánh từ bên hông hoặc phía sau; một cú cận chiến hất bay nắp nồi
 619|Đào dưới đất vòng qua tháp, chui lên từ bên hông
@@ -955,3 +955,5 @@
 954|Khung hình càng cao càng mượt, nhưng tốn pin và nóng máy hơn.
 955|Quay lại cài đặt
 956|Anh hùng
+957|Trang phục Thạch Vàng
+958|Mở khóa ở Lv.%d: Trang phục Thạch Vàng

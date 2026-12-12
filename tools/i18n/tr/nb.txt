@@ -39,7 +39,7 @@
 38|Uendelig sverm
 39|Ingen slutt. Hvor mange bølger klarer du?
 40|Chilikanon
-41|Kjøttbollekatapult
+41|Gummidropskatapult
 42|Honningkrukke
 43|Klassisk hvit kokk
 44|Hvit kokkejakke · Sølvsvart wok
@@ -61,8 +61,8 @@
 60|Episk
 61|Legendarisk
 62|Honningbremsing pluss chiliild gir karamell-kritisk!
-63|Kjøttboller på brennende rotter = «wokeksplosjon» med større område
-64|Kjøttboller på honningbremsede rotter etterlater en klissfelle
+63|Gummidrops på brennende rotter = «wokeksplosjon» med større område
+64|Gummidrops på honningbremsede rotter etterlater en klissfelle
 65|Knus kasser for godteri. Oljefat eksploderer
 66|Tårn kan oppgraderes to ganger og endrer utseende på maks
 67|Lydløs
@@ -149,7 +149,7 @@
 148|100 gelébønner
 149|150 gelébønner
 150|10 edelsteiner
-151|Kokkelue (pass-XP +100)
+151|Gelékube (pass-XP +100)
 152|Hentet
 153|Trykk for å hente
 154|Låst
@@ -191,7 +191,7 @@
 190|Låst
 191|Fullfør brett {0} først
 192|Spillguide
-193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten gnager pudding; mister du alle 20, taper du\n· Knus kasser for godteri; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med kjøttboller: klissfelle\n· 1–3 stjerner etter gjenværende pudding; flere stjerner, flere belønninger\n· Bruk gelébønner i verkstedet for å oppgradere tårn for godt
+193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten gnager pudding; mister du alle 20, taper du\n· Knus kasser for godteri; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med gummidrops: klissfelle\n· 1–3 stjerner etter gjenværende pudding; flere stjerner, flere belønninger\n· Bruk gelébønner i verkstedet for å oppgradere tårn for godt
 194|Heltedrakter
 195|Lag
 196|Sett sammen selv\nfrisyre, klær, hatt\nvåpen, farger
@@ -207,7 +207,7 @@
 206|Angrep
 207|Skuddtakt
 208|Rekkevidde
-209|Honning + kjøttbolle =
+209|Honning + gummidrops =
 210|Honning + chili =
 211|Klissfelle
 212|Karamell-kritisk
@@ -317,7 +317,7 @@
 316|Motstanderne har 10 oster! Slå dem ut
 317|Chiliflamme  60
 318|Honningkrukke  50
-319|Kjøttboller  70
+319|Gummidrops  70
 320|Bølge {0}/{1}
 321|Neste bølge: 0:{0}
 322|Rotter igjen: {0}
@@ -614,7 +614,7 @@
 613|Spill-død-rotte
 614|Tangrotte
 615|Gjennomvåt: tar bare 30 % ildskade
-616|Hater slag: panne og kjøttboller gjør dobbel skade
+616|Hater slag: panne og gummidrops gjør dobbel skade
 617|Holder et grytelokk som stopper skudd forfra
 618|Angrip fra siden eller bakfra; ett nærslag slår lokket av
 619|Graver seg under tårn og dukker opp fra siden
@@ -955,3 +955,5 @@
 954|Høyere bildefrekvens er jevnere, men bruker mer batteri og blir varmere.
 955|Tilbake til innstillinger
 956|Helter
+957|Gyllen gelé-skin
+958|Låses opp på Lv.%d: gyllen gelé-skin

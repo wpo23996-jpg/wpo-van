@@ -35,3 +35,12 @@ for dst, n in MAP.items():
     d2 = UI + dst.replace(".png", "@2x.png")
     fit(im, w * 2, h * 2).save(d2)
     print(dst, (w, h), "->", n)
+
+# 通行证里“厨师帽（通行证经验 +100）”的格子：换成第七批 ⑨ 的两块果冻方块（果冻块经验），需第二个参数 = 第七批切图目录
+if len(sys.argv) > 2:
+    cube = Image.open(os.path.join(sys.argv[2], "09", "friends.png")).convert("RGBA")
+    for dst in ("lobby_c/hat_white.png", "lobby_c/hat_cream.png"):
+        w, h = Image.open(UI + dst).size
+        fit(cube, w, h).save(UI + dst)
+        fit(cube, w * 2, h * 2).save(UI + dst.replace(".png", "@2x.png"))
+        print(dst, "-> jelly cubes")
