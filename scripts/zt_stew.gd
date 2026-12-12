@@ -612,7 +612,7 @@ func _cook_score(carrier: Dictionary, v: Dictionary, team: int, pp: Vector3) -> 
 	else:
 		a.held_e += 1
 	a._pop(pp + Vector3(0, 3.0, 0), ("做成布丁！+1" if jel() else "下锅！+1"), Color(1.0, 0.86, 0.3) if team == 0 else Color(1.0, 0.5, 0.45), true)
-	a._say((("%s 把 %s 做成布丁端上盘了！" if jel() else "%s 把 %s 下锅了！") % [_name(carrier), _name(v)]))
+	a._say("%s 把 %s 下锅了！" % [_name(carrier), _name(v)])   # 显示名在译文里：简中「X 把 Y 摆上了盘子！」、英文 plated；用同一句才有 21 语言译文和人名翻译
 	if not carrier.has("cooks"):
 		carrier["cooks"] = 0
 	carrier["cooks"] = int(carrier["cooks"]) + 1
