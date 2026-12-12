@@ -1,5 +1,6 @@
 extends Control
 const JellyPress = preload("res://scripts/zt_jelly_press.gd")
+const JellySkin = preload("res://scripts/zt_jelly_skin.gd")   # 有果冻美术图就用图（和大厅同一套），没有照旧代码画
 # 捏角色界面（试做）：左边是 3D 角色（可拖动旋转、可试动作），右边按类别挑零件和颜色。
 # 保存后写 user://zt_cc_hero.json，并把大厅存档的出战主角设成它（id = cc_player），回到大厅就是这个角色。
 # 零件和规则都在 scripts/zt_cc.gd；缩略图是用真实模型渲染的 assets/zt/cc/thumbs/<类别>_<id>.png（tools/cc/cc_thumbs.gd 生成）。
@@ -162,6 +163,10 @@ func _btn(text: String, size: Vector2, col: Color, font_size: int, skew: float =
 	b.add_theme_font_override("font", font)
 	b.add_theme_font_size_override("font_size", font_size)
 	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var jb: StyleBox = JellySkin.button(col, size, "normal" if st == "focus" else st)
+		if jb != null:
+			b.add_theme_stylebox_override(st, jb)
+			continue
 		var c: Color = col.darkened(0.12) if st == "pressed" else (col.darkened(0.5) if st == "disabled" else col)
 		b.add_theme_stylebox_override(st, _box(c, 14, INK, 5, 3 if st == "pressed" else depth, skew))
 	var bright: bool = col.v > 0.6 and col.s < 0.45
@@ -184,7 +189,8 @@ func _juicy(b: Control) -> void:
 
 func _build_stage() -> void:
 	var plate := Panel.new()
-	plate.add_theme_stylebox_override("panel", _box(Color(0.1, 0.14, 0.27, 0.55), 26, INK, 5, 6, -0.04))
+	var jp: StyleBox = JellySkin.panel("dark")
+	plate.add_theme_stylebox_override("panel", jp if jp != null else _box(Color(0.1, 0.14, 0.27, 0.55), 26, INK, 5, 6, -0.04))
 	plate.position = Vector2(26, 92)
 	plate.size = Vector2(500, 600)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -396,7 +402,8 @@ func _paint_tabs() -> void:
 		var on: bool = k == tab
 		var col: Color = YELLOW if on else SLATE
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-			b.add_theme_stylebox_override(st, _box(col.darkened(0.12) if st == "pressed" else col, 14, INK, 5, 3 if st == "pressed" else 5, -0.12))
+			var jt: StyleBox = JellySkin.button(col, b.size, "normal" if st == "focus" else st)
+			b.add_theme_stylebox_override(st, jt if jt != null else _box(col.darkened(0.12) if st == "pressed" else col, 14, INK, 5, 3 if st == "pressed" else 5, -0.12))
 		for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			b.add_theme_color_override(st, INK if on else Color(1, 1, 1))
 		b.add_theme_constant_override("outline_size", 0 if on else 8)
@@ -404,7 +411,8 @@ func _paint_tabs() -> void:
 
 func _build_grid() -> void:
 	var plate := Panel.new()
-	plate.add_theme_stylebox_override("panel", _box(Color(0.08, 0.11, 0.22, 0.88), 22, INK, 5, 6))
+	var jg: StyleBox = JellySkin.panel("dark")
+	plate.add_theme_stylebox_override("panel", jg if jg != null else _box(Color(0.08, 0.11, 0.22, 0.88), 22, INK, 5, 6))
 	plate.position = Vector2(548, 200)
 	plate.size = Vector2(712, 500)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -478,6 +486,14 @@ func _card(cat: String, id: String, text: String, size: Vector2, on: bool, block
 	if blocked:
 		col = Color(0.2, 0.22, 0.3)
 	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var jt: StyleBox = JellySkin.tile()   # 深紫果冻块（大厅两侧小块同一张图）；选中的染金色，锁着的压暗
+		if jt != null:
+			var tsb: StyleBoxTexture = jt
+			tsb.modulate_color = Color(1.9, 1.5, 0.55) if on else (Color(0.6, 0.6, 0.68) if blocked else Color(1, 1, 1))
+			if st == "pressed":
+				tsb.modulate_color = tsb.modulate_color * Color(0.86, 0.86, 0.9)
+			b.add_theme_stylebox_override(st, tsb)
+			continue
 		b.add_theme_stylebox_override(st, _box(col.darkened(0.1) if st == "pressed" else col, 14, YELLOW if on else INK, 5 if on else 4, 5))
 	var pic_file: String = THUMBS + ("preset_" if cat == "preset" else cat + "_") + id + ".png"
 	if id == "none":
@@ -786,7 +802,8 @@ func _bundle_card(k: String, pos: Vector2, focus: bool) -> Control:
 	card.position = pos
 	card.size = Vector2(540, 484)
 	var col: Color = Color(0.32, 0.14, 0.3) if k == "share" else Color(0.1, 0.26, 0.46)
-	card.add_theme_stylebox_override("panel", _box(col, 24, YELLOW if focus else INK, 6 if focus else 5, 8, -0.04))
+	var jc: StyleBox = JellySkin.panel("dark")
+	card.add_theme_stylebox_override("panel", jc if jc != null else _box(col, 24, YELLOW if focus else INK, 6 if focus else 5, 8, -0.04))
 	var nm := _label(String(bd["name"]), 30, YELLOW if k == "share" else Color(0.55, 0.95, 1.0), 8)
 	nm.position = Vector2(24, 14)
 	card.add_child(nm)
