@@ -191,7 +191,7 @@
 190|Terkunci
 191|Selesaikan tahap {0} dulu
 192|Panduan Permainan
-193|· Geser kiri untuk bergerak, ketuk wajan di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas menggerogoti puding; habis 20, kamu kalah\n· Pecahkan peti untuk permen; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar permen jeli: jebakan lengket\n· 1–3 bintang sesuai sisa puding; makin banyak bintang, makin banyak hadiah\n· Pakai kacang jeli di bengkel untuk meningkatkan menara selamanya
+193|· Geser kiri untuk bergerak, ketuk tombol serang di kanan untuk memukul\n· Ketuk tanah kosong untuk membangun menara, ketuk menara untuk meningkatkan atau mendaur ulang\n· Tikus yang sampai di gerbang emas menggerogoti puding; habis 20, kamu kalah\n· Pecahkan peti untuk permen; tong minyak meledak\n· Perlambat dengan madu lalu bakar dengan cabai: panggang karamel\n· Perlambat dengan madu lalu lempar permen jeli: jebakan lengket\n· 1–3 bintang sesuai sisa puding; makin banyak bintang, makin banyak hadiah\n· Pakai kacang jeli di bengkel untuk meningkatkan menara selamanya
 194|Skin Pahlawan
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
@@ -957,3 +957,6 @@
 956|Pahlawan
 957|Skin Jeli Emas
 958|Terbuka di Lv.%d: Skin Jeli Emas
+959|Menunggu…
+960|Undang Teman
+961|Isi Permata

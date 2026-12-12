@@ -142,9 +142,17 @@ func _text(parent: Control, s: String, size: int, pos: Vector2, col: Color = Col
 	return l
 
 
-func _panel(parent: Control, rect: Rect2, col: Color, radius: int = 12, edge: Color = Color(0.05, 0.05, 0.09), bw: int = 4, depth: int = 4) -> Panel:
+func _panel(parent: Control, rect: Rect2, col: Color, radius: int = 12, edge: Color = Color(0.05, 0.05, 0.09), bw: int = 4, depth: int = 4, jelly: String = "") -> Panel:
 	var p := Panel.new()
-	p.add_theme_stylebox_override("panel", m._box(col, radius, edge, bw, depth))
+	# jelly：用果冻图代替代码画的深蓝框（用户 2026-12-12 要所有页面商业级美术）；tile=深紫果冻块，row=深紫长条，gold=金色果冻
+	var jsb: StyleBox = null
+	if jelly == "tile":
+		jsb = JellySkin.tile()
+	elif jelly == "row":
+		jsb = JellySkin.row()
+	elif jelly == "gold":
+		jsb = JellySkin._nine("row_gold.png", 22, 20, 22, 26)
+	p.add_theme_stylebox_override("panel", jsb if jsb != null else m._box(col, radius, edge, bw, depth))
 	p.position = rect.position
 	p.size = rect.size
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -410,7 +418,7 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 	_clear(prof_body)
 	var synced: bool = d.has("pts")
 	# 左：头像、名字、#标签、国旗+国家
-	var face := _panel(prof_body, Rect2(34, 78, 170, 170), Color(0.1, 0.12, 0.2), 16, Color(1.0, 0.78, 0.16) if mine else Color(0.05, 0.05, 0.09), 5, 6)
+	var face := _panel(prof_body, Rect2(34, 78, 170, 170), Color(0.1, 0.12, 0.2), 16, Color(1.0, 0.78, 0.16) if mine else Color(0.05, 0.05, 0.09), 5, 6, "gold" if mine else "tile")
 	_tex(face, load(m.ART + "avatar_chef.png"), Vector2(8, 8), Vector2(154, 150))
 	var nm: String = String(d.get("name", ""))
 	if mine:
@@ -435,7 +443,7 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 		_tex(prof_body, ft, Vector2(34, 338), Vector2(48, 36))
 		_text(prof_body, TranslationServer.get_country_name(cc), 18, Vector2(92, 340), Color(0.9, 0.94, 1.0), 220, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	# 中：当前段位牌（挂到下次结算）
-	var bc := _panel(prof_body, Rect2(250, 78, 300, 296), Color(0.12, 0.17, 0.38), 16, Color(0.05, 0.05, 0.09), 5, 6)
+	var bc := _panel(prof_body, Rect2(250, 78, 300, 296), Color(0.12, 0.17, 0.38), 16, Color(0.05, 0.05, 0.09), 5, 6, "tile")
 	_text(bc, "本周段位牌", 22, Vector2(0, 10), Color(1.0, 0.85, 0.3), 300, HORIZONTAL_ALIGNMENT_CENTER)
 	var letter: String = String(d.get("badge", ""))
 	var bt: Texture2D = badge_tex(letter)
@@ -470,7 +478,7 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 	for i in stats.size():
 		var x: float = 578.0 + float(i % 2) * 196.0
 		var y: float = 78.0 + float(i / 2) * 76.0
-		var t := _panel(prof_body, Rect2(x, y, 186, 68), Color(0.14, 0.2, 0.44), 12, Color(0.05, 0.05, 0.09), 4, 4)
+		var t := _panel(prof_body, Rect2(x, y, 186, 68), Color(0.14, 0.2, 0.44), 12, Color(0.05, 0.05, 0.09), 4, 4, "row")
 		_tex(t, load(m.LC + String(stats[i][2])), Vector2(8, 14), Vector2(38, 38))
 		_text(t, String(stats[i][0]), 14, Vector2(52, 4), Color(0.72, 0.82, 1.0), 128, HORIZONTAL_ALIGNMENT_LEFT, 3)
 		_text(t, String(stats[i][1]), 22, Vector2(52, 26), Color(1, 1, 1), 128, HORIZONTAL_ALIGNMENT_LEFT, 5)
@@ -500,7 +508,7 @@ func _draw_profile(d: Dictionary, mine: bool) -> void:
 		var card := Control.new()
 		card.custom_minimum_size = Vector2(112, 150)
 		hb.add_child(card)
-		_panel(card, Rect2(0, 0, 112, 146), Color(0.12, 0.17, 0.38), 12, Color(0.05, 0.05, 0.09), 4, 4)
+		_panel(card, Rect2(0, 0, 112, 146), Color(0.12, 0.17, 0.38), 12, Color(0.05, 0.05, 0.09), 4, 4, "tile")
 		var t2: Texture2D = badge_tex(String(h.get("b", "")))
 		if t2 != null:
 			_tex(card, t2, Vector2(18, 4), Vector2(76, 76))

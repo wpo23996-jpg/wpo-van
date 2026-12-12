@@ -191,7 +191,7 @@
 190|Lukittu
 191|Läpäise ensin taso {0}
 192|Peliopas
-193|· Liikuta vetämällä vasemmalla, lyö napauttamalla pannua oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi karkkia; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu kumikarkeilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Hyytelöpavuilla päivität torneja pysyvästi pajassa
+193|· Liikuta vetämällä vasemmalla, lyö napauttamalla hyökkäysnappia oikealla\n· Napauta tyhjää maata rakentaaksesi tornin, tornia päivittääksesi tai kierrättääksesi\n· Kultaportille päässeet rotat nakertavat vanukasta; menetät kaikki 20 = häviö\n· Riko laatikoita saadaksesi karkkia; öljytynnyrit räjähtävät\n· Hidasta hunajalla ja sytytä chilillä: karamellikärvennys\n· Hidasta hunajalla ja osu kumikarkeilla: tahmea ansa\n· 1–3 tähteä jäljellä olevan vanukkaan mukaan; enemmän tähtiä, enemmän palkintoja\n· Hyytelöpavuilla päivität torneja pysyvästi pajassa
 194|Sankariasut
 195|Luo
 196|Yhdistele itse\nkampaus, asu, hattu\nase, värit
@@ -957,3 +957,6 @@
 956|Sankarit
 957|Kultainen hyytelöasu
 958|Avautuu tasolla %d: kultainen hyytelöasu
+959|Odottaa…
+960|Kutsu kavereita
+961|Jalokivet

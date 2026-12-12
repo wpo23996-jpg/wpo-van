@@ -191,7 +191,7 @@
 190|Chưa mở
 191|Qua màn {0} trước
 192|Hướng dẫn
-193|· Tay trái kéo để di chuyển, tay phải chạm chảo để vung\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy kẹo; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném kẹo dẻo, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng kẹo dẻo ở xưởng để nâng tháp vĩnh viễn
+193|· Tay trái kéo để di chuyển, tay phải chạm nút tấn công để đánh\n· Chạm đất trống để xây tháp, chạm tháp để nâng cấp hoặc thu hồi\n· Chuột tới cổng vàng sẽ gặm bánh flan, mất hết 20 miếng là thua\n· Đập thùng gỗ lấy kẹo; thùng dầu đập là nổ\n· Mật ong làm chậm rồi châm ớt, kích hoạt nướng caramel\n· Mật ong làm chậm rồi ném kẹo dẻo, để lại bẫy kéo sợi\n· Qua màn được 1–3 sao theo bánh flan còn lại, càng nhiều sao càng nhiều thưởng\n· Dùng kẹo dẻo ở xưởng để nâng tháp vĩnh viễn
 194|Trang phục anh hùng
 195|Tạo nhân vật
 196|Tự phối\ntóc, áo, mũ\nvũ khí, màu
@@ -957,3 +957,6 @@
 956|Anh hùng
 957|Trang phục Thạch Vàng
 958|Mở khóa ở Lv.%d: Trang phục Thạch Vàng
+959|Đang chờ…
+960|Mời bạn bè
+961|Nạp đá quý

@@ -191,7 +191,7 @@
 190|Bloccato
 191|Completa prima il livello {0}
 192|Guida al gioco
-193|· Trascina a sinistra per muoverti, tocca la padella a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rosicchiano il budino; persi tutti e 20 hai perso\n· Rompi le casse per le caramelle; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le caramelle gommose: trappola appiccicosa\n· Da 1 a 3 stelle in base al budino rimasto; più stelle, più premi\n· Usa le caramelle in officina per potenziare le torri per sempre
+193|· Trascina a sinistra per muoverti, tocca il tasto d'attacco a destra per colpire\n· Tocca il terreno libero per costruire una torre, tocca una torre per potenziarla o riciclarla\n· I ratti che arrivano al cancello d'oro rosicchiano il budino; persi tutti e 20 hai perso\n· Rompi le casse per le caramelle; i barili d'olio esplodono\n· Rallenta col miele e incendia col peperoncino: caramello bruciato\n· Rallenta col miele e colpisci con le caramelle gommose: trappola appiccicosa\n· Da 1 a 3 stelle in base al budino rimasto; più stelle, più premi\n· Usa le caramelle in officina per potenziare le torri per sempre
 194|Skin eroe
 195|Crea
 196|Combina a piacere\ncapelli, abiti, cappello\narma, colori
@@ -957,3 +957,6 @@
 956|Eroi
 957|Skin gelatina dorata
 958|Si sblocca al Lv.%d: skin gelatina dorata
+959|In attesa…
+960|Invita amici
+961|Ricarica gemme

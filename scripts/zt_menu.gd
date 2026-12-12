@@ -4281,7 +4281,9 @@ func _fill_team() -> void:
 		var slot := Panel.new()
 		var mine: bool = i == 0
 		var bot: bool = i >= 1 and i <= ai
-		slot.add_theme_stylebox_override("panel", _box(Color(0.14, 0.22, 0.5) if (mine or bot) else Color(0.1, 0.14, 0.3), 16, YELLOW if mine else INK, 5, 5))
+		# 用户 2026-12-12：代码画的深蓝格子不够商业，换果冻图：自己=金色果冻块，队友=深紫果冻块，空位=深紫凹槽
+		var slot_sb: StyleBox = JellySkin._nine("row_gold.png", 22, 20, 22, 26) if mine else (JellySkin.tile() if bot else JellySkin.input())
+		slot.add_theme_stylebox_override("panel", slot_sb if slot_sb != null else _box(Color(0.14, 0.22, 0.5) if (mine or bot) else Color(0.1, 0.14, 0.3), 16, YELLOW if mine else INK, 5, 5))
 		slot.position = Vector2(30 + 178 * i, 84)
 		slot.size = Vector2(164, 210)
 		team_info.add_child(slot)
@@ -4289,17 +4291,20 @@ func _fill_team() -> void:
 			var face := _pic(LOBBY + "avatar.png" if mine else JellySkin.avatar("slot%d" % i), Vector2(32, 18), Vector2(100, 100))
 			slot.add_child(face)
 		else:
-			var plus := _label("+", 80, Color(0.6, 0.72, 1.0), 0)
-			plus.size = Vector2(164, 130)
-			plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			slot.add_child(plus)
+			if ResourceLoader.exists(LC + "invite_plus.png"):
+				slot.add_child(_pic(LC + "invite_plus.png", Vector2(37, 24), Vector2(90, 90)))
+			else:
+				var plus := _label("+", 80, Color(0.6, 0.72, 1.0), 0)
+				plus.size = Vector2(164, 130)
+				plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+				slot.add_child(plus)
 		var nm := _label("实习厨神" if mine else ("AI 厨师 %d" % i if bot else "空位"), 20, Color(1, 1, 1), 6)
 		nm.position = Vector2(0, 128)
 		nm.size = Vector2(164, 30)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slot.add_child(nm)
-		var role := _label("队长" if mine else ("AI 队友" if bot else "联机开发中"), 15, Color(0.75, 0.85, 1.0), 4)
+		var role := _label("队长" if mine else ("AI 队友" if bot else "等待加入"), 15, Color(0.75, 0.85, 1.0), 4)
 		role.position = Vector2(0, 162)
 		role.size = Vector2(164, 24)
 		role.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -4313,13 +4318,11 @@ func _fill_team() -> void:
 	clear.position = Vector2(276, 318)
 	clear.pressed.connect(_team_set.bind(0))
 	team_info.add_child(clear)
-	var friend := _btn("联机开发中", Vector2(190, 60), YELLOW, 24)
+	# 用户 2026-12-12：给玩家看的“开发中/说明”字样不像商业游戏，换成能用的“邀请好友”（打开好友页）
+	var friend := _btn("邀请好友", Vector2(190, 60), YELLOW, 24)
 	friend.position = Vector2(462, 318)
-	friend.pressed.connect(_say.bind("多人联机功能开发中，这一版只能单人出战"))
+	friend.pressed.connect(_open.bind("friends"))
 	team_info.add_child(friend)
-	var note := _label("说明：多人联机功能开发中。这里只保存 AI 队友数量。", 16, Color(0.8, 0.86, 1.0), 4)
-	note.position = Vector2(40, 392)
-	team_info.add_child(note)
 
 
 func _team_set(n: int) -> void:
@@ -4502,7 +4505,8 @@ func _fill_gfx() -> void:
 		gfx_info.add_child(b)
 	# 说明条
 	var box := Panel.new()
-	box.add_theme_stylebox_override("panel", _box(NAVY, 18, INK, 4))
+	var gbox_sb: StyleBox = JellySkin.input()
+	box.add_theme_stylebox_override("panel", gbox_sb if gbox_sb != null else _box(NAVY, 18, INK, 4))
 	box.position = Vector2(36, 212)
 	box.size = Vector2(888, 132)
 	gfx_info.add_child(box)
@@ -4788,7 +4792,9 @@ func _fill_wardrobe() -> void:
 		var rare: Array = RARITY[int(s[3])]
 		var hue: Color = rare[1]
 		var plate := Panel.new()
-		plate.add_theme_stylebox_override("panel", _box(Color(0.1, 0.11, 0.18), 16, YELLOW if id == hero_id else hue.darkened(0.35), 5, 6))
+		# 用户 2026-12-12：英雄卡换果冻底（选中=金色果冻），模型脚下不再放蓝色金属圆台
+		var plate_sb: StyleBox = JellySkin._nine("row_gold.png", 22, 20, 22, 26) if id == hero_id else JellySkin.tile()
+		plate.add_theme_stylebox_override("panel", plate_sb if plate_sb != null else _box(Color(0.1, 0.11, 0.18), 16, YELLOW if id == hero_id else hue.darkened(0.35), 5, 6))
 		plate.position = Vector2(x, 0)
 		plate.size = Vector2(300, 448)
 		strip.add_child(plate)
@@ -4800,7 +4806,7 @@ func _fill_wardrobe() -> void:
 		halo.size = Vector2(320, 320)
 		halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		plate.add_child(halo)
-		var st: Dictionary = _stage(292.0, true, String(s[5]), true, false, false, id)
+		var st: Dictionary = _stage(292.0, true, String(s[5]), true, true, true, id)
 		var show_box: SubViewportContainer = st["box"]
 		show_box.position = Vector2(4, 22)
 		plate.add_child(show_box)
@@ -5200,7 +5206,7 @@ func _fill_shop() -> void:
 		tab.position = Vector2(478, 88 + 312 * row)
 		tab.size = Vector2(250 if row == 0 else 190, 44)
 		shop_root.add_child(tab)
-		var tl := _label("宝石充值 · 模拟" if row == 0 else "奶酪与盲盒", 26, Color(1, 1, 1), 8)
+		var tl := _label("宝石充值" if row == 0 else "奶酪与盲盒", 26, Color(1, 1, 1), 8)
 		tl.position = Vector2(20, 0)
 		tl.size = Vector2(230, 40)
 		tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -5494,7 +5500,7 @@ func _gacha_burst(mid: Control, box: Control, pillar: Polygon2D, halo: Control, 
 	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tag.add_child(tl)
 	if prize[0] == "skin":
-		var st: Dictionary = _stage(230.0, true, String(prize[1]), true)
+		var st: Dictionary = _stage(230.0, true, String(prize[1]), true, true, true)
 		var sb: SubViewportContainer = st["box"]
 		sb.position = Vector2(95, 4)
 		card.add_child(sb)
@@ -5753,9 +5759,6 @@ func _fill_friends(focus_search: bool = false) -> void:
 	go.pressed.connect(_social_search)
 	friends_info.add_child(go)
 	search_res = _scroll_list(friends_info, Rect2(548, 168, 330, 300))
-	var note := _label("联机还没上线：好友都是 AI 厨师，邀请 = 加一个 AI 队友", 15, Color(0.8, 0.86, 1.0), 4)
-	note.position = Vector2(30, 512)
-	friends_info.add_child(note)
 	_social_search()
 	if focus_search:
 		search_input.grab_focus()
@@ -5887,9 +5890,6 @@ func _fill_club() -> void:
 		_social_row(list, 612, "我（实习厨神）", "奖杯 %d  ·  队长" % _hero_trophies(), [])
 		for m in mem:
 			_social_row(list, 612, String(m), "奖杯 %d  ·  成员（AI）" % _social_name_trophy(String(m)), [["私聊", Color(0.3, 0.7, 1.0), _social_dm.bind(String(m)), 92]])
-	var note := _label("联机还没上线：战队成员是 AI 厨师，只存在本机", 15, Color(0.8, 0.86, 1.0), 4)
-	note.position = Vector2(30, 528)
-	club_info.add_child(note)
 
 
 func _club_members() -> Array:
@@ -5943,7 +5943,8 @@ func _fill_chat() -> void:
 		left.add_child(_label("先加好友或战队", 18, Color(0.8, 0.86, 1.0), 4))
 	# 右侧：消息列表 + 快捷短语 + 输入框
 	var bg := Panel.new()
-	bg.add_theme_stylebox_override("panel", _box(Color(0.06, 0.1, 0.24), 12, INK, 3, 0))
+	var cbg: StyleBox = JellySkin.input()
+	bg.add_theme_stylebox_override("panel", cbg if cbg != null else _box(Color(0.06, 0.1, 0.24), 12, INK, 3, 0))
 	bg.position = Vector2(266, 70)
 	bg.size = Vector2(614, 330)
 	chat_info.add_child(bg)
@@ -5973,7 +5974,7 @@ func _fill_chat() -> void:
 	for qi in QUICK_CHAT.size():
 		var q: String = String(QUICK_CHAT[qi])
 		var qw2: float = floorf(float(qws[qi]) * qk)
-		var qb := _btn(ZtLang.t(q), Vector2(qw2, 44), Color(0.22, 0.34, 0.66), maxi(10, int(15.0 * qk)), 0.0, 3)
+		var qb := _btn(ZtLang.t(q), Vector2(qw2, 44), Color(0.56, 0.36, 0.94), maxi(10, int(15.0 * qk)), 0.0, 3)
 		qb.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		qb.position = Vector2(qx, 410)
 		qb.pressed.connect(_chat_send.bind(q))
@@ -5993,9 +5994,6 @@ func _fill_chat() -> void:
 	send.position = Vector2(756, 466)
 	send.pressed.connect(func(): _chat_send(chat_input.text))
 	chat_info.add_child(send)
-	var note := _label("联机还没上线：对方是 AI，会自动回复", 15, Color(0.8, 0.86, 1.0), 4)
-	note.position = Vector2(24, 528)
-	chat_info.add_child(note)
 	_chat_scroll_end()
 
 
@@ -6009,11 +6007,16 @@ func _chat_bubble(who: String, txt: String) -> void:
 	row.alignment = BoxContainer.ALIGNMENT_END if me else BoxContainer.ALIGNMENT_BEGIN
 	chat_box.add_child(row)
 	var l := _label(("" if me else who + "：") + txt, 20, Color(0.08, 0.08, 0.12) if me else Color(1, 1, 1), 0)
-	var sb := _box(YELLOW if me else Color(0.2, 0.3, 0.6), 14, INK, 3, 0)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 6
-	sb.content_margin_bottom = 8
+	# 聊天气泡换果冻长条：自己=金色，对方=蓝色
+	var sb: StyleBox = JellySkin._nine("row_gold.png" if me else "row_blue.png", 22, 20, 22, 26)
+	if sb == null:
+		sb = _box(YELLOW if me else Color(0.2, 0.3, 0.6), 14, INK, 3, 0)
+	else:
+		sb = sb.duplicate()
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 12
 	l.add_theme_stylebox_override("normal", sb)
 	row.add_child(l)
 

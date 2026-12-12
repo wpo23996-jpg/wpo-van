@@ -191,7 +191,7 @@
 190|Vergrendeld
 191|Haal eerst level {0}
 192|Spelgids
-193|· Sleep links om te bewegen, tik rechts op de pan om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort knagen pudding weg; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor snoep; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met snoepjes: plakval\n· 1–3 sterren op basis van resterende pudding; meer sterren, meer beloning\n· Gebruik jellybeans in de werkplaats om torens blijvend te upgraden
+193|· Sleep links om te bewegen, tik rechts op de aanvalsknop om te slaan\n· Tik op lege grond voor een toren, tik op een toren om te upgraden of te recyclen\n· Ratten bij de gouden poort knagen pudding weg; ben je alle 20 kwijt, dan verlies je\n· Breek kratten voor snoep; olievaten ontploffen\n· Vertraag met honing en steek aan met peper: karamel-schroei\n· Vertraag met honing en raak met snoepjes: plakval\n· 1–3 sterren op basis van resterende pudding; meer sterren, meer beloning\n· Gebruik jellybeans in de werkplaats om torens blijvend te upgraden
 194|Heldenskins
 195|Maken
 196|Stel zelf samen\nhaar, kleding, hoed\nwapen, kleuren
@@ -957,3 +957,6 @@
 956|Helden
 957|Gouden gelei-skin
 958|Ontgrendeld op Lv.%d: gouden gelei-skin
+959|Wachten…
+960|Vrienden uitnodigen
+961|Edelstenen

@@ -191,7 +191,7 @@
 190|Kilitli
 191|Önce bölüm {0}'i bitir
 192|Oyun Rehberi
-193|· Hareket için solda sürükle, vurmak için sağdaki tavaya dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Jöle şeker kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca şeker çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, jöleyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede jöle şekerla kuleleri kalıcı olarak yükselt
+193|· Hareket için solda sürükle, vurmak için sağdaki saldırı tuşuna dokun\n· Kule kurmak için boş zemine, yükseltmek ya da geri dönüştürmek için kuleye dokun\n· Jöle şeker kapıya ulaşan fareler puding kemirir; 20'sini de kaybedersen kaybedersin\n· Sandıkları kırınca şeker çıkar; yağ varilleri patlar\n· Balla yavaşlat, biberle tutuştur: karamel kavurma\n· Balla yavaşlat, jöleyle vur: yapışkan tuzak\n· Kalan pudinge göre 1–3 yıldız; daha çok yıldız, daha çok ödül\n· Atölyede jöle şekerla kuleleri kalıcı olarak yükselt
 194|Kahraman Görünümleri
 195|Oluştur
 196|Kendin birleştir\nsaç, kıyafet, şapka\nsilah, renkler
@@ -957,3 +957,6 @@
 956|Kahramanlar
 957|Altın Jöle Kostümü
 958|Lv.%d'de açılır: Altın Jöle Kostümü
+959|Bekleniyor…
+960|Arkadaş Davet Et
+961|Mücevher Yükle

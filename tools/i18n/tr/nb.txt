@@ -191,7 +191,7 @@
 190|Låst
 191|Fullfør brett {0} først
 192|Spillguide
-193|· Dra til venstre for å bevege deg, trykk på pannen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten gnager pudding; mister du alle 20, taper du\n· Knus kasser for godteri; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med gummidrops: klissfelle\n· 1–3 stjerner etter gjenværende pudding; flere stjerner, flere belønninger\n· Bruk gelébønner i verkstedet for å oppgradere tårn for godt
+193|· Dra til venstre for å bevege deg, trykk på angrepsknappen til høyre for å slå\n· Trykk på ledig bakke for å bygge tårn, trykk på et tårn for å oppgradere eller resirkulere\n· Rotter som når gullporten gnager pudding; mister du alle 20, taper du\n· Knus kasser for godteri; oljetønner eksploderer\n· Brems med honning og tenn med chili: karamellbrenning\n· Brems med honning og treff med gummidrops: klissfelle\n· 1–3 stjerner etter gjenværende pudding; flere stjerner, flere belønninger\n· Bruk gelébønner i verkstedet for å oppgradere tårn for godt
 194|Heltedrakter
 195|Lag
 196|Sett sammen selv\nfrisyre, klær, hatt\nvåpen, farger
@@ -957,3 +957,6 @@
 956|Helter
 957|Gyllen gelé-skin
 958|Låses opp på Lv.%d: gyllen gelé-skin
+959|Venter…
+960|Inviter venner
+961|Edelsteiner

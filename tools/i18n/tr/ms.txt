@@ -191,7 +191,7 @@
 190|Terkunci
 191|Tamatkan tahap {0} dulu
 192|Panduan Permainan
-193|· Geser kiri untuk bergerak, ketik kuali di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas menggigit puding; habis 20, anda kalah\n· Pecahkan peti untuk gula-gula; tong minyak meletup\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar gula-gula jeli: jebakan lengket\n· 1–3 bintang mengikut baki puding; makin banyak bintang, makin banyak hadiah\n· Guna kacang jeli di bengkel untuk naik taraf menara selama-lamanya
+193|· Geser kiri untuk bergerak, ketik butang serang di kanan untuk memukul\n· Ketik tanah kosong untuk membangun menara, ketik menara untuk meningkatkan atau mendaur semula\n· Tikus yang sampai di gerbang emas menggigit puding; habis 20, anda kalah\n· Pecahkan peti untuk gula-gula; tong minyak meletup\n· Perlambat dengan madu lalu bakar dengan cili: panggang karamel\n· Perlambat dengan madu lalu lempar gula-gula jeli: jebakan lengket\n· 1–3 bintang mengikut baki puding; makin banyak bintang, makin banyak hadiah\n· Guna kacang jeli di bengkel untuk naik taraf menara selama-lamanya
 194|Kulit Wira
 195|Buat
 196|Padukan sendiri\nrambut, baju, topi\nsenjata, warna
@@ -957,3 +957,6 @@
 956|Wira
 957|Kulit Jeli Emas
 958|Dibuka pada Lv.%d: Kulit Jeli Emas
+959|Menunggu…
+960|Jemput Rakan
+961|Isi Permata

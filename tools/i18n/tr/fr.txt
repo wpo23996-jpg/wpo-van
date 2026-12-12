@@ -191,7 +191,7 @@
 190|Verrouillé
 191|Termine d'abord le niveau {0}
 192|Guide du jeu
-193|· Glisse à gauche pour bouger, touche la poêle à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée grignotent le flan ; perds les 20 et c'est fini\n· Casse les caisses pour des bonbons ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux bonbons : piège collant\n· 1 à 3 étoiles selon le flan restant ; plus d'étoiles, plus de récompenses\n· Les dragées améliorent les tours pour de bon à l'atelier
+193|· Glisse à gauche pour bouger, touche le bouton d'attaque à droite pour frapper\n· Touche le sol libre pour bâtir une tour, une tour pour l'améliorer ou la recycler\n· Les rats qui atteignent la porte dorée grignotent le flan ; perds les 20 et c'est fini\n· Casse les caisses pour des bonbons ; les barils d'huile explosent\n· Ralentis au miel puis enflamme au piment : Caramel grillé\n· Ralentis au miel puis frappe aux bonbons : piège collant\n· 1 à 3 étoiles selon le flan restant ; plus d'étoiles, plus de récompenses\n· Les dragées améliorent les tours pour de bon à l'atelier
 194|Tenues des héros
 195|Créer
 196|Compose ton style\ncoiffure, tenue, chapeau\narme, couleurs
@@ -957,3 +957,6 @@
 956|Héros
 957|Skin gelée dorée
 958|Débloqué au Lv.%d : skin gelée dorée
+959|En attente…
+960|Inviter des amis
+961|Gemmes

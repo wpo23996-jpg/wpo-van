@@ -503,58 +503,49 @@ func _fill_region() -> void:
 	# 深灰表头「服务器 | 自动最快 | 延迟」→ 浅色列表，每行 勾选框 + 国旗 + 城市 + 右侧彩色延迟 + 信号格 → 深灰说明框
 	for c in region_body.get_children():
 		c.queue_free()
-	const W: float = 268.0
-	const HEAD: float = 26.0
-	const ROW: float = 28.0
-	const NOTE: float = 48.0
+	# 用户 2026-12-12：服务器选择也要糖果风格 —— 果冻深紫面板、每台一条果冻长条（选中的是金色）、“自动最快”是果冻按钮
+	const W: float = 340.0
+	const HEAD: float = 58.0
+	const ROW: float = 46.0
+	const NOTE: float = 62.0
+	const PADX: float = 14.0
 	var shown: int = maxi(1, mini(servers.size(), 8))
 	var h: float = HEAD + shown * ROW + NOTE
 	region_card.size = Vector2(W, h)
+	region_card.pivot_offset = Vector2(W, 0)
 	region_card.position = Vector2(chip.position.x + chip.size.x - W, chip.position.y + chip.size.y + 6.0)
-	region_card.add_theme_stylebox_override("panel", menu.call("_box", Color(0.27, 0.28, 0.3, 0.97), 1, Color(0.17, 0.18, 0.2), 1))
+	var psb: StyleBox = JellySkin.panel("dark")
+	if psb != null:
+		psb = psb.duplicate()
+		(psb as StyleBoxTexture).texture_margin_left = 40
+		(psb as StyleBoxTexture).texture_margin_right = 34
+		(psb as StyleBoxTexture).texture_margin_top = 40
+		(psb as StyleBoxTexture).texture_margin_bottom = 52
+	region_card.add_theme_stylebox_override("panel", psb if psb != null else menu.call("_box", Color(0.27, 0.28, 0.3, 0.97), 1, Color(0.17, 0.18, 0.2), 1))
 	var auto: bool = not bool(cfg.get_value("net", "region_manual", false))
-	var h1: Label = menu.call("_label", "服务器", 12, Color(0.62, 0.65, 0.7), 0)
-	h1.position = Vector2(10, 6)
+	var h1: Label = menu.call("_label", "服务器", 22, Color(1.0, 0.84, 0.3), 6)
+	h1.position = Vector2(PADX + 4, 12)
+	h1.set_meta("zl_maxw", 130.0)
 	region_body.add_child(h1)
-	var tab: Button = Button.new()   # 「自动最快」= Valorant 的 OPTIMAL：选中时白字
-	tab.flat = true
-	tab.text = "自动最快"
-	tab.add_theme_font_override("font", menu.get("font"))
-	tab.add_theme_font_size_override("font_size", 12)
-	tab.add_theme_color_override("font_color", Color(1, 1, 1) if auto else Color(0.66, 0.68, 0.72))
-	tab.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	tab.position = Vector2(62, 0)
-	tab.size = Vector2(72, HEAD)
+	# 「自动最快」= Valorant 的 OPTIMAL：开着是黄果冻按钮，关着是灰果冻按钮
+	var tab: Button = menu.call("_btn", "自动最快", Vector2(132, 40), Color(1.0, 0.80, 0.18) if auto else Color(0.55, 0.55, 0.6), 17, 0.0, 4)
+	tab.position = Vector2(W - PADX - 136, 10)
+	tab.size = Vector2(132, 40)
+	tab.set_meta("jp_skip", true)
 	tab.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS   # 同上：按下就生效，不怕松手前列表重建
 	tab.pressed.connect(_pick_auto)
 	region_body.add_child(tab)
-	if auto:
-		var ul := ColorRect.new()
-		ul.color = Color(1, 1, 1, 0.85)
-		ul.position = Vector2(70, HEAD - 4)
-		ul.size = Vector2(56, 2)
-		ul.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		region_body.add_child(ul)
-	var h3: Label = menu.call("_label", "延迟", 12, Color(0.62, 0.65, 0.7), 0)
-	h3.position = Vector2(W - 36, 6)
-	region_body.add_child(h3)
-	var listbg := ColorRect.new()
-	listbg.color = Color(0.84, 0.85, 0.86, 0.98)
-	listbg.position = Vector2(2, HEAD)
-	listbg.size = Vector2(W - 4, shown * ROW)
-	listbg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	region_body.add_child(listbg)
 	if servers.is_empty():
-		var l: Label = menu.call("_label", "还没有联机服务器，现在都是人机", 13, Color(0.25, 0.27, 0.32), 0)
-		l.position = Vector2(12, HEAD + 5)
+		var l: Label = menu.call("_label", "还没有联机服务器，现在都是人机", 15, Color(1, 1, 1), 4)
+		l.position = Vector2(PADX + 6, HEAD + 10)
 		region_body.add_child(l)
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(2, HEAD)
-	scroll.size = Vector2(W - 4, shown * ROW)
+	scroll.position = Vector2(PADX, HEAD)
+	scroll.size = Vector2(W - PADX * 2, shown * ROW)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	region_body.add_child(scroll)
 	var list := Control.new()
-	list.custom_minimum_size = Vector2(W - 4, servers.size() * ROW)
+	list.custom_minimum_size = Vector2(W - PADX * 2, servers.size() * ROW)
 	scroll.add_child(list)
 	var ck: Texture2D = load("res://assets/zt/ui/lobby_c/check.png") if ResourceLoader.exists("res://assets/zt/ui/lobby_c/check.png") else null
 	var y: float = 0.0
@@ -564,37 +555,24 @@ func _fill_region() -> void:
 		var sel: bool = id == region
 		var row := Control.new()
 		row.position = Vector2(0, y)
-		row.size = Vector2(W - 4, ROW)
+		row.size = Vector2(W - PADX * 2, ROW)
 		row.mouse_filter = Control.MOUSE_FILTER_STOP
 		list.add_child(row)
-		if sel:
-			var hl := ColorRect.new()
-			hl.color = Color(0.66, 0.73, 0.7)
-			hl.size = row.size
-			hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(hl)
-		if y > 0.0:
-			var sep := ColorRect.new()
-			sep.color = Color(0, 0, 0, 0.07)
-			sep.position = Vector2(6, 0)
-			sep.size = Vector2(row.size.x - 12, 1)
-			sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(sep)
-		# 勾选框
-		var box := Panel.new()
-		box.add_theme_stylebox_override("panel", menu.call("_box", Color(0.2, 0.21, 0.24), 2, Color(0.2, 0.21, 0.24), 0))
-		box.position = Vector2(8, 7)
-		box.size = Vector2(14, 14)
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(box)
+		# 每台一条果冻长条：选中的是金色（row_gold），其余深紫
+		var bar_bg := Panel.new()
+		var rsb: StyleBox = JellySkin._nine("row_gold.png" if sel else "row_dark.png", 22, 20, 22, 26)
+		bar_bg.add_theme_stylebox_override("panel", rsb if rsb != null else menu.call("_box", Color(0.2, 0.12, 0.3), 10, Color(0.1, 0.05, 0.15), 2))
+		bar_bg.position = Vector2(0, 2)
+		bar_bg.size = Vector2(row.size.x, ROW - 4)
+		bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(bar_bg)
 		if sel and ck != null:
 			var ct := TextureRect.new()
 			ct.texture = ck
 			ct.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ct.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			ct.position = Vector2(7, 5)
-			ct.size = Vector2(16, 16)
-			ct.modulate = Color(3, 3, 3)
+			ct.position = Vector2(10, 11)
+			ct.size = Vector2(20, 20)
 			ct.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(ct)
 		var fl: Texture2D = art("flag_s_" + String(s.get("flag", "")))   # 小尺寸用细边国旗，粗描边徽章只在大图用
@@ -604,23 +582,23 @@ func _fill_region() -> void:
 			ft.texture = fl
 			ft.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ft.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			ft.position = Vector2(30, 6)
-			ft.size = Vector2(22, 16)
+			ft.position = Vector2(36, 12)
+			ft.size = Vector2(26, 19)
 			ft.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(ft)
-			tx = 60.0
-		var nm: Label = menu.call("_label", String(s.get("name", id)), 14, Color(0.2, 0.21, 0.24), 0)
-		nm.position = Vector2(tx, 3)
-		nm.size = Vector2(130, 22)
+			tx = 70.0
+		var nm: Label = menu.call("_label", String(s.get("name", id)), 17, Color(1, 1, 1), 4)
+		nm.position = Vector2(tx, 7)
+		nm.size = Vector2(120, 26)
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(nm)
 		# 延迟数字 + 信号格（绿 <90、黄 <160、红 更慢/连不上）
 		var lvl: int = 0 if ms < 0.0 else (4 if ms < 60.0 else (3 if ms < 90.0 else (2 if ms < 160.0 else 1)))
 		var pc: Color = Color(0.5, 0.52, 0.58) if ms == -2.0 else (Color(0.12, 0.62, 0.26) if lvl >= 3 else (Color(0.86, 0.62, 0.04) if lvl == 2 else Color(0.86, 0.2, 0.2)))
 		var st: String = "…" if ms == -2.0 else ("连不上" if ms < 0.0 else "%dms" % int(ms))
-		var pl: Label = menu.call("_label", st, 13, Color(0.86, 0.2, 0.2) if ms < 0.0 and ms != -2.0 else Color(0.2, 0.21, 0.24), 0)   # 照 Valorant：数字深灰，颜色只在信号格上
-		pl.position = Vector2(150, 3)
-		pl.size = Vector2(70, 22)
+		var pl: Label = menu.call("_label", st, 15, Color(1.0, 0.45, 0.45) if ms < 0.0 and ms != -2.0 else Color(1, 1, 1), 4)
+		pl.position = Vector2(186, 7)
+		pl.size = Vector2(70, 26)
 		pl.set_meta("zl_w0", 70.0)   # 外语「连不上」较长：在这 70 宽里缩字，别压到右边的信号格
 		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -630,16 +608,16 @@ func _fill_region() -> void:
 			var si := TextureRect.new()
 			si.texture = sig
 			si.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			si.position = Vector2(226, 5)
-			si.size = Vector2(18, 18)
+			si.position = Vector2(row.size.x - 44, 10)
+			si.size = Vector2(22, 22)
 			si.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(si)
 		else:   # 信号格图还没出：先用 4 根小竖条
 			for k in 4:
 				var bar := ColorRect.new()
 				bar.color = pc if k < lvl else Color(0.62, 0.63, 0.66)
-				bar.size = Vector2(3, 4 + k * 3)
-				bar.position = Vector2(229 + k * 5, 21 - bar.size.y)
+				bar.size = Vector2(4, 5 + k * 4)
+				bar.position = Vector2(row.size.x - 46 + k * 6, 30 - bar.size.y)
 				bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				row.add_child(bar)
 		if not sel:
@@ -650,13 +628,13 @@ func _fill_region() -> void:
 					menu.call("_sfx", "click")
 					_close_after_pick())
 		y += ROW
-	var note: Label = menu.call("_label", "自动最快：帮你连延迟最低的服务器。\n手动勾选：只连你选的那台，可能更难匹配到人。", 11, Color(0.82, 0.84, 0.88), 0)
-	note.position = Vector2(10, HEAD + shown * ROW + 6)
+	var note: Label = menu.call("_label", "自动最快：帮你连延迟最低的服务器。\n手动勾选：只连你选的那台，可能更难匹配到人。", 13, Color(0.92, 0.86, 1.0), 3)
+	note.position = Vector2(PADX + 6, HEAD + shown * ROW + 4)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.size = Vector2(W - 20, NOTE - 10)
-	note.set_meta("zl_h0", NOTE - 10.0)   # 外语说明折行后超过这个高度就缩字
+	note.size = Vector2(W - PADX * 2 - 12, NOTE - 22)
+	note.set_meta("zl_h0", NOTE - 22.0)   # 外语说明折行后超过这个高度就缩字
 	region_body.add_child(note)
-	note.set_deferred("size", Vector2(W - 20, NOTE - 10))   # 刚设换行的这一帧最小宽度还是整行长度，外语长句会把框撑宽；下一帧再收回
+	note.set_deferred("size", Vector2(W - PADX * 2 - 12, NOTE - 22))   # 刚设换行的这一帧最小宽度还是整行长度，外语长句会把框撑宽；下一帧再收回
 
 
 func _pick_auto() -> void:

@@ -191,7 +191,7 @@
 190|Bloqueado
 191|Supera primero el nivel {0}
 192|Guía del juego
-193|· Arrastra a la izquierda para moverte, toca la sartén a la derecha para golpear\n· Toca suelo libre para construir una torre, toca una torre para mejorarla o reciclarla\n· Las ratas que llegan a la puerta dorada mordisquean el flan; si pierdes los 20, pierdes\n· Rompe cajas para conseguir caramelos; los barriles de aceite explotan\n· Ralentiza con miel y prende con chile: caramelo tostado\n· Ralentiza con miel y golpea con gominolas: trampa pegajosa\n· De 1 a 3 estrellas según el flan restante; más estrellas, más premios\n· Usa las gominolas en el taller para mejorar torres para siempre
+193|· Arrastra a la izquierda para moverte, toca el botón de ataque a la derecha para golpear\n· Toca suelo libre para construir una torre, toca una torre para mejorarla o reciclarla\n· Las ratas que llegan a la puerta dorada mordisquean el flan; si pierdes los 20, pierdes\n· Rompe cajas para conseguir caramelos; los barriles de aceite explotan\n· Ralentiza con miel y prende con chile: caramelo tostado\n· Ralentiza con miel y golpea con gominolas: trampa pegajosa\n· De 1 a 3 estrellas según el flan restante; más estrellas, más premios\n· Usa las gominolas en el taller para mejorar torres para siempre
 194|Aspectos de héroe
 195|Crear
 196|Combina a tu gusto\npeinado, ropa, gorro\narma, colores
@@ -957,3 +957,6 @@
 956|Héroes
 957|Skin de gelatina dorada
 958|Se desbloquea en Lv.%d: skin de gelatina dorada
+959|Esperando…
+960|Invitar amigos
+961|Recarga de gemas
