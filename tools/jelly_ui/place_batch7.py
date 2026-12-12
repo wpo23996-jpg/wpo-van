@@ -177,3 +177,16 @@ if False:  # 用户 2026-12-12 不喜欢这版，已撤回，等干净版
   mc = Image.open(os.path.join(raw, "13-1_模式卡_布丁保卫战.png")).convert("RGB")
   for t, (w, h) in {"banner_guard.jpg": (1024, 576), "lobby/thumb_guard.jpg": (512, 288)}.items():
       mc.resize((w, h), Image.LANCZOS).save(UI + t, quality=90)
+
+# 大厅英雄两边的邀请空位：深紫果冻方块上放绿色果冻加号 / 放大镜（用户 2026-12-12：加号和搜索也要果冻）
+def on_tile(top_img, scale):
+    base = Image.open(os.path.join(cut, "06/sq_dark.png")).convert("RGBA")
+    base = fit(base, 320, 320)
+    t = fit(top_img, int(320 * scale), int(320 * scale))
+    base.alpha_composite(t, ((320 - t.width) // 2, (320 - t.height) // 2 - 10))
+    return base
+for nm, top, k in (("invite_plus", Image.open(os.path.join(cut, "06/btn_plus.png")).convert("RGBA"), 0.62),
+                   ("invite_search", Image.open(os.path.join(root, "assets/zt/ui/icons/search.png")).convert("RGBA"), 0.58)):
+    big = on_tile(top, k)
+    big.resize((80, 80), Image.LANCZOS).save(UI + "lobby_c/%s.png" % nm)
+    big.resize((160, 160), Image.LANCZOS).save(UI + "lobby_c/%s@2x.png" % nm)

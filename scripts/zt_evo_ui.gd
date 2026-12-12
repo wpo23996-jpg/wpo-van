@@ -85,6 +85,7 @@ func lobby_tile(lc: Control) -> void:
 	ic.position = Vector2(24, ty - 40) - g.position
 	ic.size = Vector2(90, 90)
 	g.add_child(ic)
+	m._tile_icon(ic, Rect2(17, ty, 104, 66), g)
 	m._vlab(g, "情报", 19, Rect2(17, ty + 38, 104, 26))
 	m._vtap(g, m._open.bind("evo_news"))
 

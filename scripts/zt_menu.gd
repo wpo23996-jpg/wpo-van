@@ -1547,7 +1547,7 @@ func _build_home() -> void:
 	_vtap(board, _show_page.bind("pass", false))
 	var rank := _vgroup(tr, Rect2(1180, 147, 96, 86))
 	_vpanel(rank, Rect2(1180, 160, 84, 72), Color(0.22, 0.27, 0.36), 6, Color(0.08, 0.1, 0.14), 2, 3, -0.06)
-	_vs(rank, "trophy")
+	_tile_icon(_vs(rank, "trophy"), Rect2(1180, 160, 84, 72), rank)
 	_vlab(rank, VTXT["rank"], 18, Rect2(1180, 200, 84, 26))
 	_vs(rank, "red_dot")
 	_vtap(rank, _open_ranking)
@@ -1559,7 +1559,9 @@ func _build_home() -> void:
 		_vpanel(g, Rect2(1159, ry, 104, 66), Color(0.22, 0.26, 0.35), 6, Color(0.08, 0.1, 0.14), 2, 3, -0.06)
 		var ip: String = _icon_path(String(it[0]), String(it[2]))
 		if ip != "":
-			g.add_child(_pic(ip, Vector2(16, -6), Vector2(76, 62)))
+			var rti := _pic(ip, Vector2(16, -6), Vector2(76, 62))
+			g.add_child(rti)
+			_tile_icon(rti, Rect2(1159, ry, 104, 66), g)
 		_vlab(g, String(it[1]), 19, Rect2(1159, ry + 38, 104, 26))
 		_vtap(g, _open.bind(String(it[0])))
 		ry += 92.0
@@ -1602,7 +1604,7 @@ func _build_home() -> void:
 		var ty: float = float(it[2])
 		var g := _vgroup(lc, Rect2(17, ty - 34, 118, 100))
 		_vpanel(g, Rect2(17, ty, 104, 66), Color(0.22, 0.26, 0.35), 6, Color(0.08, 0.1, 0.14), 2, 3, -0.06)
-		_vs(g, String(it[0]))
+		_tile_icon(_vs(g, String(it[0])), Rect2(17, ty, 104, 66), g)
 		_vlab(g, String(it[1]), 19, Rect2(17, ty + 38, 104, 26))
 		if it[4]:
 			var rdot: TextureRect = _vs(g, "red_dot", Vector2(96, ty - 15))
@@ -1652,18 +1654,25 @@ func _build_home() -> void:
 		tg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		tag.add_child(tg)
 		# 荒野乱斗的空位是半透明白色圆角方块，中间一个白色加号（不是圆圈）
-		var ring := _vpanel(g, Rect2(cx - 40.0, 309, 80, 80), Color(1, 1, 1, 0.30), 10, Color(1, 1, 1, 0.75), 3)
-		var plus := _vl("+", 54, Color(1, 1, 1), 0)
-		plus.position = Vector2(0, -4)
-		plus.size = Vector2(80, 80)
-		plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		ring.add_child(plus)
+		if ResourceLoader.exists(LC + "invite_plus.png"):
+			# 果冻版：绿色圆果冻加号（第七批 ⑥），用户 2026-12-12：加号和搜索也要改成果冻
+			g.add_child(_pic(LC + "invite_plus.png", Vector2(cx - 40.0, 309) - g.position, Vector2(80, 80)))
+		else:
+			var ring := _vpanel(g, Rect2(cx - 40.0, 309, 80, 80), Color(1, 1, 1, 0.30), 10, Color(1, 1, 1, 0.75), 3)
+			var plus := _vl("+", 54, Color(1, 1, 1), 0)
+			plus.position = Vector2(0, -4)
+			plus.size = Vector2(80, 80)
+			plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			ring.add_child(plus)
 		_vtap(g, _open.bind("team"))
 		# 荒野乱斗的空位下面还有一个放大镜方块（搜索玩家）；联机没接，点了只提示
 		var sg := _vgroup(mid, Rect2(cx - 40.0, 412, 80, 80))
-		var sq := _vpanel(sg, Rect2(cx - 40.0, 412, 80, 80), Color(1, 1, 1, 0.30), 10, Color(1, 1, 1, 0.75), 3)
-		sq.add_child(_pic(_icon_path("search"), Vector2(14, 14), Vector2(52, 52)))
+		if ResourceLoader.exists(LC + "invite_search.png"):
+			sg.add_child(_pic(LC + "invite_search.png", Vector2.ZERO, Vector2(80, 80)))
+		else:
+			var sq := _vpanel(sg, Rect2(cx - 40.0, 412, 80, 80), Color(1, 1, 1, 0.30), 10, Color(1, 1, 1, 0.75), 3)
+			sq.add_child(_pic(_icon_path("search"), Vector2(14, 14), Vector2(52, 52)))
 		_vtap(sg, func(): set_meta("social_search", true); _open("friends"))
 	# bottom left: the pass card
 	home_banner = _vgroup(bl, Rect2(10, 556, 354, 140))
@@ -1855,6 +1864,13 @@ func _vjelly(parent: Control, rect: Rect2, col: Color) -> Panel:
 	p.add_theme_stylebox_override("panel", sb)
 	parent.add_child(p)
 	return p
+
+
+func _tile_icon(t: TextureRect, tile: Rect2, g: Control) -> void:
+	# 大厅两侧小块上的图标：果冻图画得满，按原尺寸会比底块还宽还高（用户 2026-12-12 嫌违和），
+	# 统一缩到 64x54，水平居中，只从底块上沿探出 16 像素，下面不压住文字
+	t.size = Vector2(64, 54)
+	t.position = Vector2(tile.position.x + (tile.size.x - 64.0) * 0.5, tile.position.y - 16.0) - (g.position if g.has_meta("v") else Vector2.ZERO)
 
 
 func _vgroup(parent: Control, rect: Rect2) -> Control:
